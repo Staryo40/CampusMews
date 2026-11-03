@@ -13,7 +13,7 @@ CREATE TABLE oauth_accounts (
     user_id             uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     provider            text NOT NULL,
     provider_account_id text NOT NULL,
-    PRIMARY KEY         (user_id, provider)
+    PRIMARY KEY         (user_id, provider),
     UNIQUE              (provider, provider_account_id)
  );
 

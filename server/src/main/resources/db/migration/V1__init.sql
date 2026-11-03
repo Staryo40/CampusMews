@@ -1,6 +1,6 @@
 CREATE EXTENSION IF NOT EXISTS vector;
 
-CREATE TYPE cat_identity_state AS ENUM ('wild', 'suspected', 'matched', 'confirmed');
+CREATE TYPE detection_identity_state AS ENUM ('wild', 'suspected', 'matched', 'confirmed');
 
 CREATE TABLE users (
     id                  uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -39,7 +39,7 @@ CREATE TABLE detections (
     box_x1              integer NOT NULL, box_y1              integer NOT NULL,
     box_x2              integer NOT NULL, box_y2              integer NOT NULL,
     profile_id          uuid NOT NULL REFERENCES cat_profiles(id),
-    identity_state      cat_identity_state NOT NULL,
+    identity_state      detection_identity_state NOT NULL,
     is_revealed         boolean NOT NULL default false
 );
 

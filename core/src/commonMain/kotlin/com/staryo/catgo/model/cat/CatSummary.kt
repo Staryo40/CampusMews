@@ -13,5 +13,5 @@ data class CatSummary(
     val zoneNames: List<String>,
     val lastSeenAt: Instant,
     val pin: GeoLocation,
-    val caughtByMe: Boolean,
+    val caughtByMe: Boolean?,
 )

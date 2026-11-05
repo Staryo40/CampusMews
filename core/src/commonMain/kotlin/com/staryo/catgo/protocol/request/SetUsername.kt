@@ -1,4 +1,4 @@
-package com.staryo.catgo.model.player
+package com.staryo.catgo.protocol.request
 
 import kotlinx.serialization.Serializable
 

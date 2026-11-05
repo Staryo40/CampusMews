@@ -1,0 +1,10 @@
+package com.staryo.catgo.protocol.error
+
+import kotlinx.serialization.Serializable
+
+@Serializable
+enum class ErrorCode {
+    USERNAME_TAKEN,
+    CAPTURE_NOT_PROCESSED,
+    NOT_SIGNED_IN,
+}

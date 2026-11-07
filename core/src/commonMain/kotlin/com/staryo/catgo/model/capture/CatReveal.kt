@@ -5,4 +5,8 @@ import com.staryo.catgo.model.common.Box
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class CatReveal(val box: Box, val tier: RevealTier, val cat: CatSummary)
+data class CatReveal(
+    val box: Box, 
+    val tier: RevealTier, 
+    val cat: CatSummary,
+)

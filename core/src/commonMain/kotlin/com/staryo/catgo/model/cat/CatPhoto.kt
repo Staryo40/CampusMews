@@ -6,4 +6,9 @@ import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
 @Serializable
-data class CatPhoto(val captureId: Uuid, val imageUrl: String, val takenAt: Instant, val location: GeoLocation)
+data class CatPhoto(
+    val captureId: Uuid, 
+    val imageUrl: String, 
+    val takenAt: Instant, 
+    val location: GeoLocation,
+)

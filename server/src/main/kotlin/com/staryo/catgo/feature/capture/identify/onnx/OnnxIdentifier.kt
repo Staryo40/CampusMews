@@ -53,6 +53,7 @@ class OnnxIdentifier(
             IdentifiedCat(
                 box = boxes[i],
                 classId = counted[i].classId,
+                detectorScore = counted[i].score,
                 embedding = vectors.copyOfRange(i * dim, (i + 1) * dim),
                 embeddingVersion = embedderInfo.name,
             )

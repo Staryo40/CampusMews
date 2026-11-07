@@ -18,6 +18,7 @@ class MockIdentifier(
             IdentifiedCat(
                 box = Box(0, 0, photo.width, photo.height),
                 classId = catClass,
+                detectorScore = 1f,
                 embedding = vectorFor(image),
                 embeddingVersion = "mock",
             )

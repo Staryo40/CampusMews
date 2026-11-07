@@ -1,4 +1,4 @@
-package com.staryo.catgo.feature.capture.identify
+package com.staryo.catgo.feature.capture.image
 
 import com.staryo.catgo.model.common.Box
 import java.awt.image.BufferedImage

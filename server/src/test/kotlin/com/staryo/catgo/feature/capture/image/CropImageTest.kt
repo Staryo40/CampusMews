@@ -1,9 +1,9 @@
-package com.staryo.catgo.feature.capture.identify
+package com.staryo.catgo.feature.capture.image
 
-import com.staryo.catgo.feature.capture.identify.TestImages.BLUE
-import com.staryo.catgo.feature.capture.identify.TestImages.RED
-import com.staryo.catgo.feature.capture.identify.TestImages.image
-import com.staryo.catgo.feature.capture.identify.TestImages.pixels
+import com.staryo.catgo.feature.capture.TestImages.BLUE
+import com.staryo.catgo.feature.capture.TestImages.RED
+import com.staryo.catgo.feature.capture.TestImages.image
+import com.staryo.catgo.feature.capture.TestImages.pixels
 import com.staryo.catgo.model.common.Box
 import kotlin.test.Test
 import kotlin.test.assertEquals

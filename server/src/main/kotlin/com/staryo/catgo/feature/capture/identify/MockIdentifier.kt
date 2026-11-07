@@ -1,5 +1,6 @@
 package com.staryo.catgo.feature.capture.identify
 
+import com.staryo.catgo.feature.capture.image.loadUprightImage
 import com.staryo.catgo.model.common.Box
 import kotlin.math.sqrt
 import kotlin.random.Random

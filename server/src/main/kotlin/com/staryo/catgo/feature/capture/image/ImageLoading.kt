@@ -1,4 +1,4 @@
-package com.staryo.catgo.feature.capture.identify
+package com.staryo.catgo.feature.capture.image
 
 import com.drew.imaging.ImageMetadataReader
 import com.drew.imaging.ImageProcessingException

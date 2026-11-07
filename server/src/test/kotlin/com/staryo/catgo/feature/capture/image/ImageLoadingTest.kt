@@ -1,9 +1,9 @@
-package com.staryo.catgo.feature.capture.identify
+package com.staryo.catgo.feature.capture.image
 
-import com.staryo.catgo.feature.capture.identify.TestImages.isRed
-import com.staryo.catgo.feature.capture.identify.TestImages.jpeg
-import com.staryo.catgo.feature.capture.identify.TestImages.jpegWithOrientation
-import com.staryo.catgo.feature.capture.identify.TestImages.redTopLeftQuadrant
+import com.staryo.catgo.feature.capture.TestImages.isRed
+import com.staryo.catgo.feature.capture.TestImages.jpeg
+import com.staryo.catgo.feature.capture.TestImages.jpegWithOrientation
+import com.staryo.catgo.feature.capture.TestImages.redTopLeftQuadrant
 import java.awt.image.BufferedImage
 import kotlin.test.Test
 import kotlin.test.assertEquals

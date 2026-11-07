@@ -1,4 +1,4 @@
-package com.staryo.catgo.feature.capture.identify
+package com.staryo.catgo.feature.capture.image
 
 import java.awt.image.BufferedImage
 import kotlin.math.ceil

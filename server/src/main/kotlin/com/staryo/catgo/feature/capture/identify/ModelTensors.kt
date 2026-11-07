@@ -1,5 +1,7 @@
 package com.staryo.catgo.feature.capture.identify
 
+import com.staryo.catgo.feature.capture.image.ResampleFilter
+import com.staryo.catgo.feature.capture.image.resize
 import java.awt.image.BufferedImage
 
 fun detectorInput(image: BufferedImage, info: DetectorInfo): FloatArray {

@@ -1,5 +1,7 @@
 package com.staryo.catgo.feature.capture.identify
 
+import com.staryo.catgo.feature.capture.image.cropAndResize
+import com.staryo.catgo.feature.capture.image.loadUprightImage
 import com.staryo.catgo.rule.detection.acceptDetections
 import com.staryo.catgo.rule.detection.countDetections
 import com.staryo.catgo.rule.detection.cropBox

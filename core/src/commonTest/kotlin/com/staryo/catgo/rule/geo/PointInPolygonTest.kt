@@ -6,7 +6,7 @@ import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-class GeoTest {
+class PointInPolygonTest {
     private val square = listOf(
         GeoLocation(0.0, 0.0),
         GeoLocation(0.0, 1.0),

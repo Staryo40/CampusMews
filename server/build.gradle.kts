@@ -40,4 +40,5 @@ dependencies {
     implementation(libs.metadata.extractor)
     testImplementation(libs.ktor.serverTestHost)
     testImplementation(libs.kotlin.testJunit)
+    testImplementation(libs.testcontainers.postgresql)
 }

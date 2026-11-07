@@ -22,6 +22,8 @@ dependencies {
     implementation(libs.flyway.postgresql)
     implementation(libs.postgresql)
     implementation(libs.hikari)
+    implementation(libs.onnxruntime)
+    implementation(libs.metadata.extractor)
     testImplementation(libs.ktor.serverTestHost)
     testImplementation(libs.kotlin.testJunit)
 }

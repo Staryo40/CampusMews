@@ -7,6 +7,20 @@ group = "com.staryo.catgo"
 version = "1.0.0"
 application {
     mainClass = "com.staryo.catgo.ApplicationKt"
+    applicationDefaultJvmArgs = listOf("-Duser.timezone=UTC")
+}
+
+tasks.named<JavaExec>("run") {
+    val envFile = rootProject.file(".env")
+    if (envFile.exists()) {
+        envFile.readLines()
+            .filter { it.isNotBlank() && !it.startsWith("#") && "=" in it }
+            .forEach { line ->
+                val (key, value) = line.split("=", limit = 2)
+                
+                environment(key.trim(), value.trim())
+            }
+    }
 }
 
 dependencies {

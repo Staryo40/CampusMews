@@ -9,6 +9,9 @@ fun isPointInsidePolygon(point: GeoLocation, polygon: List<GeoLocation>): Boolea
     // ray casting algo
     var counter = 0
     val n = polygon.size
+    
+    if (n < 3) return false
+    
     for (i in 0 until n) {
         val v1 = polygon[i]
         val v2 = polygon[(i + 1) % n] 

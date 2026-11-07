@@ -1,0 +1,31 @@
+package com.staryo.catgo.feature.capture.identify
+
+import com.staryo.catgo.model.common.Box
+import kotlin.math.sqrt
+import kotlin.random.Random
+
+class MockIdentifier(
+    private val dim: Int = 1024,
+    private val catClass: Int = 15,
+) : Identifier {
+    override fun identify(image: ByteArray): List<IdentifiedCat> {
+        val photo = loadUprightImage(image)
+        
+        return listOf(
+            IdentifiedCat(
+                box = Box(0, 0, photo.width, photo.height),
+                classId = catClass,
+                embedding = vectorFor(image),
+                embeddingVersion = "mock",
+            )
+        )
+    }
+
+    private fun vectorFor(image: ByteArray): FloatArray {
+        val random = Random(image.contentHashCode())
+        val raw = FloatArray(dim) { random.nextFloat() * 2 - 1 }
+        val length = sqrt(raw.sumOf { (it * it).toDouble() }).toFloat()
+        
+        return FloatArray(dim) { raw[it] / length }
+    }
+}

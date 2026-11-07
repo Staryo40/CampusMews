@@ -1,4 +1,4 @@
-package com.staryo.catgo.feature.capture.identify
+package com.staryo.catgo.feature.capture.identify.onnx
 
 import java.nio.file.Files
 import kotlin.io.path.writeText

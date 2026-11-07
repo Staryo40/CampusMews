@@ -1,4 +1,4 @@
-package com.staryo.catgo.feature.capture.identify
+package com.staryo.catgo.feature.capture.identify.onnx
 
 import com.staryo.catgo.feature.capture.TestImages.image
 import kotlin.test.Test

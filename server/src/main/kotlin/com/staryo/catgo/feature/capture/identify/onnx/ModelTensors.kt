@@ -1,4 +1,4 @@
-package com.staryo.catgo.feature.capture.identify
+package com.staryo.catgo.feature.capture.identify.onnx
 
 import com.staryo.catgo.feature.capture.image.ResampleFilter
 import com.staryo.catgo.feature.capture.image.resize

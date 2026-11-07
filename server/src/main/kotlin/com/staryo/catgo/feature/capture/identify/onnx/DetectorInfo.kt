@@ -1,7 +1,6 @@
-package com.staryo.catgo.feature.capture.identify
+package com.staryo.catgo.feature.capture.identify.onnx
 
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.float
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -9,26 +8,26 @@ import kotlinx.serialization.json.jsonPrimitive
 import java.nio.file.Path
 import kotlin.io.path.readText
 
-data class EmbedderInfo(
+data class DetectorInfo(
     val name: String,
     val inputName: String,
-    val size: Int,
-    val mean: FloatArray,
-    val std: FloatArray,
-    val dim: Int,
+    val width: Int,
+    val height: Int,
+    val numClasses: Int,
+    val topK: Int,
 ) {
     companion object {
-        fun read(folder: Path): EmbedderInfo {
+        fun read(folder: Path): DetectorInfo {
             val json = Json.parseToJsonElement(folder.resolve("model.json").readText()).jsonObject
             val input = json["input"]!!.jsonObject
             
-            return EmbedderInfo(
+            return DetectorInfo(
                 name = json["name"]!!.jsonPrimitive.content,
                 inputName = input["name"]!!.jsonPrimitive.content,
-                size = input["shape"]!!.jsonArray[2].jsonPrimitive.int,
-                mean = input["mean"]!!.jsonArray.map { it.jsonPrimitive.float }.toFloatArray(),
-                std = input["std"]!!.jsonArray.map { it.jsonPrimitive.float }.toFloatArray(),
-                dim = json["dim"]!!.jsonPrimitive.int,
+                width = input["width"]!!.jsonPrimitive.int,
+                height = input["height"]!!.jsonPrimitive.int,
+                numClasses = json["outputs"]!!.jsonObject["logits"]!!.jsonObject["shape"]!!.jsonArray[2].jsonPrimitive.int,
+                topK = json["decode"]!!.jsonObject["top_k"]!!.jsonPrimitive.int,
             )
         }
     }

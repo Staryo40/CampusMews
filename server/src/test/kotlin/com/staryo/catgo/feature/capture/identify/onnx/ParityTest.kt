@@ -1,5 +1,8 @@
-package com.staryo.catgo.feature.capture.identify
+package com.staryo.catgo.feature.capture.identify.onnx
 
+import com.staryo.catgo.feature.capture.identify.IdentifiedCat
+import com.staryo.catgo.feature.capture.identify.Identifier
+import com.staryo.catgo.feature.capture.identify.IdentifierSettings
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.float

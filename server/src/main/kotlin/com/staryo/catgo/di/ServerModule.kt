@@ -24,17 +24,24 @@ import com.staryo.catgo.storage.ImageUrls
 import com.staryo.catgo.storage.LocalImageStore
 import com.staryo.catgo.storage.LocalImageUrls
 import org.koin.dsl.module
+import org.slf4j.LoggerFactory
 
 val serverModule = module {
     single(createdAtStart = true) { connectDatabase(DatabaseConfig.fromEnvironment()) }
     single<ImageUrls> { LocalImageUrls(System.getenv("PUBLIC_BASE_URL") ?: "http://localhost:8080") }
-    single { CaptureConfig.fromEnvironment() }
+    single(createdAtStart = true) {
+        CaptureConfig.fromEnvironment().also {
+            LoggerFactory.getLogger("CaptureConfig").info(
+                "Identifier ${it.identifier}, models ${it.artifactDir ?: "none"}, geofence ${if (it.geofenceEnabled) "on" else "off"}"
+            )
+        }
+    }
     single<ImageStore> { LocalImageStore(get<CaptureConfig>().imageDir) }
-    single<Identifier> {
+    single<Identifier>(createdAtStart = true) {
         val config = get<CaptureConfig>()
         when (config.identifier) {
             IdentifierKind.ONNX -> {
-                val manifest = ArtifactManifest.read(requireNotNull(config.artifactDir) { "ARTIFACT_DIR is required when IDENTIFIER=onnx" })
+                val manifest = ArtifactManifest.read(requireNotNull(config.artifactDir) { "No models found: add an artifact/ folder or set ARTIFACT_DIR" })
                 OnnxIdentifier(manifest.detectorDir, manifest.embedderDir, IdentifierSettings.read(manifest.settingsFile))
             }
             IdentifierKind.MOCK -> MockIdentifier()

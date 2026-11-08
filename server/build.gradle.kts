@@ -11,6 +11,7 @@ application {
 }
 
 tasks.named<JavaExec>("run") {
+    workingDir = rootProject.projectDir
     val envFile = rootProject.file(".env")
     if (envFile.exists()) {
         envFile.readLines()

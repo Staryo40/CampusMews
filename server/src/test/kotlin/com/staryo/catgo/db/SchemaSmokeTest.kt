@@ -77,6 +77,7 @@ class SchemaSmokeTest {
                 it[identityState] = DetectionIdentityState.SUSPECTED
                 it[isRevealed] = true
             }.single()[Detections.id]
+            
             Embeddings.insert {
                 it[Embeddings.detectionId] = detectionId
                 it[embeddingVersion] = "test_version"
@@ -92,6 +93,7 @@ class SchemaSmokeTest {
             assertEquals("google", OauthAccounts.selectAll().single()[OauthAccounts.provider])
             assertEquals(-6.8915, Captures.selectAll().single()[Captures.lat])
             assertEquals(captureId, CatProfiles.selectAll().single()[CatProfiles.coverCaptureId])
+            
             val detection = Detections.selectAll().single()
             assertEquals(DetectionIdentityState.SUSPECTED, detection[Detections.identityState])
             assertEquals(220, detection[Detections.boxY2])

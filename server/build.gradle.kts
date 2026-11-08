@@ -38,6 +38,8 @@ dependencies {
     implementation(libs.hikari)
     implementation(libs.onnxruntime)
     implementation(libs.metadata.extractor)
+    implementation(libs.koin.ktor)
+    implementation(libs.koin.loggerSlf4j)
     testImplementation(libs.ktor.serverTestHost)
     testImplementation(libs.kotlin.testJunit)
     testImplementation(libs.testcontainers.postgresql)

@@ -40,6 +40,14 @@ class CatRepository {
             .where { (Detections.identityState inList PUBLIC_STATES) and (Detections.profileId eq profileId) }
             .map { toSightingRow(it) }
 
+    fun revealedWildSightingsOf(viewer: Uuid): List<SightingRow> = sightingQuery()
+            .where {
+                (Detections.identityState eq DetectionIdentityState.WILD) and
+                    (Detections.isRevealed eq true) and
+                    (Captures.shooterId eq viewer)
+            }
+            .map { toSightingRow(it) }
+
     fun detectionCounts(captureIds: Collection<Uuid>): Map<Uuid, Int> {
         val count = Detections.id.count()
         

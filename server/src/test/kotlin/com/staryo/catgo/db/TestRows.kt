@@ -1,0 +1,44 @@
+package com.staryo.catgo.db
+
+import com.staryo.catgo.db.table.Captures
+import com.staryo.catgo.db.table.CatProfiles
+import com.staryo.catgo.db.table.Detections
+import com.staryo.catgo.db.table.Users
+import com.staryo.catgo.enums.DetectionIdentityState
+import org.jetbrains.exposed.v1.jdbc.Database
+import org.jetbrains.exposed.v1.jdbc.insert
+import org.jetbrains.exposed.v1.jdbc.insertReturning
+import org.jetbrains.exposed.v1.jdbc.transactions.transaction
+import kotlin.uuid.Uuid
+
+internal class TestRows(private val database: Database) {
+    fun user(name: String): Uuid = transaction(database) {
+        Users.insertReturning(listOf(Users.id)) { it[username] = name }.single()[Users.id]
+    }
+
+    fun profile(name: String? = null): Uuid = transaction(database) {
+        CatProfiles.insertReturning(listOf(CatProfiles.id)) { it[CatProfiles.name] = name }.single()[CatProfiles.id]
+    }
+
+    fun capture(shooter: Uuid, key: String): Uuid = transaction(database) {
+        Captures.insertReturning(listOf(Captures.id)) {
+            it[shooterId] = shooter
+            it[imageKey] = key
+            it[lat] = -6.8915
+            it[lon] = 107.6107
+        }.single()[Captures.id]
+    }
+
+    fun detect(capture: Uuid, profile: Uuid, state: DetectionIdentityState, revealed: Boolean) = transaction(database) {
+        Detections.insert {
+            it[captureId] = capture
+            it[boxX1] = 0
+            it[boxY1] = 0
+            it[boxX2] = 10
+            it[boxY2] = 10
+            it[profileId] = profile
+            it[identityState] = state
+            it[isRevealed] = revealed
+        }
+    }
+}

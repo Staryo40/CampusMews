@@ -10,6 +10,7 @@ import com.staryo.catgo.model.common.GeoLocation
 import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.neq
+import org.jetbrains.exposed.v1.jdbc.deleteWhere
 import org.jetbrains.exposed.v1.jdbc.insert
 import org.jetbrains.exposed.v1.jdbc.insertReturning
 import org.jetbrains.exposed.v1.jdbc.select
@@ -89,4 +90,23 @@ class CaptureRepository {
                 isRevealed = it[Detections.isRevealed],
             )
         }
+
+    fun detectionOwner(detectionId: Uuid): DetectionOwnerRow? = Detections
+        .select(Detections.captureId, Detections.profileId)
+        .where { Detections.id eq detectionId }
+        .singleOrNull()
+        ?.let { DetectionOwnerRow(it[Detections.captureId], it[Detections.profileId]) }
+
+    fun deleteDetection(detectionId: Uuid) {
+        Detections.deleteWhere { Detections.id eq detectionId }
+    }
+
+    fun detectionCount(captureId: Uuid): Long = Detections
+        .selectAll()
+        .where { Detections.captureId eq captureId }
+        .count()
+
+    fun deleteCapture(captureId: Uuid) {
+        Captures.deleteWhere { Captures.id eq captureId }
+    }
 }

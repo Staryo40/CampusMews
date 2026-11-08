@@ -11,6 +11,7 @@ import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.count
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.inList
+import org.jetbrains.exposed.v1.jdbc.deleteWhere
 import org.jetbrains.exposed.v1.jdbc.insertReturning
 import org.jetbrains.exposed.v1.jdbc.select
 import org.jetbrains.exposed.v1.jdbc.selectAll
@@ -55,6 +56,15 @@ class CatRepository {
             .where { Detections.captureId inList captureIds }
             .groupBy(Detections.captureId)
             .associate { it[Detections.captureId] to it[count].toInt() }
+    }
+
+    fun detectionCount(profileId: Uuid): Long = Detections
+            .selectAll()
+            .where { Detections.profileId eq profileId }
+            .count()
+
+    fun deleteProfile(profileId: Uuid) {
+        CatProfiles.deleteWhere { CatProfiles.id eq profileId }
     }
 
     private fun sightingQuery() = Detections.innerJoin(Captures).select(

@@ -5,6 +5,7 @@ import com.staryo.catgo.config.CaptureConfig
 import com.staryo.catgo.config.DatabaseConfig
 import com.staryo.catgo.config.IdentifierKind
 import com.staryo.catgo.db.connectDatabase
+import com.staryo.catgo.feature.admin.service.RemovalService
 import com.staryo.catgo.feature.cat.repository.CatRepository
 import com.staryo.catgo.feature.capture.repository.CaptureRepository
 import com.staryo.catgo.feature.capture.rule.identify.Identifier
@@ -66,4 +67,5 @@ val serverModule = module {
     single { CatService(get(), get(), get(), get(), get()) }
     single { CollectionService(get(), get(), get(), get()) }
     single { CaptureService(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+    single { RemovalService(get(), get(), get(), get()) }
 }

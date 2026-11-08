@@ -1,0 +1,45 @@
+package com.staryo.catgo.feature.admin.service
+
+import com.staryo.catgo.feature.admin.repository.AdminRepository
+import com.staryo.catgo.feature.cat.repository.CatRepository
+import com.staryo.catgo.feature.zone.repository.ZoneRepository
+import com.staryo.catgo.storage.ImageUrls
+import org.jetbrains.exposed.v1.jdbc.Database
+import org.jetbrains.exposed.v1.jdbc.transactions.transaction
+
+class AdminProfileService(
+    private val database: Database,
+    private val adminRepository: AdminRepository,
+    private val catRepository: CatRepository,
+    private val zoneRepository: ZoneRepository,
+    private val imageUrls: ImageUrls,
+) {
+    fun profiles(): List<AdminProfile> = transaction(database) {
+        val profiles = catRepository.profiles()
+        val photos = adminRepository.photos()
+        val names = adminNames(profiles, photos, zoneRepository.all())
+        val photosByProfile = photos.groupBy { it.profileId }
+        
+        profiles.map { profile ->
+            AdminProfile(
+                id = profile.id,
+                name = profile.name,
+                displayName = names.getValue(profile.id),
+                chosenCoverCaptureId = profile.coverCaptureId,
+                photos = photosByProfile[profile.id].orEmpty()
+                    .sortedByDescending { it.takenAt }
+                    .map {
+                        AdminPhoto(
+                            detectionId = it.detectionId,
+                            captureId = it.captureId,
+                            imageUrl = imageUrls.urlFor(it.imageKey),
+                            takenAt = it.takenAt,
+                            location = it.location,
+                            box = it.box,
+                            state = it.state,
+                        )
+                    },
+            )
+        }
+    }
+}

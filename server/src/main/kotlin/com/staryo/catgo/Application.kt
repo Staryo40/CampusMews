@@ -1,20 +1,29 @@
 package com.staryo.catgo
 
-import com.staryo.catgo.config.DatabaseConfig
-import com.staryo.catgo.db.connectDatabase
+import com.staryo.catgo.di.serverModule
 import io.ktor.server.application.*
 import io.ktor.server.engine.*
 import io.ktor.server.netty.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
+import org.koin.core.module.Module
+import org.koin.ktor.plugin.Koin
+import org.koin.logger.slf4jLogger
 
 fun main() {
-    connectDatabase(DatabaseConfig.fromEnvironment())
-    embeddedServer(Netty, port = System.getenv("PORT")?.toInt() ?: 8080, host = "0.0.0.0", module = Application::module)
-        .start(wait = true)
+    embeddedServer(
+        Netty, 
+        port = System.getenv("PORT")?.toInt() ?: 8080, 
+        host = "0.0.0.0", 
+        module = Application::module
+    ).start(wait = true)
 }
 
-fun Application.module() {
+fun Application.module(koinModules: List<Module> = listOf(serverModule)) {
+    install(Koin) {
+        slf4jLogger()
+        modules(koinModules)
+    }
     routing {
         get("/") {
             call.respondText("Ktor")

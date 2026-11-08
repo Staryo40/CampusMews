@@ -11,9 +11,11 @@ class ApplicationTest {
     @Test
     fun testRoot() = testApplication {
         application {
-            module()
+            module(koinModules = emptyList())
         }
+        
         val response = client.get("/")
+        
         assertEquals(HttpStatusCode.OK, response.status)
         assertEquals("Ktor", response.bodyAsText())
     }

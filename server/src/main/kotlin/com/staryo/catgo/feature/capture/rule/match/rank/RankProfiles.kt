@@ -3,7 +3,7 @@ package com.staryo.catgo.feature.capture.rule.match.rank
 import com.staryo.catgo.feature.capture.rule.match.MatchSettings
 import com.staryo.catgo.feature.capture.rule.match.score.ScoreFormula
 import com.staryo.catgo.feature.capture.rule.match.score.appearance
-import com.staryo.catgo.feature.capture.rule.match.score.haversineM
+import com.staryo.catgo.feature.common.rule.haversineM
 import com.staryo.catgo.model.common.GeoLocation
 
 fun rankProfiles(

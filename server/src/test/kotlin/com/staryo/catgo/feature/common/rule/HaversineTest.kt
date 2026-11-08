@@ -1,4 +1,4 @@
-package com.staryo.catgo.feature.capture.rule.match.score
+package com.staryo.catgo.feature.common.rule
 
 import com.staryo.catgo.model.common.GeoLocation
 import kotlin.test.Test

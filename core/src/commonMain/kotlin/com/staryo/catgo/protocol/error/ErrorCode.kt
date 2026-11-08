@@ -7,4 +7,5 @@ enum class ErrorCode {
     USERNAME_TAKEN,
     CAPTURE_NOT_PROCESSED,
     NOT_SIGNED_IN,
+    OUTSIDE_CAMPUS,
 }

@@ -14,6 +14,7 @@ import com.staryo.catgo.feature.capture.rule.identify.onnx.OnnxIdentifier
 import com.staryo.catgo.feature.capture.rule.match.MatchSettings
 import com.staryo.catgo.feature.capture.rule.match.score.FloorPenaltyFormula
 import com.staryo.catgo.feature.capture.rule.match.score.ScoreFormula
+import com.staryo.catgo.feature.capture.service.CaptureService
 import com.staryo.catgo.feature.cat.service.CatService
 import com.staryo.catgo.feature.collection.repository.CollectionRepository
 import com.staryo.catgo.feature.collection.service.CollectionService
@@ -57,4 +58,5 @@ val serverModule = module {
     single { CollectionRepository() }
     single { CatService(get(), get(), get(), get(), get()) }
     single { CollectionService(get(), get(), get(), get()) }
+    single { CaptureService(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
 }

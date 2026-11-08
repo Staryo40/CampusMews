@@ -4,6 +4,7 @@ import com.staryo.catgo.config.DatabaseConfig
 import com.staryo.catgo.db.connectDatabase
 import com.staryo.catgo.feature.cat.repository.CatRepository
 import com.staryo.catgo.feature.cat.service.CatService
+import com.staryo.catgo.feature.collection.repository.CollectionRepository
 import com.staryo.catgo.feature.zone.repository.ZoneRepository
 import com.staryo.catgo.storage.ImageUrls
 import com.staryo.catgo.storage.LocalImageUrls
@@ -18,5 +19,6 @@ val serverModule = module {
     }
     single { ZoneRepository() }
     single { CatRepository() }
-    single { CatService(get(), get(), get(), get()) }
+    single { CollectionRepository() }
+    single { CatService(get(), get(), get(), get(), get()) }
 }

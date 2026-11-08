@@ -3,16 +3,16 @@ package com.staryo.catgo.feature.cat.service
 import com.staryo.catgo.feature.cat.repository.CatRepository
 import com.staryo.catgo.feature.cat.repository.ProfileRow
 import com.staryo.catgo.feature.cat.repository.SightingRow
-import com.staryo.catgo.feature.cat.rule.chooseCover
 import com.staryo.catgo.feature.cat.rule.displayName
 import com.staryo.catgo.feature.cat.rule.medoid
 import com.staryo.catgo.feature.cat.rule.placeholderNumbers
+import com.staryo.catgo.feature.collection.repository.CollectionRepository
+import com.staryo.catgo.feature.collection.rule.isCollected
 import com.staryo.catgo.feature.zone.repository.ZoneRepository
 import com.staryo.catgo.model.cat.CatDetail
 import com.staryo.catgo.model.cat.CatPhoto
 import com.staryo.catgo.model.cat.CatSighting
 import com.staryo.catgo.model.cat.CatSummary
-import com.staryo.catgo.model.map.Zone
 import com.staryo.catgo.rule.geo.catLocationTags
 import com.staryo.catgo.rule.geo.catPlaceholderZone
 import com.staryo.catgo.storage.ImageUrls
@@ -23,24 +23,25 @@ import kotlin.uuid.Uuid
 class CatService(
     private val database: Database,
     private val catRepository: CatRepository,
+    private val collectionRepository: CollectionRepository,
     private val zoneRepository: ZoneRepository,
     private val imageUrls: ImageUrls,
 ) {
-    fun summaries(): List<CatSummary> = transaction(database) {
-        val context = loadContext(catRepository.publicSightings())
+    fun summaries(viewerId: Uuid?): List<CatSummary> = transaction(database) {
+        val context = loadCatContext(visibleSightings(catRepository.publicSightings(), viewerId), viewerId)
         
         catRepository.profiles().mapNotNull { buildSummary(it, context) }
     }
 
-    fun summary(id: Uuid): CatSummary? = transaction(database) {
+    fun summary(id: Uuid, viewerId: Uuid?): CatSummary? = transaction(database) {
         val profile = catRepository.profile(id) ?: return@transaction null
         
-        buildSummary(profile, loadContext(catRepository.publicSightingsOf(id)))
+        buildSummary(profile, loadCatContext(visibleSightingsOf(id, viewerId), viewerId))
     }
 
-    fun detail(id: Uuid): CatDetail? = transaction(database) {
+    fun detail(id: Uuid, viewerId: Uuid?): CatDetail? = transaction(database) {
         val profile = catRepository.profile(id) ?: return@transaction null
-        val context = loadContext(catRepository.publicSightingsOf(id))
+        val context = loadCatContext(visibleSightingsOf(id, viewerId), viewerId)
         val summary = buildSummary(profile, context) ?: return@transaction null
         
         val sightings = context.sightingsByProfile.getValue(id).distinctBy { it.captureId }
@@ -51,23 +52,35 @@ class CatService(
         CatDetail(summary, photos)
     }
 
-    private class Context(
-        val sightingsByProfile: Map<Uuid, List<SightingRow>>,
-        val detectionCounts: Map<Uuid, Int>,
-        val numbers: Map<Uuid, Int>,
-        val zones: List<Zone>,
-    ) {
-        fun coverOf(profile: ProfileRow): Uuid? = chooseCover(profile.coverCaptureId, sightingsByProfile[profile.id].orEmpty(), detectionCounts)
-    }
-
-    private fun loadContext(sightings: List<SightingRow>): Context = Context(
+    private fun loadCatContext(sightings: List<SightingRow>, viewerId: Uuid?): CatProfileContext = CatProfileContext(
         sightingsByProfile = sightings.groupBy { it.profileId },
         detectionCounts = catRepository.detectionCounts(sightings.map { it.captureId }.toSet()),
         numbers = placeholderNumbers(catRepository.profiles()),
         zones = zoneRepository.all(),
+        collected = viewerId?.let { collectedProfileIds(it) },
     )
 
-    private fun buildSummary(profile: ProfileRow, context: Context): CatSummary? {
+    private fun collectedProfileIds(viewerId: Uuid): Set<Uuid> = collectionRepository
+        .detectionsOf(viewerId)
+        .filter { isCollected(it.state, it.isRevealed) }
+        .map { it.profileId }
+        .toSet()
+
+    private fun visibleSightings(publicSightings: List<SightingRow>, viewerId: Uuid?): List<SightingRow> {
+        if (viewerId == null) return publicSightings
+        val publicProfiles = publicSightings.map { it.profileId }.toSet()
+        
+        return publicSightings + catRepository.revealedWildSightingsOf(viewerId).filter { it.profileId !in publicProfiles }
+    }
+
+    private fun visibleSightingsOf(id: Uuid, viewerId: Uuid?): List<SightingRow> {
+        val publicSightings = catRepository.publicSightingsOf(id)
+        if (publicSightings.isNotEmpty() || viewerId == null) return publicSightings
+        
+        return catRepository.revealedWildSightingsOf(viewerId).filter { it.profileId == id }
+    }
+
+    private fun buildSummary(profile: ProfileRow, context: CatProfileContext): CatSummary? {
         val sightings = context.sightingsByProfile[profile.id].orEmpty()
         if (sightings.isEmpty()) return null
         
@@ -86,8 +99,7 @@ class CatService(
             zoneNames = catLocationTags(catSightings, context.zones),
             lastSeenAt = sightings.maxOf { it.takenAt },
             pin = medoid(sightings.map { it.location })!!,
-            // TODO: fill caughtByMe once the collection rule exists
-            caughtByMe = null,
+            caughtByMe = context.collected?.let { profile.id in it },
         )
     }
 }

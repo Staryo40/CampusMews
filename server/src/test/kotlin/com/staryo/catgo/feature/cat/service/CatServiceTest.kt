@@ -10,6 +10,7 @@ import com.staryo.catgo.enums.DetectionIdentityState
 import com.staryo.catgo.enums.DetectionIdentityState.MATCHED
 import com.staryo.catgo.enums.DetectionIdentityState.WILD
 import com.staryo.catgo.feature.cat.repository.CatRepository
+import com.staryo.catgo.feature.collection.repository.CollectionRepository
 import com.staryo.catgo.feature.zone.repository.ZoneRepository
 import com.staryo.catgo.storage.LocalImageUrls
 import kotlinx.serialization.json.Json
@@ -33,7 +34,7 @@ class CatServiceTest {
     @BeforeTest
     fun setUp() {
         database = TestDatabase.fresh()
-        service = CatService(database, CatRepository(), ZoneRepository(), LocalImageUrls("http://test"))
+        service = CatService(database, CatRepository(), CollectionRepository(), ZoneRepository(), LocalImageUrls("http://test"))
         shooter = transaction(database) { Users.insertReturning(listOf(Users.id)) { it[username] = "somemeancat" }.single()[Users.id] }
     }
 
@@ -80,8 +81,8 @@ class CatServiceTest {
         val shown = profile()
         detect(capture("b.jpg"), shown, MATCHED)
         
-        assertEquals(listOf(shown), service.summaries().map { it.id })
-        assertNull(service.summary(hidden))
+        assertEquals(listOf(shown), service.summaries(null).map { it.id })
+        assertNull(service.summary(hidden, null))
     }
 
     @Test
@@ -94,14 +95,14 @@ class CatServiceTest {
         val second = profile()
         detect(capture("b.jpg"), second)
         
-        assertEquals("Cat 2 · Labtek V", service.summary(second)!!.displayName)
+        assertEquals("Cat 2 · Labtek V", service.summary(second, null)!!.displayName)
     }
 
     @Test
     fun namedCatUsesItsName() {
         val gary = profile("Gary")
         detect(capture("a.jpg"), gary)
-        assertEquals("Gary", service.summary(gary)!!.displayName)
+        assertEquals("Gary", service.summary(gary, null)!!.displayName)
     }
 
     @Test
@@ -112,7 +113,7 @@ class CatServiceTest {
         detect(crowded, cat)
         detect(crowded, other)
         detect(capture("solo.jpg"), cat)
-        assertEquals("http://test/images/solo.jpg", service.summary(cat)!!.coverUrl)
+        assertEquals("http://test/images/solo.jpg", service.summary(cat, null)!!.coverUrl)
     }
 
     @Test
@@ -123,7 +124,7 @@ class CatServiceTest {
         detect(crowded, profile())
         detect(capture("solo.jpg"), cat)
         transaction(database) { CatProfiles.update({ CatProfiles.id eq cat }) { it[coverCaptureId] = crowded } }
-        assertEquals("http://test/images/crowded.jpg", service.summary(cat)!!.coverUrl)
+        assertEquals("http://test/images/crowded.jpg", service.summary(cat, null)!!.coverUrl)
     }
 
     @Test
@@ -137,6 +138,6 @@ class CatServiceTest {
         val third = capture("third.jpg")
         detect(third, cat)
         transaction(database) { CatProfiles.update({ CatProfiles.id eq cat }) { it[coverCaptureId] = second } }
-        assertEquals(listOf(second, third, first), service.detail(cat)!!.photos.map { it.captureId })
+        assertEquals(listOf(second, third, first), service.detail(cat, null)!!.photos.map { it.captureId })
     }
 }

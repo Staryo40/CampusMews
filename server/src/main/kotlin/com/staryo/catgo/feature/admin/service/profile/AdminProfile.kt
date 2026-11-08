@@ -1,4 +1,4 @@
-package com.staryo.catgo.feature.admin.service
+package com.staryo.catgo.feature.admin.service.profile
 
 import kotlin.uuid.Uuid
 

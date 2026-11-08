@@ -1,6 +1,7 @@
-package com.staryo.catgo.feature.admin.service
+package com.staryo.catgo.feature.admin.service.profile
 
 import com.staryo.catgo.feature.admin.repository.AdminRepository
+import com.staryo.catgo.feature.admin.service.adminNames
 import com.staryo.catgo.feature.cat.repository.CatRepository
 import com.staryo.catgo.feature.zone.repository.ZoneRepository
 import com.staryo.catgo.storage.ImageUrls

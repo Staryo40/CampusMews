@@ -1,4 +1,4 @@
-package com.staryo.catgo.feature.admin.service
+package com.staryo.catgo.feature.admin.service.review
 
 import com.staryo.catgo.enums.DetectionIdentityState
 import com.staryo.catgo.model.common.Box

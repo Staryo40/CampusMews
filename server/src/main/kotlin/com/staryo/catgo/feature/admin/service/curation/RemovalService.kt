@@ -1,4 +1,4 @@
-package com.staryo.catgo.feature.admin.service
+package com.staryo.catgo.feature.admin.service.curation
 
 import com.staryo.catgo.feature.cat.repository.CatRepository
 import com.staryo.catgo.feature.capture.repository.CaptureRepository

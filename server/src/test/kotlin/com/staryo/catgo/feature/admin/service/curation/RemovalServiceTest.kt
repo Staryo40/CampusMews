@@ -1,4 +1,4 @@
-package com.staryo.catgo.feature.admin.service
+package com.staryo.catgo.feature.admin.service.curation
 
 import com.staryo.catgo.db.TestDatabase
 import com.staryo.catgo.db.TestRows

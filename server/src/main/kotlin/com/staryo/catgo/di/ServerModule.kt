@@ -6,10 +6,10 @@ import com.staryo.catgo.config.DatabaseConfig
 import com.staryo.catgo.config.IdentifierKind
 import com.staryo.catgo.db.connectDatabase
 import com.staryo.catgo.feature.admin.repository.AdminRepository
-import com.staryo.catgo.feature.admin.service.AdminProfileService
-import com.staryo.catgo.feature.admin.service.CurationService
-import com.staryo.catgo.feature.admin.service.RemovalService
-import com.staryo.catgo.feature.admin.service.ReviewService
+import com.staryo.catgo.feature.admin.service.curation.CurationService
+import com.staryo.catgo.feature.admin.service.curation.RemovalService
+import com.staryo.catgo.feature.admin.service.profile.AdminProfileService
+import com.staryo.catgo.feature.admin.service.review.ReviewService
 import com.staryo.catgo.feature.cat.repository.CatRepository
 import com.staryo.catgo.feature.capture.repository.CaptureRepository
 import com.staryo.catgo.feature.capture.rule.identify.Identifier

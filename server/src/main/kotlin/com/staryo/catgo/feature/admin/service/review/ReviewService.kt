@@ -1,20 +1,21 @@
-package com.staryo.catgo.feature.admin.service
+package com.staryo.catgo.feature.admin.service.review
 
+import com.staryo.catgo.feature.admin.repository.AdminGalleryRow
 import com.staryo.catgo.feature.admin.repository.AdminRepository
 import com.staryo.catgo.feature.admin.repository.ReviewDetectionRow
-import com.staryo.catgo.feature.admin.repository.AdminGalleryRow
 import com.staryo.catgo.feature.admin.rule.SuggestionCandidate
 import com.staryo.catgo.feature.admin.rule.rankSuggestions
-import com.staryo.catgo.feature.cat.repository.CatRepository
+import com.staryo.catgo.feature.admin.service.adminNames
 import com.staryo.catgo.feature.capture.rule.identify.Identifier
 import com.staryo.catgo.feature.capture.rule.match.MatchSettings
 import com.staryo.catgo.feature.capture.rule.match.rank.rankProfiles
 import com.staryo.catgo.feature.capture.rule.match.score.ScoreFormula
+import com.staryo.catgo.feature.cat.repository.CatRepository
 import com.staryo.catgo.feature.zone.repository.ZoneRepository
 import com.staryo.catgo.storage.ImageUrls
+import kotlin.uuid.Uuid
 import org.jetbrains.exposed.v1.jdbc.Database
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
-import kotlin.uuid.Uuid
 
 private const val ADMIN_SUGGESTIONS = 10
 private const val CANDIDATE_POOL = 20

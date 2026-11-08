@@ -20,8 +20,10 @@ data class MatchSettings(
     val topK: Int,
 ) {
     companion object {
-        fun read(settingsFile: Path): MatchSettings {
-            val json = Json.parseToJsonElement(settingsFile.readText()).jsonObject
+        fun read(settingsFile: Path): MatchSettings = parse(settingsFile.readText())
+
+        fun parse(settingsJson: String): MatchSettings {
+            val json = Json.parseToJsonElement(settingsJson).jsonObject
             val match = json["match"]!!.jsonObject
             val decide = json["decide"]!!.jsonObject
             

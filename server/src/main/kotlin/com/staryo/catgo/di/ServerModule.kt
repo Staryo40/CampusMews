@@ -1,23 +1,57 @@
 package com.staryo.catgo.di
 
+import com.staryo.catgo.config.ArtifactManifest
+import com.staryo.catgo.config.CaptureConfig
 import com.staryo.catgo.config.DatabaseConfig
+import com.staryo.catgo.config.IdentifierKind
 import com.staryo.catgo.db.connectDatabase
 import com.staryo.catgo.feature.cat.repository.CatRepository
+import com.staryo.catgo.feature.capture.repository.CaptureRepository
+import com.staryo.catgo.feature.capture.rule.identify.Identifier
+import com.staryo.catgo.feature.capture.rule.identify.IdentifierSettings
+import com.staryo.catgo.feature.capture.rule.identify.mock.MockIdentifier
+import com.staryo.catgo.feature.capture.rule.identify.onnx.OnnxIdentifier
+import com.staryo.catgo.feature.capture.rule.match.MatchSettings
+import com.staryo.catgo.feature.capture.rule.match.score.FloorPenaltyFormula
+import com.staryo.catgo.feature.capture.rule.match.score.ScoreFormula
 import com.staryo.catgo.feature.cat.service.CatService
 import com.staryo.catgo.feature.collection.repository.CollectionRepository
 import com.staryo.catgo.feature.collection.service.CollectionService
 import com.staryo.catgo.feature.zone.repository.ZoneRepository
+import com.staryo.catgo.storage.ImageStore
 import com.staryo.catgo.storage.ImageUrls
+import com.staryo.catgo.storage.LocalImageStore
 import com.staryo.catgo.storage.LocalImageUrls
 import org.koin.dsl.module
 
 val serverModule = module {
-    single(createdAtStart = true) { 
-        connectDatabase(DatabaseConfig.fromEnvironment()) 
+    single(createdAtStart = true) { connectDatabase(DatabaseConfig.fromEnvironment()) }
+    single<ImageUrls> { LocalImageUrls(System.getenv("PUBLIC_BASE_URL") ?: "http://localhost:8080") }
+    single { CaptureConfig.fromEnvironment() }
+    single<ImageStore> { LocalImageStore(get<CaptureConfig>().imageDir) }
+    single<Identifier> {
+        val config = get<CaptureConfig>()
+        when (config.identifier) {
+            IdentifierKind.ONNX -> {
+                val manifest = ArtifactManifest.read(requireNotNull(config.artifactDir) { "ARTIFACT_DIR is required when IDENTIFIER=onnx" })
+                OnnxIdentifier(manifest.detectorDir, manifest.embedderDir, IdentifierSettings.read(manifest.settingsFile))
+            }
+            IdentifierKind.MOCK -> MockIdentifier()
+        }
     }
-    single<ImageUrls> { 
-        LocalImageUrls(System.getenv("PUBLIC_BASE_URL") ?: "http://localhost:8080") 
+    single {
+        val artifactDir = get<CaptureConfig>().artifactDir
+        if (artifactDir != null) {
+            MatchSettings.read(ArtifactManifest.read(artifactDir).settingsFile)
+        } else {
+            MatchSettings.parse(requireNotNull(javaClass.getResource("/identifier-settings.json")).readText())
+        }
     }
+    single<ScoreFormula> {
+        val settings = get<MatchSettings>()
+        FloorPenaltyFormula(settings.locationFloorM, settings.locationWeightPer100m)
+    }
+    single { CaptureRepository() }
     single { ZoneRepository() }
     single { CatRepository() }
     single { CollectionRepository() }

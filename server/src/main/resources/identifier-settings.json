@@ -1,0 +1,53 @@
+{
+ "detect": {
+  "conf": 0.25,
+  "cat_class": 15,
+  "rescue_classes": [
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   77
+  ]
+ },
+ "count": {
+  "part_contain": 0.5,
+  "rel_conf": 0.5
+ },
+ "crop": {
+  "margin": 0.0,
+  "squaring": "stretch",
+  "size": 224,
+  "resample": "bicubic"
+ },
+ "match": {
+  "aggregation": "max",
+  "aggregations": [
+   "max",
+   "mean",
+   "soft_max"
+  ],
+  "soft_max_t": 0.05,
+  "location_floor_m": 30,
+  "location_weight_per_100m": 0.1,
+  "top_k": 5
+ },
+ "decide": {
+  "target": "most known cats recognised while >= 95% of 'it's cat X' reveals are right",
+  "target_precision": 0.95,
+  "thresholds": {
+   "max": 0.7997,
+   "mean": 0.794,
+   "soft_max": 0.7548
+  },
+  "ask_thresholds": {
+   "max": 0.66,
+   "mean": 0.66,
+   "soft_max": 0.61
+  }
+ }
+}

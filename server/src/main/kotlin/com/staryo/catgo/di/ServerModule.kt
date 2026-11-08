@@ -2,6 +2,8 @@ package com.staryo.catgo.di
 
 import com.staryo.catgo.config.DatabaseConfig
 import com.staryo.catgo.db.connectDatabase
+import com.staryo.catgo.feature.cat.repository.CatRepository
+import com.staryo.catgo.feature.cat.service.CatService
 import com.staryo.catgo.feature.zone.repository.ZoneRepository
 import com.staryo.catgo.storage.ImageUrls
 import com.staryo.catgo.storage.LocalImageUrls
@@ -15,4 +17,6 @@ val serverModule = module {
         LocalImageUrls(System.getenv("PUBLIC_BASE_URL") ?: "http://localhost:8080") 
     }
     single { ZoneRepository() }
+    single { CatRepository() }
+    single { CatService(get(), get(), get(), get()) }
 }

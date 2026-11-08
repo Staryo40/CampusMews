@@ -21,6 +21,8 @@ class OnnxIdentifier(
     private val detector = OnnxModel(detectorFolder.resolve("model.onnx"))
     private val embedder = OnnxModel(embedderFolder.resolve("model.onnx"))
 
+    override val embeddingVersion: String = embedderInfo.name
+
     override fun identify(image: ByteArray): List<IdentifiedCat> {
         val photo = loadUprightImage(image)
         val detected = detector.run(
@@ -55,7 +57,7 @@ class OnnxIdentifier(
                 classId = counted[i].classId,
                 detectorScore = counted[i].score,
                 embedding = vectors.copyOfRange(i * dim, (i + 1) * dim),
-                embeddingVersion = embedderInfo.name,
+                embeddingVersion = embeddingVersion,
             )
         }
     }

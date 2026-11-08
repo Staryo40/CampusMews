@@ -11,6 +11,8 @@ class MockIdentifier(
     private val dim: Int = 1024,
     private val catClass: Int = 15,
 ) : Identifier {
+    override val embeddingVersion: String = "mock"
+
     override fun identify(image: ByteArray): List<IdentifiedCat> {
         val photo = loadUprightImage(image)
         
@@ -20,7 +22,7 @@ class MockIdentifier(
                 classId = catClass,
                 detectorScore = 1f,
                 embedding = vectorFor(image),
-                embeddingVersion = "mock",
+                embeddingVersion = embeddingVersion,
             )
         )
     }

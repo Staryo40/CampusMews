@@ -1,10 +1,12 @@
 package com.staryo.catgo.di
 
 import com.staryo.catgo.config.ArtifactManifest
+import com.staryo.catgo.config.AuthConfig
 import com.staryo.catgo.config.CaptureConfig
 import com.staryo.catgo.config.DatabaseConfig
 import com.staryo.catgo.config.IdentifierKind
 import com.staryo.catgo.db.connectDatabase
+import com.staryo.catgo.feature.account.service.TokenService
 import com.staryo.catgo.feature.admin.repository.AdminRepository
 import com.staryo.catgo.feature.admin.service.curation.CurationService
 import com.staryo.catgo.feature.admin.service.curation.RemovalService
@@ -64,6 +66,8 @@ val serverModule = module {
         val settings = get<MatchSettings>()
         FloorPenaltyFormula(settings.locationFloorM, settings.locationWeightPer100m)
     }
+    single { AuthConfig.fromEnvironment() }
+    single { TokenService(get()) }
     single { CaptureRepository() }
     single { ZoneRepository() }
     single { CatRepository() }

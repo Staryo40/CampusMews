@@ -6,6 +6,8 @@ import com.staryo.catgo.config.CaptureConfig
 import com.staryo.catgo.config.DatabaseConfig
 import com.staryo.catgo.config.IdentifierKind
 import com.staryo.catgo.db.connectDatabase
+import com.staryo.catgo.feature.account.repository.AccountRepository
+import com.staryo.catgo.feature.account.service.AccountService
 import com.staryo.catgo.feature.account.service.GoogleIdentityVerifier
 import com.staryo.catgo.feature.account.service.IdentityVerifier
 import com.staryo.catgo.feature.account.service.MockIdentityVerifier
@@ -71,6 +73,8 @@ val serverModule = module {
     }
     single { AuthConfig.fromEnvironment() }
     single { TokenService(get()) }
+    single { AccountRepository() }
+    single { AccountService(get(), get(), get(), get(), get()) }
     single<List<IdentityVerifier>> {
         val config = get<AuthConfig>()
         if (config.mockAuth) {

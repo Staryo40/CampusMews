@@ -8,4 +8,5 @@ enum class ErrorCode {
     CAPTURE_NOT_PROCESSED,
     NOT_SIGNED_IN,
     OUTSIDE_CAMPUS,
+    USERNAME_INVALID,
 }

@@ -1,5 +1,6 @@
 package com.staryo.catgo.di
 
+import com.staryo.catgo.config.AdminConfig
 import com.staryo.catgo.config.ArtifactManifest
 import com.staryo.catgo.config.AuthConfig
 import com.staryo.catgo.config.CaptureConfig
@@ -72,6 +73,7 @@ val serverModule = module {
         FloorPenaltyFormula(settings.locationFloorM, settings.locationWeightPer100m)
     }
     single { AuthConfig.fromEnvironment() }
+    single { AdminConfig.fromEnvironment() }
     single { TokenService(get()) }
     single { AccountRepository() }
     single { AccountService(get(), get(), get(), get(), get()) }

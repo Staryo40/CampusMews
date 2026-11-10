@@ -9,14 +9,11 @@ import kotlin.test.*
 class ApplicationTest {
 
     @Test
-    fun testRoot() = testApplication {
+    fun healthAnswersOk() = testApplication {
         application {
             module(koinModules = emptyList())
         }
         
-        val response = client.get("/")
-        
-        assertEquals(HttpStatusCode.OK, response.status)
-        assertEquals("Ktor", response.bodyAsText())
+        assertEquals(HttpStatusCode.OK, client.get("/health").status)
     }
 }

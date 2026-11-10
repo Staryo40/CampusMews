@@ -1,6 +1,8 @@
 package com.staryo.catgo
 
 import com.staryo.catgo.di.serverModule
+import com.staryo.catgo.plugin.configureSerialization
+import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.*
 import io.ktor.server.engine.*
 import io.ktor.server.netty.*
@@ -24,9 +26,10 @@ fun Application.module(koinModules: List<Module> = listOf(serverModule)) {
         slf4jLogger()
         modules(koinModules)
     }
+    configureSerialization()
     routing {
-        get("/") {
-            call.respondText("Ktor")
+        get("/health") {
+            call.respond(HttpStatusCode.OK)
         }
     }
 }

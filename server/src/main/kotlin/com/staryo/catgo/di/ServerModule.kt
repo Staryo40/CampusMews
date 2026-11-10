@@ -6,6 +6,9 @@ import com.staryo.catgo.config.CaptureConfig
 import com.staryo.catgo.config.DatabaseConfig
 import com.staryo.catgo.config.IdentifierKind
 import com.staryo.catgo.db.connectDatabase
+import com.staryo.catgo.feature.account.service.GoogleIdentityVerifier
+import com.staryo.catgo.feature.account.service.IdentityVerifier
+import com.staryo.catgo.feature.account.service.MockIdentityVerifier
 import com.staryo.catgo.feature.account.service.TokenService
 import com.staryo.catgo.feature.admin.repository.AdminRepository
 import com.staryo.catgo.feature.admin.service.curation.CurationService
@@ -68,6 +71,15 @@ val serverModule = module {
     }
     single { AuthConfig.fromEnvironment() }
     single { TokenService(get()) }
+    single<List<IdentityVerifier>> {
+        val config = get<AuthConfig>()
+        if (config.mockAuth) {
+            LoggerFactory.getLogger("AuthConfig").warn("MOCK_AUTH is on: every sign-in uses the shared reviewer account")
+            listOf(MockIdentityVerifier())
+        } else {
+            listOf(GoogleIdentityVerifier(config.googleClientIds))
+        }
+    }
     single { CaptureRepository() }
     single { ZoneRepository() }
     single { CatRepository() }

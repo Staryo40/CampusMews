@@ -9,4 +9,8 @@ enum class ErrorCode {
     NOT_SIGNED_IN,
     OUTSIDE_CAMPUS,
     USERNAME_INVALID,
+    NOT_FOUND,
+    INVALID_REQUEST,
+    ADMIN_ONLY,
+    SERVER_ERROR,
 }

@@ -1,6 +1,8 @@
 package com.staryo.catgo
 
 import com.staryo.catgo.di.serverModule
+import com.staryo.catgo.plugin.configureErrorResponses
+import com.staryo.catgo.plugin.configureSecurity
 import com.staryo.catgo.plugin.configureSerialization
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.*
@@ -27,6 +29,8 @@ fun Application.module(koinModules: List<Module> = listOf(serverModule)) {
         modules(koinModules)
     }
     configureSerialization()
+    configureErrorResponses()
+    configureSecurity()
     routing {
         get("/health") {
             call.respond(HttpStatusCode.OK)

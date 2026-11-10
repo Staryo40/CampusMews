@@ -2,6 +2,8 @@ package com.staryo.catgo.feature.account.service
 
 import com.staryo.catgo.feature.account.repository.AccountRepository
 import com.staryo.catgo.feature.account.repository.UserRow
+import com.staryo.catgo.feature.common.rule.image.encodeJpeg
+import com.staryo.catgo.feature.common.rule.image.loadUprightImage
 import com.staryo.catgo.model.player.Player
 import com.staryo.catgo.protocol.error.ErrorCode
 import com.staryo.catgo.rule.username.normalizeUsername
@@ -48,6 +50,26 @@ class AccountService(
         activeUser(userId)
         accountRepository.rename(userId, checkedUsername(username, userId))
         playerOf(accountRepository.user(userId)!!)!!
+    }
+
+    fun setAvatar(userId: Uuid, imageBytes: ByteArray): Player {
+        transaction(database) { activeUser(userId) }
+        val newKey = "avatars/$userId/${Uuid.random()}.jpg"
+        imageStore.save(newKey, encodeJpeg(loadUprightImage(imageBytes)))
+        
+        val oldKey = try {
+            transaction(database) {
+                val oldKey = activeUser(userId).avatarKey
+                accountRepository.setAvatar(userId, newKey)
+                oldKey
+            }
+        } catch (e: Exception) {
+            imageStore.delete(newKey)
+            throw e
+        }
+        oldKey?.let { imageStore.delete(it) }
+        
+        return me(userId)!!
     }
 
     fun clearAvatar(userId: Uuid): Player {

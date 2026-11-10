@@ -1,9 +1,9 @@
 package com.staryo.catgo.feature.capture.rule.image
 
-import com.staryo.catgo.feature.capture.rule.TestImages.BLUE
-import com.staryo.catgo.feature.capture.rule.TestImages.RED
-import com.staryo.catgo.feature.capture.rule.TestImages.image
-import com.staryo.catgo.feature.capture.rule.TestImages.pixels
+import com.staryo.catgo.feature.common.rule.TestImages.BLUE
+import com.staryo.catgo.feature.common.rule.TestImages.RED
+import com.staryo.catgo.feature.common.rule.TestImages.image
+import com.staryo.catgo.feature.common.rule.TestImages.pixels
 import com.staryo.catgo.model.common.Box
 import kotlin.test.Test
 import kotlin.test.assertEquals

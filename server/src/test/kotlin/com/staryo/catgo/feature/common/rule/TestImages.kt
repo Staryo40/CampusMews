@@ -1,4 +1,4 @@
-package com.staryo.catgo.feature.capture.rule
+package com.staryo.catgo.feature.common.rule
 
 import java.awt.image.BufferedImage
 import java.io.ByteArrayOutputStream

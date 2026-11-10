@@ -8,8 +8,8 @@ import com.staryo.catgo.feature.capture.repository.CaptureDetectionRow
 import com.staryo.catgo.feature.capture.repository.CaptureRepository
 import com.staryo.catgo.feature.capture.rule.identify.IdentifiedCat
 import com.staryo.catgo.feature.capture.rule.identify.Identifier
-import com.staryo.catgo.feature.capture.rule.image.encodeJpeg
-import com.staryo.catgo.feature.capture.rule.image.loadUprightImage
+import com.staryo.catgo.feature.common.rule.image.encodeJpeg
+import com.staryo.catgo.feature.common.rule.image.loadUprightImage
 import com.staryo.catgo.feature.capture.rule.match.MatchSettings
 import com.staryo.catgo.feature.capture.rule.match.decide.decide
 import com.staryo.catgo.feature.capture.rule.match.rank.GalleryEntry

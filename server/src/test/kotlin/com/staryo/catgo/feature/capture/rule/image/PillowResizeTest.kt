@@ -1,7 +1,7 @@
 package com.staryo.catgo.feature.capture.rule.image
 
-import com.staryo.catgo.feature.capture.rule.TestImages.image
-import com.staryo.catgo.feature.capture.rule.TestImages.pixels
+import com.staryo.catgo.feature.common.rule.TestImages.image
+import com.staryo.catgo.feature.common.rule.TestImages.pixels
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue

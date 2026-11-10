@@ -1,6 +1,6 @@
 package com.staryo.catgo.feature.capture.rule.identify.onnx
 
-import com.staryo.catgo.feature.capture.rule.TestImages.image
+import com.staryo.catgo.feature.common.rule.TestImages.image
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals

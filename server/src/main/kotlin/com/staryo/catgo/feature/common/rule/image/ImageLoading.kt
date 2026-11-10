@@ -1,4 +1,4 @@
-package com.staryo.catgo.feature.capture.rule.image
+package com.staryo.catgo.feature.common.rule.image
 
 import com.drew.imaging.ImageMetadataReader
 import com.drew.imaging.ImageProcessingException

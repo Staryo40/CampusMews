@@ -1,10 +1,10 @@
-package com.staryo.catgo.feature.capture.rule.image
+package com.staryo.catgo.feature.common.rule.image
 
 import com.drew.imaging.ImageMetadataReader
 import com.drew.metadata.exif.ExifIFD0Directory
-import com.staryo.catgo.feature.capture.rule.TestImages.isRed
-import com.staryo.catgo.feature.capture.rule.TestImages.jpegWithOrientation
-import com.staryo.catgo.feature.capture.rule.TestImages.redTopLeftQuadrant
+import com.staryo.catgo.feature.common.rule.TestImages.isRed
+import com.staryo.catgo.feature.common.rule.TestImages.jpegWithOrientation
+import com.staryo.catgo.feature.common.rule.TestImages.redTopLeftQuadrant
 import java.io.ByteArrayInputStream
 import javax.imageio.ImageIO
 import kotlin.test.Test

@@ -2,7 +2,7 @@ package com.staryo.catgo.feature.capture.rule.identify.mock
 
 import com.staryo.catgo.feature.capture.rule.identify.IdentifiedCat
 import com.staryo.catgo.feature.capture.rule.identify.Identifier
-import com.staryo.catgo.feature.capture.rule.image.loadUprightImage
+import com.staryo.catgo.feature.common.rule.image.loadUprightImage
 import com.staryo.catgo.model.common.Box
 import kotlin.math.sqrt
 import kotlin.random.Random

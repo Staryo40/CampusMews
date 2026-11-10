@@ -4,7 +4,7 @@ import com.staryo.catgo.feature.capture.rule.identify.IdentifiedCat
 import com.staryo.catgo.feature.capture.rule.identify.Identifier
 import com.staryo.catgo.feature.capture.rule.identify.IdentifierSettings
 import com.staryo.catgo.feature.capture.rule.image.cropAndResize
-import com.staryo.catgo.feature.capture.rule.image.loadUprightImage
+import com.staryo.catgo.feature.common.rule.image.loadUprightImage
 import com.staryo.catgo.rule.detection.acceptDetections
 import com.staryo.catgo.rule.detection.countDetections
 import com.staryo.catgo.rule.detection.cropBox

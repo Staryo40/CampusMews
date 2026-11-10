@@ -10,8 +10,8 @@ import com.staryo.catgo.enums.DetectionIdentityState
 import com.staryo.catgo.feature.cat.repository.CatRepository
 import com.staryo.catgo.feature.cat.service.CatService
 import com.staryo.catgo.feature.capture.repository.CaptureRepository
-import com.staryo.catgo.feature.capture.rule.TestImages.image
-import com.staryo.catgo.feature.capture.rule.TestImages.jpeg
+import com.staryo.catgo.feature.common.rule.TestImages.image
+import com.staryo.catgo.feature.common.rule.TestImages.jpeg
 import com.staryo.catgo.feature.capture.rule.identify.IdentifiedCat
 import com.staryo.catgo.feature.capture.rule.match.MatchFixtures
 import com.staryo.catgo.feature.capture.rule.match.score.FloorPenaltyFormula

@@ -14,6 +14,9 @@ val AdminOnly = createRouteScopedPlugin("AdminOnly") {
 
     on(AuthenticationChecked) { call ->
         val userId = call.principal<PlayerPrincipal>()?.userId
-        if (userId == null || !adminConfig.isAdmin(userId)) call.respondError(ErrorCode.ADMIN_ONLY)
+        when {
+            userId == null -> call.respondError(ErrorCode.NOT_SIGNED_IN)
+            !adminConfig.isAdmin(userId) -> call.respondError(ErrorCode.ADMIN_ONLY)
+        }
     }
 }

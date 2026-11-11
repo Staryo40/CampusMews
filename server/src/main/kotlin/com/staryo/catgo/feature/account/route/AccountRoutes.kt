@@ -3,8 +3,10 @@ package com.staryo.catgo.feature.account.route
 import com.staryo.catgo.feature.account.service.AccountService
 import com.staryo.catgo.feature.account.service.IdentityVerifier
 import com.staryo.catgo.feature.account.service.SignInResult
+import com.staryo.catgo.feature.common.rule.image.ImageRejected
 import com.staryo.catgo.plugin.PLAYER_AUTH
 import com.staryo.catgo.plugin.blocking
+import com.staryo.catgo.protocol.error.ErrorCode
 import com.staryo.catgo.protocol.request.CompleteSignup
 import com.staryo.catgo.protocol.request.SetUsername
 import com.staryo.catgo.protocol.request.SignIn
@@ -17,6 +19,7 @@ import io.ktor.server.auth.authenticate
 import io.ktor.server.auth.principal
 import io.ktor.server.plugins.BadRequestException
 import io.ktor.server.plugins.NotFoundException
+import io.ktor.server.request.contentLength
 import io.ktor.server.request.receive
 import io.ktor.server.request.receiveMultipart
 import io.ktor.server.response.respond
@@ -32,6 +35,7 @@ import kotlin.uuid.Uuid
 
 private const val PHOTO_PART = "photo"
 private const val PHOTO_LIMIT_BYTES = 15L * 1024 * 1024
+private const val FORM_OVERHEAD_BYTES = 64L * 1024
 
 fun Route.accountRoutes() {
     val accountService by inject<AccountService>()
@@ -91,6 +95,9 @@ private fun responseOf(result: SignInResult): SignInResponse = when (result) {
 }
 
 private suspend fun receivePhoto(call: ApplicationCall): ByteArray {
+    val length = call.request.contentLength()
+    if (length != null && length > PHOTO_LIMIT_BYTES + FORM_OVERHEAD_BYTES) throw ImageRejected(ErrorCode.PHOTO_TOO_LARGE)
+    
     var photo: ByteArray? = null
     call.receiveMultipart(formFieldLimit = PHOTO_LIMIT_BYTES).forEachPart { part ->
         if (part is PartData.FileItem && part.name == PHOTO_PART) {

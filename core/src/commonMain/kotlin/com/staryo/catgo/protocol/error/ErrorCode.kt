@@ -13,4 +13,6 @@ enum class ErrorCode {
     INVALID_REQUEST,
     ADMIN_ONLY,
     SERVER_ERROR,
+    IMAGE_INVALID,
+    PHOTO_TOO_LARGE,
 }

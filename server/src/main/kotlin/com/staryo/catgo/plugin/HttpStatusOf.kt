@@ -13,4 +13,6 @@ fun httpStatusOf(code: ErrorCode): HttpStatusCode = when (code) {
     ErrorCode.CAPTURE_NOT_PROCESSED -> HttpStatusCode.UnprocessableEntity
     ErrorCode.INVALID_REQUEST -> HttpStatusCode.BadRequest
     ErrorCode.SERVER_ERROR -> HttpStatusCode.InternalServerError
+    ErrorCode.IMAGE_INVALID -> HttpStatusCode.UnprocessableEntity
+    ErrorCode.PHOTO_TOO_LARGE -> HttpStatusCode.PayloadTooLarge
 }

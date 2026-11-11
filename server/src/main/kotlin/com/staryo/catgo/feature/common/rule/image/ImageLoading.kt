@@ -3,14 +3,22 @@ package com.staryo.catgo.feature.common.rule.image
 import com.drew.imaging.ImageMetadataReader
 import com.drew.imaging.ImageProcessingException
 import com.drew.metadata.exif.ExifIFD0Directory
+import com.staryo.catgo.protocol.error.ErrorCode
 import java.awt.image.BufferedImage
 import java.io.ByteArrayInputStream
+import java.io.IOException
 import javax.imageio.ImageIO
 
 fun loadUprightImage(bytes: ByteArray): BufferedImage {
-    val image = ImageIO.read(ByteArrayInputStream(bytes)) ?: throw IllegalArgumentException("Unsupported image format")
+    val image = readImage(bytes) ?: throw ImageRejected(ErrorCode.IMAGE_INVALID)
     
     return applyOrientation(image, readOrientation(bytes))
+}
+
+private fun readImage(bytes: ByteArray): BufferedImage? = try {
+    ImageIO.read(ByteArrayInputStream(bytes))
+} catch (e: IOException) {
+    null
 }
 
 private fun readOrientation(bytes: ByteArray): Int {

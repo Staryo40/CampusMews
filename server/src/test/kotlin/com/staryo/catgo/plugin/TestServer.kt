@@ -8,6 +8,10 @@ import com.staryo.catgo.feature.account.service.FakeIdentityVerifier
 import com.staryo.catgo.feature.account.service.IdentityVerifier
 import com.staryo.catgo.feature.account.service.TokenService
 import com.staryo.catgo.feature.capture.service.FakeImageStore
+import com.staryo.catgo.feature.cat.repository.CatRepository
+import com.staryo.catgo.feature.cat.service.CatService
+import com.staryo.catgo.feature.collection.repository.CollectionRepository
+import com.staryo.catgo.feature.zone.repository.ZoneRepository
 import com.staryo.catgo.storage.ImageStore
 import com.staryo.catgo.storage.ImageUrls
 import com.staryo.catgo.storage.LocalImageUrls
@@ -28,6 +32,10 @@ internal object TestServer {
             single<ImageUrls> { LocalImageUrls("http://test") }
             single { AccountService(get(), get(), get(), get(), get()) }
             single { AdminConfig(admins) }
+            single { CatRepository() }
+            single { CollectionRepository() }
+            single { ZoneRepository() }
+            single { CatService(get(), get(), get(), get(), get()) }
             single<Map<String, IdentityVerifier>> { mapOf("google" to FakeIdentityVerifier()) }
         },
     )

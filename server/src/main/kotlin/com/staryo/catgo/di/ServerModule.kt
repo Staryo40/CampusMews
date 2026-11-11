@@ -77,13 +77,13 @@ val serverModule = module {
     single { TokenService(get()) }
     single { AccountRepository() }
     single { AccountService(get(), get(), get(), get(), get()) }
-    single<List<IdentityVerifier>> {
+    single<Map<String, IdentityVerifier>> {
         val config = get<AuthConfig>()
         if (config.mockAuth) {
             LoggerFactory.getLogger("AuthConfig").warn("MOCK_AUTH is on: every sign-in uses the shared reviewer account")
-            listOf(MockIdentityVerifier())
+            mapOf("google" to MockIdentityVerifier())
         } else {
-            listOf(GoogleIdentityVerifier(config.googleClientIds))
+            mapOf("google" to GoogleIdentityVerifier(config.googleClientIds))
         }
     }
     single { CaptureRepository() }

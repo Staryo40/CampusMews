@@ -27,7 +27,6 @@ import org.jetbrains.exposed.v1.jdbc.Database
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import org.jetbrains.exposed.v1.jdbc.update
-import java.nio.file.Path
 import kotlin.math.sqrt
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -64,7 +63,7 @@ class CaptureServiceTest {
         val settings = MatchFixtures.settings()
         return CaptureService(
             database = database,
-            config = CaptureConfig(IdentifierKind.MOCK, null, Path.of("unused"), geofence),
+            config = CaptureConfig(IdentifierKind.MOCK, null, geofence),
             identifier = identifier,
             captureRepository = CaptureRepository(),
             catRepository = CatRepository(),

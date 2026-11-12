@@ -4,6 +4,8 @@ import com.staryo.catgo.config.AdminConfig
 import com.staryo.catgo.config.AuthConfig
 import com.staryo.catgo.config.CaptureConfig
 import com.staryo.catgo.config.IdentifierKind
+import com.staryo.catgo.config.ImageStoreKind
+import com.staryo.catgo.config.StorageConfig
 import com.staryo.catgo.feature.account.repository.AccountRepository
 import com.staryo.catgo.feature.account.service.AccountService
 import com.staryo.catgo.feature.account.service.FakeIdentityVerifier
@@ -62,7 +64,8 @@ internal object TestServer {
             single { MapService(get(), get()) }
             single { CatService(get(), get(), get(), get(), get()) }
             single { CollectionService(get(), get(), get(), get()) }
-            single { CaptureConfig(IdentifierKind.MOCK, null, imageDir, geofenceEnabled = true) }
+            single { CaptureConfig(IdentifierKind.MOCK, null, geofenceEnabled = true) }
+            single { StorageConfig(ImageStoreKind.LOCAL, imageDir, r2 = null) }
             single { identifier }
             single { CaptureRepository() }
             single { MatchFixtures.settings() }

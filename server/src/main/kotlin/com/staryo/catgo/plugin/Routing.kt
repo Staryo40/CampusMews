@@ -18,6 +18,7 @@ fun Application.configureRouting() {
         get("/health") {
             call.respond(HttpStatusCode.OK)
         }
+        localImages()
         route("/api") {
             accountRoutes()
             catRoutes()

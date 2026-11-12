@@ -1,5 +1,7 @@
 package com.staryo.catgo.feature.capture.rule.image
 
+import com.staryo.catgo.feature.common.rule.image.ResampleFilter
+import com.staryo.catgo.feature.common.rule.image.resize
 import com.staryo.catgo.model.common.Box
 import java.awt.image.BufferedImage
 

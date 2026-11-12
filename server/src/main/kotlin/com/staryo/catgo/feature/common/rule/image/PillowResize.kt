@@ -1,4 +1,4 @@
-package com.staryo.catgo.feature.capture.rule.image
+package com.staryo.catgo.feature.common.rule.image
 
 import java.awt.image.BufferedImage
 import kotlin.math.ceil

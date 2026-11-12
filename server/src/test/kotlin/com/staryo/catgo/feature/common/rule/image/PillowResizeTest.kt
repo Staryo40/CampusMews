@@ -1,4 +1,4 @@
-package com.staryo.catgo.feature.capture.rule.image
+package com.staryo.catgo.feature.common.rule.image
 
 import com.staryo.catgo.feature.common.rule.TestImages.image
 import com.staryo.catgo.feature.common.rule.TestImages.pixels

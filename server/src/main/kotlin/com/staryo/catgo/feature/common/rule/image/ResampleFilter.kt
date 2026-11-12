@@ -1,4 +1,4 @@
-package com.staryo.catgo.feature.capture.rule.image
+package com.staryo.catgo.feature.common.rule.image
 
 enum class ResampleFilter(val support: Double) {
     BILINEAR(1.0),

@@ -2,6 +2,7 @@ package com.staryo.catgo.plugin
 
 import com.staryo.catgo.feature.account.route.accountRoutes
 import com.staryo.catgo.feature.cat.route.catRoutes
+import com.staryo.catgo.feature.zone.route.mapRoutes
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.Application
 import io.ktor.server.response.respond
@@ -17,6 +18,7 @@ fun Application.configureRouting() {
         route("/api") {
             accountRoutes()
             catRoutes()
+            mapRoutes()
         }
     }
 }

@@ -32,6 +32,7 @@ import com.staryo.catgo.feature.cat.service.CatService
 import com.staryo.catgo.feature.collection.repository.CollectionRepository
 import com.staryo.catgo.feature.collection.service.CollectionService
 import com.staryo.catgo.feature.zone.repository.ZoneRepository
+import com.staryo.catgo.feature.zone.service.MapService
 import com.staryo.catgo.storage.ImageStore
 import com.staryo.catgo.storage.ImageUrls
 import com.staryo.catgo.storage.LocalImageStore
@@ -88,6 +89,7 @@ val serverModule = module {
     }
     single { CaptureRepository() }
     single { ZoneRepository() }
+    single { MapService(get(), get()) }
     single { CatRepository() }
     single { CollectionRepository() }
     single { CatService(get(), get(), get(), get(), get()) }

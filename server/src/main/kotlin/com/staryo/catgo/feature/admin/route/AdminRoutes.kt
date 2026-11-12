@@ -10,6 +10,7 @@ fun Route.adminRoutes() {
         route("/admin") {
             install(AdminOnly)
             adminListRoutes()
+            curationRoutes()
         }
     }
 }

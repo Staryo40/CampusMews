@@ -8,7 +8,6 @@ private val DEFAULT_ARTIFACT_DIR: Path = Path.of("artifact")
 data class CaptureConfig(
     val identifier: IdentifierKind,
     val artifactDir: Path?,
-    val imageDir: Path,
     val geofenceEnabled: Boolean,
 ) {
     companion object {
@@ -19,7 +18,6 @@ data class CaptureConfig(
                 identifier = env("IDENTIFIER")?.let { IdentifierKind.valueOf(it.uppercase()) }
                     ?: if (artifactDir != null) IdentifierKind.ONNX else IdentifierKind.MOCK,
                 artifactDir = artifactDir,
-                imageDir = Path.of(env("IMAGE_DIR") ?: "images"),
                 geofenceEnabled = env("GEOFENCE") == "on",
             )
         }

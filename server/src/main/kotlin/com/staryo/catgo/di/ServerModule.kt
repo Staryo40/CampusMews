@@ -6,6 +6,8 @@ import com.staryo.catgo.config.AuthConfig
 import com.staryo.catgo.config.CaptureConfig
 import com.staryo.catgo.config.DatabaseConfig
 import com.staryo.catgo.config.IdentifierKind
+import com.staryo.catgo.config.ImageStoreKind
+import com.staryo.catgo.config.StorageConfig
 import com.staryo.catgo.db.connectDatabase
 import com.staryo.catgo.feature.account.repository.AccountRepository
 import com.staryo.catgo.feature.account.service.AccountService
@@ -37,12 +39,27 @@ import com.staryo.catgo.storage.ImageStore
 import com.staryo.catgo.storage.ImageUrls
 import com.staryo.catgo.storage.LocalImageStore
 import com.staryo.catgo.storage.LocalImageUrls
+import com.staryo.catgo.storage.R2Connection
+import com.staryo.catgo.storage.R2ImageStore
+import com.staryo.catgo.storage.R2ImageUrls
 import org.koin.dsl.module
 import org.slf4j.LoggerFactory
 
 val serverModule = module {
     single(createdAtStart = true) { connectDatabase(DatabaseConfig.fromEnvironment()) }
-    single<ImageUrls> { LocalImageUrls(System.getenv("PUBLIC_BASE_URL") ?: "http://localhost:8080") }
+    single(createdAtStart = true) {
+        StorageConfig.fromEnvironment().also {
+            LoggerFactory.getLogger("StorageConfig").info("Images stored ${if (it.kind == ImageStoreKind.R2) "on R2 bucket ${it.r2?.bucket}" else "in ${it.imageDir}"}")
+        }
+    }
+    single { R2Connection(requireNotNull(get<StorageConfig>().r2)) }
+    single<ImageUrls> {
+        val config = get<StorageConfig>()
+        when (config.kind) {
+            ImageStoreKind.LOCAL -> LocalImageUrls(System.getenv("PUBLIC_BASE_URL") ?: "http://localhost:8080")
+            ImageStoreKind.R2 -> R2ImageUrls(get<R2Connection>().presigner, config.r2!!.bucket)
+        }
+    }
     single(createdAtStart = true) {
         CaptureConfig.fromEnvironment().also {
             LoggerFactory.getLogger("CaptureConfig").info(
@@ -50,7 +67,13 @@ val serverModule = module {
             )
         }
     }
-    single<ImageStore> { LocalImageStore(get<CaptureConfig>().imageDir) }
+    single<ImageStore> {
+        val config = get<StorageConfig>()
+        when (config.kind) {
+            ImageStoreKind.LOCAL -> LocalImageStore(config.imageDir)
+            ImageStoreKind.R2 -> R2ImageStore(get<R2Connection>().client, config.r2!!.bucket)
+        }
+    }
     single<Identifier>(createdAtStart = true) {
         val config = get<CaptureConfig>()
         when (config.identifier) {

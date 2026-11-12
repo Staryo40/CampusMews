@@ -8,6 +8,8 @@ import com.staryo.catgo.feature.common.rule.TestImages
 import com.staryo.catgo.model.player.Player
 import com.staryo.catgo.protocol.error.ErrorCode
 import com.staryo.catgo.storage.LocalImageUrls
+import java.io.ByteArrayInputStream
+import javax.imageio.ImageIO
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -52,6 +54,17 @@ class AccountProfileTest {
 
         assertTrue(key.startsWith("avatars/${staryo.id}/"))
         assertEquals("http://test/images/$key", player.avatarUrl)
+    }
+
+    @Test
+    fun setAvatarShrinksLargePhotosTo512() {
+        val large = TestImages.jpeg(TestImages.image(1600, 1200) { _, _ -> TestImages.BLUE })
+
+        service.setAvatar(staryo.id, large)
+        val stored = ImageIO.read(ByteArrayInputStream(images.saved.values.single()))
+
+        assertEquals(512, stored.width)
+        assertEquals(384, stored.height)
     }
 
     @Test

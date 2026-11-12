@@ -1,7 +1,9 @@
 package com.staryo.catgo.feature.admin.service.review
 
+import kotlinx.serialization.Serializable
 import kotlin.uuid.Uuid
 
+@Serializable
 data class Suggestion(
     val profileId: Uuid,
     val name: String,

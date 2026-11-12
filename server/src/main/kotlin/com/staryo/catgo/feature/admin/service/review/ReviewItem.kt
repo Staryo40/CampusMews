@@ -2,8 +2,10 @@ package com.staryo.catgo.feature.admin.service.review
 
 import com.staryo.catgo.enums.DetectionIdentityState
 import com.staryo.catgo.model.common.Box
+import kotlinx.serialization.Serializable
 import kotlin.uuid.Uuid
 
+@Serializable
 data class ReviewItem(
     val detectionId: Uuid,
     val captureId: Uuid,

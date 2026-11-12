@@ -1,6 +1,7 @@
 package com.staryo.catgo.plugin
 
 import com.staryo.catgo.feature.account.route.accountRoutes
+import com.staryo.catgo.feature.admin.route.adminRoutes
 import com.staryo.catgo.feature.capture.route.captureRoutes
 import com.staryo.catgo.feature.cat.route.catRoutes
 import com.staryo.catgo.feature.collection.route.collectionRoutes
@@ -23,6 +24,7 @@ fun Application.configureRouting() {
             collectionRoutes()
             mapRoutes()
             captureRoutes()
+            adminRoutes()
         }
     }
 }

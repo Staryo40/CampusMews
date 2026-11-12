@@ -1,5 +1,6 @@
 package com.staryo.catgo
 
+import com.staryo.catgo.config.AdminConfig
 import com.staryo.catgo.config.AuthConfig
 import com.staryo.catgo.feature.account.service.TokenService
 import io.ktor.client.request.*
@@ -11,6 +12,7 @@ import org.koin.dsl.module
 
 private val testModule = module {
     single { TokenService(AuthConfig(jwtSecret = "test-secret", googleClientIds = emptyList(), mockAuth = false)) }
+    single { AdminConfig(emptySet()) }
 }
 
 class ApplicationTest {

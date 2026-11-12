@@ -3,6 +3,7 @@ package com.staryo.catgo.feature.account.service
 import com.staryo.catgo.feature.account.repository.AccountRepository
 import com.staryo.catgo.feature.account.repository.UserRow
 import com.staryo.catgo.feature.common.rule.image.encodeJpeg
+import com.staryo.catgo.feature.common.rule.image.fitWithin
 import com.staryo.catgo.feature.common.rule.image.loadUprightImage
 import com.staryo.catgo.model.player.Player
 import com.staryo.catgo.protocol.error.ErrorCode
@@ -16,6 +17,7 @@ import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import kotlin.uuid.Uuid
 
 private const val MOCK_REVIEWER_NAME = "Reviewer"
+private const val AVATAR_MAX_SIDE = 512
 
 class AccountService(
     private val database: Database,
@@ -55,7 +57,7 @@ class AccountService(
     fun setAvatar(userId: Uuid, imageBytes: ByteArray): Player {
         transaction(database) { activeUser(userId) }
         val newKey = "avatars/$userId/${Uuid.random()}.jpg"
-        imageStore.save(newKey, encodeJpeg(loadUprightImage(imageBytes)))
+        imageStore.save(newKey, encodeJpeg(fitWithin(loadUprightImage(imageBytes), AVATAR_MAX_SIDE)))
         
         val oldKey = try {
             transaction(database) {

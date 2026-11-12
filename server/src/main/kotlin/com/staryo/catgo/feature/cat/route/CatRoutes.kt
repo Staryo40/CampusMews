@@ -2,6 +2,7 @@ package com.staryo.catgo.feature.cat.route
 
 import com.staryo.catgo.feature.account.route.viewerIdOf
 import com.staryo.catgo.feature.cat.service.CatService
+import com.staryo.catgo.feature.common.route.idOf
 import com.staryo.catgo.plugin.PLAYER_AUTH
 import com.staryo.catgo.plugin.blocking
 import io.ktor.server.auth.authenticate
@@ -10,7 +11,6 @@ import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
 import org.koin.ktor.ext.inject
-import kotlin.uuid.Uuid
 
 fun Route.catRoutes() {
     val catService by inject<CatService>()
@@ -21,7 +21,7 @@ fun Route.catRoutes() {
         }
 
         get("/cats/{id}") {
-            val id = Uuid.parseOrNull(call.parameters["id"].orEmpty()) ?: throw NotFoundException()
+            val id = idOf(call, "id")
             val detail = blocking { catService.detail(id, viewerIdOf(call)) } ?: throw NotFoundException()
             
             call.respond(detail)

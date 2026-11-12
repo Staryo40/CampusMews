@@ -3,6 +3,7 @@ package com.staryo.catgo.feature.capture.route
 import com.staryo.catgo.feature.account.route.playerIdOf
 import com.staryo.catgo.feature.capture.service.CaptureService
 import com.staryo.catgo.feature.common.route.PhotoForm
+import com.staryo.catgo.feature.common.route.idOf
 import com.staryo.catgo.feature.common.route.receivePhotoForm
 import com.staryo.catgo.model.common.GeoLocation
 import com.staryo.catgo.plugin.PLAYER_AUTH
@@ -16,7 +17,6 @@ import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import org.koin.ktor.ext.inject
-import kotlin.uuid.Uuid
 
 fun Route.captureRoutes() {
     val captureService by inject<CaptureService>()
@@ -31,7 +31,7 @@ fun Route.captureRoutes() {
         }
 
         get("/captures/{id}") {
-            val id = Uuid.parseOrNull(call.parameters["id"].orEmpty()) ?: throw NotFoundException()
+            val id = idOf(call, "id")
             val summary = blocking { captureService.summary(id, playerIdOf(call)) } ?: throw NotFoundException()
 
             call.respond(summary)

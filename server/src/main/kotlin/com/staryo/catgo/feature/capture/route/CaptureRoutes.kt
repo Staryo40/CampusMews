@@ -1,0 +1,43 @@
+package com.staryo.catgo.feature.capture.route
+
+import com.staryo.catgo.feature.account.route.playerIdOf
+import com.staryo.catgo.feature.capture.service.CaptureService
+import com.staryo.catgo.feature.common.route.PhotoForm
+import com.staryo.catgo.feature.common.route.receivePhotoForm
+import com.staryo.catgo.model.common.GeoLocation
+import com.staryo.catgo.plugin.PLAYER_AUTH
+import com.staryo.catgo.plugin.blocking
+import io.ktor.http.HttpStatusCode
+import io.ktor.server.auth.authenticate
+import io.ktor.server.plugins.BadRequestException
+import io.ktor.server.plugins.NotFoundException
+import io.ktor.server.response.respond
+import io.ktor.server.routing.Route
+import io.ktor.server.routing.get
+import io.ktor.server.routing.post
+import org.koin.ktor.ext.inject
+import kotlin.uuid.Uuid
+
+fun Route.captureRoutes() {
+    val captureService by inject<CaptureService>()
+
+    authenticate(PLAYER_AUTH) {
+        post("/captures") {
+            val form = receivePhotoForm(call)
+            val location = GeoLocation(coordinateOf(form, "lat"), coordinateOf(form, "lon"))
+            val summary = blocking { captureService.upload(playerIdOf(call), form.photo, location) }
+
+            call.respond(HttpStatusCode.Created, summary)
+        }
+
+        get("/captures/{id}") {
+            val id = Uuid.parseOrNull(call.parameters["id"].orEmpty()) ?: throw NotFoundException()
+            val summary = blocking { captureService.summary(id, playerIdOf(call)) } ?: throw NotFoundException()
+
+            call.respond(summary)
+        }
+    }
+}
+
+private fun coordinateOf(form: PhotoForm, name: String): Double =
+    form.fields[name]?.toDoubleOrNull() ?: throw BadRequestException("Missing or invalid $name")

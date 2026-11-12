@@ -1,4 +1,4 @@
-package com.staryo.catgo.feature.account.route
+package com.staryo.catgo.feature.common.route
 
 import com.staryo.catgo.protocol.ApiJson
 import com.staryo.catgo.protocol.error.ApiError

@@ -16,7 +16,6 @@ import io.ktor.http.content.PartData
 import io.ktor.http.content.forEachPart
 import io.ktor.server.application.ApplicationCall
 import io.ktor.server.auth.authenticate
-import io.ktor.server.auth.principal
 import io.ktor.server.plugins.BadRequestException
 import io.ktor.server.plugins.NotFoundException
 import io.ktor.server.request.contentLength
@@ -31,7 +30,6 @@ import io.ktor.server.routing.put
 import io.ktor.utils.io.readRemaining
 import kotlinx.io.readByteArray
 import org.koin.ktor.ext.inject
-import kotlin.uuid.Uuid
 
 private const val PHOTO_PART = "photo"
 private const val PHOTO_LIMIT_BYTES = 15L * 1024 * 1024
@@ -86,8 +84,6 @@ fun Route.accountRoutes() {
         }
     }
 }
-
-private fun playerIdOf(call: ApplicationCall): Uuid = call.principal<PlayerPrincipal>()!!.userId
 
 private fun responseOf(result: SignInResult): SignInResponse = when (result) {
     is SignInResult.SignedIn -> SignInResponse.SignedIn(result.accessToken, result.player)

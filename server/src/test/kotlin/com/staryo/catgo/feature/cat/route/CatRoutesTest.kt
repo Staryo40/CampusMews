@@ -4,7 +4,7 @@ import com.staryo.catgo.db.TestDatabase
 import com.staryo.catgo.db.TestRows
 import com.staryo.catgo.enums.DetectionIdentityState.MATCHED
 import com.staryo.catgo.enums.DetectionIdentityState.WILD
-import com.staryo.catgo.feature.account.route.assertError
+import com.staryo.catgo.feature.common.route.assertError
 import com.staryo.catgo.model.cat.CatDetail
 import com.staryo.catgo.model.cat.CatSummary
 import com.staryo.catgo.module

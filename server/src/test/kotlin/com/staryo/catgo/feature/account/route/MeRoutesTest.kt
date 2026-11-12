@@ -1,6 +1,9 @@
 package com.staryo.catgo.feature.account.route
 
 import com.staryo.catgo.db.TestDatabase
+import com.staryo.catgo.feature.common.route.assertError
+import com.staryo.catgo.feature.common.route.photoForm
+import com.staryo.catgo.feature.common.route.signUp
 import com.staryo.catgo.feature.common.rule.TestImages
 import com.staryo.catgo.model.player.Player
 import com.staryo.catgo.module

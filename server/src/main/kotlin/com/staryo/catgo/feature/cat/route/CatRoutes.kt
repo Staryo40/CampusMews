@@ -1,12 +1,10 @@
 package com.staryo.catgo.feature.cat.route
 
-import com.staryo.catgo.feature.account.route.PlayerPrincipal
+import com.staryo.catgo.feature.account.route.viewerIdOf
 import com.staryo.catgo.feature.cat.service.CatService
 import com.staryo.catgo.plugin.PLAYER_AUTH
 import com.staryo.catgo.plugin.blocking
-import io.ktor.server.application.ApplicationCall
 import io.ktor.server.auth.authenticate
-import io.ktor.server.auth.principal
 import io.ktor.server.plugins.NotFoundException
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
@@ -30,5 +28,3 @@ fun Route.catRoutes() {
         }
     }
 }
-
-private fun viewerIdOf(call: ApplicationCall): Uuid? = call.principal<PlayerPrincipal>()?.userId

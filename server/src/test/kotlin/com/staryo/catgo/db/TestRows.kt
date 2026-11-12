@@ -4,7 +4,9 @@ import com.staryo.catgo.db.table.Captures
 import com.staryo.catgo.db.table.CatProfiles
 import com.staryo.catgo.db.table.Detections
 import com.staryo.catgo.db.table.Users
+import com.staryo.catgo.db.table.Zones
 import com.staryo.catgo.enums.DetectionIdentityState
+import kotlinx.serialization.json.Json
 import org.jetbrains.exposed.v1.jdbc.Database
 import org.jetbrains.exposed.v1.jdbc.insert
 import org.jetbrains.exposed.v1.jdbc.insertReturning
@@ -27,6 +29,15 @@ internal class TestRows(private val database: Database) {
             it[lat] = -6.8915
             it[lon] = 107.6107
         }.single()[Captures.id]
+    }
+
+    fun zone(name: String): Uuid = transaction(database) {
+        Zones.insertReturning(listOf(Zones.id)) {
+            it[Zones.name] = name
+            it[shape] = Json.parseToJsonElement(
+                """{"type":"Polygon","coordinates":[[[107.6,-6.9],[107.62,-6.9],[107.62,-6.88],[107.6,-6.88],[107.6,-6.9]]]}""",
+            )
+        }.single()[Zones.id]
     }
 
     fun detect(capture: Uuid, profile: Uuid, state: DetectionIdentityState, revealed: Boolean) = transaction(database) {

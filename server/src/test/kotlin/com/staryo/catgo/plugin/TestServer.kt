@@ -12,6 +12,7 @@ import com.staryo.catgo.feature.cat.repository.CatRepository
 import com.staryo.catgo.feature.cat.service.CatService
 import com.staryo.catgo.feature.collection.repository.CollectionRepository
 import com.staryo.catgo.feature.zone.repository.ZoneRepository
+import com.staryo.catgo.feature.zone.service.MapService
 import com.staryo.catgo.storage.ImageStore
 import com.staryo.catgo.storage.ImageUrls
 import com.staryo.catgo.storage.LocalImageUrls
@@ -35,6 +36,7 @@ internal object TestServer {
             single { CatRepository() }
             single { CollectionRepository() }
             single { ZoneRepository() }
+            single { MapService(get(), get()) }
             single { CatService(get(), get(), get(), get(), get()) }
             single<Map<String, IdentityVerifier>> { mapOf("google" to FakeIdentityVerifier()) }
         },

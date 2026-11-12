@@ -11,6 +11,7 @@ fun Route.adminRoutes() {
             install(AdminOnly)
             adminListRoutes()
             curationRoutes()
+            removalRoutes()
         }
     }
 }

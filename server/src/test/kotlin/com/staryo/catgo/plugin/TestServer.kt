@@ -45,7 +45,8 @@ internal object TestServer {
         database: Database,
         admins: Set<Uuid> = emptySet(),
         identifier: Identifier = FakeIdentifier(),
-        images: FakeImageStore = FakeImageStore(),
+        images: ImageStore = FakeImageStore(),
+        imageDir: Path = Path.of("unused"),
     ): List<Module> = listOf(
         module {
             single { database }
@@ -61,7 +62,7 @@ internal object TestServer {
             single { MapService(get(), get()) }
             single { CatService(get(), get(), get(), get(), get()) }
             single { CollectionService(get(), get(), get(), get()) }
-            single { CaptureConfig(IdentifierKind.MOCK, null, Path.of("unused"), geofenceEnabled = true) }
+            single { CaptureConfig(IdentifierKind.MOCK, null, imageDir, geofenceEnabled = true) }
             single { identifier }
             single { CaptureRepository() }
             single { MatchFixtures.settings() }

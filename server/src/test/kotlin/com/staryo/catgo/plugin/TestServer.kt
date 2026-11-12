@@ -2,11 +2,21 @@ package com.staryo.catgo.plugin
 
 import com.staryo.catgo.config.AdminConfig
 import com.staryo.catgo.config.AuthConfig
+import com.staryo.catgo.config.CaptureConfig
+import com.staryo.catgo.config.IdentifierKind
 import com.staryo.catgo.feature.account.repository.AccountRepository
 import com.staryo.catgo.feature.account.service.AccountService
 import com.staryo.catgo.feature.account.service.FakeIdentityVerifier
 import com.staryo.catgo.feature.account.service.IdentityVerifier
 import com.staryo.catgo.feature.account.service.TokenService
+import com.staryo.catgo.feature.capture.repository.CaptureRepository
+import com.staryo.catgo.feature.capture.rule.identify.Identifier
+import com.staryo.catgo.feature.capture.rule.match.MatchFixtures
+import com.staryo.catgo.feature.capture.rule.match.MatchSettings
+import com.staryo.catgo.feature.capture.rule.match.score.FloorPenaltyFormula
+import com.staryo.catgo.feature.capture.rule.match.score.ScoreFormula
+import com.staryo.catgo.feature.capture.service.CaptureService
+import com.staryo.catgo.feature.capture.service.FakeIdentifier
 import com.staryo.catgo.feature.capture.service.FakeImageStore
 import com.staryo.catgo.feature.cat.repository.CatRepository
 import com.staryo.catgo.feature.cat.service.CatService
@@ -20,12 +30,13 @@ import com.staryo.catgo.storage.LocalImageUrls
 import org.jetbrains.exposed.v1.jdbc.Database
 import org.koin.core.module.Module
 import org.koin.dsl.module
+import java.nio.file.Path
 import kotlin.uuid.Uuid
 
 internal object TestServer {
     val tokens = TokenService(AuthConfig(jwtSecret = "test-secret", googleClientIds = emptyList(), mockAuth = false))
 
-    fun modules(database: Database, admins: Set<Uuid> = emptySet()): List<Module> = listOf(
+    fun modules(database: Database, admins: Set<Uuid> = emptySet(), identifier: Identifier = FakeIdentifier()): List<Module> = listOf(
         module {
             single { database }
             single { tokens }
@@ -40,6 +51,12 @@ internal object TestServer {
             single { MapService(get(), get()) }
             single { CatService(get(), get(), get(), get(), get()) }
             single { CollectionService(get(), get(), get(), get()) }
+            single { CaptureConfig(IdentifierKind.MOCK, null, Path.of("unused"), geofenceEnabled = true) }
+            single { identifier }
+            single { CaptureRepository() }
+            single { MatchFixtures.settings() }
+            single<ScoreFormula> { FloorPenaltyFormula(get<MatchSettings>().locationFloorM, get<MatchSettings>().locationWeightPer100m) }
+            single { CaptureService(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
             single<Map<String, IdentityVerifier>> { mapOf("google" to FakeIdentityVerifier()) }
         },
     )

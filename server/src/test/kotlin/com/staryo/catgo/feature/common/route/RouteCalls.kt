@@ -33,8 +33,9 @@ internal suspend fun HttpClient.signUp(credential: String, username: String): Si
     return ApiJson.decodeFromString<SignInResponse>(response.bodyAsText()) as SignInResponse.SignedIn
 }
 
-internal fun photoForm(partName: String, bytes: ByteArray) = MultiPartFormDataContent(
+internal fun photoForm(partName: String, bytes: ByteArray, fields: Map<String, String> = emptyMap()) = MultiPartFormDataContent(
     formData {
+        fields.forEach { (name, value) -> append(name, value) }
         append(
             partName,
             bytes,

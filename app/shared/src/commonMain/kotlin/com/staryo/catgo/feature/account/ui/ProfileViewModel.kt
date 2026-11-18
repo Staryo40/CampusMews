@@ -25,10 +25,12 @@ class ProfileViewModel(
     init {
         viewModelScope.launch {
             session.state.collect { sessionState ->
-                _state.update { it.copy(player = (sessionState as? SessionState.SignedIn)?.player) }
+                val player = (sessionState as? SessionState.SignedIn)?.player
+                val samePlayer = player?.id == _state.value.player?.id
+                _state.update { it.copy(player = player, stats = if (samePlayer) it.stats else null) }
+                if (player != null && !samePlayer) loadStats()
             }
         }
-        launchAction { _state.update { it.copy(stats = repository.stats()) } }
     }
 
     fun rename(username: String) {
@@ -61,6 +63,10 @@ class ProfileViewModel(
     fun confirmDelete() {
         _state.update { it.copy(confirmingDelete = false) }
         launchAction { repository.deleteAccount() }
+    }
+
+    private fun loadStats() {
+        launchAction { _state.update { it.copy(stats = repository.stats()) } }
     }
 
     private fun launchAction(action: suspend () -> Unit) {

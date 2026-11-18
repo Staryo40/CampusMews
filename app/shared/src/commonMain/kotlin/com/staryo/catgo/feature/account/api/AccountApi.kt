@@ -1,5 +1,6 @@
 package com.staryo.catgo.feature.account.api
 
+import com.staryo.catgo.common.network.photoPart
 import com.staryo.catgo.model.player.Player
 import com.staryo.catgo.protocol.request.CompleteSignup
 import com.staryo.catgo.protocol.request.SetUsername
@@ -8,15 +9,12 @@ import com.staryo.catgo.protocol.response.SignInResponse
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.delete
-import io.ktor.client.request.forms.formData
 import io.ktor.client.request.forms.submitFormWithBinaryData
 import io.ktor.client.request.get
 import io.ktor.client.request.post
 import io.ktor.client.request.put
 import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
-import io.ktor.http.Headers
-import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
 import io.ktor.http.contentType
 
@@ -40,9 +38,7 @@ class AccountApi(private val client: HttpClient) {
 
     suspend fun setAvatar(photo: ByteArray): Player = client.submitFormWithBinaryData(
         url = "api/me/avatar",
-        formData = formData {
-            append(PHOTO_PART, photo, photoHeaders())
-        },
+        formData = listOf(photoPart(photo)),
     ) {
         method = HttpMethod.Put
     }.body()
@@ -52,11 +48,4 @@ class AccountApi(private val client: HttpClient) {
     suspend fun deleteAccount() {
         client.delete("api/me")
     }
-}
-
-private const val PHOTO_PART = "photo"
-
-private fun photoHeaders(): Headers = Headers.build {
-    append(HttpHeaders.ContentType, ContentType.Image.JPEG.toString())
-    append(HttpHeaders.ContentDisposition, "filename=\"photo.jpg\"")
 }

@@ -5,6 +5,7 @@ import com.staryo.catgo.common.network.createHttpClient
 import com.staryo.catgo.common.network.defaultServerUrl
 import com.staryo.catgo.common.network.httpEngine
 import com.staryo.catgo.feature.account.api.AccountApi
+import com.staryo.catgo.feature.capture.api.CaptureApi
 import com.staryo.catgo.feature.cat.api.CatApi
 import com.staryo.catgo.feature.collection.api.CollectionApi
 import com.staryo.catgo.feature.map.api.MapApi
@@ -17,4 +18,5 @@ val clientModule = module {
     single { CatApi(get()) }
     single { CollectionApi(get()) }
     single { MapApi(get()) }
+    single { CaptureApi(get()) }
 }

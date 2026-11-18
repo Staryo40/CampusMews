@@ -1,0 +1,33 @@
+package com.staryo.catgo.common.network
+
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.respond
+import io.ktor.client.engine.mock.toByteArray
+import io.ktor.client.request.HttpRequestData
+import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.headersOf
+
+internal class RecordingEngine(
+    private val answer: String = "{}",
+    private val status: HttpStatusCode = HttpStatusCode.OK,
+) {
+    val requests = mutableListOf<HttpRequestData>()
+    
+    private val engine = MockEngine { request ->
+        requests += request
+        respond(answer, status, headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()))
+    }
+
+    val request: HttpRequestData get() = requests.single()
+
+    fun client(token: String? = null): HttpClient = createHttpClient(engine, SERVER_URL) { token }
+
+    suspend fun bodyText(): String = request.body.toByteArray().decodeToString()
+
+    companion object {
+        const val SERVER_URL = "http://server.test"
+    }
+}

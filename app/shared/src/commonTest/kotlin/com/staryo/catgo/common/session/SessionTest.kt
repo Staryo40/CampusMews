@@ -110,6 +110,27 @@ class SessionTest {
     }
 
     @Test
+    fun updatePlayerWhileSignedInReplacesThePlayer() = runTest {
+        val session = startSession(RecordingEngine(playerJson).engine, storedToken = "access-1")
+        session.restore()
+        val renamed = player.copy(username = "Kitty")
+
+        session.updatePlayer(renamed)
+
+        assertEquals(SessionState.SignedIn(renamed), session.state.value)
+    }
+
+    @Test
+    fun updatePlayerAsGuestChangesNothing() = runTest {
+        val session = startSession(RecordingEngine().engine)
+        session.restore()
+
+        session.updatePlayer(player)
+
+        assertEquals(SessionState.Guest, session.state.value)
+    }
+
+    @Test
     fun rejectedLaterRequestDropsToGuest() = runTest {
         val engine = RecordingEngine(answers = listOf(HttpStatusCode.OK to playerJson, HttpStatusCode.Unauthorized to "{}"))
         val session = startSession(engine.engine, storedToken = "access-1")

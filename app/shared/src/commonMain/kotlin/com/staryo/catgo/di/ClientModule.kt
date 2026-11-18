@@ -8,6 +8,7 @@ import com.staryo.catgo.common.session.Session
 import com.staryo.catgo.common.session.TokenStore
 import com.staryo.catgo.feature.account.api.AccountApi
 import com.staryo.catgo.feature.account.data.AccountRepository
+import com.staryo.catgo.feature.account.ui.ProfileViewModel
 import com.staryo.catgo.feature.account.ui.SignInViewModel
 import com.staryo.catgo.feature.account.ui.UsernameViewModel
 import com.staryo.catgo.feature.capture.api.CaptureApi
@@ -32,4 +33,5 @@ val clientModule = module {
     single { AccountRepository(get(), get(), get()) }
     viewModel { SignInViewModel(get()) }
     viewModel { UsernameViewModel(get()) }
+    viewModel { ProfileViewModel(get(), get()) }
 }

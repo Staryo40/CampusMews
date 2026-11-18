@@ -11,6 +11,8 @@ import com.staryo.catgo.feature.capture.api.CaptureApi
 import com.staryo.catgo.feature.cat.api.CatApi
 import com.staryo.catgo.feature.collection.api.CollectionApi
 import com.staryo.catgo.feature.map.api.MapApi
+import com.staryo.catgo.shell.ShellViewModel
+import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.bind
 import org.koin.dsl.module
 
@@ -23,4 +25,5 @@ val clientModule = module {
     single { MapApi(get()) }
     single { CaptureApi(get()) }
     single { Session(get(), get()) }
+    viewModel { ShellViewModel(get()) }
 }

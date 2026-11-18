@@ -1,0 +1,31 @@
+package com.staryo.catgo.shell
+
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.snapshots.SnapshotStateList
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.staryo.catgo.common.session.Session
+import com.staryo.catgo.common.session.SessionState
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
+
+class ShellViewModel(private val session: Session) : ViewModel() {
+    val state: StateFlow<SessionState> = session.state
+    val backStack: SnapshotStateList<Route> = mutableStateListOf(Tab.Collection)
+    val selectedTab: Tab get() = backStack.first() as Tab
+
+    init {
+        viewModelScope.launch { session.restore() }
+    }
+
+    fun select(tab: Tab) {
+        backStack.clear()
+        backStack.add(tab)
+    }
+
+    fun needsSignIn(tab: Tab): Boolean = tab.needsAccount && state.value is SessionState.Guest
+
+    fun retry() {
+        viewModelScope.launch { session.retry() }
+    }
+}

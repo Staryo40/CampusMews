@@ -13,12 +13,14 @@ import io.ktor.http.headersOf
 internal class RecordingEngine(
     private val answer: String = "{}",
     private val status: HttpStatusCode = HttpStatusCode.OK,
+    private val answers: List<Pair<HttpStatusCode, String>> = emptyList(),
 ) {
     val requests = mutableListOf<HttpRequestData>()
     
-    private val engine = MockEngine { request ->
+    val engine = MockEngine { request ->
+        val (answerStatus, answerBody) = answers.getOrElse(requests.size) { status to answer }
         requests += request
-        respond(answer, status, headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()))
+        respond(answerBody, answerStatus, headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()))
     }
 
     val request: HttpRequestData get() = requests.single()

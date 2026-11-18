@@ -1,0 +1,60 @@
+package com.staryo.catgo.shell
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.ui.NavDisplay
+import com.staryo.catgo.feature.account.ui.ProfileScreen
+import com.staryo.catgo.feature.account.ui.SignInPrompt
+import com.staryo.catgo.feature.capture.ui.CameraScreen
+import com.staryo.catgo.feature.collection.ui.CollectionScreen
+import com.staryo.catgo.feature.map.ui.MapScreen
+
+@Composable
+fun ShellScreen(viewModel: ShellViewModel) {
+    Scaffold(
+        bottomBar = {
+            NavigationBar {
+                Tab.entries.forEach { tab ->
+                    NavigationBarItem(
+                        selected = tab == viewModel.selectedTab,
+                        onClick = { viewModel.select(tab) },
+                        icon = {},
+                        label = { Text(tab.name) },
+                    )
+                }
+            }
+        },
+    ) { padding ->
+        Box(Modifier.padding(padding)) {
+            NavDisplay(
+                backStack = viewModel.backStack,
+                onBack = { viewModel.backStack.removeLastOrNull() },
+                entryProvider = entryProvider {
+                    entry<Tab> { tab -> TabContent(tab, viewModel.needsSignIn(tab)) }
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun TabContent(tab: Tab, needsSignIn: Boolean) {
+    if (needsSignIn) {
+        SignInPrompt()
+
+        return
+    }
+    when (tab) {
+        Tab.Camera -> CameraScreen()
+        Tab.Collection -> CollectionScreen()
+        Tab.Map -> MapScreen()
+        Tab.Profile -> ProfileScreen()
+    }
+}

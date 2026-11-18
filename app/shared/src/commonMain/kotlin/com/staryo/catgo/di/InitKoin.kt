@@ -1,9 +1,10 @@
 package com.staryo.catgo.di
 
 import org.koin.core.context.startKoin
+import org.koin.core.module.Module
 
-fun initKoin() {
+fun initKoin(platform: Module) {
     startKoin {
-        modules(clientModule)
+        modules(platform, clientModule)
     }
 }

@@ -37,7 +37,7 @@ class ApiErrorsTest {
 
     @Test
     fun unreachableServerHasNoStatusOrCode() = runTest {
-        val client = createHttpClient(MockEngine { throw IllegalStateException("connection refused") }, "http://server.test") { null }
+        val client = createHttpClient(MockEngine { throw IllegalStateException("connection refused") }, "http://server.test", TokenSource { null })
 
         val error = assertFailsWith<ApiException> { client.get("api/me") }
 
@@ -57,5 +57,6 @@ class ApiErrorsTest {
             respond(body, status, headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()))
         },
         "http://server.test",
-    ) { null }
+        TokenSource { null },
+    )
 }

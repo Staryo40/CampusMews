@@ -11,16 +11,23 @@ import io.ktor.client.request.header
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
 import io.ktor.http.isSuccess
 import io.ktor.serialization.kotlinx.json.json
 import kotlin.coroutines.cancellation.CancellationException
 
-fun createHttpClient(engine: HttpClientEngine, serverUrl: String, tokens: TokenSource): HttpClient = HttpClient(engine) {
+fun createHttpClient(
+    engine: HttpClientEngine,
+    serverUrl: String,
+    tokens: TokenSource,
+    onUnauthorized: () -> Unit = {},
+): HttpClient = HttpClient(engine) {
     install(ContentNegotiation) {
         json(ApiJson)
     }
     HttpResponseValidator {
         validateResponse { response ->
+            if (response.status == HttpStatusCode.Unauthorized && HttpHeaders.Authorization in response.call.request.headers) onUnauthorized()
             if (!response.status.isSuccess()) throw ApiException(response.status.value, errorCodeOf(response))
         }
         handleResponseExceptionWithRequest { cause, _ ->

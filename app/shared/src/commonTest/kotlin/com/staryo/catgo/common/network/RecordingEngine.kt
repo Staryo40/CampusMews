@@ -23,7 +23,7 @@ internal class RecordingEngine(
 
     val request: HttpRequestData get() = requests.single()
 
-    fun client(token: String? = null): HttpClient = createHttpClient(engine, SERVER_URL) { token }
+    fun client(token: String? = null): HttpClient = createHttpClient(engine, SERVER_URL, TokenSource { token })
 
     suspend fun bodyText(): String = request.body.toByteArray().decodeToString()
 

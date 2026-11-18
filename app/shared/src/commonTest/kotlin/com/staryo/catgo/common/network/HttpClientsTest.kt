@@ -27,14 +27,14 @@ class HttpClientsTest {
 
     @Test
     fun relativePathsGoToTheServerUrl() = runTest {
-        createHttpClient(engine, "http://server.test:8080").get("api/me")
+        createHttpClient(engine, "http://server.test:8080") { null }.get("api/me")
 
         assertEquals("http://server.test:8080/api/me", requests.single().url.toString())
     }
 
     @Test
     fun responsesDecodeIntoCoreModels() = runTest {
-        val player = createHttpClient(engine, "http://server.test:8080").get("api/me").body<Player>()
+        val player = createHttpClient(engine, "http://server.test:8080") { null }.get("api/me").body<Player>()
 
         assertEquals(Player(playerId, "Staryo", null), player)
     }

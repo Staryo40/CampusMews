@@ -1,10 +1,14 @@
 package com.staryo.catgo.di
 
+import com.staryo.catgo.common.network.TokenSource
 import com.staryo.catgo.common.network.createHttpClient
 import com.staryo.catgo.common.network.defaultServerUrl
 import com.staryo.catgo.common.network.httpEngine
+import com.staryo.catgo.feature.account.api.AccountApi
 import org.koin.dsl.module
 
 val clientModule = module {
-    single { createHttpClient(httpEngine(), defaultServerUrl()) }
+    single { TokenSource { null } }
+    single { createHttpClient(httpEngine(), defaultServerUrl(), get()) }
+    single { AccountApi(get()) }
 }

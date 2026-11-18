@@ -7,13 +7,15 @@ import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.plugins.HttpResponseValidator
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.defaultRequest
+import io.ktor.client.request.header
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
+import io.ktor.http.HttpHeaders
 import io.ktor.http.isSuccess
 import io.ktor.serialization.kotlinx.json.json
 import kotlin.coroutines.cancellation.CancellationException
 
-fun createHttpClient(engine: HttpClientEngine, serverUrl: String): HttpClient = HttpClient(engine) {
+fun createHttpClient(engine: HttpClientEngine, serverUrl: String, tokens: TokenSource): HttpClient = HttpClient(engine) {
     install(ContentNegotiation) {
         json(ApiJson)
     }
@@ -27,6 +29,7 @@ fun createHttpClient(engine: HttpClientEngine, serverUrl: String): HttpClient = 
     }
     defaultRequest {
         url(serverUrl)
+        tokens.current()?.let { header(HttpHeaders.Authorization, "Bearer $it") }
     }
 }
 

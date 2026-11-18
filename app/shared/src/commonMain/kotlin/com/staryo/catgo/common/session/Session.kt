@@ -2,6 +2,7 @@ package com.staryo.catgo.common.session
 
 import com.staryo.catgo.common.network.ApiException
 import com.staryo.catgo.feature.account.api.AccountApi
+import com.staryo.catgo.model.player.Player
 import com.staryo.catgo.protocol.response.SignInResponse
 import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.CoroutineScope
@@ -13,6 +14,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.update
 
 class Session(
     private val accountApi: AccountApi,
@@ -51,6 +53,10 @@ class Session(
         val current = _state.value
         check(current is SessionState.NeedsUsername) { "No sign-up in progress" }
         accept(accountApi.completeSignup(current.signupToken, username))
+    }
+
+    fun updatePlayer(player: Player) {
+        _state.update { if (it is SessionState.SignedIn) SessionState.SignedIn(player) else it }
     }
 
     suspend fun signOut() {

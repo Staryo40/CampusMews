@@ -1,17 +1,37 @@
 package com.staryo.catgo.common.network
 
 import com.staryo.catgo.protocol.ApiJson
+import com.staryo.catgo.protocol.error.ApiError
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.HttpClientEngine
+import io.ktor.client.plugins.HttpResponseValidator
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.defaultRequest
+import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsText
+import io.ktor.http.isSuccess
 import io.ktor.serialization.kotlinx.json.json
+import kotlin.coroutines.cancellation.CancellationException
 
 fun createHttpClient(engine: HttpClientEngine, serverUrl: String): HttpClient = HttpClient(engine) {
     install(ContentNegotiation) {
         json(ApiJson)
     }
+    HttpResponseValidator {
+        validateResponse { response ->
+            if (!response.status.isSuccess()) throw ApiException(response.status.value, errorCodeOf(response))
+        }
+        handleResponseExceptionWithRequest { cause, _ ->
+            if (cause !is ApiException && cause !is CancellationException) throw ApiException(null, null, cause)
+        }
+    }
     defaultRequest {
         url(serverUrl)
     }
+}
+
+private suspend fun errorCodeOf(response: HttpResponse) = try {
+    ApiJson.decodeFromString<ApiError>(response.bodyAsText()).code
+} catch (e: IllegalArgumentException) {
+    null
 }

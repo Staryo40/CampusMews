@@ -18,6 +18,8 @@ import com.staryo.catgo.feature.capture.ui.CameraScreen
 import com.staryo.catgo.feature.cat.CatRoute
 import com.staryo.catgo.feature.cat.ui.CatScreen
 import com.staryo.catgo.feature.collection.ui.CollectionScreen
+import com.staryo.catgo.feature.map.CatMapRoute
+import com.staryo.catgo.feature.map.ui.CatMapScreen
 import com.staryo.catgo.feature.map.ui.MapScreen
 import kotlin.uuid.Uuid
 
@@ -49,7 +51,9 @@ fun ShellScreen(viewModel: ShellViewModel) {
                     entry<Tab> { tab ->
                         TabContent(tab, viewModel.needsSignIn(tab), onOpenCat = { viewModel.open(CatRoute(it)) })
                     }
-                    entry<CatRoute> { CatScreen(it.id) }
+                    entry<CatRoute> { CatScreen(it.id, onOpenMap = { viewModel.open(CatMapRoute(it.id)) }) }
+                    // TODO: open the full-size photo once its screen exists
+                    entry<CatMapRoute> { CatMapScreen(it.catId, onOpenPhoto = {}) }
                 },
             )
         }

@@ -3,6 +3,7 @@ package com.staryo.catgo.feature.cat.ui
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -15,6 +16,7 @@ import kotlin.uuid.Uuid
 @Composable
 fun CatScreen(
     id: Uuid,
+    onOpenMap: () -> Unit,
     viewModel: CatViewModel = koinViewModel { parametersOf(id) },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -30,6 +32,9 @@ fun CatScreen(
             cat.caughtByMe?.let { Text(if (it) "Caught" else "Not caught yet") }
             Text("Zones: ${cat.zoneNames.joinToString()}")
             Text("${detail.photos.size} photos")
+            Button(onClick = onOpenMap) {
+                Text("Map")
+            }
         }
     }
 }

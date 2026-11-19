@@ -5,7 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.staryo.catgo.common.session.SessionState
-import com.staryo.catgo.feature.account.ui.UsernameScreen
+import com.staryo.catgo.feature.account.ui.screen.UsernameScreen
 import com.staryo.catgo.shell.OfflineScreen
 import com.staryo.catgo.shell.ShellScreen
 import com.staryo.catgo.shell.ShellViewModel

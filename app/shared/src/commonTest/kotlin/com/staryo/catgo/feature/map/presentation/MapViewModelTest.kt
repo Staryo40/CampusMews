@@ -1,0 +1,142 @@
+package com.staryo.catgo.feature.map.presentation
+
+import com.staryo.catgo.common.network.Failure
+import com.staryo.catgo.common.network.RecordingEngine.Companion.SERVER_URL
+import com.staryo.catgo.common.network.createHttpClient
+import com.staryo.catgo.common.session.InMemoryTokenStorage
+import com.staryo.catgo.common.session.Session
+import com.staryo.catgo.common.session.TokenStore
+import com.staryo.catgo.feature.account.api.AccountApi
+import com.staryo.catgo.feature.cat.api.CatApi
+import com.staryo.catgo.feature.cat.api.sampleCat
+import com.staryo.catgo.feature.cat.api.sampleCatId
+import com.staryo.catgo.feature.map.api.MapApi
+import com.staryo.catgo.feature.map.data.MapRepository
+import com.staryo.catgo.model.player.Player
+import com.staryo.catgo.protocol.ApiJson
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.respond
+import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.headersOf
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertIs
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.uuid.Uuid
+
+class MapViewModelTest {
+    private val player = Player(Uuid.parse("0f8fad5b-d9cb-469f-a165-70867728950e"), "Staryo", null)
+    private val cats = listOf(sampleCat(caughtByMe = true))
+    private val paths = mutableListOf<String>()
+    private val pathsLock = Mutex()
+    private lateinit var session: Session
+
+    @BeforeTest
+    fun useTestMain() {
+        Dispatchers.setMain(StandardTestDispatcher())
+    }
+
+    @AfterTest
+    fun resetTestMain() {
+        Dispatchers.resetMain()
+    }
+
+    @Test
+    fun firstLoadGetsMapDataAndCats() = runTest {
+        val viewModel = startMap(storedToken = "access-1")
+
+        val loaded = viewModel.state.first { it.cats.isNotEmpty() && !it.loading }
+
+        assertTrue(loaded.signedIn)
+        assertEquals(sampleMap, loaded.map)
+        assertEquals(cats, loaded.cats)
+    }
+
+    @Test
+    fun viewerChangeReloadsOnlyCatsAndClearsSelection() = runTest {
+        val viewModel = startMap(storedToken = "access-1")
+        viewModel.state.first { it.signedIn && it.cats.isNotEmpty() && !it.loading }
+        viewModel.selectCat(sampleCatId)
+
+        session.signOut()
+
+        val reloaded = viewModel.state.first { !it.signedIn && it.cats.isNotEmpty() && !it.loading }
+        assertNull(reloaded.selectedCat)
+        assertEquals(sampleMap, reloaded.map)
+        assertEquals(1, paths.count { it == "/api/map" })
+        assertEquals(2, paths.count { it == "/api/cats" })
+    }
+
+    @Test
+    fun toggleZoneChecksAndUnchecksIt() = runTest {
+        val viewModel = startMap(storedToken = null)
+        viewModel.state.first { it.map != null && !it.loading }
+
+        viewModel.toggleZone("Labtek V")
+        assertEquals(setOf("Labtek V"), viewModel.state.value.zoneFilter)
+        viewModel.toggleZone("Labtek V")
+
+        assertTrue(viewModel.state.value.zoneFilter.isEmpty())
+    }
+
+    @Test
+    fun toggleZonesHidesAndShowsThem() = runTest {
+        val viewModel = startMap(storedToken = null)
+        
+        viewModel.state.first { it.map != null && !it.loading }
+        viewModel.toggleZones()
+        assertFalse(viewModel.state.value.showZones)
+        
+        viewModel.toggleZones()
+        assertTrue(viewModel.state.value.showZones)
+    }
+
+    @Test
+    fun failedLoadSetsFailure() = runTest {
+        val viewModel = startMap(storedToken = null, catsStatus = HttpStatusCode.InternalServerError)
+
+        val failed = viewModel.state.first { it.failure != null }
+
+        assertIs<Failure.Rejected>(failed.failure)
+        assertFalse(failed.loading)
+    }
+
+    private suspend fun TestScope.startMap(
+        storedToken: String?,
+        catsStatus: HttpStatusCode = HttpStatusCode.OK,
+    ): MapViewModel {
+        val storage = InMemoryTokenStorage()
+        storedToken?.let(storage::write)
+        val tokens = TokenStore(storage)
+        val engine = MockEngine { request ->
+            val path = request.url.encodedPath
+            pathsLock.withLock { paths += path }
+            val (status, body) = when (path) {
+                "/api/me" -> HttpStatusCode.OK to ApiJson.encodeToString(player)
+                "/api/map" -> HttpStatusCode.OK to ApiJson.encodeToString(sampleMap)
+                else -> catsStatus to ApiJson.encodeToString(cats)
+            }
+            respond(body, status, headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()))
+        }
+        val client = createHttpClient(engine, SERVER_URL, tokens, tokens::clear)
+        session = Session(AccountApi(client), tokens, backgroundScope)
+        session.restore()
+
+        return MapViewModel(MapRepository(MapApi(client), CatApi(client)), session)
+    }
+}

@@ -23,6 +23,10 @@ class ShellViewModel(private val session: Session) : ViewModel() {
         backStack.add(tab)
     }
 
+    fun open(route: Route) {
+        backStack.add(route)
+    }
+
     fun needsSignIn(tab: Tab): Boolean = tab.needsAccount && state.value is SessionState.Guest
 
     fun retry() {

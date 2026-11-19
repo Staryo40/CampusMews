@@ -8,6 +8,7 @@ import com.staryo.catgo.common.session.Session
 import com.staryo.catgo.common.session.SessionState
 import com.staryo.catgo.common.session.TokenStore
 import com.staryo.catgo.feature.account.api.AccountApi
+import com.staryo.catgo.feature.cat.CatRoute
 import com.staryo.catgo.model.player.Player
 import com.staryo.catgo.protocol.ApiJson
 import io.ktor.http.HttpStatusCode
@@ -73,6 +74,27 @@ class ShellViewModelTest {
 
         assertEquals(Tab.Map, viewModel.selectedTab)
         assertEquals(listOf<Route>(Tab.Map), viewModel.backStack.toList())
+    }
+
+    @Test
+    fun openPushesTheRouteOnTopOfTheTab() = runTest {
+        val viewModel = startShell(RecordingEngine())
+        val catRoute = CatRoute(player.id)
+
+        viewModel.open(catRoute)
+
+        assertEquals(Tab.Collection, viewModel.selectedTab)
+        assertEquals(listOf(Tab.Collection, catRoute), viewModel.backStack.toList())
+    }
+
+    @Test
+    fun selectAfterOpenDropsTheOpenedRoute() = runTest {
+        val viewModel = startShell(RecordingEngine())
+        viewModel.open(CatRoute(player.id))
+
+        viewModel.select(Tab.Collection)
+
+        assertEquals(listOf<Route>(Tab.Collection), viewModel.backStack.toList())
     }
 
     @Test

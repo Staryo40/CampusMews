@@ -13,7 +13,9 @@ import com.staryo.catgo.feature.account.ui.SignInViewModel
 import com.staryo.catgo.feature.account.ui.UsernameViewModel
 import com.staryo.catgo.feature.capture.api.CaptureApi
 import com.staryo.catgo.feature.cat.api.CatApi
+import com.staryo.catgo.feature.cat.data.CatRepository
 import com.staryo.catgo.feature.collection.api.CollectionApi
+import com.staryo.catgo.feature.collection.data.CollectionRepository
 import com.staryo.catgo.feature.map.api.MapApi
 import com.staryo.catgo.shell.ShellViewModel
 import org.koin.core.module.dsl.viewModel
@@ -34,4 +36,6 @@ val clientModule = module {
     viewModel { SignInViewModel(get()) }
     viewModel { UsernameViewModel(get()) }
     viewModel { ProfileViewModel(get(), get()) }
+    single { CollectionRepository(get(), get()) }
+    single { CatRepository(get()) }
 }

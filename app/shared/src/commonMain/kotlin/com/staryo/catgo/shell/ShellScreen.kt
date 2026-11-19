@@ -16,6 +16,7 @@ import com.staryo.catgo.feature.account.ui.ProfileScreen
 import com.staryo.catgo.feature.account.ui.SignInPrompt
 import com.staryo.catgo.feature.capture.ui.CameraScreen
 import com.staryo.catgo.feature.cat.CatRoute
+import com.staryo.catgo.feature.cat.ui.CatScreen
 import com.staryo.catgo.feature.collection.ui.CollectionScreen
 import com.staryo.catgo.feature.map.ui.MapScreen
 import kotlin.uuid.Uuid
@@ -48,6 +49,7 @@ fun ShellScreen(viewModel: ShellViewModel) {
                     entry<Tab> { tab ->
                         TabContent(tab, viewModel.needsSignIn(tab), onOpenCat = { viewModel.open(CatRoute(it)) })
                     }
+                    entry<CatRoute> { CatScreen(it.id) }
                 },
             )
         }

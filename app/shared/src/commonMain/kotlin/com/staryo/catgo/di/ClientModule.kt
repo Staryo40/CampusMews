@@ -14,6 +14,7 @@ import com.staryo.catgo.feature.account.ui.UsernameViewModel
 import com.staryo.catgo.feature.capture.api.CaptureApi
 import com.staryo.catgo.feature.cat.api.CatApi
 import com.staryo.catgo.feature.cat.data.CatRepository
+import com.staryo.catgo.feature.cat.ui.CatViewModel
 import com.staryo.catgo.feature.collection.api.CollectionApi
 import com.staryo.catgo.feature.collection.data.CollectionRepository
 import com.staryo.catgo.feature.collection.ui.CollectionViewModel
@@ -22,6 +23,7 @@ import com.staryo.catgo.shell.ShellViewModel
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.bind
 import org.koin.dsl.module
+import kotlin.uuid.Uuid
 
 val clientModule = module {
     single { TokenStore(get()) } bind TokenSource::class
@@ -40,4 +42,5 @@ val clientModule = module {
     single { CollectionRepository(get(), get()) }
     single { CatRepository(get()) }
     viewModel { CollectionViewModel(get(), get()) }
+    viewModel { (id: Uuid) -> CatViewModel(id, get()) }
 }

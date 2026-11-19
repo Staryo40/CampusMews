@@ -16,6 +16,7 @@ import com.staryo.catgo.feature.cat.api.CatApi
 import com.staryo.catgo.feature.cat.data.CatRepository
 import com.staryo.catgo.feature.collection.api.CollectionApi
 import com.staryo.catgo.feature.collection.data.CollectionRepository
+import com.staryo.catgo.feature.collection.ui.CollectionViewModel
 import com.staryo.catgo.feature.map.api.MapApi
 import com.staryo.catgo.shell.ShellViewModel
 import org.koin.core.module.dsl.viewModel
@@ -38,4 +39,5 @@ val clientModule = module {
     viewModel { ProfileViewModel(get(), get()) }
     single { CollectionRepository(get(), get()) }
     single { CatRepository(get()) }
+    viewModel { CollectionViewModel(get(), get()) }
 }

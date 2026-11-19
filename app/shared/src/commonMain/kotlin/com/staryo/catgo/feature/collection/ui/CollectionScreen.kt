@@ -1,9 +1,53 @@
 package com.staryo.catgo.feature.collection.ui
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.staryo.catgo.feature.account.ui.SignInPrompt
+import com.staryo.catgo.model.cat.CatSummary
+import org.koin.compose.viewmodel.koinViewModel
+import kotlin.uuid.Uuid
 
 @Composable
-fun CollectionScreen() {
-    Text("Collection")
+fun CollectionScreen(
+    onOpenCat: (Uuid) -> Unit,
+    viewModel: CollectionViewModel = koinViewModel(),
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    
+    Column(Modifier.verticalScroll(rememberScrollState())) {
+        Text("Collection")
+        if (state.loading) Text("Loading")
+        state.failure?.let { Text(it.toString()) }
+        if (state.signedIn) {
+            Text("History")
+            state.history.forEach { Text("${it.mainCatName}, ${it.catCount} cats, ${it.takenAt}") }
+            Text("Mine")
+            state.personal.forEach { CatRow(it, onOpenCat) }
+        } else {
+            SignInPrompt()
+        }
+        Text("All")
+        if (state.signedIn) {
+            Button(onClick = { viewModel.select(nextFilter(state.filter)) }) {
+                Text(state.filter.name)
+            }
+        }
+        state.global.forEach { CatRow(it, onOpenCat) }
+    }
 }
+
+@Composable
+private fun CatRow(cat: CatSummary, onOpenCat: (Uuid) -> Unit) {
+    Text(cat.displayName, Modifier.clickable { onOpenCat(cat.id) })
+}
+
+private fun nextFilter(filter: GlobalFilter): GlobalFilter =
+    if (filter == GlobalFilter.All) GlobalFilter.NotCaught else GlobalFilter.All

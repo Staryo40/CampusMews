@@ -15,8 +15,10 @@ import androidx.navigation3.ui.NavDisplay
 import com.staryo.catgo.feature.account.ui.ProfileScreen
 import com.staryo.catgo.feature.account.ui.SignInPrompt
 import com.staryo.catgo.feature.capture.ui.CameraScreen
+import com.staryo.catgo.feature.cat.CatRoute
 import com.staryo.catgo.feature.collection.ui.CollectionScreen
 import com.staryo.catgo.feature.map.ui.MapScreen
+import kotlin.uuid.Uuid
 
 @Composable
 fun ShellScreen(viewModel: ShellViewModel) {
@@ -43,7 +45,9 @@ fun ShellScreen(viewModel: ShellViewModel) {
                     rememberViewModelStoreNavEntryDecorator(),
                 ),
                 entryProvider = entryProvider {
-                    entry<Tab> { tab -> TabContent(tab, viewModel.needsSignIn(tab)) }
+                    entry<Tab> { tab ->
+                        TabContent(tab, viewModel.needsSignIn(tab), onOpenCat = { viewModel.open(CatRoute(it)) })
+                    }
                 },
             )
         }
@@ -51,7 +55,7 @@ fun ShellScreen(viewModel: ShellViewModel) {
 }
 
 @Composable
-private fun TabContent(tab: Tab, needsSignIn: Boolean) {
+private fun TabContent(tab: Tab, needsSignIn: Boolean, onOpenCat: (Uuid) -> Unit) {
     if (needsSignIn) {
         SignInPrompt()
 
@@ -59,7 +63,7 @@ private fun TabContent(tab: Tab, needsSignIn: Boolean) {
     }
     when (tab) {
         Tab.Camera -> CameraScreen()
-        Tab.Collection -> CollectionScreen()
+        Tab.Collection -> CollectionScreen(onOpenCat)
         Tab.Map -> MapScreen()
         Tab.Profile -> ProfileScreen()
     }

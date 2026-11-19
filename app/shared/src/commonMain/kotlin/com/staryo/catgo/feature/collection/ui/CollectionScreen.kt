@@ -21,7 +21,7 @@ fun CollectionScreen(
     viewModel: CollectionViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    
+
     Column(Modifier.verticalScroll(rememberScrollState())) {
         Text("Collection")
         if (state.loading) Text("Loading")

@@ -51,7 +51,6 @@ class CollectionViewModel(
     private fun load() {
         val signedIn = _state.value.signedIn
         loadJob?.cancel()
-        
         _state.update { it.copy(loading = true, failure = null) }
         loadJob = viewModelScope.launch {
             try {

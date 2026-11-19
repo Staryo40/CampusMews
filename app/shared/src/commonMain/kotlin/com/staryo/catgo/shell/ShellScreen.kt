@@ -66,7 +66,7 @@ private fun TabContent(tab: Tab, needsSignIn: Boolean, onOpenCat: (Uuid) -> Unit
     when (tab) {
         Tab.Camera -> CameraScreen()
         Tab.Collection -> CollectionScreen(onOpenCat)
-        Tab.Map -> MapScreen()
+        Tab.Map -> MapScreen(onOpenCat)
         Tab.Profile -> ProfileScreen()
     }
 }

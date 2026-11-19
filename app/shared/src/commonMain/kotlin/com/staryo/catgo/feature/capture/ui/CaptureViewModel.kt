@@ -1,0 +1,81 @@
+package com.staryo.catgo.feature.capture.ui
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.staryo.catgo.common.location.LocationSource
+import com.staryo.catgo.common.network.ApiException
+import com.staryo.catgo.common.network.failureOf
+import com.staryo.catgo.feature.capture.data.CaptureRepository
+import com.staryo.catgo.model.map.CampusBoundary
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlin.uuid.Uuid
+
+class CaptureViewModel(
+    private val repository: CaptureRepository,
+    private val locationSource: LocationSource,
+) : ViewModel() {
+    private val _state = MutableStateFlow(CaptureUiState())
+    val state: StateFlow<CaptureUiState> = _state.asStateFlow()
+    private val boundary = MutableStateFlow<CampusBoundary?>(null)
+    private val _revealed = Channel<Uuid>(Channel.BUFFERED)
+    val revealed: Flow<Uuid> = _revealed.receiveAsFlow()
+
+    init {
+        viewModelScope.launch {
+            combine(locationSource.location, boundary) { location, boundary ->
+                boundary?.let { shutterBlockOf(location, it) }
+            }.collect { block -> _state.update { it.copy(block = block) } }
+        }
+        loadBoundary()
+    }
+
+    fun shoot(photo: ByteArray) {
+        val location = locationSource.location.value
+        
+        if (!_state.value.canShoot || location == null) return
+        
+        _state.update { it.copy(phase = CapturePhase.Uploading(photo)) }
+        viewModelScope.launch {
+            try {
+                val summary = repository.upload(photo, location)
+                _state.update { it.copy(phase = CapturePhase.Revealing(summary)) }
+            } catch (e: ApiException) {
+                _state.update { it.copy(phase = CapturePhase.Failed) }
+            }
+        }
+    }
+
+    fun finishReveal() {
+        val phase = _state.value.phase as? CapturePhase.Revealing ?: return
+        _state.update { it.copy(phase = CapturePhase.Ready) }
+        _revealed.trySend(phase.summary.captureId)
+    }
+
+    fun backToCamera() {
+        _state.update { it.copy(phase = CapturePhase.Ready) }
+    }
+
+    fun retry() {
+        loadBoundary()
+    }
+
+    private fun loadBoundary() {
+        _state.update { it.copy(failure = null) }
+        viewModelScope.launch {
+            try {
+                boundary.value = repository.boundary()
+                _state.update { it.copy(boundaryLoaded = true) }
+            } catch (e: ApiException) {
+                _state.update { it.copy(failure = failureOf(e)) }
+            }
+        }
+    }
+}

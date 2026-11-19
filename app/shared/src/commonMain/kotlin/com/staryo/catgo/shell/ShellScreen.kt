@@ -77,7 +77,8 @@ private fun TabContent(tab: Tab, needsSignIn: Boolean, onOpenCat: (Uuid) -> Unit
         return
     }
     when (tab) {
-        Tab.Camera -> CameraScreen()
+        // TODO: open the capture summary once its route exists
+        Tab.Camera -> CameraScreen(onOpenCapture = {})
         Tab.Collection -> CollectionScreen(onOpenCat)
         Tab.Map -> MapScreen(onOpenCat)
         Tab.Profile -> ProfileScreen()

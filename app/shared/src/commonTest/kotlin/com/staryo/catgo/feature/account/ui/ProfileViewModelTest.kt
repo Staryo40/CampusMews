@@ -89,6 +89,7 @@ class ProfileViewModelTest {
     @Test
     fun cancelledDeleteHidesTheConfirmation() = runTest {
         val viewModel = startProfile(RecordingEngine(answers = signedInAnswers()))
+        viewModel.state.first { it.stats != null && !it.busy }
 
         viewModel.askDelete()
         assertTrue(viewModel.state.value.confirmingDelete)
@@ -112,6 +113,7 @@ class ProfileViewModelTest {
     @Test
     fun signOutMakesTheSessionGuest() = runTest {
         val viewModel = startProfile(RecordingEngine(answers = signedInAnswers()))
+        viewModel.state.first { it.stats != null && !it.busy }
 
         viewModel.signOut()
 

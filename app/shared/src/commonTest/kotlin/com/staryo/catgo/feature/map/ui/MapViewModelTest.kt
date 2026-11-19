@@ -85,6 +85,7 @@ class MapViewModelTest {
     @Test
     fun toggleZoneChecksAndUnchecksIt() = runTest {
         val viewModel = startMap(storedToken = null)
+        viewModel.state.first { it.map != null && !it.loading }
 
         viewModel.toggleZone("Labtek V")
         assertEquals(setOf("Labtek V"), viewModel.state.value.zoneFilter)
@@ -96,11 +97,12 @@ class MapViewModelTest {
     @Test
     fun toggleZonesHidesAndShowsThem() = runTest {
         val viewModel = startMap(storedToken = null)
-
+        
+        viewModel.state.first { it.map != null && !it.loading }
         viewModel.toggleZones()
         assertFalse(viewModel.state.value.showZones)
+        
         viewModel.toggleZones()
-
         assertTrue(viewModel.state.value.showZones)
     }
 

@@ -68,9 +68,10 @@ class CatMapViewModelTest {
     @Test
     fun selectPhotoMarksItSelected() = runTest {
         val viewModel = startCatMap()
-
+        
+        viewModel.state.first { it.detail != null && !it.loading }
         viewModel.selectPhoto(photo.captureId)
-
+        
         assertEquals(photo.captureId, viewModel.state.value.selectedPhoto)
     }
 

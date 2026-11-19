@@ -1,5 +1,7 @@
 package com.staryo.catgo.di
 
+import com.staryo.catgo.common.location.FixedLocationSource
+import com.staryo.catgo.common.location.LocationSource
 import com.staryo.catgo.common.network.TokenSource
 import com.staryo.catgo.common.network.createHttpClient
 import com.staryo.catgo.common.network.defaultServerUrl
@@ -22,6 +24,7 @@ import com.staryo.catgo.feature.map.api.MapApi
 import com.staryo.catgo.feature.map.data.MapRepository
 import com.staryo.catgo.feature.map.ui.CatMapViewModel
 import com.staryo.catgo.feature.map.ui.MapViewModel
+import com.staryo.catgo.model.common.GeoLocation
 import com.staryo.catgo.shell.ShellViewModel
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.bind
@@ -37,6 +40,8 @@ val clientModule = module {
     single { MapApi(get()) }
     single { CaptureApi(get()) }
     single { Session(get(), get()) }
+    // TODO: replace with each platform's real location once location permission exists
+    single<LocationSource> { FixedLocationSource(GeoLocation(-6.8905, 107.6105)) }
     viewModel { ShellViewModel(get()) }
     single { AccountRepository(get(), get(), get()) }
     viewModel { SignInViewModel(get()) }

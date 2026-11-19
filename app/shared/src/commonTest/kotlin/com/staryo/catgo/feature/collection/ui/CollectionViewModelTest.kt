@@ -22,6 +22,8 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.resetMain
@@ -50,6 +52,7 @@ class CollectionViewModelTest {
         ),
     )
     private val paths = mutableListOf<String>()
+    private val pathsLock = Mutex()
     private lateinit var session: Session
 
     @BeforeTest
@@ -113,10 +116,11 @@ class CollectionViewModelTest {
     ): CollectionViewModel {
         val storage = InMemoryTokenStorage()
         storedToken?.let(storage::write)
+        
         val tokens = TokenStore(storage)
         val engine = MockEngine { request ->
             val path = request.url.encodedPath
-            paths += path
+            pathsLock.withLock { paths += path }
             val (status, body) = when (path) {
                 "/api/me" -> HttpStatusCode.OK to ApiJson.encodeToString(player)
                 "/api/me/captures" -> HttpStatusCode.OK to ApiJson.encodeToString(history)
@@ -125,6 +129,7 @@ class CollectionViewModelTest {
             respond(body, status, headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()))
         }
         val client = createHttpClient(engine, SERVER_URL, tokens, tokens::clear)
+        
         session = Session(AccountApi(client), tokens, backgroundScope)
         session.restore()
 

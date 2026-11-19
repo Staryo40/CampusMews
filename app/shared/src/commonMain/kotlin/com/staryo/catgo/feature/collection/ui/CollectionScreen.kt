@@ -18,6 +18,7 @@ import kotlin.uuid.Uuid
 @Composable
 fun CollectionScreen(
     onOpenCat: (Uuid) -> Unit,
+    onOpenCapture: (Uuid) -> Unit,
     viewModel: CollectionViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -28,7 +29,12 @@ fun CollectionScreen(
         state.failure?.let { Text(it.toString()) }
         if (state.signedIn) {
             Text("History")
-            state.history.forEach { Text("${it.mainCatName}, ${it.catCount} cats, ${it.takenAt}") }
+            state.history.forEach { entry ->
+                Text(
+                    "${entry.mainCatName}, ${entry.catCount} cats, ${entry.takenAt}",
+                    Modifier.clickable { onOpenCapture(entry.captureId) },
+                )
+            }
             Text("Mine")
             state.personal.forEach { CatRow(it, onOpenCat) }
         } else {

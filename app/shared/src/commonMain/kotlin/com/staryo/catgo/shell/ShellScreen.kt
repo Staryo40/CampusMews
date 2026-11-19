@@ -16,8 +16,10 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.staryo.catgo.feature.account.ui.ProfileScreen
 import com.staryo.catgo.feature.account.ui.SignInPrompt
+import com.staryo.catgo.feature.capture.CaptureRoute
 import com.staryo.catgo.feature.capture.canCapture
 import com.staryo.catgo.feature.capture.ui.CameraScreen
+import com.staryo.catgo.feature.capture.ui.CaptureSummaryScreen
 import com.staryo.catgo.feature.capture.ui.CaptureUnavailableScreen
 import com.staryo.catgo.feature.cat.CatRoute
 import com.staryo.catgo.feature.cat.ui.CatScreen
@@ -53,11 +55,25 @@ fun ShellScreen(viewModel: ShellViewModel) {
                 ),
                 entryProvider = entryProvider {
                     entry<Tab> { tab ->
-                        TabContent(tab, viewModel.needsSignIn(tab), onOpenCat = { viewModel.open(CatRoute(it)) })
+                        TabContent(
+                            tab = tab,
+                            needsSignIn = viewModel.needsSignIn(tab),
+                            onOpenCat = { viewModel.open(CatRoute(it)) },
+                            onOpenCapture = { viewModel.open(CaptureRoute(it)) },
+                        )
                     }
                     entry<CatRoute> { CatScreen(it.id, onOpenMap = { viewModel.open(CatMapRoute(it.id)) }) }
                     // TODO: open the full-size photo once its screen exists
                     entry<CatMapRoute> { CatMapScreen(it.catId, onOpenPhoto = {}) }
+                    entry<CaptureRoute> {
+                        CaptureSummaryScreen(
+                            captureId = it.captureId,
+                            onBackToCamera = { viewModel.select(Tab.Camera) },
+                            onOpenCat = { id -> viewModel.open(CatRoute(id)) },
+                            onOpenCollection = { viewModel.select(Tab.Collection) },
+                            onOpenMap = { id -> viewModel.open(CatMapRoute(id)) },
+                        )
+                    }
                 },
             )
         }
@@ -65,7 +81,12 @@ fun ShellScreen(viewModel: ShellViewModel) {
 }
 
 @Composable
-private fun TabContent(tab: Tab, needsSignIn: Boolean, onOpenCat: (Uuid) -> Unit) {
+private fun TabContent(
+    tab: Tab,
+    needsSignIn: Boolean,
+    onOpenCat: (Uuid) -> Unit,
+    onOpenCapture: (Uuid) -> Unit,
+) {
     if (!isAvailable(tab)) {
         CaptureUnavailableScreen()
 
@@ -77,9 +98,8 @@ private fun TabContent(tab: Tab, needsSignIn: Boolean, onOpenCat: (Uuid) -> Unit
         return
     }
     when (tab) {
-        // TODO: open the capture summary once its route exists
-        Tab.Camera -> CameraScreen(onOpenCapture = {})
-        Tab.Collection -> CollectionScreen(onOpenCat)
+        Tab.Camera -> CameraScreen(onOpenCapture)
+        Tab.Collection -> CollectionScreen(onOpenCat, onOpenCapture)
         Tab.Map -> MapScreen(onOpenCat)
         Tab.Profile -> ProfileScreen()
     }

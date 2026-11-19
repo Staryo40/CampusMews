@@ -15,6 +15,7 @@ import com.staryo.catgo.feature.account.ui.SignInViewModel
 import com.staryo.catgo.feature.account.ui.UsernameViewModel
 import com.staryo.catgo.feature.capture.api.CaptureApi
 import com.staryo.catgo.feature.capture.data.CaptureRepository
+import com.staryo.catgo.feature.capture.ui.CaptureSummaryViewModel
 import com.staryo.catgo.feature.capture.ui.CaptureViewModel
 import com.staryo.catgo.feature.cat.api.CatApi
 import com.staryo.catgo.feature.cat.data.CatRepository
@@ -58,4 +59,5 @@ val clientModule = module {
     viewModel { (id: Uuid) -> CatMapViewModel(id, get()) }
     single { CaptureRepository(get(), get()) }
     viewModel { CaptureViewModel(get(), get()) }
+    viewModel { (id: Uuid) -> CaptureSummaryViewModel(id, get()) }
 }

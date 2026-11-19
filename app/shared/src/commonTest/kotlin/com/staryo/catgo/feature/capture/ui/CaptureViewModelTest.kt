@@ -1,0 +1,179 @@
+package com.staryo.catgo.feature.capture.ui
+
+import com.staryo.catgo.common.location.FixedLocationSource
+import com.staryo.catgo.common.network.Failure
+import com.staryo.catgo.common.network.RecordingEngine.Companion.SERVER_URL
+import com.staryo.catgo.common.network.TokenSource
+import com.staryo.catgo.common.network.createHttpClient
+import com.staryo.catgo.feature.capture.api.CaptureApi
+import com.staryo.catgo.feature.capture.data.CaptureRepository
+import com.staryo.catgo.feature.map.api.MapApi
+import com.staryo.catgo.model.common.GeoLocation
+import com.staryo.catgo.model.map.CampusBoundary
+import com.staryo.catgo.protocol.ApiJson
+import com.staryo.catgo.protocol.response.MapData
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.respond
+import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.headersOf
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertIs
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class CaptureViewModelTest {
+    private val onCampus = GeoLocation(-6.8905, 107.6105)
+    private val offCampus = GeoLocation(-6.80, 107.60)
+    private val photo = byteArrayOf(1, 2, 3)
+    private val paths = mutableListOf<String>()
+    private val pathsLock = Mutex()
+
+    @BeforeTest
+    fun useTestMain() {
+        Dispatchers.setMain(StandardTestDispatcher())
+    }
+
+    @AfterTest
+    fun resetTestMain() {
+        Dispatchers.resetMain()
+    }
+
+    @Test
+    fun shutterIsLockedUntilTheBoundaryLoads() = runTest {
+        val viewModel = startCapture(onCampus)
+
+        assertFalse(viewModel.state.value.canShoot)
+        val loaded = viewModel.state.first { it.boundaryLoaded }
+
+        assertNull(loaded.block)
+        assertTrue(loaded.canShoot)
+    }
+
+    @Test
+    fun noLocationBlocksTheShutter() = runTest {
+        val viewModel = startCapture(location = null)
+
+        val loaded = viewModel.state.first { it.boundaryLoaded && it.block != null }
+
+        assertEquals(ShutterBlock.NoLocation, loaded.block)
+        assertFalse(loaded.canShoot)
+    }
+
+    @Test
+    fun locationOffCampusBlocksTheShutter() = runTest {
+        val viewModel = startCapture(offCampus)
+
+        val loaded = viewModel.state.first { it.boundaryLoaded && it.block != null }
+
+        assertEquals(ShutterBlock.OutsideCampus, loaded.block)
+    }
+
+    @Test
+    fun blockedShotSendsNothing() = runTest {
+        val viewModel = startCapture(offCampus)
+        viewModel.state.first { it.boundaryLoaded && it.block != null }
+
+        viewModel.shoot(photo)
+        runCurrent()
+
+        assertEquals(CapturePhase.Ready, viewModel.state.value.phase)
+        assertFalse(pathsLock.withLock { "/api/captures" in paths })
+    }
+
+    @Test
+    fun shotUploadsThenReveals() = runTest {
+        val viewModel = startCapture(onCampus)
+        viewModel.state.first { it.canShoot }
+
+        viewModel.shoot(photo)
+
+        assertIs<CapturePhase.Uploading>(viewModel.state.value.phase)
+        val revealing = viewModel.state.first { it.phase is CapturePhase.Revealing }.phase
+        assertEquals(sampleSummary(), (revealing as CapturePhase.Revealing).summary)
+    }
+
+    @Test
+    fun rejectedShotFails() = runTest {
+        val viewModel = startCapture(onCampus, captureStatus = HttpStatusCode.UnprocessableEntity)
+        viewModel.state.first { it.canShoot }
+
+        viewModel.shoot(photo)
+
+        assertEquals(CapturePhase.Failed, viewModel.state.first { it.phase == CapturePhase.Failed }.phase)
+    }
+
+    @Test
+    fun finishRevealSendsTheCaptureAndReturnsToReady() = runTest {
+        val viewModel = startCapture(onCampus)
+        viewModel.state.first { it.canShoot }
+        viewModel.shoot(photo)
+        viewModel.state.first { it.phase is CapturePhase.Revealing }
+
+        viewModel.finishReveal()
+
+        assertEquals(CapturePhase.Ready, viewModel.state.value.phase)
+        assertEquals(sampleCaptureId, viewModel.revealed.first())
+    }
+
+    @Test
+    fun backToCameraAfterFailureIsReady() = runTest {
+        val viewModel = startCapture(onCampus, captureStatus = HttpStatusCode.UnprocessableEntity)
+        viewModel.state.first { it.canShoot }
+        viewModel.shoot(photo)
+        viewModel.state.first { it.phase == CapturePhase.Failed }
+
+        viewModel.backToCamera()
+
+        assertTrue(viewModel.state.value.canShoot)
+    }
+
+    @Test
+    fun retryAfterBoundaryFailureLoadsIt() = runTest {
+        val viewModel = startCapture(onCampus, failedBoundaries = 1)
+        assertIs<Failure.Rejected>(viewModel.state.first { it.failure != null }.failure)
+
+        viewModel.retry()
+
+        val loaded = viewModel.state.first { it.boundaryLoaded }
+        assertNull(loaded.failure)
+        assertTrue(loaded.canShoot)
+    }
+
+    private fun startCapture(
+        location: GeoLocation?,
+        captureStatus: HttpStatusCode = HttpStatusCode.Created,
+        failedBoundaries: Int = 0,
+    ): CaptureViewModel {
+        val engine = MockEngine { request ->
+            val path = request.url.encodedPath
+            val boundariesSoFar = pathsLock.withLock {
+                paths += path
+                paths.count { it == "/api/map" }
+            }
+            val (status, body) = when {
+                path == "/api/captures" -> captureStatus to ApiJson.encodeToString(sampleSummary())
+                boundariesSoFar <= failedBoundaries -> HttpStatusCode.ServiceUnavailable to "{}"
+                else -> HttpStatusCode.OK to ApiJson.encodeToString(MapData(CampusBoundary.Default, emptyList()))
+            }
+            respond(body, status, headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()))
+        }
+        val client = createHttpClient(engine, SERVER_URL, TokenSource { null })
+
+        return CaptureViewModel(CaptureRepository(CaptureApi(client), MapApi(client)), FixedLocationSource(location))
+    }
+}

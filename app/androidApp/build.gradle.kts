@@ -20,11 +20,11 @@ dependencies {
 }
 
 android {
-    namespace = "com.staryo.catgo"
+    namespace = "com.staryo.campusmews"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
 
     defaultConfig {
-        applicationId = "com.staryo.catgo"
+        applicationId = "com.staryo.campusmews"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = 1

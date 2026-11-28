@@ -4,10 +4,10 @@ plugins {
     alias(libs.plugins.kotlinSerialization)
 }
 
-group = "com.staryo.catgo"
+group = "com.staryo.campusmews"
 version = "1.0.0"
 application {
-    mainClass = "com.staryo.catgo.ApplicationKt"
+    mainClass = "com.staryo.campusmews.ApplicationKt"
     applicationDefaultJvmArgs = listOf("-Duser.timezone=UTC")
 }
 

@@ -1,0 +1,143 @@
+package com.staryo.campusmews.feature.cat.service
+
+import com.staryo.campusmews.db.TestDatabase
+import com.staryo.campusmews.db.table.Captures
+import com.staryo.campusmews.db.table.CatProfiles
+import com.staryo.campusmews.db.table.Detections
+import com.staryo.campusmews.db.table.Users
+import com.staryo.campusmews.db.table.Zones
+import com.staryo.campusmews.enums.DetectionIdentityState
+import com.staryo.campusmews.enums.DetectionIdentityState.MATCHED
+import com.staryo.campusmews.enums.DetectionIdentityState.WILD
+import com.staryo.campusmews.feature.cat.repository.CatRepository
+import com.staryo.campusmews.feature.collection.repository.CollectionRepository
+import com.staryo.campusmews.feature.zone.repository.ZoneRepository
+import com.staryo.campusmews.storage.LocalImageUrls
+import kotlinx.serialization.json.Json
+import org.jetbrains.exposed.v1.core.eq
+import org.jetbrains.exposed.v1.jdbc.Database
+import org.jetbrains.exposed.v1.jdbc.insert
+import org.jetbrains.exposed.v1.jdbc.insertReturning
+import org.jetbrains.exposed.v1.jdbc.transactions.transaction
+import org.jetbrains.exposed.v1.jdbc.update
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.uuid.Uuid
+
+class CatServiceTest {
+    private lateinit var database: Database
+    private lateinit var service: CatService
+    private lateinit var shooter: Uuid
+
+    @BeforeTest
+    fun setUp() {
+        database = TestDatabase.fresh()
+        service = CatService(database, CatRepository(), CollectionRepository(), ZoneRepository(), LocalImageUrls("http://test"))
+        shooter = transaction(database) { Users.insertReturning(listOf(Users.id)) { it[username] = "somemeancat" }.single()[Users.id] }
+    }
+
+    private fun profile(name: String? = null): Uuid = transaction(database) {
+        CatProfiles.insertReturning(listOf(CatProfiles.id)) { it[CatProfiles.name] = name }.single()[CatProfiles.id]
+    }
+
+    private fun capture(key: String, lat: Double = -6.8915, lon: Double = 107.6107): Uuid = transaction(database) {
+        Captures.insertReturning(listOf(Captures.id)) {
+            it[shooterId] = shooter
+            it[imageKey] = key
+            it[Captures.lat] = lat
+            it[Captures.lon] = lon
+        }.single()[Captures.id]
+    }
+
+    private fun detect(capture: Uuid, profile: Uuid, state: DetectionIdentityState = MATCHED) = transaction(database) {
+        Detections.insert {
+            it[captureId] = capture
+            it[boxX1] = 0
+            it[boxY1] = 0
+            it[boxX2] = 10
+            it[boxY2] = 10
+            it[profileId] = profile
+            it[identityState] = state
+            it[isRevealed] = true
+        }
+    }
+
+    private fun zone(name: String) = transaction(database) {
+        Zones.insert {
+            it[Zones.name] = name
+            it[shape] = Json.parseToJsonElement(
+                """{"type":"Polygon","coordinates":[[[107.6,-6.9],[107.62,-6.9],[107.62,-6.88],[107.6,-6.88],[107.6,-6.9]]]}"""
+            )
+        }
+    }
+
+    @Test
+    fun catWithoutPublicPhotosIsNotListed() {
+        val hidden = profile()
+        detect(capture("a.jpg"), hidden, WILD)
+        
+        val shown = profile()
+        detect(capture("b.jpg"), shown, MATCHED)
+        
+        assertEquals(listOf(shown), service.summaries(null).map { it.id })
+        assertNull(service.summary(hidden, null))
+    }
+
+    @Test
+    fun unnamedCatGetsCreationNumberAndZone() {
+        zone("Labtek V")
+        
+        val first = profile()
+        detect(capture("a.jpg"), first)
+        
+        val second = profile()
+        detect(capture("b.jpg"), second)
+        
+        assertEquals("Cat 2 · Labtek V", service.summary(second, null)!!.displayName)
+    }
+
+    @Test
+    fun namedCatUsesItsName() {
+        val gary = profile("Gary")
+        detect(capture("a.jpg"), gary)
+        assertEquals("Gary", service.summary(gary, null)!!.displayName)
+    }
+
+    @Test
+    fun coverIsPhotoWithFewestDetections() {
+        val cat = profile()
+        val other = profile()
+        val crowded = capture("crowded.jpg")
+        detect(crowded, cat)
+        detect(crowded, other)
+        detect(capture("solo.jpg"), cat)
+        assertEquals("http://test/images/solo.jpg", service.summary(cat, null)!!.coverUrl)
+    }
+
+    @Test
+    fun chosenCoverIsUsedWhenSet() {
+        val cat = profile()
+        val crowded = capture("crowded.jpg")
+        detect(crowded, cat)
+        detect(crowded, profile())
+        detect(capture("solo.jpg"), cat)
+        transaction(database) { CatProfiles.update({ CatProfiles.id eq cat }) { it[coverCaptureId] = crowded } }
+        assertEquals("http://test/images/crowded.jpg", service.summary(cat, null)!!.coverUrl)
+    }
+
+    @Test
+    fun detailListsCoverFirstThenNewestOnce() {
+        val cat = profile()
+        val first = capture("first.jpg")
+        detect(first, cat)
+        detect(first, cat)
+        val second = capture("second.jpg")
+        detect(second, cat)
+        val third = capture("third.jpg")
+        detect(third, cat)
+        transaction(database) { CatProfiles.update({ CatProfiles.id eq cat }) { it[coverCaptureId] = second } }
+        assertEquals(listOf(second, third, first), service.detail(cat, null)!!.photos.map { it.captureId })
+    }
+}

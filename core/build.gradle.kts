@@ -20,7 +20,7 @@ kotlin {
     }
     
     android {
-       namespace = "com.staryo.catgo.core"
+       namespace = "com.staryo.campusmews.core"
        compileSdk = libs.versions.android.compileSdk.get().toInt()
        minSdk = libs.versions.android.minSdk.get().toInt()
     

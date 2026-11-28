@@ -1,4 +1,4 @@
-rootProject.name = "CatGo"
+rootProject.name = "CampusMews"
 
 pluginManagement {
     repositories {

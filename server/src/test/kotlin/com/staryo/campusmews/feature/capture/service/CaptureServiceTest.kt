@@ -1,0 +1,194 @@
+package com.staryo.campusmews.feature.capture.service
+
+import com.staryo.campusmews.config.CaptureConfig
+import com.staryo.campusmews.config.IdentifierKind
+import com.staryo.campusmews.db.TestDatabase
+import com.staryo.campusmews.db.TestRows
+import com.staryo.campusmews.db.table.Captures
+import com.staryo.campusmews.db.table.Detections
+import com.staryo.campusmews.enums.DetectionIdentityState
+import com.staryo.campusmews.feature.cat.repository.CatRepository
+import com.staryo.campusmews.feature.cat.service.CatService
+import com.staryo.campusmews.feature.capture.repository.CaptureRepository
+import com.staryo.campusmews.feature.common.rule.TestImages.image
+import com.staryo.campusmews.feature.common.rule.TestImages.jpeg
+import com.staryo.campusmews.feature.capture.rule.identify.IdentifiedCat
+import com.staryo.campusmews.feature.capture.rule.match.MatchFixtures
+import com.staryo.campusmews.feature.capture.rule.match.score.FloorPenaltyFormula
+import com.staryo.campusmews.feature.collection.repository.CollectionRepository
+import com.staryo.campusmews.feature.zone.repository.ZoneRepository
+import com.staryo.campusmews.model.capture.RevealTier
+import com.staryo.campusmews.model.common.Box
+import com.staryo.campusmews.model.common.GeoLocation
+import com.staryo.campusmews.protocol.error.ErrorCode
+import com.staryo.campusmews.storage.LocalImageUrls
+import org.jetbrains.exposed.v1.core.eq
+import org.jetbrains.exposed.v1.jdbc.Database
+import org.jetbrains.exposed.v1.jdbc.selectAll
+import org.jetbrains.exposed.v1.jdbc.transactions.transaction
+import org.jetbrains.exposed.v1.jdbc.update
+import kotlin.math.sqrt
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.uuid.Uuid
+
+class CaptureServiceTest {
+    private val onCampus = GeoLocation(-6.8908, 107.6105)
+    private val offCampus = GeoLocation(0.0, 0.0)
+    private val photo = jpeg(image(40, 30) { _, _ -> 0x808080 })
+    private val box = Box(5, 5, 30, 25)
+
+    private lateinit var database: Database
+    private lateinit var rows: TestRows
+    private lateinit var identifier: FakeIdentifier
+    private lateinit var images: FakeImageStore
+    private lateinit var me: Uuid
+
+    @BeforeTest
+    fun setUp() {
+        database = TestDatabase.fresh()
+        rows = TestRows(database)
+        identifier = FakeIdentifier()
+        images = FakeImageStore()
+        me = rows.user("me")
+    }
+
+    private fun service(geofence: Boolean = true): CaptureService {
+        val imageUrls = LocalImageUrls("http://test")
+        val catService = CatService(database, CatRepository(), CollectionRepository(), ZoneRepository(), imageUrls)
+        val settings = MatchFixtures.settings()
+        return CaptureService(
+            database = database,
+            config = CaptureConfig(IdentifierKind.MOCK, null, geofence),
+            identifier = identifier,
+            captureRepository = CaptureRepository(),
+            catRepository = CatRepository(),
+            catService = catService,
+            zoneRepository = ZoneRepository(),
+            imageStore = images,
+            imageUrls = imageUrls,
+            matchSettings = settings,
+            formula = FloorPenaltyFormula(settings.locationFloorM, settings.locationWeightPer100m),
+        )
+    }
+
+    private fun vector(cosine: Float) = floatArrayOf(cosine, sqrt(1 - cosine * cosine), 0f)
+
+    private fun cat(vector: FloatArray, score: Float = 0.9f, at: Box = box) = IdentifiedCat(at, 15, score, vector, "test")
+
+    private fun knownCat(name: String, state: DetectionIdentityState = DetectionIdentityState.MATCHED): Uuid = transaction(database) {
+        val repository = CaptureRepository()
+        val profile = CatRepository().createProfile()
+        val capture = repository.insertCapture(rows.user("seed-$name"), "seed-$name.jpg", onCampus)
+        val detection = repository.insertDetection(capture, box, profile, state, isRevealed = true)
+        repository.insertEmbedding(detection, "test", vector(1f))
+        profile
+    }
+
+    private fun captureCount(): Long = transaction(database) { Captures.selectAll().count() }
+
+    @Test
+    fun firstSightingIsANewCat() {
+        identifier.cats = listOf(cat(vector(1f)))
+        val summary = service().upload(me, photo, onCampus)
+        assertEquals(RevealTier.NEW, summary.main.tier)
+        assertTrue(summary.others.isEmpty())
+        assertEquals(1, images.saved.size)
+    }
+
+    @Test
+    fun strongMatchRevealsTheKnownCat() {
+        val gary = knownCat("gary")
+        identifier.cats = listOf(cat(vector(1f)))
+        val summary = service().upload(me, photo, onCampus)
+        assertEquals(RevealTier.MATCHED, summary.main.tier)
+        assertEquals(gary, summary.main.cat.id)
+    }
+
+    @Test
+    fun middleScoreIsALooksLike() {
+        val gary = knownCat("gary")
+        identifier.cats = listOf(cat(vector(0.7f)))
+        val summary = service().upload(me, photo, onCampus)
+        assertEquals(RevealTier.SUSPECTED, summary.main.tier)
+        assertEquals(gary, summary.main.cat.id)
+    }
+
+    @Test
+    fun looksLikeCatchesAreNotMatchedAgainst() {
+        knownCat("guess", DetectionIdentityState.SUSPECTED)
+        identifier.cats = listOf(cat(vector(1f)))
+        assertEquals(RevealTier.NEW, service().upload(me, photo, onCampus).main.tier)
+    }
+
+    @Test
+    fun matchedCatIsRevealedAndOtherWildCatIsHidden() {
+        val gary = knownCat("gary")
+        identifier.cats = listOf(
+            cat(floatArrayOf(0f, 0f, 1f), score = 0.99f, at = Box(0, 0, 10, 10)),
+            cat(vector(1f), score = 0.5f, at = Box(20, 0, 30, 10)),
+        )
+        val summary = service().upload(me, photo, onCampus)
+        assertEquals(gary, summary.main.cat.id)
+        assertTrue(summary.others.isEmpty())
+        val revealed = transaction(database) {
+            Detections.selectAll().where { Detections.captureId eq summary.captureId }.map { it[Detections.isRevealed] }
+        }
+        assertEquals(listOf(false, true), revealed.sorted())
+    }
+
+    @Test
+    fun outsideCampusIsRejectedAndNothingIsStored() {
+        identifier.cats = listOf(cat(vector(1f)))
+        val error = assertFailsWith<CaptureRejected> { service().upload(me, photo, offCampus) }
+        assertEquals(ErrorCode.OUTSIDE_CAMPUS, error.code)
+        assertEquals(0, captureCount())
+        assertTrue(images.saved.isEmpty())
+    }
+
+    @Test
+    fun geofenceOffAcceptsAnyLocation() {
+        identifier.cats = listOf(cat(vector(1f)))
+        service(geofence = false).upload(me, photo, offCampus)
+        assertEquals(1, captureCount())
+    }
+
+    @Test
+    fun photoWithoutCatsIsRejectedAndNothingIsStored() {
+        val error = assertFailsWith<CaptureRejected> { service().upload(me, photo, onCampus) }
+        assertEquals(ErrorCode.CAPTURE_NOT_PROCESSED, error.code)
+        assertEquals(0, captureCount())
+        assertTrue(images.saved.isEmpty())
+    }
+
+    @Test
+    fun failedDatabaseStepDeletesTheSavedImage() {
+        identifier.cats = listOf(cat(vector(1f)))
+        assertFailsWith<Exception> { service().upload(Uuid.random(), photo, onCampus) }
+        assertEquals(1, images.deleted.size)
+        assertTrue(images.saved.isEmpty())
+    }
+
+    @Test
+    fun summaryIsOnlyForTheShooter() {
+        identifier.cats = listOf(cat(vector(1f)))
+        val captureId = service().upload(me, photo, onCampus).captureId
+        assertEquals(captureId, service().summary(captureId, me)!!.captureId)
+        assertNull(service().summary(captureId, rows.user("other")))
+    }
+
+    @Test
+    fun reopenedSummaryShowsTheCurrentState() {
+        knownCat("gary")
+        identifier.cats = listOf(cat(vector(0.7f)))
+        val captureId = service().upload(me, photo, onCampus).captureId
+        transaction(database) {
+            Detections.update({ Detections.captureId eq captureId }) { it[identityState] = DetectionIdentityState.CONFIRMED }
+        }
+        assertEquals(RevealTier.MATCHED, service().summary(captureId, me)!!.main.tier)
+    }
+}

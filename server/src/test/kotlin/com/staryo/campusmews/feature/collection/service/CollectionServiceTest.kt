@@ -1,0 +1,115 @@
+package com.staryo.campusmews.feature.collection.service
+
+import com.staryo.campusmews.db.TestDatabase
+import com.staryo.campusmews.db.TestRows
+import com.staryo.campusmews.enums.DetectionIdentityState.MATCHED
+import com.staryo.campusmews.enums.DetectionIdentityState.SUSPECTED
+import com.staryo.campusmews.enums.DetectionIdentityState.WILD
+import com.staryo.campusmews.feature.cat.repository.CatRepository
+import com.staryo.campusmews.feature.cat.service.CatService
+import com.staryo.campusmews.feature.collection.repository.CollectionRepository
+import com.staryo.campusmews.feature.zone.repository.ZoneRepository
+import com.staryo.campusmews.model.player.PlayerStats
+import com.staryo.campusmews.storage.LocalImageUrls
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.uuid.Uuid
+
+class CollectionServiceTest {
+    private lateinit var rows: TestRows
+    private lateinit var catService: CatService
+    private lateinit var service: CollectionService
+    private lateinit var me: Uuid
+    private lateinit var other: Uuid
+
+    @BeforeTest
+    fun setUp() {
+        val database = TestDatabase.fresh()
+        val imageUrls = LocalImageUrls("http://test")
+        rows = TestRows(database)
+        catService = CatService(database, CatRepository(), CollectionRepository(), ZoneRepository(), imageUrls)
+        service = CollectionService(database, CollectionRepository(), catService, imageUrls)
+        me = rows.user("me")
+        other = rows.user("other")
+    }
+
+    @Test
+    fun hiddenWildCatIsNotCollected() {
+        val gary = rows.profile("Gary")
+        val hidden = rows.profile()
+        val capture = rows.capture(me, "a.jpg")
+        rows.detect(capture, gary, MATCHED, revealed = true)
+        rows.detect(capture, hidden, WILD, revealed = false)
+        
+        assertEquals(listOf(gary), service.personalCollection(me).map { it.id })
+    }
+
+    @Test
+    fun looksLikeCatchIsCollectedButNotInThePublicGallery() {
+        val gary = rows.profile("Gary")
+        rows.detect(rows.capture(other, "public.jpg"), gary, MATCHED, revealed = true)
+        
+        val guess = rows.capture(me, "guess.jpg")
+        rows.detect(guess, gary, SUSPECTED, revealed = true)
+
+        assertEquals(listOf(gary), service.personalCollection(me).map { it.id })
+        assertFalse(guess in catService.detail(gary, me)!!.photos.map { it.captureId })
+    }
+
+    @Test
+    fun ownNewCatIsVisibleOnlyToItsShooter() {
+        val newCat = rows.profile()
+        rows.detect(rows.capture(me, "new.jpg"), newCat, WILD, revealed = true)
+
+        assertEquals(listOf(newCat), service.personalCollection(me).map { it.id })
+        assertNotNull(catService.detail(newCat, me))
+        assertNull(catService.summary(newCat, other))
+        assertNull(catService.summary(newCat, null))
+    }
+
+    @Test
+    fun caughtByMeIsNullForGuestsAndFalseForOthers() {
+        val gary = rows.profile("Gary")
+        rows.detect(rows.capture(me, "a.jpg"), gary, MATCHED, revealed = true)
+
+        assertEquals(true, catService.summary(gary, me)!!.caughtByMe)
+        assertEquals(false, catService.summary(gary, other)!!.caughtByMe)
+        assertNull(catService.summary(gary, null)!!.caughtByMe)
+    }
+
+    @Test
+    fun statsCountCollectedCatsAndCaptures() {
+        val gary = rows.profile("Gary")
+        rows.detect(rows.capture(me, "a.jpg"), gary, MATCHED, revealed = true)
+        rows.detect(rows.capture(me, "b.jpg"), gary, MATCHED, revealed = true)
+        rows.detect(rows.capture(me, "c.jpg"), rows.profile(), WILD, revealed = false)
+
+        assertEquals(PlayerStats(catsCaught = 1, captures = 3), service.stats(me))
+    }
+
+    @Test
+    fun historyCountsShownCatsAndNamesTheRevealedOneNewestFirst() {
+        val gary = rows.profile("Gary")
+        val abu = rows.profile("Abu")
+        rows.detect(rows.capture(other, "abu.jpg"), abu, MATCHED, revealed = true)
+        
+        val older = rows.capture(me, "older.jpg")
+        rows.detect(older, abu, MATCHED, revealed = true)
+        
+        val newer = rows.capture(me, "newer.jpg")
+        rows.detect(newer, gary, MATCHED, revealed = true)
+        rows.detect(newer, abu, SUSPECTED, revealed = false)
+        rows.detect(newer, rows.profile(), WILD, revealed = false)
+
+        val history = service.history(me)
+        assertEquals(listOf(newer, older), history.map { it.captureId })
+        assertEquals(2, history.first().catCount)
+        assertEquals("Gary", history.first().mainCatName)
+        assertTrue(history.first().thumbnailUrl.endsWith("newer.jpg"))
+    }
+}

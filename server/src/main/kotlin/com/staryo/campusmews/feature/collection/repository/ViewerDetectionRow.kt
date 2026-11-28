@@ -1,0 +1,11 @@
+package com.staryo.campusmews.feature.collection.repository
+
+import com.staryo.campusmews.enums.DetectionIdentityState
+import kotlin.uuid.Uuid
+
+data class ViewerDetectionRow(
+    val captureId: Uuid,
+    val profileId: Uuid,
+    val state: DetectionIdentityState,
+    val isRevealed: Boolean,
+)

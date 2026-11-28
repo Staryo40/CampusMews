@@ -17,11 +17,11 @@ dependencies {
 
 compose.desktop {
     application {
-        mainClass = "com.staryo.catgo.MainKt"
+        mainClass = "com.staryo.campusmews.MainKt"
 
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
-            packageName = "com.staryo.catgo"
+            packageName = "com.staryo.campusmews"
             packageVersion = "1.0.0"
         }
     }

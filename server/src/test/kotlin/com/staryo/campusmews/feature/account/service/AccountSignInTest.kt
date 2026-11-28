@@ -1,0 +1,112 @@
+package com.staryo.campusmews.feature.account.service
+
+import com.staryo.campusmews.config.AuthConfig
+import com.staryo.campusmews.db.TestDatabase
+import com.staryo.campusmews.feature.account.repository.AccountRepository
+import com.staryo.campusmews.feature.capture.service.FakeImageStore
+import com.staryo.campusmews.protocol.error.ErrorCode
+import com.staryo.campusmews.storage.LocalImageUrls
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertIs
+
+class AccountSignInTest {
+    private val google = FakeIdentityVerifier()
+    private lateinit var tokens: TokenService
+    private lateinit var service: AccountService
+
+    @BeforeTest
+    fun setUp() {
+        tokens = TokenService(AuthConfig(jwtSecret = "test-secret", googleClientIds = emptyList(), mockAuth = false))
+        service = AccountService(TestDatabase.fresh(), AccountRepository(), tokens, FakeImageStore(), LocalImageUrls("http://test"))
+    }
+
+    @Test
+    fun unverifiedCredentialIsRejected() {
+        val error = assertFailsWith<AccountRejected> { service.signIn(google, "forged") }
+
+        assertEquals(ErrorCode.NOT_SIGNED_IN, error.code)
+    }
+
+    @Test
+    fun newPlayerNeedsUsername() {
+        assertIs<SignInResult.NeedsUsername>(service.signIn(google, "account-1"))
+    }
+
+    @Test
+    fun signupCreatesAccountAndLaterSignInFindsIt() {
+        val signedUp = service.completeSignup(signupTokenFor("account-1"), "Staryo")
+        val signedIn = assertIs<SignInResult.SignedIn>(service.signIn(google, "account-1"))
+
+        assertEquals("Staryo", signedUp.player.username)
+        assertEquals(signedUp.player.id, signedIn.player.id)
+        assertEquals(signedUp.player.id, tokens.readAccessToken(signedIn.accessToken))
+    }
+
+    @Test
+    fun sameAccountIdOnAnotherProviderIsANewPlayer() {
+        service.completeSignup(signupTokenFor("account-1"), "Staryo")
+
+        assertIs<SignInResult.NeedsUsername>(service.signIn(FakeIdentityVerifier("github"), "account-1"))
+    }
+
+    @Test
+    fun signupNormalisesSpaces() {
+        assertEquals("Mr Cat", service.completeSignup(signupTokenFor("account-1"), "  Mr   Cat ").player.username)
+    }
+
+    @Test
+    fun signupRejectsTakenUsernameIgnoringCase() {
+        service.completeSignup(signupTokenFor("account-1"), "Staryo")
+
+        val error = assertFailsWith<AccountRejected> { service.completeSignup(signupTokenFor("account-2"), "sTARYO") }
+
+        assertEquals(ErrorCode.USERNAME_TAKEN, error.code)
+    }
+
+    @Test
+    fun signupRejectsInvalidUsername() {
+        val error = assertFailsWith<AccountRejected> { service.completeSignup(signupTokenFor("account-1"), "no!") }
+
+        assertEquals(ErrorCode.USERNAME_INVALID, error.code)
+    }
+
+    @Test
+    fun signupWithBadTokenIsRejected() {
+        val error = assertFailsWith<AccountRejected> { service.completeSignup("not-a-token", "Staryo") }
+
+        assertEquals(ErrorCode.NOT_SIGNED_IN, error.code)
+    }
+
+    @Test
+    fun repeatedSignupSignsIntoTheExistingAccount() {
+        val token = signupTokenFor("account-1")
+        val first = service.completeSignup(token, "Staryo")
+        val second = service.completeSignup(token, "Someone Else")
+
+        assertEquals(first.player, second.player)
+    }
+
+    @Test
+    fun mockSignInSeedsTheReviewerOnce() {
+        val mock = MockIdentityVerifier()
+        val first = assertIs<SignInResult.SignedIn>(service.signIn(mock, "anything"))
+        val second = assertIs<SignInResult.SignedIn>(service.signIn(mock, "something else"))
+
+        assertEquals("Reviewer", first.player.username)
+        assertEquals(first.player.id, second.player.id)
+    }
+
+    @Test
+    fun deletedPlayerSignsInAsNew() {
+        val player = service.completeSignup(signupTokenFor("account-1"), "Staryo").player
+        service.deleteAccount(player.id)
+
+        assertIs<SignInResult.NeedsUsername>(service.signIn(google, "account-1"))
+    }
+
+    private fun signupTokenFor(credential: String): String =
+        assertIs<SignInResult.NeedsUsername>(service.signIn(google, credential)).signupToken
+}

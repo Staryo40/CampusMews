@@ -1,0 +1,26 @@
+package com.staryo.campusmews.feature.account.data
+
+import com.staryo.campusmews.common.session.Session
+import com.staryo.campusmews.feature.account.api.AccountApi
+import com.staryo.campusmews.feature.collection.api.CollectionApi
+import com.staryo.campusmews.model.player.Player
+import com.staryo.campusmews.model.player.PlayerStats
+
+class AccountRepository(
+    private val accountApi: AccountApi,
+    private val collectionApi: CollectionApi,
+    private val session: Session,
+) {
+    suspend fun rename(username: String): Player = accountApi.rename(username).also(session::updatePlayer)
+
+    suspend fun setAvatar(photo: ByteArray): Player = accountApi.setAvatar(photo).also(session::updatePlayer)
+
+    suspend fun clearAvatar(): Player = accountApi.clearAvatar().also(session::updatePlayer)
+
+    suspend fun stats(): PlayerStats = collectionApi.stats()
+
+    suspend fun deleteAccount() {
+        accountApi.deleteAccount()
+        session.signOut()
+    }
+}

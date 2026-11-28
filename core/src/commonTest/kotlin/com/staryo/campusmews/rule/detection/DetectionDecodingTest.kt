@@ -36,6 +36,7 @@ class DetectionDecodingTest {
         val result = decodeDetections(floatArrayOf(1f, 4f, 3f, 2f), boxes, numClasses = 2, topK = 2)
         assertEquals(2, result.size)
         assertEquals(listOf(1, 0), result.map { it.classId })
-        assertEquals(listOf(0.4f, 0.15f), result.map { it.x1 })
+        assertEquals(0.4f, result[0].x1, 1e-6f)
+        assertEquals(0.15f, result[1].x1, 1e-6f)
     }
 }

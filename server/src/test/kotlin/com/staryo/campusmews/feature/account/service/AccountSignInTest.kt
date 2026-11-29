@@ -93,13 +93,21 @@ class AccountSignInTest {
     }
 
     @Test
-    fun mockSignInSeedsTheReviewerOnce() {
+    fun mockSignInWithANewCredentialGoesThroughSetup() {
         val mock = MockIdentityVerifier()
-        val first = assertIs<SignInResult.SignedIn>(service.signIn(mock, "anything"))
-        val second = assertIs<SignInResult.SignedIn>(service.signIn(mock, "something else"))
+        val needsName = assertIs<SignInResult.NeedsUsername>(service.signIn(mock, "new-player-1"))
+        val player = service.completeSignup(needsName.signupToken, "Gajah Mada").player
+        val again = assertIs<SignInResult.SignedIn>(service.signIn(mock, "new-player-1"))
 
-        assertEquals("Reviewer", first.player.username)
-        assertEquals(first.player.id, second.player.id)
+        assertEquals(player, again.player)
+        assertIs<SignInResult.NeedsUsername>(service.signIn(mock, "new-player-2"))
+    }
+
+    @Test
+    fun blankMockCredentialIsRefused() {
+        val error = assertFailsWith<AccountRejected> { service.signIn(MockIdentityVerifier(), "  ") }
+
+        assertEquals(ErrorCode.NOT_SIGNED_IN, error.code)
     }
 
     @Test

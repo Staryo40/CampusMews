@@ -18,7 +18,6 @@ import org.jetbrains.exposed.v1.jdbc.Database
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import kotlin.uuid.Uuid
 
-private const val MOCK_REVIEWER_NAME = "Reviewer"
 private const val AVATAR_MAX_SIDE = 512
 
 class AccountService(
@@ -36,7 +35,6 @@ class AccountService(
         
         when {
             linked != null -> signedIn(linked)
-            verifier is MockIdentityVerifier -> signedIn(createAccount(verifier.provider, accountId, MOCK_REVIEWER_NAME))
             else -> SignInResult.NeedsUsername(tokenService.issueSignupToken(SignupIdentity(verifier.provider, accountId)))
         }
     }

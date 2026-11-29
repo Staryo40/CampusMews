@@ -17,6 +17,7 @@ import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import org.koin.ktor.ext.inject
+import kotlin.uuid.Uuid
 
 fun Route.captureRoutes() {
     val captureService by inject<CaptureService>()
@@ -25,7 +26,8 @@ fun Route.captureRoutes() {
         post("/captures") {
             val form = receivePhotoForm(call)
             val location = GeoLocation(coordinateOf(form, "lat"), coordinateOf(form, "lon"))
-            val summary = blocking { captureService.upload(playerIdOf(call), form.photo, location) }
+            val uploadId = form.fields["uploadId"]?.let { Uuid.parseOrNull(it) ?: throw BadRequestException("Invalid uploadId") }
+            val summary = blocking { captureService.upload(playerIdOf(call), form.photo, location, uploadId) }
 
             call.respond(HttpStatusCode.Created, summary)
         }

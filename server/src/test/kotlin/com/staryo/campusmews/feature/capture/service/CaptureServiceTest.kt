@@ -191,4 +191,51 @@ class CaptureServiceTest {
         }
         assertEquals(RevealTier.MATCHED, service().summary(captureId, me)!!.main.tier)
     }
+
+    @Test
+    fun storesTheCatAndNameRevealedAtUpload() {
+        val gary = knownCat("gary")
+        identifier.cats = listOf(cat(vector(1f)))
+        val summary = service().upload(me, photo, onCampus)
+        val stored = transaction(database) { Detections.selectAll().where { Detections.captureId eq summary.captureId }.single() }
+        assertEquals(gary, stored[Detections.revealedProfileId])
+        assertEquals(DetectionIdentityState.MATCHED, stored[Detections.revealedState])
+        assertEquals(summary.main.cat.displayName, stored[Detections.revealedName])
+    }
+
+    @Test
+    fun retryWithTheSameUploadIdReturnsTheStoredCapture() {
+        identifier.cats = listOf(cat(vector(1f)))
+        val uploadId = Uuid.random()
+        val first = service().upload(me, photo, onCampus, uploadId)
+        val retry = service().upload(me, photo, onCampus, uploadId)
+        assertEquals(first.captureId, retry.captureId)
+        assertEquals(1, captureCount())
+        assertEquals(1, images.saved.size)
+    }
+
+    @Test
+    fun retryIsAnsweredEvenAfterLeavingCampus() {
+        identifier.cats = listOf(cat(vector(1f)))
+        val uploadId = Uuid.random()
+        val first = service().upload(me, photo, onCampus, uploadId)
+        assertEquals(first.captureId, service().upload(me, photo, offCampus, uploadId).captureId)
+    }
+
+    @Test
+    fun sameUploadIdFromAnotherPlayerIsItsOwnCapture() {
+        identifier.cats = listOf(cat(vector(1f)))
+        val uploadId = Uuid.random()
+        service().upload(me, photo, onCampus, uploadId)
+        service().upload(rows.user("other"), photo, onCampus, uploadId)
+        assertEquals(2, captureCount())
+    }
+
+    @Test
+    fun uploadsWithoutAnIdAreAlwaysStored() {
+        identifier.cats = listOf(cat(vector(1f)))
+        service().upload(me, photo, onCampus)
+        service().upload(me, photo, onCampus)
+        assertEquals(2, captureCount())
+    }
 }

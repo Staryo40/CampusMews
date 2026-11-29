@@ -86,6 +86,27 @@ class CaptureRoutesTest {
     }
 
     @Test
+    fun malformedUploadIdIsInvalid() = testApplication {
+        application { module(TestServer.modules(database, identifier = identifier)) }
+        identifier.cats = listOf(cat)
+        
+        assertError(HttpStatusCode.BadRequest, ErrorCode.INVALID_REQUEST, client.upload(staryo, ON_CAMPUS + ("uploadId" to "not-an-id")))
+    }
+
+    @Test
+    fun retryWithTheSameUploadIdAnswersTheSameCapture() = testApplication {
+        application { module(TestServer.modules(database, identifier = identifier)) }
+        identifier.cats = listOf(cat)
+        val fields = ON_CAMPUS + ("uploadId" to Uuid.random().toString())
+        
+        val first = ApiJson.decodeFromString<CaptureSummary>(client.upload(staryo, fields).bodyAsText())
+        val retry = client.upload(staryo, fields)
+        
+        assertEquals(HttpStatusCode.Created, retry.status)
+        assertEquals(first.captureId, ApiJson.decodeFromString<CaptureSummary>(retry.bodyAsText()).captureId)
+    }
+
+    @Test
     fun guestCannotUpload() = testApplication {
         application { module(TestServer.modules(database, identifier = identifier)) }
         

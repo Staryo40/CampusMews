@@ -15,17 +15,25 @@ import org.jetbrains.exposed.v1.jdbc.insert
 import org.jetbrains.exposed.v1.jdbc.insertReturning
 import org.jetbrains.exposed.v1.jdbc.select
 import org.jetbrains.exposed.v1.jdbc.selectAll
+import org.jetbrains.exposed.v1.jdbc.update
 import kotlin.uuid.Uuid
 
 class CaptureRepository {
-    fun insertCapture(shooterId: Uuid, imageKey: String, location: GeoLocation): Uuid = Captures
+    fun insertCapture(shooterId: Uuid, imageKey: String, location: GeoLocation, clientUploadId: Uuid? = null): Uuid = Captures
         .insertReturning(listOf(Captures.id)) {
             it[Captures.shooterId] = shooterId
             it[Captures.imageKey] = imageKey
             it[lat] = location.lat
             it[lon] = location.lon
+            it[Captures.clientUploadId] = clientUploadId
         }
         .single()[Captures.id]
+
+    fun captureIdForUpload(shooterId: Uuid, clientUploadId: Uuid): Uuid? = Captures
+        .select(Captures.id)
+        .where { (Captures.shooterId eq shooterId) and (Captures.clientUploadId eq clientUploadId) }
+        .singleOrNull()
+        ?.get(Captures.id)
 
     fun insertDetection(
         captureId: Uuid,
@@ -98,6 +106,10 @@ class CaptureRepository {
         .where { Detections.id eq detectionId }
         .singleOrNull()
         ?.let { DetectionOwnerRow(it[Detections.captureId], it[Detections.profileId]) }
+
+    fun setRevealedName(detectionId: Uuid, name: String?) {
+        Detections.update({ Detections.id eq detectionId }) { it[revealedName] = name }
+    }
 
     fun deleteDetection(detectionId: Uuid) {
         Detections.deleteWhere { Detections.id eq detectionId }

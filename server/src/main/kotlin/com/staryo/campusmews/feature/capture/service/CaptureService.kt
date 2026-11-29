@@ -31,7 +31,10 @@ import com.staryo.campusmews.storage.ImageStore
 import com.staryo.campusmews.storage.ImageUrls
 import org.jetbrains.exposed.v1.jdbc.Database
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
+import java.sql.SQLException
 import kotlin.uuid.Uuid
+
+private const val UNIQUE_VIOLATION = "23505"
 
 class CaptureService(
     private val database: Database,
@@ -46,7 +49,8 @@ class CaptureService(
     private val matchSettings: MatchSettings,
     private val formula: ScoreFormula,
 ) {
-    fun upload(shooterId: Uuid, imageBytes: ByteArray, location: GeoLocation): CaptureSummary {
+    fun upload(shooterId: Uuid, imageBytes: ByteArray, location: GeoLocation, uploadId: Uuid? = null): CaptureSummary {
+        if (uploadId != null) storedSummary(shooterId, uploadId)?.let { return it }
         if (config.geofenceEnabled && !isPointInsidePolygon(location, CampusBoundary.Default.shape)) {
             throw CaptureRejected(ErrorCode.OUTSIDE_CAMPUS)
         }
@@ -59,12 +63,13 @@ class CaptureService(
         
         return try {
             transaction(database) {
-                val captureId = storeCapture(shooterId, imageKey, location, cats)
+                val captureId = storeCapture(shooterId, imageKey, location, cats, uploadId)
                 
                 summaryOf(captureId, shooterId)!!
             }
         } catch (e: Exception) {
             imageStore.delete(imageKey)
+            if (uploadId != null && isUniqueViolation(e)) storedSummary(shooterId, uploadId)?.let { return it }
             throw e
         }
     }
@@ -73,11 +78,16 @@ class CaptureService(
         summaryOf(captureId, viewerId)
     }
 
-    private fun storeCapture(shooterId: Uuid, imageKey: String, location: GeoLocation, cats: List<IdentifiedCat>): Uuid {
+    private fun storedSummary(shooterId: Uuid, uploadId: Uuid): CaptureSummary? = transaction(database) {
+        captureRepository.captureIdForUpload(shooterId, uploadId)?.let { summaryOf(it, shooterId) }
+    }
+
+    private fun storeCapture(shooterId: Uuid, imageKey: String, location: GeoLocation, cats: List<IdentifiedCat>, uploadId: Uuid?): Uuid {
         val gallery = captureRepository.gallery(cats.first().embeddingVersion)
         val outcomes = cats.map { outcomeOf(it, location, gallery) }
         val main = planReveal(outcomes)!!.main
-        val captureId = captureRepository.insertCapture(shooterId, imageKey, location)
+        val captureId = captureRepository.insertCapture(shooterId, imageKey, location, uploadId)
+        val stored = mutableListOf<Pair<Uuid, Uuid>>()
         
         for ((cat, outcome) in cats.zip(outcomes)) {
             val profileId = outcome.decision.profileId ?: catRepository.createProfile()
@@ -89,6 +99,11 @@ class CaptureService(
                 isRevealed = outcome === main,
             )
             captureRepository.insertEmbedding(detectionId, cat.embeddingVersion, cat.embedding)
+            stored += detectionId to profileId
+        }
+        // names are frozen once every detection exists, so placeholder names see this photo's sightings
+        for ((detectionId, profileId) in stored) {
+            captureRepository.setRevealedName(detectionId, catService.summary(profileId, shooterId)?.displayName)
         }
         
         return captureId
@@ -131,3 +146,6 @@ class CaptureService(
         DetectionIdentityState.WILD -> 2
     }
 }
+
+private fun isUniqueViolation(e: Throwable): Boolean =
+    generateSequence(e) { it.cause }.any { it is SQLException && it.sqlState == UNIQUE_VIOLATION }

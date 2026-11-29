@@ -11,6 +11,7 @@ import io.ktor.client.call.body
 import io.ktor.client.request.delete
 import io.ktor.client.request.forms.submitFormWithBinaryData
 import io.ktor.client.request.get
+import io.ktor.client.request.parameter
 import io.ktor.client.request.post
 import io.ktor.client.request.put
 import io.ktor.client.request.setBody
@@ -45,7 +46,9 @@ class AccountApi(private val client: HttpClient) {
 
     suspend fun clearAvatar(): Player = client.delete("api/me/avatar").body()
 
-    suspend fun deleteAccount() {
-        client.delete("api/me")
+    suspend fun deleteAccount(withPhotos: Boolean) {
+        client.delete("api/me") {
+            if (withPhotos) parameter("photos", "delete")
+        }
     }
 }

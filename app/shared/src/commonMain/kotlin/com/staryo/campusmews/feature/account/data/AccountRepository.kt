@@ -19,8 +19,8 @@ class AccountRepository(
 
     suspend fun stats(): PlayerStats = collectionApi.stats()
 
-    suspend fun deleteAccount() {
-        accountApi.deleteAccount()
+    suspend fun deleteAccount(withPhotos: Boolean = false) {
+        accountApi.deleteAccount(withPhotos)
         session.signOut()
     }
 }

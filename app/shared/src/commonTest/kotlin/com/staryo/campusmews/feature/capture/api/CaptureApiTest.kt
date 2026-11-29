@@ -47,6 +47,16 @@ class CaptureApiTest {
     }
 
     @Test
+    fun deleteDeletesOneOfMyCaptures() = runTest {
+        val recording = RecordingEngine()
+
+        CaptureApi(recording.client()).delete(captureId)
+
+        assertEquals(HttpMethod.Delete, recording.request.method)
+        assertEquals("/api/me/captures/$captureId", recording.request.url.encodedPath)
+    }
+
+    @Test
     fun summaryGetsOneCapture() = runTest {
         val recording = RecordingEngine(ApiJson.encodeToString(summary))
 

@@ -15,5 +15,7 @@ class CaptureRepository(
 
     suspend fun summary(id: Uuid): CaptureSummary = captureApi.summary(id)
 
+    suspend fun delete(id: Uuid) = captureApi.delete(id)
+
     suspend fun boundary(): CampusBoundary = mapApi.map().boundary
 }

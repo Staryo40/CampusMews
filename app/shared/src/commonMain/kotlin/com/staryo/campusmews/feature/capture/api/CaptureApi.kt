@@ -5,6 +5,7 @@ import com.staryo.campusmews.model.capture.CaptureSummary
 import com.staryo.campusmews.model.common.GeoLocation
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
+import io.ktor.client.request.delete
 import io.ktor.client.request.forms.formData
 import io.ktor.client.request.forms.submitFormWithBinaryData
 import io.ktor.client.request.get
@@ -21,4 +22,8 @@ class CaptureApi(private val client: HttpClient) {
     ).body()
 
     suspend fun summary(id: Uuid): CaptureSummary = client.get("api/captures/$id").body()
+
+    suspend fun delete(id: Uuid) {
+        client.delete("api/me/captures/$id")
+    }
 }

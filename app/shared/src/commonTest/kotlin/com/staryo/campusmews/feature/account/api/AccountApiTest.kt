@@ -4,6 +4,7 @@ import com.staryo.campusmews.common.network.RecordingEngine
 import com.staryo.campusmews.model.player.Player
 import com.staryo.campusmews.protocol.response.SignInResponse
 import io.ktor.http.HttpMethod
+import kotlin.test.assertNull
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -90,9 +91,20 @@ class AccountApiTest {
     fun deleteAccountDeletesMe() = runTest {
         val recording = RecordingEngine()
 
-        AccountApi(recording.client()).deleteAccount()
+        AccountApi(recording.client()).deleteAccount(withPhotos = false)
 
         assertCall(recording, HttpMethod.Delete, "/api/me")
+        assertNull(recording.request.url.parameters["photos"])
+    }
+
+    @Test
+    fun deleteAccountWithPhotosAsksForIt() = runTest {
+        val recording = RecordingEngine()
+
+        AccountApi(recording.client()).deleteAccount(withPhotos = true)
+
+        assertCall(recording, HttpMethod.Delete, "/api/me")
+        assertEquals("delete", recording.request.url.parameters["photos"])
     }
 
     private fun assertCall(recording: RecordingEngine, method: HttpMethod, path: String) {

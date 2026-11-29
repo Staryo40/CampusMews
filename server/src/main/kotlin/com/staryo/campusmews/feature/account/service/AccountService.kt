@@ -2,9 +2,11 @@ package com.staryo.campusmews.feature.account.service
 
 import com.staryo.campusmews.feature.account.repository.AccountRepository
 import com.staryo.campusmews.feature.account.repository.UserRow
+import com.staryo.campusmews.feature.capture.repository.CaptureRepository
 import com.staryo.campusmews.feature.common.rule.image.encodeJpeg
 import com.staryo.campusmews.feature.common.rule.image.fitWithin
 import com.staryo.campusmews.feature.common.rule.image.loadUprightImage
+import com.staryo.campusmews.feature.common.service.CleanupService
 import com.staryo.campusmews.model.player.Player
 import com.staryo.campusmews.protocol.error.ErrorCode
 import com.staryo.campusmews.rule.username.normalizeUsername
@@ -25,6 +27,8 @@ class AccountService(
     private val tokenService: TokenService,
     private val imageStore: ImageStore,
     private val imageUrls: ImageUrls,
+    private val captureRepository: CaptureRepository,
+    private val cleanupService: CleanupService,
 ) {
     fun signIn(verifier: IdentityVerifier, credential: String): SignInResult = transaction(database) {
         val accountId = verifier.accountIdOf(credential) ?: throw AccountRejected(ErrorCode.NOT_SIGNED_IN)
@@ -85,13 +89,14 @@ class AccountService(
         return me(userId)!!
     }
 
-    fun deleteAccount(userId: Uuid) {
-        val avatarKey = transaction(database) {
+    fun deleteAccount(userId: Uuid, withPhotos: Boolean = false) {
+        val imageKeys = transaction(database) {
             val user = activeUser(userId)
+            val photoKeys = if (withPhotos) captureRepository.captureIdsOf(userId).mapNotNull { cleanupService.deleteCapture(it) } else emptyList()
             accountRepository.anonymise(userId)
-            user.avatarKey
+            photoKeys + listOfNotNull(user.avatarKey)
         }
-        avatarKey?.let { imageStore.delete(it) }
+        imageKeys.forEach { imageStore.delete(it) }
     }
 
     private fun activeUser(userId: Uuid): UserRow {

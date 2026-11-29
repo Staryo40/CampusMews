@@ -12,6 +12,7 @@ import com.staryo.campusmews.protocol.request.SignIn
 import com.staryo.campusmews.protocol.response.SignInResponse
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.auth.authenticate
+import io.ktor.server.plugins.BadRequestException
 import io.ktor.server.plugins.NotFoundException
 import io.ktor.server.request.receive
 import io.ktor.server.response.respond
@@ -65,7 +66,12 @@ fun Route.accountRoutes() {
         }
 
         delete("/me") {
-            blocking { accountService.deleteAccount(playerIdOf(call)) }
+            val withPhotos = when (call.request.queryParameters["photos"]) {
+                null -> false
+                "delete" -> true
+                else -> throw BadRequestException("Invalid photos")
+            }
+            blocking { accountService.deleteAccount(playerIdOf(call), withPhotos) }
 
             call.respond(HttpStatusCode.NoContent)
         }

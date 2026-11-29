@@ -85,20 +85,15 @@ class CaptureService(
     }
 
     fun delete(captureId: Uuid, shooterId: Uuid): Boolean {
-        var imageKey: String? = null
-        val deleted = transaction(database) {
+        val imageKey = transaction(database) {
             val capture = captureRepository.capture(captureId)
-            if (capture == null || capture.shooterId != shooterId) return@transaction false
-            val profileIds = captureRepository.detectionsOf(captureId).map { it.profileId }.toSet()
+            if (capture == null || capture.shooterId != shooterId) return@transaction null
             
-            captureRepository.deleteCapture(captureId)
-            profileIds.forEach { cleanupService.cleanUpProfile(it) }
-            imageKey = capture.imageKey
-            true
+            cleanupService.deleteCapture(captureId)
         }
         imageKey?.let { imageStore.delete(it) }
         
-        return deleted
+        return imageKey != null
     }
 
     private fun storedSummary(shooterId: Uuid, uploadId: Uuid): CaptureSummary? = transaction(database) {

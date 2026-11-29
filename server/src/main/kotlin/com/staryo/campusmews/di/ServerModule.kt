@@ -101,7 +101,7 @@ val serverModule = module {
     single { AdminConfig.fromEnvironment() }
     single { TokenService(get()) }
     single { AccountRepository() }
-    single { AccountService(get(), get(), get(), get(), get()) }
+    single { AccountService(get(), get(), get(), get(), get(), get(), get()) }
     single<Map<String, IdentityVerifier>> {
         val config = get<AuthConfig>()
         if (config.mockAuth) {

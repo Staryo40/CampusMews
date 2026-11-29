@@ -123,6 +123,11 @@ class CaptureRepository {
         .where { Detections.captureId eq captureId }
         .count()
 
+    fun captureIdsOf(shooterId: Uuid): List<Uuid> = Captures
+        .select(Captures.id)
+        .where { Captures.shooterId eq shooterId }
+        .map { it[Captures.id] }
+
     fun deleteCapture(captureId: Uuid) {
         Captures.deleteWhere { Captures.id eq captureId }
     }

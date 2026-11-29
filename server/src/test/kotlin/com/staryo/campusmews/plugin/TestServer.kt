@@ -57,7 +57,7 @@ internal object TestServer {
             single { AccountRepository() }
             single<ImageStore> { images }
             single<ImageUrls> { LocalImageUrls("http://test") }
-            single { AccountService(get(), get(), get(), get(), get()) }
+            single { AccountService(get(), get(), get(), get(), get(), get(), get()) }
             single { AdminConfig(admins) }
             single { CatRepository() }
             single { CollectionRepository() }

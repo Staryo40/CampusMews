@@ -126,6 +126,15 @@ class MeRoutesTest {
         assertError(HttpStatusCode.Unauthorized, ErrorCode.NOT_SIGNED_IN, client.get("/api/me") { bearerAuth(token) })
     }
 
+    @Test
+    fun deleteAccountTakesOnlyTheDeleteFlagForPhotos() = testApplication {
+        application { accountApp() }
+        val token = client.signUp("account-1", "Staryo").accessToken
+        
+        assertError(HttpStatusCode.BadRequest, ErrorCode.INVALID_REQUEST, client.delete("/api/me?photos=all") { bearerAuth(token) })
+        assertEquals(HttpStatusCode.NoContent, client.delete("/api/me?photos=delete") { bearerAuth(token) }.status)
+    }
+
     private fun Application.accountApp() {
         module(TestServer.modules(TestDatabase.fresh()))
     }

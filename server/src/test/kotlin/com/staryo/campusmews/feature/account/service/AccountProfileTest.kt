@@ -2,9 +2,14 @@ package com.staryo.campusmews.feature.account.service
 
 import com.staryo.campusmews.config.AuthConfig
 import com.staryo.campusmews.db.TestDatabase
+import com.staryo.campusmews.db.TestRows
+import com.staryo.campusmews.enums.DetectionIdentityState.MATCHED
 import com.staryo.campusmews.feature.account.repository.AccountRepository
+import com.staryo.campusmews.feature.capture.repository.CaptureRepository
 import com.staryo.campusmews.feature.capture.service.FakeImageStore
+import com.staryo.campusmews.feature.cat.repository.CatRepository
 import com.staryo.campusmews.feature.common.rule.TestImages
+import com.staryo.campusmews.feature.common.service.CleanupService
 import com.staryo.campusmews.model.player.Player
 import com.staryo.campusmews.protocol.error.ErrorCode
 import com.staryo.campusmews.storage.LocalImageUrls
@@ -17,11 +22,15 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import org.jetbrains.exposed.v1.jdbc.Database
+import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 
 class AccountProfileTest {
     private val google = FakeIdentityVerifier()
     private val photo = TestImages.jpeg(TestImages.redTopLeftQuadrant())
     private lateinit var images: FakeImageStore
+    private lateinit var database: Database
+    private lateinit var rows: TestRows
     private lateinit var service: AccountService
     private lateinit var staryo: Player
 
@@ -29,7 +38,12 @@ class AccountProfileTest {
     fun setUp() {
         val tokens = TokenService(AuthConfig(jwtSecret = "test-secret", googleClientIds = emptyList(), mockAuth = false))
         images = FakeImageStore()
-        service = AccountService(TestDatabase.fresh(), AccountRepository(), tokens, images, LocalImageUrls("http://test"))
+        database = TestDatabase.fresh()
+        rows = TestRows(database)
+        service = AccountService(
+            database, AccountRepository(), tokens, images, LocalImageUrls("http://test"),
+            CaptureRepository(), CleanupService(CaptureRepository(), CatRepository()),
+        )
         staryo = signUp("account-1", "Staryo")
     }
 
@@ -93,6 +107,27 @@ class AccountProfileTest {
 
         assertNull(service.me(staryo.id))
         assertTrue(images.saved.isEmpty())
+    }
+
+    @Test
+    fun deleteAccountKeepsPhotosByDefault() {
+        val photoId = rows.capture(staryo.id, "a.jpg")
+        rows.detect(photoId, rows.profile(), MATCHED, revealed = true)
+        service.deleteAccount(staryo.id)
+
+        assertEquals(listOf(photoId), transaction(database) { CaptureRepository().captureIdsOf(staryo.id) })
+    }
+
+    @Test
+    fun deleteAccountWithPhotosDeletesThemAndCatsLeftWithout() {
+        val cat = rows.profile()
+        val photoId = rows.capture(staryo.id, "a.jpg")
+        rows.detect(photoId, cat, MATCHED, revealed = true)
+        service.deleteAccount(staryo.id, withPhotos = true)
+
+        assertTrue(transaction(database) { CaptureRepository().captureIdsOf(staryo.id) }.isEmpty())
+        assertNull(transaction(database) { CatRepository().profile(cat) })
+        assertTrue("a.jpg" in images.deleted)
     }
 
     @Test

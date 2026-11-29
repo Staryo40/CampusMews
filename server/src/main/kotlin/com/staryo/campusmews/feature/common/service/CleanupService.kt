@@ -16,6 +16,15 @@ class CleanupService(
         return true
     }
 
+    fun deleteCapture(captureId: Uuid): String? {
+        val capture = captureRepository.capture(captureId) ?: return null
+        val profileIds = captureRepository.detectionsOf(captureId).map { it.profileId }.toSet()
+        
+        captureRepository.deleteCapture(captureId)
+        profileIds.forEach { cleanUpProfile(it) }
+        return capture.imageKey
+    }
+
     fun cleanUpCapture(captureId: Uuid): String? {
         if (captureRepository.detectionCount(captureId) > 0) return null
         val imageKey = captureRepository.capture(captureId)?.imageKey

@@ -3,7 +3,10 @@ package com.staryo.campusmews.feature.account.service
 import com.staryo.campusmews.config.AuthConfig
 import com.staryo.campusmews.db.TestDatabase
 import com.staryo.campusmews.feature.account.repository.AccountRepository
+import com.staryo.campusmews.feature.capture.repository.CaptureRepository
 import com.staryo.campusmews.feature.capture.service.FakeImageStore
+import com.staryo.campusmews.feature.cat.repository.CatRepository
+import com.staryo.campusmews.feature.common.service.CleanupService
 import com.staryo.campusmews.protocol.error.ErrorCode
 import com.staryo.campusmews.storage.LocalImageUrls
 import kotlin.test.BeforeTest
@@ -20,7 +23,7 @@ class AccountSignInTest {
     @BeforeTest
     fun setUp() {
         tokens = TokenService(AuthConfig(jwtSecret = "test-secret", googleClientIds = emptyList(), mockAuth = false))
-        service = AccountService(TestDatabase.fresh(), AccountRepository(), tokens, FakeImageStore(), LocalImageUrls("http://test"))
+        service = AccountService(TestDatabase.fresh(), AccountRepository(), tokens, FakeImageStore(), LocalImageUrls("http://test"), CaptureRepository(), CleanupService(CaptureRepository(), CatRepository()))
     }
 
     @Test

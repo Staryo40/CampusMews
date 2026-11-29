@@ -43,6 +43,8 @@ class CaptureRepository {
             it[Detections.profileId] = profileId
             it[identityState] = state
             it[Detections.isRevealed] = isRevealed
+            it[revealedProfileId] = profileId
+            it[revealedState] = state
         }
         .single()[Detections.id]
 

@@ -50,6 +50,8 @@ internal class TestRows(private val database: Database) {
             it[profileId] = profile
             it[identityState] = state
             it[isRevealed] = revealed
+            it[revealedProfileId] = profile
+            it[revealedState] = state
         }
     }
 }

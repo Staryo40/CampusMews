@@ -18,5 +18,12 @@ object Detections : Table("detections") {
         { PGobject().apply { type = "detection_identity_state"; value = it.name.lowercase() } }
     )
     val isRevealed = bool("is_revealed")
+    val revealedProfileId = uuid("revealed_profile_id").references(CatProfiles.id).nullable()
+    val revealedState = customEnumeration(
+        "revealed_state", "detection_identity_state",
+        { value -> DetectionIdentityState.valueOf((value as String).uppercase()) },
+        { PGobject().apply { type = "detection_identity_state"; value = it.name.lowercase() } }
+    )
+    val revealedName = text("revealed_name").nullable()
     override val primaryKey = PrimaryKey(id)
 }

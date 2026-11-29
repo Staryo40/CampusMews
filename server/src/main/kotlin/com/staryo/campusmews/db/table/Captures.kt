@@ -10,5 +10,6 @@ object Captures : Table("captures") {
     val lon = double("lon")
     val lat = double("lat")
     val takenAt = timestamp("taken_at").databaseGenerated()
+    val clientUploadId = uuid("client_upload_id").nullable()
     override val primaryKey = PrimaryKey(id)
 }

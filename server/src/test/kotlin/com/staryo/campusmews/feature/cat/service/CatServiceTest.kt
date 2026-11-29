@@ -61,6 +61,8 @@ class CatServiceTest {
             it[profileId] = profile
             it[identityState] = state
             it[isRevealed] = true
+            it[revealedProfileId] = profile
+            it[revealedState] = state
         }
     }
 

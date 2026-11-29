@@ -49,6 +49,8 @@ class CatRepositoryTest {
                     it[profileId] = profile
                     it[identityState] = state
                     it[isRevealed] = false
+                    it[revealedProfileId] = profile
+                    it[revealedState] = state
                 }
             }
             assertEquals(2, repository.publicSightingsOf(profile).size)

@@ -76,6 +76,8 @@ class SchemaSmokeTest {
                 it[Detections.profileId] = profileId
                 it[identityState] = DetectionIdentityState.SUSPECTED
                 it[isRevealed] = true
+                it[revealedProfileId] = profileId
+                it[revealedState] = DetectionIdentityState.SUSPECTED
             }.single()[Detections.id]
             
             Embeddings.insert {

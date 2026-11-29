@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.Color
 private val LocalCampusColors = staticCompositionLocalOf { CampusColors() }
 private val LocalCampusShapes = staticCompositionLocalOf { CampusShapes() }
 private val LocalCampusType = staticCompositionLocalOf<CampusType> { error("CampusType is only available inside CampusTheme") }
+private val LocalReducedMotion = staticCompositionLocalOf { false }
 
 object CampusTheme {
     val colors: CampusColors
@@ -23,10 +24,16 @@ object CampusTheme {
 
     val type: CampusType
         @Composable @ReadOnlyComposable get() = LocalCampusType.current
+
+    val reducedMotion: Boolean
+        @Composable @ReadOnlyComposable get() = LocalReducedMotion.current
 }
 
 @Composable
-fun CampusTheme(content: @Composable () -> Unit) {
+fun CampusTheme(
+    reducedMotion: Boolean = rememberReducedMotion(),
+    content: @Composable () -> Unit,
+) {
     val colors = CampusColors()
     val shapes = CampusShapes()
     val type = campusType()
@@ -35,6 +42,7 @@ fun CampusTheme(content: @Composable () -> Unit) {
         LocalCampusColors provides colors,
         LocalCampusShapes provides shapes,
         LocalCampusType provides type,
+        LocalReducedMotion provides reducedMotion,
     ) {
         MaterialTheme(
             colorScheme = materialColorsOf(colors),

@@ -24,6 +24,8 @@ data class CampusColors(
     val sunNote: Color = Color(0xFFF4EAD2),
     val sunSticker: Color = Color(0xFFF4EAD2),
     val itb: Color = Color(0xFF005AAB),
+    val graphPaper: Color = Color(0xFFF6F0E4),
     val graphLine: Color = Color(0x29506B90),
+    val graphEdge: Color = Color(0x59506B90),
     val catTints: List<Color> = listOf(Color(0xFFD9DEE6), Color(0xFFDCE3D6), Color(0xFFEFD7C8), Color(0xFFF1E3C1)),
 )

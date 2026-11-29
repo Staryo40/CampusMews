@@ -1,11 +1,17 @@
 package com.staryo.campusmews
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.painter.BitmapPainter
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import com.staryo.campusmews.common.network.Connectivity
 import com.staryo.campusmews.common.session.PreferencesTokenStorage
 import com.staryo.campusmews.common.session.TokenStorage
 import com.staryo.campusmews.di.initKoin
+import org.jetbrains.skia.Image
 import org.koin.dsl.module
 
 fun main() {
@@ -20,8 +26,15 @@ fun main() {
         Window(
             onCloseRequest = ::exitApplication,
             title = "CampusMews",
+            icon = appIcon(),
         ) {
             App()
         }
     }
+}
+
+@Composable
+private fun appIcon(): Painter = remember {
+    val bytes = object {}.javaClass.getResourceAsStream("/icon.png")!!.use { it.readAllBytes() }
+    BitmapPainter(Image.makeFromEncoded(bytes).toComposeImageBitmap())
 }

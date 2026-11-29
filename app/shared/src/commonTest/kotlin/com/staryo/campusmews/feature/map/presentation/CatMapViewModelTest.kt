@@ -40,6 +40,8 @@ class CatMapViewModelTest {
         imageUrl = "http://server.test/images/captures/a.jpg",
         takenAt = Instant.parse("2026-11-01T03:00:00Z"),
         location = GeoLocation(-6.8905, 107.6105),
+        locationName = "Labtek V",
+        takenBy = null,
     )
     private val detail = CatDetail(sampleCat(caughtByMe = true), listOf(photo))
     private val paths = mutableListOf<String>()

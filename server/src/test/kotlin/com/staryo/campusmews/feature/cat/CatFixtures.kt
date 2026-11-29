@@ -14,5 +14,5 @@ internal object CatFixtures {
     fun profile(n: Int, createdAt: Long) = ProfileRow(id(n), null, null, at(createdAt), n)
 
     fun sighting(capture: Int, takenAt: Long, lat: Double = 0.0, lon: Double = 0.0) =
-        SightingRow(id(100), id(capture), "captures/$capture.jpg", at(takenAt), GeoLocation(lat, lon))
+        SightingRow(id(100), id(capture), "captures/$capture.jpg", at(takenAt), GeoLocation(lat, lon), id(200), "taker", null)
 }

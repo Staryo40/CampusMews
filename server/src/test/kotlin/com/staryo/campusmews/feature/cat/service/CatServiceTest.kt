@@ -158,6 +158,27 @@ class CatServiceTest {
     }
 
     @Test
+    fun detailTellsWhoTookEachPhotoAndWhere() {
+        zone("Labtek V")
+        val gary = profile("Gary")
+        detect(capture("a.jpg"), gary)
+        
+        val photo = service.detail(gary, null)!!.photos.single()
+        assertEquals("Labtek V", photo.locationName)
+        assertEquals(shooter, photo.takenBy!!.id)
+        assertEquals("somemeancat", photo.takenBy!!.username)
+    }
+
+    @Test
+    fun deletedPlayersPhotosHaveNoTaker() {
+        val gary = profile("Gary")
+        detect(capture("a.jpg"), gary)
+        transaction(database) { Users.update({ Users.id eq shooter }) { it[username] = null } }
+        
+        assertNull(service.detail(gary, null)!!.photos.single().takenBy)
+    }
+
+    @Test
     fun timesMetIsHiddenFromGuestsAndZeroWhenNotMet() {
         val gary = profile("Gary")
         detect(capture("a.jpg"), gary)

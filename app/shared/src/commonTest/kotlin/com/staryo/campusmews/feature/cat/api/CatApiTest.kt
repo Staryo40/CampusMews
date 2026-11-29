@@ -4,6 +4,7 @@ import com.staryo.campusmews.common.network.RecordingEngine
 import com.staryo.campusmews.model.cat.CatDetail
 import com.staryo.campusmews.model.cat.CatPhoto
 import com.staryo.campusmews.model.common.GeoLocation
+import com.staryo.campusmews.model.player.Player
 import com.staryo.campusmews.protocol.ApiJson
 import io.ktor.http.HttpMethod
 import kotlinx.coroutines.test.runTest
@@ -32,6 +33,8 @@ class CatApiTest {
             imageUrl = "http://server.test/images/captures/b.jpg",
             takenAt = Instant.parse("2026-11-02T04:00:00Z"),
             location = GeoLocation(-6.8910, 107.6100),
+            locationName = "Labtek V",
+            takenBy = Player(Uuid.parse("6a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d"), "Gajah Mada", null),
         )
         val detail = CatDetail(sampleCat(caughtByMe = true), listOf(photo))
         val recording = RecordingEngine(ApiJson.encodeToString(detail))

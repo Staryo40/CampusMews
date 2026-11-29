@@ -3,6 +3,7 @@ package com.staryo.campusmews.feature.cat.repository
 import com.staryo.campusmews.db.table.Captures
 import com.staryo.campusmews.db.table.CatProfiles
 import com.staryo.campusmews.db.table.Detections
+import com.staryo.campusmews.db.table.Users
 import com.staryo.campusmews.enums.DetectionIdentityState
 import com.staryo.campusmews.model.common.GeoLocation
 import org.jetbrains.exposed.v1.core.ResultRow
@@ -67,13 +68,16 @@ class CatRepository {
         CatProfiles.deleteWhere { CatProfiles.id eq profileId }
     }
 
-    private fun sightingQuery() = Detections.innerJoin(Captures).select(
+    private fun sightingQuery() = Detections.innerJoin(Captures).innerJoin(Users).select(
         Detections.profileId,
         Captures.id,
         Captures.imageKey,
         Captures.takenAt,
         Captures.lat,
         Captures.lon,
+        Users.id,
+        Users.username,
+        Users.avatarKey,
     )
 
     private fun toProfileRow(row: ResultRow) = ProfileRow(
@@ -90,5 +94,8 @@ class CatRepository {
         imageKey = row[Captures.imageKey],
         takenAt = row[Captures.takenAt],
         location = GeoLocation(row[Captures.lat], row[Captures.lon]),
+        takerId = row[Users.id],
+        takerName = row[Users.username],
+        takerAvatarKey = row[Users.avatarKey],
     )
 }

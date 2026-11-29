@@ -10,4 +10,7 @@ data class SightingRow(
     val imageKey: String,
     val takenAt: Instant,
     val location: GeoLocation,
+    val takerId: Uuid,
+    val takerName: String?,
+    val takerAvatarKey: String?,
 )

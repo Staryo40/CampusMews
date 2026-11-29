@@ -13,6 +13,8 @@ import com.staryo.campusmews.model.cat.CatDetail
 import com.staryo.campusmews.model.cat.CatPhoto
 import com.staryo.campusmews.model.cat.CatSighting
 import com.staryo.campusmews.model.cat.CatSummary
+import com.staryo.campusmews.model.player.Player
+import com.staryo.campusmews.rule.geo.captureLocationName
 import com.staryo.campusmews.rule.geo.catLocationTags
 import com.staryo.campusmews.rule.geo.catPlaceholderZone
 import com.staryo.campusmews.storage.ImageUrls
@@ -48,7 +50,16 @@ class CatService(
         val sightings = context.sightingsByProfile.getValue(id).distinctBy { it.captureId }
         val cover = sightings.first { it.captureId == context.coverOf(profile) }
         val photos = (listOf(cover) + sightings.filter { it != cover }.sortedByDescending { it.takenAt })
-            .map { CatPhoto(it.captureId, imageUrls.urlFor(it.imageKey), it.takenAt, it.location) }
+            .map {
+                CatPhoto(
+                    captureId = it.captureId,
+                    imageUrl = imageUrls.urlFor(it.imageKey),
+                    takenAt = it.takenAt,
+                    location = it.location,
+                    locationName = captureLocationName(it.location, context.zones),
+                    takenBy = takerOf(it),
+                )
+            }
             
         CatDetail(summary, photos)
     }
@@ -77,6 +88,10 @@ class CatService(
         if (publicSightings.isNotEmpty() || viewerId == null) return publicSightings
         
         return catRepository.revealedWildSightingsOf(viewerId).filter { it.profileId == id }
+    }
+
+    private fun takerOf(sighting: SightingRow): Player? = sighting.takerName?.let { name ->
+        Player(sighting.takerId, name, sighting.takerAvatarKey?.let { imageUrls.urlFor(it) })
     }
 
     private fun buildSummary(profile: ProfileRow, context: CatProfileContext): CatSummary? {

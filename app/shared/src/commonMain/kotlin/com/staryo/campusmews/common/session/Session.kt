@@ -4,6 +4,7 @@ import com.staryo.campusmews.common.network.ApiException
 import com.staryo.campusmews.common.network.Connectivity
 import com.staryo.campusmews.feature.account.api.AccountApi
 import com.staryo.campusmews.model.player.Player
+import com.staryo.campusmews.protocol.error.ErrorCode
 import com.staryo.campusmews.protocol.response.SignInResponse
 import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.CoroutineScope
@@ -44,6 +45,7 @@ class Session(
             SessionState.SignedIn(accountApi.me())
         } catch (e: ApiException) {
             when {
+                e.code == ErrorCode.APP_TOO_OLD -> SessionState.TooOld
                 e.status == HttpStatusCode.Unauthorized.value -> SessionState.Guest
                 e.status == null && !connectivity.isOnline() -> SessionState.Offline
                 else -> SessionState.Unreachable

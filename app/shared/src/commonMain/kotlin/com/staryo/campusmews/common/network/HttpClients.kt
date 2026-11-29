@@ -1,5 +1,6 @@
 package com.staryo.campusmews.common.network
 
+import com.staryo.campusmews.protocol.APP_VERSION_HEADER
 import com.staryo.campusmews.protocol.ApiJson
 import com.staryo.campusmews.protocol.error.ApiError
 import io.ktor.client.HttpClient
@@ -36,6 +37,7 @@ fun createHttpClient(
     }
     defaultRequest {
         url(serverUrl)
+        header(APP_VERSION_HEADER, APP_VERSION.toString())
         tokens.current()?.let { header(HttpHeaders.Authorization, "Bearer $it") }
     }
 }

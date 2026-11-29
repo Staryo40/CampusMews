@@ -1,10 +1,12 @@
 package com.staryo.campusmews
 
+import com.staryo.campusmews.config.AppVersionConfig
 import com.staryo.campusmews.config.AuthConfig
 import com.staryo.campusmews.di.serverModule
 import com.staryo.campusmews.feature.sample.rule.sampleJournalOf
 import com.staryo.campusmews.feature.sample.service.SampleJournalService
 import com.staryo.campusmews.feature.zone.service.MapService
+import com.staryo.campusmews.plugin.configureAppVersionCheck
 import com.staryo.campusmews.plugin.configureErrorResponses
 import com.staryo.campusmews.plugin.configureRouting
 import com.staryo.campusmews.plugin.configureSecurity
@@ -23,20 +25,26 @@ fun main() {
         Netty, 
         port = System.getenv("PORT")?.toInt() ?: 8080, 
         host = "0.0.0.0", 
-        module = { module(loadZones = true, seedSample = true) },
+        module = { module(loadZones = true, seedSample = true, minAppVersion = AppVersionConfig.fromEnvironment().minimum) },
     ).start(wait = true)
 }
 
 private const val ZONES_RESOURCE = "zones.geojson"
 private const val SAMPLE_FOLDER = "sample"
 
-fun Application.module(koinModules: List<Module> = listOf(serverModule), loadZones: Boolean = false, seedSample: Boolean = false) {
+fun Application.module(
+    koinModules: List<Module> = listOf(serverModule),
+    loadZones: Boolean = false,
+    seedSample: Boolean = false,
+    minAppVersion: Int = 1,
+) {
     install(Koin) {
         slf4jLogger()
         modules(koinModules)
     }
     configureSerialization()
     configureErrorResponses()
+    configureAppVersionCheck(minAppVersion)
     configureSecurity()
     configureRouting()
     if (loadZones) loadBundledZones()

@@ -15,4 +15,5 @@ fun httpStatusOf(code: ErrorCode): HttpStatusCode = when (code) {
     ErrorCode.SERVER_ERROR -> HttpStatusCode.InternalServerError
     ErrorCode.IMAGE_INVALID -> HttpStatusCode.UnprocessableEntity
     ErrorCode.PHOTO_TOO_LARGE -> HttpStatusCode.PayloadTooLarge
+    ErrorCode.APP_TOO_OLD -> HttpStatusCode.UpgradeRequired
 }

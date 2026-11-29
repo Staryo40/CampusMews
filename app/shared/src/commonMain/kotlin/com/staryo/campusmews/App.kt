@@ -9,6 +9,7 @@ import com.staryo.campusmews.feature.account.ui.screen.UsernameScreen
 import com.staryo.campusmews.shell.presentation.ShellViewModel
 import com.staryo.campusmews.shell.ui.screen.ShellScreen
 import com.staryo.campusmews.shell.ui.screen.SplashScreen
+import com.staryo.campusmews.shell.ui.screen.TooOldScreen
 import com.staryo.campusmews.shell.ui.screen.UnreachableScreen
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -21,6 +22,7 @@ fun App() {
             SessionState.Restoring -> SplashScreen()
             SessionState.Offline -> UnreachableScreen(offline = true, onRetry = viewModel::retry)
             SessionState.Unreachable -> UnreachableScreen(offline = false, onRetry = viewModel::retry)
+            SessionState.TooOld -> TooOldScreen()
             is SessionState.NeedsUsername -> UsernameScreen()
             SessionState.Guest, is SessionState.SignedIn -> ShellScreen(viewModel)
         }

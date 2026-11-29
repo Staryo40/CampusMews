@@ -15,4 +15,5 @@ enum class ErrorCode {
     SERVER_ERROR,
     IMAGE_INVALID,
     PHOTO_TOO_LARGE,
+    APP_TOO_OLD,
 }

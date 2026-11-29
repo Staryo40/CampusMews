@@ -7,18 +7,20 @@ import com.staryo.campusmews.common.network.createHttpClient
 import com.staryo.campusmews.feature.account.api.AccountApi
 import com.staryo.campusmews.model.player.Player
 import com.staryo.campusmews.protocol.ApiJson
+import com.staryo.campusmews.protocol.error.ApiError
+import com.staryo.campusmews.protocol.error.ErrorCode
 import com.staryo.campusmews.protocol.response.SignInResponse
 import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.http.HttpStatusCode
-import kotlinx.coroutines.test.TestScope
-import kotlinx.coroutines.test.runCurrent
-import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlin.uuid.Uuid
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
 
 class SessionTest {
     private val player = Player(Uuid.parse("0f8fad5b-d9cb-469f-a165-70867728950e"), "Staryo", null)
@@ -161,6 +163,17 @@ class SessionTest {
 
         assertEquals(SessionState.Guest, session.state.value)
         assertNull(storage.read())
+    }
+
+    @Test
+    fun restoreRefusedAsTooOldIsTooOld() = runTest {
+        val tooOld = ApiJson.encodeToString(ApiError(ErrorCode.APP_TOO_OLD))
+        val session = startSession(RecordingEngine(tooOld, HttpStatusCode.UpgradeRequired).engine, storedToken = "access-1")
+
+        session.restore()
+
+        assertEquals(SessionState.TooOld, session.state.value)
+        assertEquals("access-1", storage.read())
     }
 
     @Test

@@ -14,4 +14,8 @@
     <string name="unreachable_line">You're online, but the server isn't answering right now. Your photos are safe.</string>
     <string name="offline_title">You seem to be offline</string>
     <string name="offline_line">Check your connection and try again.</string>
+    <string name="too_old_title">Update CampusMews to keep going</string>
+    <string name="too_old_line">This version is too old for the campus server. The update is quick.</string>
+    <string name="update">Update</string>
+    <string name="reload">Reload</string>
 </resources>

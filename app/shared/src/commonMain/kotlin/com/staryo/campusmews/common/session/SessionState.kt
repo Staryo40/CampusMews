@@ -9,4 +9,5 @@ sealed interface SessionState {
     data class SignedIn(val player: Player) : SessionState
     data object Offline : SessionState
     data object Unreachable : SessionState
+    data object TooOld : SessionState
 }

@@ -11,6 +11,7 @@ class CaptureZoneTest {
     private fun square(name: String, from: Double, to: Double) = Zone(
         Uuid.random(), name,
         listOf(GeoLocation(from, from), GeoLocation(from, to), GeoLocation(to, to), GeoLocation(to, from)),
+        null,
     )
 
     @Test

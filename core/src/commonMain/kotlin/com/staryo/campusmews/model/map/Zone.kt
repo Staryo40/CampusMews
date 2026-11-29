@@ -9,4 +9,5 @@ data class Zone(
     val id: Uuid, 
     val name: String, 
     val shape: List<GeoLocation>,
+    val band: Int?,
 )

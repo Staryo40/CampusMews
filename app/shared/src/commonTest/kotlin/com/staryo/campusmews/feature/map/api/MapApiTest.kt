@@ -19,6 +19,7 @@ class MapApiTest {
             id = Uuid.parse("9c5b94b1-35ad-49bb-b118-8e8fc24abf80"),
             name = "Labtek V",
             shape = listOf(GeoLocation(-6.890, 107.610), GeoLocation(-6.890, 107.611), GeoLocation(-6.891, 107.611)),
+            band = 3,
         )
         val map = MapData(CampusBoundary.Default, listOf(zone))
         val recording = RecordingEngine(ApiJson.encodeToString(map))

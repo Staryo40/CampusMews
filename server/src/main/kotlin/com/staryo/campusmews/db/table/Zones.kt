@@ -9,5 +9,6 @@ object Zones : Table("zones") {
     val id = uuid("id").databaseGenerated()
     val name = text("name")
     val shape = jsonb<JsonElement>("shape", Json)
+    val band = integer("band").nullable()
     override val primaryKey = PrimaryKey(id)
 }

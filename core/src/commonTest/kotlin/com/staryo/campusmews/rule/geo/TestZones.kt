@@ -10,17 +10,20 @@ internal object TestZones {
     val scienceArea = Zone(
             Uuid.parse("00000000-0000-0000-0000-000000000001"), 
             "Science area", 
-            square(0.0, 0.0, 4.0, 4.0)
+            square(0.0, 0.0, 4.0, 4.0),
+            null,
         )
     val labtekV = Zone(
             Uuid.parse("00000000-0000-0000-0000-000000000002"), 
             "Labtek V", 
-            square(1.0, 1.0, 2.0, 2.0)
+            square(1.0, 1.0, 2.0, 2.0),
+            null,
         )
     val ccBarat = Zone(
             Uuid.parse("00000000-0000-0000-0000-000000000003"), 
             "CC Barat", 
-            square(10.0, 10.0, 11.0, 11.0)
+            square(10.0, 10.0, 11.0, 11.0),
+            null,
         )
     val all = listOf(scienceArea, labtekV, ccBarat)
 

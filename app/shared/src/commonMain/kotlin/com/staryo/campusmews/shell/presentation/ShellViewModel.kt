@@ -8,11 +8,13 @@ import com.staryo.campusmews.common.session.Session
 import com.staryo.campusmews.common.session.SessionState
 import com.staryo.campusmews.shell.Route
 import com.staryo.campusmews.shell.Tab
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
 class ShellViewModel(private val session: Session) : ViewModel() {
     val state: StateFlow<SessionState> = session.state
+    val sessionEnded: Flow<Unit> = session.ended
     val backStack: SnapshotStateList<Route> = mutableStateListOf(Tab.Collection)
     val selectedTab: Tab get() = backStack.first() as Tab
 

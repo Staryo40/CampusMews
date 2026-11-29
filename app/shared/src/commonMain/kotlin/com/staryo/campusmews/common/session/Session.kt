@@ -10,8 +10,11 @@ import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.launchIn
@@ -26,11 +29,19 @@ class Session(
 ) {
     private val _state = MutableStateFlow<SessionState>(SessionState.Restoring)
     val state: StateFlow<SessionState> = _state.asStateFlow()
+    private val _ended = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    // the server refused the token; signing out yourself never fires it
+    val ended: SharedFlow<Unit> = _ended.asSharedFlow()
 
     init {
         tokens.token
             .filter { it == null }
-            .onEach { if (_state.value is SessionState.SignedIn) _state.value = SessionState.Guest }
+            .onEach {
+                if (_state.value is SessionState.SignedIn) {
+                    _state.value = SessionState.Guest
+                    _ended.tryEmit(Unit)
+                }
+            }
             .launchIn(scope)
     }
 
@@ -67,9 +78,10 @@ class Session(
         _state.update { if (it is SessionState.SignedIn) SessionState.SignedIn(player) else it }
     }
 
+    // Guest first, so clearing the token doesn't read as the server ending the session
     suspend fun signOut() {
-        tokens.clear()
         _state.value = SessionState.Guest
+        tokens.clear()
     }
 
     suspend fun retry() {

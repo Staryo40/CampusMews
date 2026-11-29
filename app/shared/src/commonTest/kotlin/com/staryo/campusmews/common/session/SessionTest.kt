@@ -18,7 +18,10 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlin.uuid.Uuid
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 
@@ -166,6 +169,32 @@ class SessionTest {
     }
 
     @Test
+    fun rejectedLaterRequestSaysTheSessionEnded() = runTest {
+        val engine = RecordingEngine(answers = listOf(HttpStatusCode.OK to playerJson, HttpStatusCode.Unauthorized to "{}"))
+        val session = startSession(engine.engine, storedToken = "access-1")
+        val ended = endedEvents(session)
+        session.restore()
+        runCurrent()
+
+        assertFailsWith<ApiException> { accountApi.rename("Kitty") }
+        runCurrent()
+
+        assertEquals(1, ended.size)
+    }
+
+    @Test
+    fun signOutDoesNotSayTheSessionEnded() = runTest {
+        val session = startSession(RecordingEngine(playerJson).engine, storedToken = "access-1")
+        val ended = endedEvents(session)
+        session.restore()
+
+        session.signOut()
+        runCurrent()
+
+        assertEquals(0, ended.size)
+    }
+
+    @Test
     fun restoreRefusedAsTooOldIsTooOld() = runTest {
         val tooOld = ApiJson.encodeToString(ApiError(ErrorCode.APP_TOO_OLD))
         val session = startSession(RecordingEngine(tooOld, HttpStatusCode.UpgradeRequired).engine, storedToken = "access-1")
@@ -186,6 +215,13 @@ class SessionTest {
         session.retry()
 
         assertEquals(SessionState.SignedIn(player), session.state.value)
+    }
+
+    private fun TestScope.endedEvents(session: Session): List<Unit> {
+        val events = mutableListOf<Unit>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { session.ended.toList(events) }
+
+        return events
     }
 
     private fun TestScope.startSession(engine: HttpClientEngine, storedToken: String? = null, online: Boolean = true): Session {

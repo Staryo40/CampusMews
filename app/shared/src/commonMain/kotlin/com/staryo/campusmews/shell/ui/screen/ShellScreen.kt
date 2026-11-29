@@ -6,12 +6,22 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import campusmews.app.shared.generated.resources.Res
+import campusmews.app.shared.generated.resources.sign_in
+import campusmews.app.shared.generated.resources.signed_out
+import com.staryo.campusmews.common.ui.component.CampusToastHost
 import com.staryo.campusmews.common.ui.isWide
 import com.staryo.campusmews.feature.account.ui.component.SignInPrompt
 import com.staryo.campusmews.feature.account.ui.screen.ProfileScreen
@@ -31,9 +41,21 @@ import com.staryo.campusmews.shell.presentation.ShellViewModel
 import com.staryo.campusmews.shell.ui.component.BottomBar
 import com.staryo.campusmews.shell.ui.component.SideRail
 import kotlin.uuid.Uuid
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun ShellScreen(viewModel: ShellViewModel) {
+    val toasts = remember { SnackbarHostState() }
+    val signedOut = stringResource(Res.string.signed_out)
+    val signIn = stringResource(Res.string.sign_in)
+
+    // you stay on the same screen as a guest; Sign in goes to the Profile tab's sign-in
+    LaunchedEffect(viewModel) {
+        viewModel.sessionEnded.collect {
+            if (toasts.showSnackbar(signedOut, signIn) == SnackbarResult.ActionPerformed) viewModel.select(Tab.Profile)
+        }
+    }
+
     if (isWide()) {
         Row(Modifier.fillMaxSize()) {
             SideRail(
@@ -43,6 +65,7 @@ fun ShellScreen(viewModel: ShellViewModel) {
             )
             Box(Modifier.weight(1f).fillMaxHeight()) {
                 ShellContent(viewModel)
+                CampusToastHost(toasts, Modifier.align(Alignment.BottomCenter).padding(bottom = 24.dp))
             }
         }
     } else {
@@ -54,6 +77,7 @@ fun ShellScreen(viewModel: ShellViewModel) {
                     isOff = { !isAvailable(it) },
                 )
             },
+            snackbarHost = { CampusToastHost(toasts, Modifier.padding(bottom = 12.dp)) },
         ) { padding ->
             Box(Modifier.padding(padding)) {
                 ShellContent(viewModel)

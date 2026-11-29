@@ -18,4 +18,6 @@
     <string name="too_old_line">This version is too old for the campus server. The update is quick.</string>
     <string name="update">Update</string>
     <string name="reload">Reload</string>
+    <string name="signed_out">You've been signed out.</string>
+    <string name="sign_in">Sign in</string>
 </resources>

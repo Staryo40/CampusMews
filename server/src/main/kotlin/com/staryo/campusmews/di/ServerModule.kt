@@ -35,6 +35,9 @@ import com.staryo.campusmews.feature.collection.repository.CollectionRepository
 import com.staryo.campusmews.feature.collection.service.CollectionService
 import com.staryo.campusmews.feature.common.service.CleanupService
 import com.staryo.campusmews.feature.sample.repository.SampleRepository
+import com.staryo.campusmews.feature.sample.rule.demoPhotosOf
+import com.staryo.campusmews.feature.sample.rule.mockCatsOf
+import com.staryo.campusmews.feature.sample.service.SAMPLE_EMBEDDING_DIM
 import com.staryo.campusmews.feature.sample.service.SampleJournalService
 import com.staryo.campusmews.feature.zone.repository.ZoneRepository
 import com.staryo.campusmews.feature.zone.service.MapService
@@ -84,7 +87,10 @@ val serverModule = module {
                 val manifest = ArtifactManifest.read(requireNotNull(config.artifactDir) { "No models found: add an artifact/ folder or set ARTIFACT_DIR" })
                 OnnxIdentifier(manifest.detectorDir, manifest.embedderDir, IdentifierSettings.read(manifest.settingsFile))
             }
-            IdentifierKind.MOCK -> MockIdentifier()
+            IdentifierKind.MOCK -> {
+                val demoPhotos = demoPhotosOf(requireNotNull(javaClass.getResource("/sample/demo.json")).readText())
+                MockIdentifier(SAMPLE_EMBEDDING_DIM, knownPhotos = mockCatsOf(demoPhotos, SAMPLE_EMBEDDING_DIM))
+            }
         }
     }
     single {

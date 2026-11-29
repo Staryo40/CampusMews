@@ -1,4 +1,4 @@
-package com.staryo.campusmews.shell
+package com.staryo.campusmews.shell.ui.screen
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

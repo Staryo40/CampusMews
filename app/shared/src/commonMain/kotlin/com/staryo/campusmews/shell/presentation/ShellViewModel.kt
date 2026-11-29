@@ -1,4 +1,4 @@
-package com.staryo.campusmews.shell
+package com.staryo.campusmews.shell.presentation
 
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.snapshots.SnapshotStateList
@@ -6,6 +6,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.staryo.campusmews.common.session.Session
 import com.staryo.campusmews.common.session.SessionState
+import com.staryo.campusmews.shell.Route
+import com.staryo.campusmews.shell.Tab
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 

@@ -1,15 +1,10 @@
-package com.staryo.campusmews.shell
+package com.staryo.campusmews.shell.ui.screen
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
@@ -27,22 +22,20 @@ import com.staryo.campusmews.feature.collection.ui.screen.CollectionScreen
 import com.staryo.campusmews.feature.map.CatMapRoute
 import com.staryo.campusmews.feature.map.ui.screen.CatMapScreen
 import com.staryo.campusmews.feature.map.ui.screen.MapScreen
+import com.staryo.campusmews.shell.Tab
+import com.staryo.campusmews.shell.presentation.ShellViewModel
+import com.staryo.campusmews.shell.ui.component.BottomBar
 import kotlin.uuid.Uuid
 
 @Composable
 fun ShellScreen(viewModel: ShellViewModel) {
     Scaffold(
         bottomBar = {
-            NavigationBar {
-                Tab.entries.forEach { tab ->
-                    NavigationBarItem(
-                        selected = tab == viewModel.selectedTab,
-                        onClick = { viewModel.select(tab) },
-                        icon = {},
-                        label = { Text(tab.name, color = if (isAvailable(tab)) Color.Unspecified else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)) },
-                    )
-                }
-            }
+            BottomBar(
+                selected = viewModel.selectedTab,
+                onSelect = viewModel::select,
+                isOff = { !isAvailable(it) },
+            )
         },
     ) { padding ->
         Box(Modifier.padding(padding)) {

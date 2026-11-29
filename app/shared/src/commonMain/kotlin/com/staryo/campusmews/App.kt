@@ -6,10 +6,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.staryo.campusmews.common.session.SessionState
 import com.staryo.campusmews.common.ui.theme.CampusTheme
 import com.staryo.campusmews.feature.account.ui.screen.UsernameScreen
-import com.staryo.campusmews.shell.OfflineScreen
-import com.staryo.campusmews.shell.ShellScreen
-import com.staryo.campusmews.shell.ShellViewModel
-import com.staryo.campusmews.shell.SplashScreen
+import com.staryo.campusmews.shell.presentation.ShellViewModel
+import com.staryo.campusmews.shell.ui.screen.OfflineScreen
+import com.staryo.campusmews.shell.ui.screen.ShellScreen
+import com.staryo.campusmews.shell.ui.screen.SplashScreen
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable

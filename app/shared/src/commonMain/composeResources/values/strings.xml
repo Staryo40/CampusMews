@@ -3,4 +3,9 @@
     <string name="chip_remove">Remove %1$s</string>
     <string name="not_met_yet">not met yet</string>
     <string name="postmark_campus">ITB GANESHA</string>
+    <string name="tab_collection">Collection</string>
+    <string name="tab_camera">Camera</string>
+    <string name="tab_map">Map</string>
+    <string name="tab_profile">Profile</string>
+    <string name="tab_phone_only">phone only</string>
 </resources>

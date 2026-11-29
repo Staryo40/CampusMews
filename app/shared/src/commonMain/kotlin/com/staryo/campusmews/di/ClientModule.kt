@@ -28,7 +28,7 @@ import com.staryo.campusmews.feature.map.data.MapRepository
 import com.staryo.campusmews.feature.map.presentation.CatMapViewModel
 import com.staryo.campusmews.feature.map.presentation.MapViewModel
 import com.staryo.campusmews.model.common.GeoLocation
-import com.staryo.campusmews.shell.ShellViewModel
+import com.staryo.campusmews.shell.presentation.ShellViewModel
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.bind
 import org.koin.dsl.module

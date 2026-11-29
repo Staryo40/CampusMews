@@ -1,4 +1,4 @@
-package com.staryo.campusmews.shell
+package com.staryo.campusmews.shell.presentation
 
 import com.staryo.campusmews.common.network.RecordingEngine
 import com.staryo.campusmews.common.network.RecordingEngine.Companion.SERVER_URL
@@ -11,7 +11,16 @@ import com.staryo.campusmews.feature.account.api.AccountApi
 import com.staryo.campusmews.feature.cat.CatRoute
 import com.staryo.campusmews.model.player.Player
 import com.staryo.campusmews.protocol.ApiJson
+import com.staryo.campusmews.shell.Route
+import com.staryo.campusmews.shell.Tab
 import io.ktor.http.HttpStatusCode
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+import kotlin.uuid.Uuid
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -20,13 +29,6 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertTrue
-import kotlin.uuid.Uuid
 
 class ShellViewModelTest {
     private val player = Player(Uuid.parse("0f8fad5b-d9cb-469f-a165-70867728950e"), "Staryo", null)

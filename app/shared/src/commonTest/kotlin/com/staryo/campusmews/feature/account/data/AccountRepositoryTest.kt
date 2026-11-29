@@ -8,9 +8,9 @@ import com.staryo.campusmews.common.session.Session
 import com.staryo.campusmews.common.session.SessionState
 import com.staryo.campusmews.common.session.TokenStore
 import com.staryo.campusmews.feature.account.api.AccountApi
+import com.staryo.campusmews.feature.account.sampleStats
 import com.staryo.campusmews.feature.collection.api.CollectionApi
 import com.staryo.campusmews.model.player.Player
-import com.staryo.campusmews.model.player.PlayerStats
 import com.staryo.campusmews.protocol.ApiJson
 import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.test.TestScope
@@ -55,7 +55,7 @@ class AccountRepositoryTest {
 
     @Test
     fun statsComeFromTheServer() = runTest {
-        val stats = PlayerStats(catsCaught = 4, captures = 9)
+        val stats = sampleStats(catsMet = 4, photosThisWeek = 9)
         val repository = signedInRepository(ApiJson.encodeToString(stats))
 
         assertEquals(stats, repository.stats())

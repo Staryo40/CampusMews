@@ -11,7 +11,8 @@ import com.staryo.campusmews.feature.cat.repository.CatRepository
 import com.staryo.campusmews.feature.cat.service.CatService
 import com.staryo.campusmews.feature.collection.repository.CollectionRepository
 import com.staryo.campusmews.feature.zone.repository.ZoneRepository
-import com.staryo.campusmews.model.player.PlayerStats
+import com.staryo.campusmews.model.player.CatCount
+import com.staryo.campusmews.model.player.ZoneCount
 import com.staryo.campusmews.storage.LocalImageUrls
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -90,13 +91,34 @@ class CollectionServiceTest {
     }
 
     @Test
-    fun statsCountCollectedCatsAndCaptures() {
+    fun statsTellCatsMetPhotosZonesAndTheRarest() {
+        rows.zone("Labtek V")
         val gary = rows.profile("Gary")
+        val abu = rows.profile("Abu")
         rows.detect(rows.capture(me, "a.jpg"), gary, MATCHED, revealed = true)
         rows.detect(rows.capture(me, "b.jpg"), gary, MATCHED, revealed = true)
-        rows.detect(rows.capture(me, "c.jpg"), rows.profile(), WILD, revealed = false)
+        rows.detect(rows.capture(me, "c.jpg"), abu, MATCHED, revealed = true)
+        rows.detect(rows.capture(other, "d.jpg"), gary, MATCHED, revealed = true)
+        rows.detect(rows.capture(me, "e.jpg"), rows.profile(), WILD, revealed = false)
 
-        assertEquals(PlayerStats(catsCaught = 1, captures = 3), service.stats(me))
+        val stats = service.stats(me)
+        assertEquals(2, stats.catsMet)
+        assertEquals(3, stats.photosThisWeek)
+        assertEquals(3, stats.photosThisMonth)
+        assertEquals(listOf(ZoneCount("Labtek V", 3)), stats.zones)
+        assertEquals("Labtek V", stats.favouriteZone)
+        assertEquals(CatCount(abu, "Abu", 1), stats.rarest)
+        assertEquals(1, stats.metMost!!.count)
+    }
+
+    @Test
+    fun newPlayerHasEmptyStats() {
+        val stats = service.stats(me)
+        assertEquals(0, stats.catsMet)
+        assertNull(stats.metMost)
+        assertNull(stats.rarest)
+        assertEquals(emptyList(), stats.zones)
+        assertNull(stats.favouriteZone)
     }
 
     @Test

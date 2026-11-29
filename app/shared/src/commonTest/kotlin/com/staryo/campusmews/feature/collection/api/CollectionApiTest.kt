@@ -1,9 +1,9 @@
 package com.staryo.campusmews.feature.collection.api
 
 import com.staryo.campusmews.common.network.RecordingEngine
+import com.staryo.campusmews.feature.account.sampleStats
 import com.staryo.campusmews.feature.cat.api.sampleCat
 import com.staryo.campusmews.model.capture.CaptureHistoryEntry
-import com.staryo.campusmews.model.player.PlayerStats
 import com.staryo.campusmews.protocol.ApiJson
 import io.ktor.http.HttpMethod
 import kotlinx.coroutines.test.runTest
@@ -26,7 +26,7 @@ class CollectionApiTest {
 
     @Test
     fun statsGetsMyCounts() = runTest {
-        val stats = PlayerStats(catsCaught = 3, captures = 7)
+        val stats = sampleStats(catsMet = 3, photosThisWeek = 7)
         val recording = RecordingEngine(ApiJson.encodeToString(stats))
 
         val result = CollectionApi(recording.client()).stats()

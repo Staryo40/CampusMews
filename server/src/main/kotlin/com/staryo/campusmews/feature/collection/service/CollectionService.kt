@@ -4,13 +4,22 @@ import com.staryo.campusmews.feature.cat.service.CatService
 import com.staryo.campusmews.feature.collection.repository.CollectionRepository
 import com.staryo.campusmews.feature.collection.repository.ViewerDetectionRow
 import com.staryo.campusmews.feature.collection.rule.isCollected
+import com.staryo.campusmews.feature.collection.rule.metMostOf
+import com.staryo.campusmews.feature.collection.rule.photosThisMonthOf
+import com.staryo.campusmews.feature.collection.rule.photosThisWeekOf
+import com.staryo.campusmews.feature.collection.rule.rarestOf
+import com.staryo.campusmews.feature.collection.rule.zoneTalliesOf
 import com.staryo.campusmews.feature.common.rule.isFirstGuessShown
 import com.staryo.campusmews.feature.zone.repository.ZoneRepository
 import com.staryo.campusmews.model.capture.CaptureHistoryEntry
 import com.staryo.campusmews.model.cat.CatSummary
+import com.staryo.campusmews.model.player.CatCount
 import com.staryo.campusmews.model.player.PlayerStats
+import com.staryo.campusmews.model.player.ZoneCount
 import com.staryo.campusmews.rule.geo.captureLocationName
+import com.staryo.campusmews.rule.geo.captureZone
 import com.staryo.campusmews.storage.ImageUrls
+import kotlin.time.Clock
 import org.jetbrains.exposed.v1.jdbc.Database
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import kotlin.uuid.Uuid
@@ -27,9 +36,23 @@ class CollectionService(
     }
 
     fun stats(viewerId: Uuid): PlayerStats = transaction(database) {
+        val names = personalCollection(viewerId).associate { it.id to it.displayName }
+        val meetings = catService.meetingsOf(viewerId).filterKeys { it in names }
+        val shownCaptureIds = collectionRepository.detectionsOf(viewerId).filter { isCollected(it.state, it.isRevealed) }.map { it.captureId }.toSet()
+        val photos = collectionRepository.capturesOf(viewerId).filter { it.id in shownCaptureIds }
+        val zones = zoneRepository.all()
+        val zoneTallies = zoneTalliesOf(photos.map { captureZone(it.location, zones)?.name })
+        val now = Clock.System.now()
+        
         PlayerStats(
-            catsCaught = personalCollection(viewerId).size,
-            captures = collectionRepository.captureCount(viewerId).toInt(),
+            catsMet = names.size,
+            metMost = metMostOf(meetings)?.let { CatCount(it.catId, names.getValue(it.catId), it.count) },
+            rarest = rarestOf(meetings, collectionRepository.collectorCounts(meetings.keys))?.let { CatCount(it.catId, names.getValue(it.catId), it.count) },
+            photosThisWeek = photosThisWeekOf(photos.map { it.takenAt }, now),
+            photosThisMonth = photosThisMonthOf(photos.map { it.takenAt }, now),
+            zones = zoneTallies.map { ZoneCount(it.name, it.photos) },
+            favouriteZone = zoneTallies.firstOrNull()?.name,
+            exploringSince = collectionRepository.joinedAt(viewerId) ?: now,
         )
     }
 

@@ -53,13 +53,16 @@ class CollectionRoutesTest {
     }
 
     @Test
-    fun statsCountCatsAndCaptures() = testApplication {
+    fun statsCountCatsAndPhotos() = testApplication {
         application { module(TestServer.modules(database)) }
         rows.detect(rows.capture(staryo, "gary-again.jpg"), gary, MATCHED, revealed = true)
         
         val response = client.get("/api/me/stats") { bearerAuth(TestServer.tokens.issueAccessToken(staryo)) }
+        val stats = ApiJson.decodeFromString<PlayerStats>(response.bodyAsText())
         
-        assertEquals(PlayerStats(catsCaught = 1, captures = 2), ApiJson.decodeFromString<PlayerStats>(response.bodyAsText()))
+        assertEquals(1, stats.catsMet)
+        assertEquals(2, stats.photosThisWeek)
+        assertEquals(gary, stats.metMost!!.catId)
     }
 
     @Test

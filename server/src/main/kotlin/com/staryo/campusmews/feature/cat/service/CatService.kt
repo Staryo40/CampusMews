@@ -7,7 +7,7 @@ import com.staryo.campusmews.feature.cat.rule.displayName
 import com.staryo.campusmews.feature.cat.rule.medoid
 import com.staryo.campusmews.feature.collection.repository.CollectionRepository
 import com.staryo.campusmews.feature.collection.rule.isCollected
-import com.staryo.campusmews.feature.common.rule.timesMetOf
+import com.staryo.campusmews.feature.common.rule.daysMetOf
 import com.staryo.campusmews.feature.zone.repository.ZoneRepository
 import com.staryo.campusmews.model.cat.CatDetail
 import com.staryo.campusmews.model.cat.CatPhoto
@@ -114,9 +114,7 @@ class CatService(
             lastSeenAt = sightings.maxOf { it.takenAt },
             pin = medoid(sightings.map { it.location })!!,
             caughtByMe = context.meetings?.let { profile.id in it },
-            timesMet = context.meetings?.let { daysMet(it[profile.id].orEmpty()) },
+            timesMet = context.meetings?.let { daysMetOf(it[profile.id].orEmpty()) },
         )
     }
 }
-
-private fun daysMet(photoTimes: List<Instant>): Int = if (photoTimes.isEmpty()) 0 else timesMetOf(photoTimes, photoTimes.max()).days

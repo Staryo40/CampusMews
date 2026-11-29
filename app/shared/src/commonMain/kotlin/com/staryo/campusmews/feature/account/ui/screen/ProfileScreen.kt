@@ -15,7 +15,7 @@ fun ProfileScreen(viewModel: ProfileViewModel = koinViewModel()) {
     Column {
         Text("Profile")
         state.player?.let { Text(it.username) }
-        state.stats?.let { Text("Cats caught: ${it.catsCaught}, captures: ${it.captures}") }
+        state.stats?.let { Text("Cats met: ${it.catsMet}, photos this week: ${it.photosThisWeek}") }
         Button(onClick = viewModel::signOut) {
             Text("Sign out")
         }

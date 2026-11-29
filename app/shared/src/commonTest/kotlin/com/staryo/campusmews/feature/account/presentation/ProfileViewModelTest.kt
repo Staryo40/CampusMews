@@ -9,9 +9,9 @@ import com.staryo.campusmews.common.session.SessionState
 import com.staryo.campusmews.common.session.TokenStore
 import com.staryo.campusmews.feature.account.api.AccountApi
 import com.staryo.campusmews.feature.account.data.AccountRepository
+import com.staryo.campusmews.feature.account.sampleStats
 import com.staryo.campusmews.feature.collection.api.CollectionApi
 import com.staryo.campusmews.model.player.Player
-import com.staryo.campusmews.model.player.PlayerStats
 import com.staryo.campusmews.protocol.ApiJson
 import com.staryo.campusmews.protocol.request.SetUsername
 import com.staryo.campusmews.protocol.response.SignInResponse
@@ -36,8 +36,8 @@ import kotlin.uuid.Uuid
 class ProfileViewModelTest {
     private val player = Player(Uuid.parse("0f8fad5b-d9cb-469f-a165-70867728950e"), "Staryo", null)
     private val otherPlayer = Player(Uuid.parse("6ba7b810-9dad-11d1-80b4-00c04fd430c8"), "Kitty", null)
-    private val stats = PlayerStats(catsCaught = 4, captures = 9)
-    private val otherStats = PlayerStats(catsCaught = 1, captures = 2)
+    private val stats = sampleStats(catsMet = 4, photosThisWeek = 9)
+    private val otherStats = sampleStats(catsMet = 1, photosThisWeek = 2)
     private lateinit var session: Session
 
     @BeforeTest

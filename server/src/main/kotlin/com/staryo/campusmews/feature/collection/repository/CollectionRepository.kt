@@ -2,9 +2,13 @@ package com.staryo.campusmews.feature.collection.repository
 
 import com.staryo.campusmews.db.table.Captures
 import com.staryo.campusmews.db.table.Detections
+import com.staryo.campusmews.db.table.Users
+import com.staryo.campusmews.feature.collection.rule.isCollected
 import com.staryo.campusmews.model.common.GeoLocation
+import kotlin.time.Instant
 import org.jetbrains.exposed.v1.core.SortOrder
 import org.jetbrains.exposed.v1.core.eq
+import org.jetbrains.exposed.v1.core.inList
 import org.jetbrains.exposed.v1.jdbc.select
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import kotlin.uuid.Uuid
@@ -35,6 +39,15 @@ class CollectionRepository {
             .orderBy(Captures.takenAt to SortOrder.DESC)
             .map { ViewerCaptureRow(it[Captures.id], it[Captures.imageKey], it[Captures.takenAt], GeoLocation(it[Captures.lat], it[Captures.lon])) }
 
-    fun captureCount(viewer: Uuid): Long =
-        Captures.selectAll().where { Captures.shooterId eq viewer }.count()
+    fun collectorCounts(profileIds: Set<Uuid>): Map<Uuid, Int> =
+        Detections.innerJoin(Captures)
+            .select(Detections.profileId, Captures.shooterId, Detections.identityState, Detections.isRevealed)
+            .where { Detections.profileId inList profileIds }
+            .filter { isCollected(it[Detections.identityState], it[Detections.isRevealed]) }
+            .groupBy({ it[Detections.profileId] }, { it[Captures.shooterId] })
+            .mapValues { (_, shooters) -> shooters.toSet().size }
+
+    fun joinedAt(viewer: Uuid): Instant? =
+        Users.select(Users.createdAt).where { Users.id eq viewer }.singleOrNull()?.get(Users.createdAt)
+
 }

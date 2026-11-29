@@ -1,0 +1,29 @@
+package com.staryo.campusmews.common.ui.theme
+
+import androidx.compose.runtime.Immutable
+import androidx.compose.ui.graphics.Color
+
+@Immutable
+data class CampusColors(
+    val paper: Color = Color(0xFFF3ECDF),
+    val card: Color = Color(0xFFFBF7F0),
+    val ink: Color = Color(0xFF3A332D),
+    val soft: Color = Color(0xFF6B6157),
+    val line: Color = Color(0xFFE0D4C1),
+    val terra: Color = Color(0xFFC27650),
+    val terraDeep: Color = Color(0xFFA65D3A),
+    val deleteRed: Color = Color(0xFFA8432E),
+    val sage: Color = Color(0xFF8EA488),
+    val sageTint: Color = Color(0xFFC5D4BE),
+    val sageSticker: Color = Color(0xFFDCE3D6),
+    val apricot: Color = Color(0xFFF3E2D6),
+    val blue: Color = Color(0xFF506B90),
+    val blueTint: Color = Color(0xFFCCD6E3),
+    val blueSticker: Color = Color(0xFFE3E7EC),
+    val sun: Color = Color(0xFFE0B65C),
+    val sunNote: Color = Color(0xFFF4EAD2),
+    val sunSticker: Color = Color(0xFFF4EAD2),
+    val itb: Color = Color(0xFF005AAB),
+    val graphLine: Color = Color(0x29506B90),
+    val catTints: List<Color> = listOf(Color(0xFFD9DEE6), Color(0xFFDCE3D6), Color(0xFFEFD7C8), Color(0xFFF1E3C1)),
+)

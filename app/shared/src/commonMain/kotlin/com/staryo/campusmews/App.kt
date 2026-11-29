@@ -1,10 +1,10 @@
 package com.staryo.campusmews
 
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.staryo.campusmews.common.session.SessionState
+import com.staryo.campusmews.common.ui.theme.CampusTheme
 import com.staryo.campusmews.feature.account.ui.screen.UsernameScreen
 import com.staryo.campusmews.shell.OfflineScreen
 import com.staryo.campusmews.shell.ShellScreen
@@ -16,7 +16,7 @@ import org.koin.compose.viewmodel.koinViewModel
 fun App() {
     val viewModel = koinViewModel<ShellViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
-    MaterialTheme {
+    CampusTheme {
         when (state) {
             SessionState.Restoring -> SplashScreen()
             SessionState.Offline -> OfflineScreen(onRetry = viewModel::retry)

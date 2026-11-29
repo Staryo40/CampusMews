@@ -30,6 +30,8 @@ data class CampusColors(
     val sheetHandle: Color = Color(0xFFCDBFAC),
     val skeleton: Color = Color(0xFFEAE1D1),
     val toastAction: Color = Color(0xFFEBD49A),
+    val paperShade: Color = Color(0xFFE9E1D3),
+    val faint: Color = Color(0xFFA99D8F),
     val graphPaper: Color = Color(0xFFF6F0E4),
     val graphLine: Color = Color(0x29506B90),
     val graphEdge: Color = Color(0x59506B90),

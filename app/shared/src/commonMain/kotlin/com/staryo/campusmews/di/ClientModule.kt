@@ -42,7 +42,7 @@ val clientModule = module {
     single { CollectionApi(get()) }
     single { MapApi(get()) }
     single { CaptureApi(get()) }
-    single { Session(get(), get()) }
+    single { Session(get(), get(), get()) }
     // TODO: replace with each platform's real location once location permission exists
     single<LocationSource> { FixedLocationSource(GeoLocation(-6.8905, 107.6105)) }
     viewModel { ShellViewModel(get()) }

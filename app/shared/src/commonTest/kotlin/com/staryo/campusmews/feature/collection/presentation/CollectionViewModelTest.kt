@@ -133,7 +133,7 @@ class CollectionViewModelTest {
         }
         val client = createHttpClient(engine, SERVER_URL, tokens, tokens::clear)
         
-        session = Session(AccountApi(client), tokens, backgroundScope)
+        session = Session(AccountApi(client), tokens, { true }, backgroundScope)
         session.restore()
 
         return CollectionViewModel(CollectionRepository(CatApi(client), CollectionApi(client)), session)

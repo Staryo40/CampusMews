@@ -150,7 +150,7 @@ class ProfileViewModelTest {
         val tokens = TokenStore(storage)
         val client = createHttpClient(engine.engine, SERVER_URL, tokens, tokens::clear)
         val accountApi = AccountApi(client)
-        session = Session(accountApi, tokens, backgroundScope)
+        session = Session(accountApi, tokens, { true }, backgroundScope)
         session.restore()
 
         return ProfileViewModel(AccountRepository(accountApi, CollectionApi(client), session), session)

@@ -119,10 +119,10 @@ class ShellViewModelTest {
     }
 
     @Test
-    fun retryAfterOfflineIsSignedIn() = runTest {
+    fun retryAfterUnreachableIsSignedIn() = runTest {
         val engine = RecordingEngine(answers = listOf(HttpStatusCode.ServiceUnavailable to "{}", HttpStatusCode.OK to playerJson))
         val viewModel = startShell(engine, storedToken = "access-1")
-        assertEquals(SessionState.Offline, viewModel.state.first { it != SessionState.Restoring })
+        assertEquals(SessionState.Unreachable, viewModel.state.first { it != SessionState.Restoring })
 
         viewModel.retry()
 
@@ -134,6 +134,6 @@ class ShellViewModelTest {
         val tokens = TokenStore(storage)
         val accountApi = AccountApi(createHttpClient(engine.engine, SERVER_URL, tokens, tokens::clear))
 
-        return ShellViewModel(Session(accountApi, tokens, backgroundScope))
+        return ShellViewModel(Session(accountApi, tokens, { true }, backgroundScope))
     }
 }

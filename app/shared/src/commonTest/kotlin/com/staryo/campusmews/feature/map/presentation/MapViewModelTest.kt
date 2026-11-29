@@ -134,7 +134,7 @@ class MapViewModelTest {
             respond(body, status, headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()))
         }
         val client = createHttpClient(engine, SERVER_URL, tokens, tokens::clear)
-        session = Session(AccountApi(client), tokens, backgroundScope)
+        session = Session(AccountApi(client), tokens, { true }, backgroundScope)
         session.restore()
 
         return MapViewModel(MapRepository(MapApi(client), CatApi(client)), session)

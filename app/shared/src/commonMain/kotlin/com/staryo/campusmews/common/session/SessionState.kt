@@ -8,4 +8,5 @@ sealed interface SessionState {
     data class NeedsUsername(val signupToken: String) : SessionState
     data class SignedIn(val player: Player) : SessionState
     data object Offline : SessionState
+    data object Unreachable : SessionState
 }

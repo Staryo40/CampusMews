@@ -65,7 +65,7 @@ class SignInViewModelTest {
 
     private fun TestScope.startSignIn(engine: HttpClientEngine): SignInViewModel {
         val tokens = TokenStore(InMemoryTokenStorage())
-        session = Session(AccountApi(createHttpClient(engine, SERVER_URL, tokens, tokens::clear)), tokens, backgroundScope)
+        session = Session(AccountApi(createHttpClient(engine, SERVER_URL, tokens, tokens::clear)), tokens, { true }, backgroundScope)
 
         return SignInViewModel(session)
     }

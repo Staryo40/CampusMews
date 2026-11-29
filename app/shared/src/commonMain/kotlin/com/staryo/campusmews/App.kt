@@ -7,9 +7,9 @@ import com.staryo.campusmews.common.session.SessionState
 import com.staryo.campusmews.common.ui.theme.CampusTheme
 import com.staryo.campusmews.feature.account.ui.screen.UsernameScreen
 import com.staryo.campusmews.shell.presentation.ShellViewModel
-import com.staryo.campusmews.shell.ui.screen.OfflineScreen
 import com.staryo.campusmews.shell.ui.screen.ShellScreen
 import com.staryo.campusmews.shell.ui.screen.SplashScreen
+import com.staryo.campusmews.shell.ui.screen.UnreachableScreen
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
@@ -19,7 +19,8 @@ fun App() {
     CampusTheme {
         when (state) {
             SessionState.Restoring -> SplashScreen()
-            SessionState.Offline -> OfflineScreen(onRetry = viewModel::retry)
+            SessionState.Offline -> UnreachableScreen(offline = true, onRetry = viewModel::retry)
+            SessionState.Unreachable -> UnreachableScreen(offline = false, onRetry = viewModel::retry)
             is SessionState.NeedsUsername -> UsernameScreen()
             SessionState.Guest, is SessionState.SignedIn -> ShellScreen(viewModel)
         }

@@ -99,7 +99,7 @@ class UsernameViewModelTest {
 
     private suspend fun TestScope.startUsernameStep(engine: RecordingEngine): UsernameViewModel {
         val tokens = TokenStore(InMemoryTokenStorage())
-        session = Session(AccountApi(createHttpClient(engine.engine, SERVER_URL, tokens, tokens::clear)), tokens, backgroundScope)
+        session = Session(AccountApi(createHttpClient(engine.engine, SERVER_URL, tokens, tokens::clear)), tokens, { true }, backgroundScope)
         session.signIn("google", "mock")
 
         return UsernameViewModel(session)

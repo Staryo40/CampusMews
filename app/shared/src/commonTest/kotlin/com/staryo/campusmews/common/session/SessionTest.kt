@@ -57,13 +57,32 @@ class SessionTest {
     }
 
     @Test
-    fun restoreWithUnreachableServerIsOffline() = runTest {
-        val session = startSession(MockEngine { throw IllegalStateException("connection refused") }, storedToken = "access-1")
+    fun restoreWithoutConnectionWhileOfflineIsOffline() = runTest {
+        val session = startSession(MockEngine { throw IllegalStateException("connection refused") }, storedToken = "access-1", online = false)
 
         session.restore()
 
         assertEquals(SessionState.Offline, session.state.value)
         assertEquals("access-1", storage.read())
+    }
+
+    @Test
+    fun restoreWithoutConnectionWhileOnlineIsUnreachable() = runTest {
+        val session = startSession(MockEngine { throw IllegalStateException("connection refused") }, storedToken = "access-1")
+
+        session.restore()
+
+        assertEquals(SessionState.Unreachable, session.state.value)
+        assertEquals("access-1", storage.read())
+    }
+
+    @Test
+    fun restoreWithServerErrorIsUnreachableEvenWhenOffline() = runTest {
+        val session = startSession(RecordingEngine(status = HttpStatusCode.ServiceUnavailable).engine, storedToken = "access-1", online = false)
+
+        session.restore()
+
+        assertEquals(SessionState.Unreachable, session.state.value)
     }
 
     @Test
@@ -145,22 +164,22 @@ class SessionTest {
     }
 
     @Test
-    fun retryAfterOfflineIsSignedIn() = runTest {
+    fun retryAfterUnreachableIsSignedIn() = runTest {
         val engine = RecordingEngine(answers = listOf(HttpStatusCode.ServiceUnavailable to "{}", HttpStatusCode.OK to playerJson))
         val session = startSession(engine.engine, storedToken = "access-1")
         session.restore()
-        assertEquals(SessionState.Offline, session.state.value)
+        assertEquals(SessionState.Unreachable, session.state.value)
 
         session.retry()
 
         assertEquals(SessionState.SignedIn(player), session.state.value)
     }
 
-    private fun TestScope.startSession(engine: HttpClientEngine, storedToken: String? = null): Session {
+    private fun TestScope.startSession(engine: HttpClientEngine, storedToken: String? = null, online: Boolean = true): Session {
         storedToken?.let(storage::write)
         val tokens = TokenStore(storage)
         accountApi = AccountApi(createHttpClient(engine, SERVER_URL, tokens, tokens::clear))
 
-        return Session(accountApi, tokens, backgroundScope)
+        return Session(accountApi, tokens, { online }, backgroundScope)
     }
 }

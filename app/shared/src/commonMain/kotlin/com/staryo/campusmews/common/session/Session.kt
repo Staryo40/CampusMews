@@ -1,6 +1,7 @@
 package com.staryo.campusmews.common.session
 
 import com.staryo.campusmews.common.network.ApiException
+import com.staryo.campusmews.common.network.Connectivity
 import com.staryo.campusmews.feature.account.api.AccountApi
 import com.staryo.campusmews.model.player.Player
 import com.staryo.campusmews.protocol.response.SignInResponse
@@ -19,6 +20,7 @@ import kotlinx.coroutines.flow.update
 class Session(
     private val accountApi: AccountApi,
     private val tokens: TokenStore,
+    private val connectivity: Connectivity,
     scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
 ) {
     private val _state = MutableStateFlow<SessionState>(SessionState.Restoring)
@@ -41,7 +43,11 @@ class Session(
         _state.value = try {
             SessionState.SignedIn(accountApi.me())
         } catch (e: ApiException) {
-            if (e.status == HttpStatusCode.Unauthorized.value) SessionState.Guest else SessionState.Offline
+            when {
+                e.status == HttpStatusCode.Unauthorized.value -> SessionState.Guest
+                e.status == null && !connectivity.isOnline() -> SessionState.Offline
+                else -> SessionState.Unreachable
+            }
         }
     }
 

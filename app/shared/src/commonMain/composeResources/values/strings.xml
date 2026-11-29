@@ -9,4 +9,9 @@
     <string name="tab_profile">Profile</string>
     <string name="tab_phone_only">phone only</string>
     <string name="rail_name">Campus\nMews</string>
+    <string name="try_again">Try again</string>
+    <string name="unreachable_title">CampusMews can't reach its server</string>
+    <string name="unreachable_line">You're online, but the server isn't answering right now. Your photos are safe.</string>
+    <string name="offline_title">You seem to be offline</string>
+    <string name="offline_line">Check your connection and try again.</string>
 </resources>

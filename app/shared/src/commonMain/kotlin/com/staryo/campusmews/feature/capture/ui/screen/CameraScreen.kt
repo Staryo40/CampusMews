@@ -18,9 +18,11 @@ import org.koin.compose.viewmodel.koinViewModel
 import kotlin.uuid.Uuid
 
 private val mockPhotos = listOf(
-    "Orange cat" to "files/20_Oct_cat_0003_IMG_20261020_124044.jpg",
-    "Tabby cat" to "files/28_Oct_cat_0001_IMG_20261026_155441.jpg",
-    "Three cats" to "files/20_Oct_group_IMG_20261020_130043.jpg",
+    "Siti" to "files/demo/siti.jpg",
+    "Calico" to "files/demo/calico.jpg",
+    "New cat" to "files/demo/new-cat.jpg",
+    "Look-alike" to "files/demo/look-alike.jpg",
+    "Family" to "files/demo/family.jpg",
 )
 
 @Composable

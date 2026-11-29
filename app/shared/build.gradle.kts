@@ -88,11 +88,3 @@ kotlin {
 dependencies {
     androidRuntimeClasspath(libs.compose.uiTooling)
 }
-
-compose.resources {
-    // TODO: drop the mock photos once the real camera replaces the mock shutter
-    customDirectory(
-        sourceSetName = "commonMain",
-        directoryProvider = provider { rootProject.layout.projectDirectory.dir("data/mock") },
-    )
-}

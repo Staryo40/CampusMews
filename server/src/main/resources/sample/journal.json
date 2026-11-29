@@ -1,0 +1,449 @@
+{
+ "players": [
+  {
+   "key": "sample",
+   "account": "sample",
+   "username": "Raden Wijaya"
+  },
+  {
+   "key": "gajah-mada",
+   "account": "gajah-mada",
+   "username": "Gajah Mada"
+  },
+  {
+   "key": "hayam-wuruk",
+   "account": "hayam-wuruk",
+   "username": "Hayam Wuruk"
+  }
+ ],
+ "cats": [
+  {
+   "key": "siti",
+   "name": "Siti"
+  },
+  {
+   "key": "ocil",
+   "name": "Ocil"
+  },
+  {
+   "key": "cat87",
+   "name": null
+  },
+  {
+   "key": "cat114",
+   "name": null
+  },
+  {
+   "key": "cat103",
+   "name": null
+  },
+  {
+   "key": "cat156",
+   "name": null
+  },
+  {
+   "key": "cat52",
+   "name": null
+  },
+  {
+   "key": "group-1",
+   "name": null
+  },
+  {
+   "key": "group-2",
+   "name": null
+  },
+  {
+   "key": "group-3",
+   "name": null
+  },
+  {
+   "key": "cat77",
+   "name": null
+  },
+  {
+   "key": "cat127",
+   "name": null
+  },
+  {
+   "key": "cat6",
+   "name": null
+  },
+  {
+   "key": "cat7",
+   "name": null
+  },
+  {
+   "key": "cat100",
+   "name": null
+  }
+ ],
+ "photos": [
+  {
+   "file": "p136.jpg",
+   "player": "sample",
+   "daysAgo": 3,
+   "lat": -6.8901639,
+   "lon": 107.6104333,
+   "cats": [
+    {
+     "cat": "siti",
+     "box": [
+      191,
+      381,
+      519,
+      844
+     ],
+     "state": "confirmed"
+    }
+   ]
+  },
+  {
+   "file": "n417.jpg",
+   "player": "sample",
+   "daysAgo": 3,
+   "lat": -6.8920778,
+   "lon": 107.6120806,
+   "cats": [
+    {
+     "cat": "cat87",
+     "box": [
+      282,
+      10,
+      954,
+      660
+     ],
+     "state": "confirmed"
+    }
+   ]
+  },
+  {
+   "file": "n175.jpg",
+   "player": "sample",
+   "daysAgo": 3,
+   "lat": -6.8884972,
+   "lon": 107.6102306,
+   "cats": [
+    {
+     "cat": "ocil",
+     "box": [
+      206,
+      140,
+      1012,
+      510
+     ],
+     "state": "confirmed"
+    }
+   ]
+  },
+  {
+   "file": "n531.jpg",
+   "player": "sample",
+   "daysAgo": 2,
+   "lat": -6.8920722,
+   "lon": 107.6121194,
+   "cats": [
+    {
+     "cat": "cat87",
+     "box": [
+      275,
+      70,
+      975,
+      712
+     ],
+     "state": "confirmed"
+    }
+   ]
+  },
+  {
+   "file": "n214.jpg",
+   "player": "sample",
+   "daysAgo": 2,
+   "lat": -6.8887472,
+   "lon": 107.6100833,
+   "cats": [
+    {
+     "cat": "cat114",
+     "box": [
+      335,
+      75,
+      996,
+      672
+     ],
+     "state": "confirmed"
+    }
+   ]
+  },
+  {
+   "file": "p419.jpg",
+   "player": "sample",
+   "daysAgo": 2,
+   "lat": -6.8906917,
+   "lon": 107.608525,
+   "cats": [
+    {
+     "cat": "cat103",
+     "box": [
+      233,
+      348,
+      731,
+      1275
+     ],
+     "state": "confirmed",
+     "firstGuess": {
+      "cat": "cat156",
+      "state": "suspected"
+     }
+    }
+   ]
+  },
+  {
+   "file": "p461.jpg",
+   "player": "sample",
+   "daysAgo": 1,
+   "lat": -6.8885917,
+   "lon": 107.6104083,
+   "cats": [
+    {
+     "cat": "cat114",
+     "box": [
+      165,
+      87,
+      464,
+      941
+     ],
+     "state": "confirmed"
+    }
+   ]
+  },
+  {
+   "file": "p352.jpg",
+   "player": "sample",
+   "daysAgo": 1,
+   "lat": -6.8894833,
+   "lon": 107.6116583,
+   "cats": [
+    {
+     "cat": "cat52",
+     "box": [
+      205,
+      399,
+      578,
+      678
+     ],
+     "state": "confirmed"
+    }
+   ]
+  },
+  {
+   "file": "n601.jpg",
+   "player": "sample",
+   "daysAgo": 1,
+   "lat": -6.8917528,
+   "lon": 107.6106111,
+   "cats": [
+    {
+     "cat": "group-1",
+     "box": [
+      591,
+      196,
+      1178,
+      507
+     ],
+     "state": "confirmed"
+    },
+    {
+     "cat": "group-2",
+     "box": [
+      62,
+      228,
+      429,
+      371
+     ],
+     "state": "confirmed"
+    },
+    {
+     "cat": "group-3",
+     "box": [
+      683,
+      283,
+      818,
+      493
+     ],
+     "state": "confirmed"
+    }
+   ]
+  },
+  {
+   "file": "p838.jpg",
+   "player": "sample",
+   "daysAgo": 0,
+   "lat": -6.890375,
+   "lon": 107.6088944,
+   "cats": [
+    {
+     "cat": "cat52",
+     "box": [
+      178,
+      197,
+      496,
+      1069
+     ],
+     "state": "confirmed"
+    }
+   ]
+  },
+  {
+   "file": "n271.jpg",
+   "player": "sample",
+   "daysAgo": 0,
+   "lat": -6.8917389,
+   "lon": 107.6102833,
+   "cats": [
+    {
+     "cat": "cat77",
+     "box": [
+      186,
+      203,
+      658,
+      811
+     ],
+     "state": "confirmed"
+    }
+   ]
+  },
+  {
+   "file": "n517.jpg",
+   "player": "sample",
+   "daysAgo": 0,
+   "lat": -6.8894611,
+   "lon": 107.6104083,
+   "cats": [
+    {
+     "cat": "cat127",
+     "box": [
+      417,
+      248,
+      812,
+      567
+     ],
+     "state": "confirmed"
+    }
+   ]
+  },
+  {
+   "file": "gajah77.jpg",
+   "player": "gajah-mada",
+   "daysAgo": 2,
+   "lat": -6.8920333,
+   "lon": 107.6110389,
+   "cats": [
+    {
+     "cat": "cat77",
+     "box": [
+      154,
+      191,
+      1007,
+      542
+     ],
+     "state": "confirmed"
+    }
+   ]
+  },
+  {
+   "file": "n23.jpg",
+   "player": "gajah-mada",
+   "daysAgo": 1,
+   "lat": -6.8921,
+   "lon": 107.6103222,
+   "cats": [
+    {
+     "cat": "cat6",
+     "box": [
+      132,
+      1,
+      893,
+      626
+     ],
+     "state": "confirmed"
+    }
+   ]
+  },
+  {
+   "file": "p39.jpg",
+   "player": "gajah-mada",
+   "daysAgo": 0,
+   "lat": -6.8917528,
+   "lon": 107.6106111,
+   "cats": [
+    {
+     "cat": "cat7",
+     "box": [
+      59,
+      308,
+      593,
+      726
+     ],
+     "state": "confirmed"
+    }
+   ]
+  },
+  {
+   "file": "n180.jpg",
+   "player": "hayam-wuruk",
+   "daysAgo": 2,
+   "lat": -6.8887472,
+   "lon": 107.6115694,
+   "cats": [
+    {
+     "cat": "cat100",
+     "box": [
+      77,
+      334,
+      449,
+      760
+     ],
+     "state": "confirmed"
+    }
+   ]
+  },
+  {
+   "file": "n574.jpg",
+   "player": "hayam-wuruk",
+   "daysAgo": 3,
+   "lat": -6.8918361,
+   "lon": 107.6086111,
+   "cats": [
+    {
+     "cat": "cat156",
+     "box": [
+      327,
+      104,
+      878,
+      616
+     ],
+     "state": "confirmed"
+    }
+   ]
+  },
+  {
+   "file": "p50.jpg",
+   "player": "hayam-wuruk",
+   "daysAgo": 0,
+   "lat": -6.8921,
+   "lon": 107.6103222,
+   "cats": [
+    {
+     "cat": "cat6",
+     "box": [
+      209,
+      1,
+      570,
+      818
+     ],
+     "state": "confirmed"
+    }
+   ]
+  }
+ ]
+}

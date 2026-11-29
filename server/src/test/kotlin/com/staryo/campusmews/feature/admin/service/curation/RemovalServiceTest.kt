@@ -9,6 +9,7 @@ import com.staryo.campusmews.enums.DetectionIdentityState
 import com.staryo.campusmews.feature.cat.repository.CatRepository
 import com.staryo.campusmews.feature.capture.repository.CaptureRepository
 import com.staryo.campusmews.feature.capture.service.FakeImageStore
+import com.staryo.campusmews.feature.common.service.CleanupService
 import com.staryo.campusmews.model.common.Box
 import com.staryo.campusmews.model.common.GeoLocation
 import org.jetbrains.exposed.v1.core.eq
@@ -39,7 +40,7 @@ class RemovalServiceTest {
         database = TestDatabase.fresh()
         rows = TestRows(database)
         images = FakeImageStore()
-        service = RemovalService(database, captures, cats, images)
+        service = RemovalService(database, captures, CleanupService(captures, cats), images)
         me = rows.user("me")
     }
 

@@ -6,7 +6,7 @@ import com.staryo.campusmews.feature.admin.AdminRows
 import com.staryo.campusmews.feature.admin.repository.AdminRepository
 import com.staryo.campusmews.feature.cat.repository.CatRepository
 import com.staryo.campusmews.feature.capture.repository.CaptureRepository
-import com.staryo.campusmews.feature.capture.service.FakeImageStore
+import com.staryo.campusmews.feature.common.service.CleanupService
 import org.jetbrains.exposed.v1.jdbc.Database
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import kotlin.test.BeforeTest
@@ -35,7 +35,7 @@ class CurationServiceTest {
             AdminRepository(),
             captures,
             cats,
-            RemovalService(database, captures, cats, FakeImageStore()),
+            CleanupService(captures, cats),
         )
     }
 

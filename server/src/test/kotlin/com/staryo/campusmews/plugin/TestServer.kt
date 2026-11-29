@@ -29,6 +29,7 @@ import com.staryo.campusmews.feature.cat.repository.CatRepository
 import com.staryo.campusmews.feature.cat.service.CatService
 import com.staryo.campusmews.feature.collection.repository.CollectionRepository
 import com.staryo.campusmews.feature.collection.service.CollectionService
+import com.staryo.campusmews.feature.common.service.CleanupService
 import com.staryo.campusmews.feature.zone.repository.ZoneRepository
 import com.staryo.campusmews.feature.zone.service.MapService
 import com.staryo.campusmews.storage.ImageStore
@@ -74,6 +75,7 @@ internal object TestServer {
             single { AdminRepository() }
             single { ReviewService(get(), get(), get(), get(), get(), get(), get(), get()) }
             single { AdminProfileService(get(), get(), get(), get(), get()) }
+            single { CleanupService(get(), get()) }
             single { RemovalService(get(), get(), get(), get()) }
             single { CurationService(get(), get(), get(), get(), get()) }
             single<Map<String, IdentityVerifier>> { mapOf("google" to FakeIdentityVerifier()) }

@@ -33,6 +33,7 @@ import com.staryo.campusmews.feature.capture.service.CaptureService
 import com.staryo.campusmews.feature.cat.service.CatService
 import com.staryo.campusmews.feature.collection.repository.CollectionRepository
 import com.staryo.campusmews.feature.collection.service.CollectionService
+import com.staryo.campusmews.feature.common.service.CleanupService
 import com.staryo.campusmews.feature.zone.repository.ZoneRepository
 import com.staryo.campusmews.feature.zone.service.MapService
 import com.staryo.campusmews.storage.ImageStore
@@ -118,6 +119,7 @@ val serverModule = module {
     single { CatService(get(), get(), get(), get(), get()) }
     single { CollectionService(get(), get(), get(), get(), get()) }
     single { CaptureService(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+    single { CleanupService(get(), get()) }
     single { RemovalService(get(), get(), get(), get()) }
     single { AdminRepository() }
     single { AdminProfileService(get(), get(), get(), get(), get()) }

@@ -4,6 +4,7 @@ import com.staryo.campusmews.enums.DetectionIdentityState
 import com.staryo.campusmews.feature.admin.repository.AdminRepository
 import com.staryo.campusmews.feature.cat.repository.CatRepository
 import com.staryo.campusmews.feature.capture.repository.CaptureRepository
+import com.staryo.campusmews.feature.common.service.CleanupService
 import org.jetbrains.exposed.v1.jdbc.Database
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import kotlin.uuid.Uuid
@@ -13,7 +14,7 @@ class CurationService(
     private val adminRepository: AdminRepository,
     private val captureRepository: CaptureRepository,
     private val catRepository: CatRepository,
-    private val removalService: RemovalService,
+    private val cleanupService: CleanupService,
 ) {
     fun confirm(detectionId: Uuid): Boolean = transaction(database) {
         if (captureRepository.detectionOwner(detectionId) == null) return@transaction false
@@ -28,7 +29,7 @@ class CurationService(
         
         adminRepository.setProfile(detectionId, toProfileId)
         adminRepository.setState(detectionId, DetectionIdentityState.CONFIRMED)
-        removalService.cleanUpProfile(owner.profileId)
+        cleanupService.cleanUpProfile(owner.profileId)
         
         true
     }
@@ -39,7 +40,7 @@ class CurationService(
         
         adminRepository.setProfile(detectionId, newProfileId)
         adminRepository.setState(detectionId, DetectionIdentityState.CONFIRMED)
-        removalService.cleanUpProfile(owner.profileId)
+        cleanupService.cleanUpProfile(owner.profileId)
         
         newProfileId
     }
@@ -50,7 +51,7 @@ class CurationService(
         
         adminRepository.confirmAllOf(fromProfileId)
         adminRepository.moveAll(fromProfileId, intoProfileId)
-        removalService.cleanUpProfile(fromProfileId)
+        cleanupService.cleanUpProfile(fromProfileId)
         
         true
     }

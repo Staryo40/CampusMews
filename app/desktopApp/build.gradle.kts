@@ -15,6 +15,13 @@ dependencies {
     implementation(libs.compose.uiToolingPreview)
 }
 
+tasks.register<JavaExec>("runGallery") {
+    group = "application"
+    description = "Opens the component gallery"
+    mainClass = "com.staryo.campusmews.gallery.GalleryMainKt"
+    classpath = sourceSets.main.get().runtimeClasspath
+}
+
 compose.desktop {
     application {
         mainClass = "com.staryo.campusmews.MainKt"

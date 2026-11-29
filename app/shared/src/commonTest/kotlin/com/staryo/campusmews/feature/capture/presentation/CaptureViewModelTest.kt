@@ -16,6 +16,7 @@ import com.staryo.campusmews.protocol.ApiJson
 import com.staryo.campusmews.protocol.response.MapData
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
+import io.ktor.client.engine.mock.toByteArray
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
@@ -44,6 +45,7 @@ class CaptureViewModelTest {
     private val photo = byteArrayOf(1, 2, 3)
     private val paths = mutableListOf<String>()
     private val pathsLock = Mutex()
+    private val uploadIds = mutableListOf<String>()
 
     @BeforeTest
     fun useTestMain() {
@@ -116,7 +118,7 @@ class CaptureViewModelTest {
 
         viewModel.shoot(photo)
 
-        assertEquals(CapturePhase.Failed, viewModel.state.first { it.phase == CapturePhase.Failed }.phase)
+        assertIs<CapturePhase.Failed>(viewModel.state.first { it.phase is CapturePhase.Failed }.phase)
     }
 
     @Test
@@ -137,11 +139,39 @@ class CaptureViewModelTest {
         val viewModel = startCapture(onCampus, captureStatus = HttpStatusCode.UnprocessableEntity)
         viewModel.state.first { it.canShoot }
         viewModel.shoot(photo)
-        viewModel.state.first { it.phase == CapturePhase.Failed }
+        viewModel.state.first { it.phase is CapturePhase.Failed }
 
         viewModel.backToCamera()
 
         assertTrue(viewModel.state.value.canShoot)
+    }
+
+    @Test
+    fun tryAgainResendsTheSamePhotoWithTheSameUploadId() = runTest {
+        val viewModel = startCapture(onCampus, failedCaptures = 1)
+        viewModel.state.first { it.canShoot }
+        viewModel.shoot(photo)
+        val failed = viewModel.state.first { it.phase is CapturePhase.Failed }.phase as CapturePhase.Failed
+
+        viewModel.tryAgain()
+
+        viewModel.state.first { it.phase is CapturePhase.Revealing }
+        val sent = pathsLock.withLock { uploadIds.toList() }
+        assertEquals(listOf(failed.upload.uploadId.toString(), failed.upload.uploadId.toString()), sent)
+    }
+
+    @Test
+    fun eachShotGetsItsOwnUploadId() = runTest {
+        val viewModel = startCapture(onCampus)
+        viewModel.state.first { it.canShoot }
+        viewModel.shoot(photo)
+        viewModel.state.first { it.phase is CapturePhase.Revealing }
+        viewModel.finishReveal()
+        viewModel.shoot(photo)
+        viewModel.state.first { it.phase is CapturePhase.Revealing }
+
+        val sent = pathsLock.withLock { uploadIds.toList() }
+        assertEquals(2, sent.toSet().size)
     }
 
     @Test
@@ -160,14 +190,18 @@ class CaptureViewModelTest {
         location: GeoLocation?,
         captureStatus: HttpStatusCode = HttpStatusCode.Created,
         failedBoundaries: Int = 0,
+        failedCaptures: Int = 0,
     ): CaptureViewModel {
         val engine = MockEngine { request ->
             val path = request.url.encodedPath
-            val boundariesSoFar = pathsLock.withLock {
+            val uploadId = if (path == "/api/captures") uploadIdOf(request.body.toByteArray().decodeToString()) else null
+            val (boundariesSoFar, capturesSoFar) = pathsLock.withLock {
                 paths += path
-                paths.count { it == "/api/map" }
+                uploadId?.let { uploadIds += it }
+                paths.count { it == "/api/map" } to paths.count { it == "/api/captures" }
             }
             val (status, body) = when {
+                path == "/api/captures" && capturesSoFar <= failedCaptures -> HttpStatusCode.ServiceUnavailable to "{}"
                 path == "/api/captures" -> captureStatus to ApiJson.encodeToString(sampleSummary())
                 boundariesSoFar <= failedBoundaries -> HttpStatusCode.ServiceUnavailable to "{}"
                 else -> HttpStatusCode.OK to ApiJson.encodeToString(MapData(CampusBoundary.Default, emptyList()))
@@ -178,4 +212,7 @@ class CaptureViewModelTest {
 
         return CaptureViewModel(CaptureRepository(CaptureApi(client), MapApi(client)), FixedLocationSource(location))
     }
+
+    private fun uploadIdOf(body: String): String =
+        body.substringAfter("name=\"uploadId\"").substringAfter("\r\n\r\n").substringBefore("\r\n")
 }

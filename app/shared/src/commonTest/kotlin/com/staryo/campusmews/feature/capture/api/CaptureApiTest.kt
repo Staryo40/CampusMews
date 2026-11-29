@@ -33,7 +33,8 @@ class CaptureApiTest {
     fun uploadPostsThePhotoAndLocation() = runTest {
         val recording = RecordingEngine(ApiJson.encodeToString(summary), HttpStatusCode.Created)
 
-        val result = CaptureApi(recording.client()).upload(byteArrayOf(1, 2, 3), GeoLocation(-6.8908, 107.6105))
+        val uploadId = Uuid.parse("5f0c3e1a-8b2d-4c6e-9a7f-1d3b5e7c9a2b")
+        val result = CaptureApi(recording.client()).upload(byteArrayOf(1, 2, 3), GeoLocation(-6.8908, 107.6105), uploadId)
         val body = recording.bodyText()
 
         assertEquals(HttpMethod.Post, recording.request.method)
@@ -41,6 +42,7 @@ class CaptureApiTest {
         assertTrue("Content-Disposition: form-data; name=\"photo\"; filename=\"photo.jpg\"" in body, body)
         assertEquals("-6.8908", fieldValue(body, "lat"))
         assertEquals("107.6105", fieldValue(body, "lon"))
+        assertEquals(uploadId.toString(), fieldValue(body, "uploadId"))
         assertEquals(summary, result)
     }
 

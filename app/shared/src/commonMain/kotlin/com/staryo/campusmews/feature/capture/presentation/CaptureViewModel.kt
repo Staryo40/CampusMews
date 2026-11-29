@@ -42,15 +42,12 @@ class CaptureViewModel(
         
         if (!_state.value.canShoot || location == null) return
         
-        _state.update { it.copy(phase = CapturePhase.Uploading(photo)) }
-        viewModelScope.launch {
-            try {
-                val summary = repository.upload(photo, location)
-                _state.update { it.copy(phase = CapturePhase.Revealing(summary)) }
-            } catch (e: ApiException) {
-                _state.update { it.copy(phase = CapturePhase.Failed) }
-            }
-        }
+        send(PendingUpload(photo, location, Uuid.random()))
+    }
+
+    fun tryAgain() {
+        val failed = _state.value.phase as? CapturePhase.Failed ?: return
+        send(failed.upload)
     }
 
     fun finishReveal() {
@@ -65,6 +62,18 @@ class CaptureViewModel(
 
     fun retry() {
         loadBoundary()
+    }
+
+    private fun send(upload: PendingUpload) {
+        _state.update { it.copy(phase = CapturePhase.Uploading(upload)) }
+        viewModelScope.launch {
+            try {
+                val summary = repository.upload(upload.photo, upload.location, upload.uploadId)
+                _state.update { it.copy(phase = CapturePhase.Revealing(summary)) }
+            } catch (e: ApiException) {
+                _state.update { it.copy(phase = CapturePhase.Failed(upload)) }
+            }
+        }
     }
 
     private fun loadBoundary() {

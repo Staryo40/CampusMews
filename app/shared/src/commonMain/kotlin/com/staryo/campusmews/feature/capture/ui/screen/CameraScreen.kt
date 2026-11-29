@@ -54,8 +54,8 @@ fun CameraScreen(
                     }
                 }
             }
-            is CapturePhase.Uploading -> Text("Waiting… (${phase.photo.size} bytes)")
-            CapturePhase.Failed -> {
+            is CapturePhase.Uploading -> Text("Waiting… (${phase.upload.photo.size} bytes)")
+            is CapturePhase.Failed -> {
                 Text("Couldn't process capture")
                 Button(onClick = viewModel::backToCamera) { Text("Back") }
             }

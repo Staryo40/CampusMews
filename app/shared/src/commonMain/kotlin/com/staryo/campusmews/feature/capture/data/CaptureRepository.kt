@@ -11,7 +11,7 @@ class CaptureRepository(
     private val captureApi: CaptureApi,
     private val mapApi: MapApi,
 ) {
-    suspend fun upload(photo: ByteArray, location: GeoLocation): CaptureSummary = captureApi.upload(photo, location)
+    suspend fun upload(photo: ByteArray, location: GeoLocation, uploadId: Uuid): CaptureSummary = captureApi.upload(photo, location, uploadId)
 
     suspend fun summary(id: Uuid): CaptureSummary = captureApi.summary(id)
 

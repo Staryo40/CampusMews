@@ -10,4 +10,7 @@ data class CaptureDetectionRow(
     val profileId: Uuid,
     val state: DetectionIdentityState,
     val isRevealed: Boolean,
+    val revealedProfileId: Uuid?,
+    val revealedState: DetectionIdentityState,
+    val revealedName: String?,
 )

@@ -14,4 +14,5 @@ data class CatSummary(
     val lastSeenAt: Instant,
     val pin: GeoLocation,
     val caughtByMe: Boolean?,
+    val timesMet: Int?,
 )

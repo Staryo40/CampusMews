@@ -13,6 +13,8 @@ import com.staryo.campusmews.feature.cat.repository.CatRepository
 import com.staryo.campusmews.feature.collection.repository.CollectionRepository
 import com.staryo.campusmews.feature.zone.repository.ZoneRepository
 import com.staryo.campusmews.storage.LocalImageUrls
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.days
 import kotlinx.serialization.json.Json
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.jdbc.Database
@@ -141,5 +143,27 @@ class CatServiceTest {
         detect(third, cat)
         transaction(database) { CatProfiles.update({ CatProfiles.id eq cat }) { it[coverCaptureId] = second } }
         assertEquals(listOf(second, third, first), service.detail(cat, null)!!.photos.map { it.captureId })
+    }
+
+    @Test
+    fun timesMetIsHiddenFromGuestsAndZeroWhenNotMet() {
+        val gary = profile("Gary")
+        detect(capture("a.jpg"), gary)
+        val stranger = transaction(database) { Users.insertReturning(listOf(Users.id)) { it[username] = "stranger" }.single()[Users.id] }
+        
+        assertNull(service.summary(gary, null)!!.timesMet)
+        assertEquals(0, service.summary(gary, stranger)!!.timesMet)
+    }
+
+    @Test
+    fun timesMetCountsTheDaysTheViewerMetTheCat() {
+        val gary = profile("Gary")
+        val yesterday = capture("a.jpg")
+        detect(yesterday, gary)
+        detect(capture("b.jpg"), gary)
+        detect(capture("c.jpg"), gary)
+        transaction(database) { Captures.update({ Captures.id eq yesterday }) { it[takenAt] = Clock.System.now() - 1.days } }
+        
+        assertEquals(2, service.summary(gary, shooter)!!.timesMet)
     }
 }

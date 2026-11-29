@@ -1,4 +1,4 @@
-package com.staryo.campusmews.feature.capture.rule.reveal
+package com.staryo.campusmews.feature.common.rule
 
 data class TimesMet(
     val days: Int,

@@ -98,6 +98,9 @@ class CaptureRepository {
                 profileId = it[Detections.profileId],
                 state = it[Detections.identityState],
                 isRevealed = it[Detections.isRevealed],
+                revealedProfileId = it[Detections.revealedProfileId],
+                revealedState = it[Detections.revealedState],
+                revealedName = it[Detections.revealedName],
             )
         }
 

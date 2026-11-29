@@ -2,6 +2,7 @@ package com.staryo.campusmews.feature.capture.service
 
 import com.staryo.campusmews.config.CaptureConfig
 import com.staryo.campusmews.enums.DetectionIdentityState
+import com.staryo.campusmews.feature.capture.rule.reveal.isFirstGuessShown
 import com.staryo.campusmews.feature.cat.repository.CatRepository
 import com.staryo.campusmews.feature.cat.service.CatService
 import com.staryo.campusmews.feature.capture.repository.CaptureDetectionRow
@@ -19,9 +20,11 @@ import com.staryo.campusmews.feature.capture.rule.reveal.DetectionOutcome
 import com.staryo.campusmews.feature.capture.rule.reveal.planReveal
 import com.staryo.campusmews.feature.capture.rule.reveal.revealTierOf
 import com.staryo.campusmews.feature.collection.rule.isCollected
+import com.staryo.campusmews.feature.common.rule.timesMetOf
 import com.staryo.campusmews.feature.zone.repository.ZoneRepository
 import com.staryo.campusmews.model.capture.CaptureSummary
 import com.staryo.campusmews.model.capture.CatReveal
+import com.staryo.campusmews.model.capture.FirstGuess
 import com.staryo.campusmews.model.common.GeoLocation
 import com.staryo.campusmews.model.map.CampusBoundary
 import com.staryo.campusmews.protocol.error.ErrorCode
@@ -29,6 +32,7 @@ import com.staryo.campusmews.rule.geo.captureLocationName
 import com.staryo.campusmews.rule.geo.isPointInsidePolygon
 import com.staryo.campusmews.storage.ImageStore
 import com.staryo.campusmews.storage.ImageUrls
+import kotlin.time.Instant
 import org.jetbrains.exposed.v1.jdbc.Database
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import java.sql.SQLException
@@ -120,6 +124,7 @@ class CaptureService(
         if (capture.shooterId != viewerId) return null
         
         val shown = captureRepository.detectionsOf(captureId).filter { isCollected(it.state, it.isRevealed) }
+        val meetings = catService.meetingsOf(viewerId)
         val main = shown.firstOrNull { it.isRevealed } ?: shown.firstOrNull() ?: return null
         val others = shown.filter { it != main }.sortedBy { tierOrder(it.state) }
         
@@ -129,15 +134,32 @@ class CaptureService(
             takenAt = capture.takenAt,
             location = capture.location,
             locationName = captureLocationName(capture.location, zoneRepository.all()),
-            main = revealOf(main, viewerId) ?: return null,
-            others = others.mapNotNull { revealOf(it, viewerId) },
+            main = revealOf(main, viewerId, capture.takenAt, meetings) ?: return null,
+            others = others.mapNotNull { revealOf(it, viewerId, capture.takenAt, meetings) },
         )
     }
 
-    private fun revealOf(detection: CaptureDetectionRow, viewerId: Uuid): CatReveal? {
+    private fun revealOf(detection: CaptureDetectionRow, viewerId: Uuid, takenAt: Instant, meetings: Map<Uuid, List<Instant>>): CatReveal? {
         val cat = catService.summary(detection.profileId, viewerId) ?: return null
+        val photoTimes = meetings[detection.profileId].orEmpty()
+        val met = timesMetOf(photoTimes, takenAt)
         
-        return CatReveal(detection.box, revealTierOf(detection.state), cat)
+        return CatReveal(
+            box = detection.box,
+            tier = revealTierOf(detection.state),
+            cat = cat,
+            timesMet = met.days,
+            metAgainToday = met.againToday,
+            firstMetAt = photoTimes.minOrNull() ?: takenAt,
+            firstGuess = firstGuessOf(detection, viewerId),
+        )
+    }
+
+    private fun firstGuessOf(detection: CaptureDetectionRow, viewerId: Uuid): FirstGuess? {
+        if (!isFirstGuessShown(detection.revealedProfileId, detection.revealedName, detection.profileId)) return null
+        val name = detection.revealedName ?: detection.revealedProfileId?.let { catService.summary(it, viewerId)?.displayName } ?: return null
+        
+        return FirstGuess(name, revealTierOf(detection.revealedState))
     }
 
     private fun tierOrder(state: DetectionIdentityState): Int = when (state) {

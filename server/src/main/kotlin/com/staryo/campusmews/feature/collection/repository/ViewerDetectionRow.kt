@@ -1,6 +1,7 @@
 package com.staryo.campusmews.feature.collection.repository
 
 import com.staryo.campusmews.enums.DetectionIdentityState
+import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
 data class ViewerDetectionRow(
@@ -8,4 +9,5 @@ data class ViewerDetectionRow(
     val profileId: Uuid,
     val state: DetectionIdentityState,
     val isRevealed: Boolean,
+    val takenAt: Instant,
 )

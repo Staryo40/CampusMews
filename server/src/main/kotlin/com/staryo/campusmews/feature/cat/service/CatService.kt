@@ -8,6 +8,7 @@ import com.staryo.campusmews.feature.cat.rule.medoid
 import com.staryo.campusmews.feature.cat.rule.placeholderNumbers
 import com.staryo.campusmews.feature.collection.repository.CollectionRepository
 import com.staryo.campusmews.feature.collection.rule.isCollected
+import com.staryo.campusmews.feature.common.rule.timesMetOf
 import com.staryo.campusmews.feature.zone.repository.ZoneRepository
 import com.staryo.campusmews.model.cat.CatDetail
 import com.staryo.campusmews.model.cat.CatPhoto
@@ -16,6 +17,7 @@ import com.staryo.campusmews.model.cat.CatSummary
 import com.staryo.campusmews.rule.geo.catLocationTags
 import com.staryo.campusmews.rule.geo.catPlaceholderZone
 import com.staryo.campusmews.storage.ImageUrls
+import kotlin.time.Instant
 import org.jetbrains.exposed.v1.jdbc.Database
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import kotlin.uuid.Uuid
@@ -57,14 +59,13 @@ class CatService(
         detectionCounts = catRepository.detectionCounts(sightings.map { it.captureId }.toSet()),
         numbers = placeholderNumbers(catRepository.profiles()),
         zones = zoneRepository.all(),
-        collected = viewerId?.let { collectedProfileIds(it) },
+        meetings = viewerId?.let { meetingsOf(it) },
     )
 
-    private fun collectedProfileIds(viewerId: Uuid): Set<Uuid> = collectionRepository
+    fun meetingsOf(viewerId: Uuid): Map<Uuid, List<Instant>> = collectionRepository
         .detectionsOf(viewerId)
         .filter { isCollected(it.state, it.isRevealed) }
-        .map { it.profileId }
-        .toSet()
+        .groupBy({ it.profileId }, { it.takenAt })
 
     private fun visibleSightings(publicSightings: List<SightingRow>, viewerId: Uuid?): List<SightingRow> {
         if (viewerId == null) return publicSightings
@@ -99,7 +100,10 @@ class CatService(
             zoneNames = catLocationTags(catSightings, context.zones),
             lastSeenAt = sightings.maxOf { it.takenAt },
             pin = medoid(sightings.map { it.location })!!,
-            caughtByMe = context.collected?.let { profile.id in it },
+            caughtByMe = context.meetings?.let { profile.id in it },
+            timesMet = context.meetings?.let { daysMet(it[profile.id].orEmpty()) },
         )
     }
 }
+
+private fun daysMet(photoTimes: List<Instant>): Int = if (photoTimes.isEmpty()) 0 else timesMetOf(photoTimes, photoTimes.max()).days

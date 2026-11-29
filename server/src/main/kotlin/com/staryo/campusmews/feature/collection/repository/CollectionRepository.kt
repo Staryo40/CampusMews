@@ -11,7 +11,7 @@ import kotlin.uuid.Uuid
 class CollectionRepository {
     fun detectionsOf(viewer: Uuid): List<ViewerDetectionRow> =
         Detections.innerJoin(Captures)
-            .select(Detections.captureId, Detections.profileId, Detections.identityState, Detections.isRevealed)
+            .select(Detections.captureId, Detections.profileId, Detections.identityState, Detections.isRevealed, Captures.takenAt)
             .where { Captures.shooterId eq viewer }
             .map {
                 ViewerDetectionRow(
@@ -19,6 +19,7 @@ class CollectionRepository {
                     profileId = it[Detections.profileId],
                     state = it[Detections.identityState],
                     isRevealed = it[Detections.isRevealed],
+                    takenAt = it[Captures.takenAt],
                 )
             }
 

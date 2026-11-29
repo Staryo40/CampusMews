@@ -25,7 +25,7 @@ class CaptureApiTest {
         takenAt = Instant.parse("2026-11-02T04:00:00Z"),
         location = GeoLocation(-6.8908, 107.6105),
         locationName = "Labtek V",
-        main = CatReveal(Box(10, 20, 300, 400), RevealTier.MATCHED, sampleCat(caughtByMe = true)),
+        main = CatReveal(Box(10, 20, 300, 400), RevealTier.MATCHED, sampleCat(caughtByMe = true), 1, false, Instant.parse("2026-11-02T04:00:00Z"), null),
         others = emptyList(),
     )
 

@@ -1,4 +1,4 @@
-package com.staryo.campusmews.feature.capture.rule.reveal
+package com.staryo.campusmews.feature.common.rule
 
 import kotlin.test.Test
 import kotlin.test.assertEquals

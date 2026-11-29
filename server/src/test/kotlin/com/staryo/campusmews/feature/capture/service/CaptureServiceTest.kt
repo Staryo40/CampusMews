@@ -238,4 +238,42 @@ class CaptureServiceTest {
         service().upload(me, photo, onCampus)
         assertEquals(2, captureCount())
     }
+
+    @Test
+    fun firstPhotoOfACatIsMetOnceWithNoFirstGuess() {
+        identifier.cats = listOf(cat(vector(1f)))
+        val main = service().upload(me, photo, onCampus).main
+        assertEquals(1, main.timesMet)
+        assertEquals(false, main.metAgainToday)
+        assertNull(main.firstGuess)
+    }
+
+    @Test
+    fun secondPhotoTheSameDayIsMetAgainToday() {
+        knownCat("gary")
+        identifier.cats = listOf(cat(vector(1f)))
+        val first = service().upload(me, photo, onCampus)
+        val second = service().upload(me, photo, onCampus).main
+        assertEquals(1, second.timesMet)
+        assertEquals(true, second.metAgainToday)
+        assertEquals(first.takenAt, second.firstMetAt)
+    }
+
+    @Test
+    fun photoMovedToAnotherCatShowsTheFirstGuess() {
+        val gary = knownCat("gary")
+        val bubu = knownCat("bubu")
+        identifier.cats = listOf(cat(vector(1f)))
+        val upload = service().upload(me, photo, onCampus)
+        val garyName = upload.main.cat.displayName
+        transaction(database) {
+            Detections.update({ Detections.captureId eq upload.captureId }) {
+                it[profileId] = if (upload.main.cat.id == gary) bubu else gary
+                it[identityState] = DetectionIdentityState.CONFIRMED
+            }
+        }
+        val recap = service().summary(upload.captureId, me)!!.main
+        assertEquals(garyName, recap.firstGuess!!.name)
+        assertEquals(upload.main.tier, recap.firstGuess!!.tier)
+    }
 }

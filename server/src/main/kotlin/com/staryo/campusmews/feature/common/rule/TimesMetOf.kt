@@ -1,6 +1,5 @@
-package com.staryo.campusmews.feature.capture.rule.reveal
+package com.staryo.campusmews.feature.common.rule
 
-import com.staryo.campusmews.feature.common.rule.CampusUtcOffset
 import kotlin.time.Duration
 import kotlin.time.Instant
 

@@ -24,6 +24,8 @@ data class CampusColors(
     val sunNote: Color = Color(0xFFF4EAD2),
     val sunSticker: Color = Color(0xFFF4EAD2),
     val itb: Color = Color(0xFF005AAB),
+    val polaroid: Color = Color(0xFFFFFDF8),
+    val tape: Color = Color(0x80D6A64C),
     val graphPaper: Color = Color(0xFFF6F0E4),
     val graphLine: Color = Color(0x29506B90),
     val graphEdge: Color = Color(0x59506B90),

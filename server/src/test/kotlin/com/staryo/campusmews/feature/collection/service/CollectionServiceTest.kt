@@ -2,6 +2,8 @@ package com.staryo.campusmews.feature.collection.service
 
 import com.staryo.campusmews.db.TestDatabase
 import com.staryo.campusmews.db.TestRows
+import com.staryo.campusmews.db.table.Detections
+import com.staryo.campusmews.enums.DetectionIdentityState.CONFIRMED
 import com.staryo.campusmews.enums.DetectionIdentityState.MATCHED
 import com.staryo.campusmews.enums.DetectionIdentityState.SUSPECTED
 import com.staryo.campusmews.enums.DetectionIdentityState.WILD
@@ -19,8 +21,13 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.uuid.Uuid
+import org.jetbrains.exposed.v1.core.eq
+import org.jetbrains.exposed.v1.jdbc.Database
+import org.jetbrains.exposed.v1.jdbc.transactions.transaction
+import org.jetbrains.exposed.v1.jdbc.update
 
 class CollectionServiceTest {
+    private lateinit var database: Database
     private lateinit var rows: TestRows
     private lateinit var catService: CatService
     private lateinit var service: CollectionService
@@ -29,11 +36,11 @@ class CollectionServiceTest {
 
     @BeforeTest
     fun setUp() {
-        val database = TestDatabase.fresh()
+        database = TestDatabase.fresh()
         val imageUrls = LocalImageUrls("http://test")
         rows = TestRows(database)
         catService = CatService(database, CatRepository(), CollectionRepository(), ZoneRepository(), imageUrls)
-        service = CollectionService(database, CollectionRepository(), catService, imageUrls)
+        service = CollectionService(database, CollectionRepository(), catService, imageUrls, ZoneRepository())
         me = rows.user("me")
         other = rows.user("other")
     }
@@ -111,5 +118,40 @@ class CollectionServiceTest {
         assertEquals(2, history.first().catCount)
         assertEquals("Gary", history.first().mainCatName)
         assertTrue(history.first().thumbnailUrl.endsWith("newer.jpg"))
+    }
+
+    @Test
+    fun historyTellsWhereAndWhichCatsMainFirst() {
+        rows.zone("Labtek V")
+        val gary = rows.profile("Gary")
+        val abu = rows.profile("Abu")
+        val photo = rows.capture(me, "photo.jpg")
+        rows.detect(photo, abu, SUSPECTED, revealed = false)
+        rows.detect(photo, gary, MATCHED, revealed = true)
+        
+        val entry = service.history(me).single()
+        assertEquals("Labtek V", entry.locationName)
+        assertEquals(listOf(gary, abu), entry.catIds)
+        assertNull(entry.firstGuessName)
+    }
+
+    @Test
+    fun historyKeepsTheFirstGuessAfterAMove() {
+        val abu = rows.profile("Abu")
+        val bubu = rows.profile("Bubu")
+        rows.detect(rows.capture(other, "bubu.jpg"), bubu, MATCHED, revealed = true)
+        val photo = rows.capture(me, "photo.jpg")
+        rows.detect(photo, abu, SUSPECTED, revealed = true)
+        transaction(database) {
+            Detections.update({ Detections.captureId eq photo }) { it[revealedName] = "Abu" }
+            Detections.update({ Detections.captureId eq photo }) {
+                it[profileId] = bubu
+                it[identityState] = CONFIRMED
+            }
+        }
+        
+        val entry = service.history(me).single()
+        assertEquals("Bubu", entry.mainCatName)
+        assertEquals("Abu", entry.firstGuessName)
     }
 }

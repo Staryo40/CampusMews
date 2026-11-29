@@ -63,7 +63,7 @@ internal object TestServer {
             single { ZoneRepository() }
             single { MapService(get(), get()) }
             single { CatService(get(), get(), get(), get(), get()) }
-            single { CollectionService(get(), get(), get(), get()) }
+            single { CollectionService(get(), get(), get(), get(), get()) }
             single { CaptureConfig(IdentifierKind.MOCK, null, geofenceEnabled = true) }
             single { StorageConfig(ImageStoreKind.LOCAL, imageDir, r2 = null) }
             single { identifier }

@@ -2,7 +2,6 @@ package com.staryo.campusmews.feature.capture.service
 
 import com.staryo.campusmews.config.CaptureConfig
 import com.staryo.campusmews.enums.DetectionIdentityState
-import com.staryo.campusmews.feature.capture.rule.reveal.isFirstGuessShown
 import com.staryo.campusmews.feature.cat.repository.CatRepository
 import com.staryo.campusmews.feature.cat.service.CatService
 import com.staryo.campusmews.feature.capture.repository.CaptureDetectionRow
@@ -20,6 +19,7 @@ import com.staryo.campusmews.feature.capture.rule.reveal.DetectionOutcome
 import com.staryo.campusmews.feature.capture.rule.reveal.planReveal
 import com.staryo.campusmews.feature.capture.rule.reveal.revealTierOf
 import com.staryo.campusmews.feature.collection.rule.isCollected
+import com.staryo.campusmews.feature.common.rule.isFirstGuessShown
 import com.staryo.campusmews.feature.common.rule.timesMetOf
 import com.staryo.campusmews.feature.zone.repository.ZoneRepository
 import com.staryo.campusmews.model.capture.CaptureSummary

@@ -10,4 +10,6 @@ data class ViewerDetectionRow(
     val state: DetectionIdentityState,
     val isRevealed: Boolean,
     val takenAt: Instant,
+    val revealedProfileId: Uuid?,
+    val revealedName: String?,
 )

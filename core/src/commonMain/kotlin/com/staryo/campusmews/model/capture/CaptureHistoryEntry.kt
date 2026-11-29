@@ -11,4 +11,7 @@ data class CaptureHistoryEntry(
     val thumbnailUrl: String,
     val catCount: Int,
     val mainCatName: String,
+    val locationName: String,
+    val catIds: List<Uuid>,
+    val firstGuessName: String?,
 )

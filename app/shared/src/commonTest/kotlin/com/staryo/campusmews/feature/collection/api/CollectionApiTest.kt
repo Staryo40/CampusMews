@@ -43,6 +43,9 @@ class CollectionApiTest {
             thumbnailUrl = "http://server.test/images/captures/b.jpg",
             catCount = 2,
             mainCatName = "Oyen",
+            locationName = "Labtek V",
+            catIds = listOf(Uuid.parse("2c5ea4c0-4067-11e9-8bad-9b1deb4d3b7d")),
+            firstGuessName = null,
         )
         val recording = RecordingEngine(ApiJson.encodeToString(listOf(entry)))
 

@@ -71,7 +71,7 @@ internal object TestServer {
             single { CaptureRepository() }
             single { MatchFixtures.settings() }
             single<ScoreFormula> { FloorPenaltyFormula(get<MatchSettings>().locationFloorM, get<MatchSettings>().locationWeightPer100m) }
-            single { CaptureService(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+            single { CaptureService(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
             single { AdminRepository() }
             single { ReviewService(get(), get(), get(), get(), get(), get(), get(), get()) }
             single { AdminProfileService(get(), get(), get(), get(), get()) }

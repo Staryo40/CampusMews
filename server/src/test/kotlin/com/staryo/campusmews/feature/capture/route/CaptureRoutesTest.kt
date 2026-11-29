@@ -16,6 +16,7 @@ import com.staryo.campusmews.protocol.ApiJson
 import com.staryo.campusmews.protocol.error.ErrorCode
 import io.ktor.client.HttpClient
 import io.ktor.client.request.bearerAuth
+import io.ktor.client.request.delete
 import io.ktor.client.request.get
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
@@ -104,6 +105,32 @@ class CaptureRoutesTest {
         
         assertEquals(HttpStatusCode.Created, retry.status)
         assertEquals(first.captureId, ApiJson.decodeFromString<CaptureSummary>(retry.bodyAsText()).captureId)
+    }
+
+    @Test
+    fun shooterCanDeleteTheirCapture() = testApplication {
+        application { module(TestServer.modules(database, identifier = identifier)) }
+        identifier.cats = listOf(cat)
+        val uploaded = ApiJson.decodeFromString<CaptureSummary>(client.upload(staryo, ON_CAMPUS).bodyAsText())
+        
+        val response = client.delete("/api/me/captures/${uploaded.captureId}") { bearerAuth(TestServer.tokens.issueAccessToken(staryo)) }
+        val reopened = client.get("/api/captures/${uploaded.captureId}") { bearerAuth(TestServer.tokens.issueAccessToken(staryo)) }
+        
+        assertEquals(HttpStatusCode.NoContent, response.status)
+        assertEquals(HttpStatusCode.NotFound, reopened.status)
+    }
+
+    @Test
+    fun othersCannotDeleteACapture() = testApplication {
+        application { module(TestServer.modules(database, identifier = identifier)) }
+        identifier.cats = listOf(cat)
+        val uploaded = ApiJson.decodeFromString<CaptureSummary>(client.upload(staryo, ON_CAMPUS).bodyAsText())
+        
+        val byRandy = client.delete("/api/me/captures/${uploaded.captureId}") { bearerAuth(TestServer.tokens.issueAccessToken(randy)) }
+        val malformed = client.delete("/api/me/captures/not-an-id") { bearerAuth(TestServer.tokens.issueAccessToken(staryo)) }
+        
+        assertEquals(HttpStatusCode.NotFound, byRandy.status)
+        assertEquals(HttpStatusCode.NotFound, malformed.status)
     }
 
     @Test

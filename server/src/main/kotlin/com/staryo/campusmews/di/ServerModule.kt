@@ -118,7 +118,7 @@ val serverModule = module {
     single { CollectionRepository() }
     single { CatService(get(), get(), get(), get(), get()) }
     single { CollectionService(get(), get(), get(), get(), get()) }
-    single { CaptureService(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+    single { CaptureService(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     single { CleanupService(get(), get()) }
     single { RemovalService(get(), get(), get(), get()) }
     single { AdminRepository() }

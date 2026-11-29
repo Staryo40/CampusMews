@@ -14,6 +14,7 @@ import io.ktor.server.plugins.BadRequestException
 import io.ktor.server.plugins.NotFoundException
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
+import io.ktor.server.routing.delete
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import org.koin.ktor.ext.inject
@@ -37,6 +38,14 @@ fun Route.captureRoutes() {
             val summary = blocking { captureService.summary(id, playerIdOf(call)) } ?: throw NotFoundException()
 
             call.respond(summary)
+        }
+
+        delete("/me/captures/{id}") {
+            val id = idOf(call, "id")
+            val deleted = blocking { captureService.delete(id, playerIdOf(call)) }
+            if (!deleted) throw NotFoundException()
+            
+            call.respond(HttpStatusCode.NoContent)
         }
     }
 }

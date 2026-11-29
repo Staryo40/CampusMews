@@ -21,6 +21,7 @@ import com.staryo.campusmews.feature.capture.rule.reveal.revealTierOf
 import com.staryo.campusmews.feature.collection.rule.isCollected
 import com.staryo.campusmews.feature.common.rule.isFirstGuessShown
 import com.staryo.campusmews.feature.common.rule.timesMetOf
+import com.staryo.campusmews.feature.common.service.CleanupService
 import com.staryo.campusmews.feature.zone.repository.ZoneRepository
 import com.staryo.campusmews.model.capture.CaptureSummary
 import com.staryo.campusmews.model.capture.CatReveal
@@ -52,6 +53,7 @@ class CaptureService(
     private val imageUrls: ImageUrls,
     private val matchSettings: MatchSettings,
     private val formula: ScoreFormula,
+    private val cleanupService: CleanupService,
 ) {
     fun upload(shooterId: Uuid, imageBytes: ByteArray, location: GeoLocation, uploadId: Uuid? = null): CaptureSummary {
         if (uploadId != null) storedSummary(shooterId, uploadId)?.let { return it }
@@ -80,6 +82,23 @@ class CaptureService(
 
     fun summary(captureId: Uuid, viewerId: Uuid): CaptureSummary? = transaction(database) {
         summaryOf(captureId, viewerId)
+    }
+
+    fun delete(captureId: Uuid, shooterId: Uuid): Boolean {
+        var imageKey: String? = null
+        val deleted = transaction(database) {
+            val capture = captureRepository.capture(captureId)
+            if (capture == null || capture.shooterId != shooterId) return@transaction false
+            val profileIds = captureRepository.detectionsOf(captureId).map { it.profileId }.toSet()
+            
+            captureRepository.deleteCapture(captureId)
+            profileIds.forEach { cleanupService.cleanUpProfile(it) }
+            imageKey = capture.imageKey
+            true
+        }
+        imageKey?.let { imageStore.delete(it) }
+        
+        return deleted
     }
 
     private fun storedSummary(shooterId: Uuid, uploadId: Uuid): CaptureSummary? = transaction(database) {

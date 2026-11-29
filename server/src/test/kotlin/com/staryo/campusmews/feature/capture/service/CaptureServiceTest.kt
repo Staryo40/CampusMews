@@ -5,6 +5,7 @@ import com.staryo.campusmews.config.IdentifierKind
 import com.staryo.campusmews.db.TestDatabase
 import com.staryo.campusmews.db.TestRows
 import com.staryo.campusmews.db.table.Captures
+import com.staryo.campusmews.db.table.CatProfiles
 import com.staryo.campusmews.db.table.Detections
 import com.staryo.campusmews.enums.DetectionIdentityState
 import com.staryo.campusmews.feature.cat.repository.CatRepository
@@ -16,12 +17,15 @@ import com.staryo.campusmews.feature.capture.rule.identify.IdentifiedCat
 import com.staryo.campusmews.feature.capture.rule.match.MatchFixtures
 import com.staryo.campusmews.feature.capture.rule.match.score.FloorPenaltyFormula
 import com.staryo.campusmews.feature.collection.repository.CollectionRepository
+import com.staryo.campusmews.feature.common.service.CleanupService
 import com.staryo.campusmews.feature.zone.repository.ZoneRepository
 import com.staryo.campusmews.model.capture.RevealTier
 import com.staryo.campusmews.model.common.Box
 import com.staryo.campusmews.model.common.GeoLocation
 import com.staryo.campusmews.protocol.error.ErrorCode
 import com.staryo.campusmews.storage.LocalImageUrls
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.jdbc.Database
 import org.jetbrains.exposed.v1.jdbc.selectAll
@@ -73,6 +77,7 @@ class CaptureServiceTest {
             imageUrls = imageUrls,
             matchSettings = settings,
             formula = FloorPenaltyFormula(settings.locationFloorM, settings.locationWeightPer100m),
+            cleanupService = CleanupService(CaptureRepository(), CatRepository()),
         )
     }
 
@@ -275,5 +280,49 @@ class CaptureServiceTest {
         val recap = service().summary(upload.captureId, me)!!.main
         assertEquals(garyName, recap.firstGuess!!.name)
         assertEquals(upload.main.tier, recap.firstGuess!!.tier)
+    }
+
+    @Test
+    fun deletingYourPhotoRemovesItAndItsImage() {
+        identifier.cats = listOf(cat(vector(1f)))
+        val upload = service().upload(me, photo, onCampus)
+        val imageKey = images.saved.keys.single()
+        
+        assertTrue(service().delete(upload.captureId, me))
+        assertEquals(0, captureCount())
+        assertEquals(listOf(imageKey), images.deleted)
+    }
+
+    @Test
+    fun someoneElsesPhotoCannotBeDeleted() {
+        identifier.cats = listOf(cat(vector(1f)))
+        val upload = service().upload(me, photo, onCampus)
+        
+        assertFalse(service().delete(upload.captureId, rows.user("other")))
+        assertFalse(service().delete(Uuid.random(), me))
+        assertEquals(1, captureCount())
+        assertTrue(images.deleted.isEmpty())
+    }
+
+    @Test
+    fun catWhoseOnlyPhotoItWasDisappears() {
+        identifier.cats = listOf(cat(vector(1f)))
+        val upload = service().upload(me, photo, onCampus)
+        
+        service().delete(upload.captureId, me)
+        assertNull(transaction(database) { CatRepository().profile(upload.main.cat.id) })
+    }
+
+    @Test
+    fun catWithOtherPhotosStaysAndItsCoverFallsBack() {
+        val gary = knownCat("gary")
+        identifier.cats = listOf(cat(vector(1f)))
+        val upload = service().upload(me, photo, onCampus)
+        transaction(database) { CatProfiles.update({ CatProfiles.id eq gary }) { it[coverCaptureId] = upload.captureId } }
+        
+        service().delete(upload.captureId, me)
+        val profile = transaction(database) { CatRepository().profile(gary) }
+        assertNotNull(profile)
+        assertNull(profile.coverCaptureId)
     }
 }

@@ -81,6 +81,7 @@ class CatRepository {
         name = row[CatProfiles.name],
         coverCaptureId = row[CatProfiles.coverCaptureId],
         createdAt = row[CatProfiles.createdAt],
+        number = row[CatProfiles.number],
     )
 
     private fun toSightingRow(row: ResultRow) = SightingRow(

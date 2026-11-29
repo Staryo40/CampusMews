@@ -18,6 +18,7 @@ import kotlin.time.Duration.Companion.days
 import kotlinx.serialization.json.Json
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.jdbc.Database
+import org.jetbrains.exposed.v1.jdbc.deleteWhere
 import org.jetbrains.exposed.v1.jdbc.insert
 import org.jetbrains.exposed.v1.jdbc.insertReturning
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
@@ -98,6 +99,17 @@ class CatServiceTest {
         
         val second = profile()
         detect(capture("b.jpg"), second)
+        
+        assertEquals("Cat 2 · Labtek V", service.summary(second, null)!!.displayName)
+    }
+
+    @Test
+    fun numberStaysWhenAnEarlierCatIsDeleted() {
+        zone("Labtek V")
+        val first = profile()
+        val second = profile()
+        detect(capture("b.jpg"), second)
+        transaction(database) { CatProfiles.deleteWhere { CatProfiles.id eq first } }
         
         assertEquals("Cat 2 · Labtek V", service.summary(second, null)!!.displayName)
     }

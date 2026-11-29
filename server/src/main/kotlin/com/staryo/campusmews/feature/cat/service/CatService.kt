@@ -5,7 +5,6 @@ import com.staryo.campusmews.feature.cat.repository.ProfileRow
 import com.staryo.campusmews.feature.cat.repository.SightingRow
 import com.staryo.campusmews.feature.cat.rule.displayName
 import com.staryo.campusmews.feature.cat.rule.medoid
-import com.staryo.campusmews.feature.cat.rule.placeholderNumbers
 import com.staryo.campusmews.feature.collection.repository.CollectionRepository
 import com.staryo.campusmews.feature.collection.rule.isCollected
 import com.staryo.campusmews.feature.common.rule.timesMetOf
@@ -57,7 +56,6 @@ class CatService(
     private fun loadCatContext(sightings: List<SightingRow>, viewerId: Uuid?): CatProfileContext = CatProfileContext(
         sightingsByProfile = sightings.groupBy { it.profileId },
         detectionCounts = catRepository.detectionCounts(sightings.map { it.captureId }.toSet()),
-        numbers = placeholderNumbers(catRepository.profiles()),
         zones = zoneRepository.all(),
         meetings = viewerId?.let { meetingsOf(it) },
     )
@@ -93,7 +91,7 @@ class CatService(
             id = profile.id,
             displayName = displayName(
                 profile.name,
-                context.numbers.getValue(profile.id),
+                profile.number,
                 catPlaceholderZone(catSightings, context.zones),
             ),
             coverUrl = imageUrls.urlFor(cover.imageKey),

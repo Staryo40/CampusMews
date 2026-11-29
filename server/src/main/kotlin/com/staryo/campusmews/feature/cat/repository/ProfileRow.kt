@@ -8,4 +8,5 @@ data class ProfileRow(
     val name: String?,
     val coverCaptureId: Uuid?,
     val createdAt: Instant,
+    val number: Int,
 )

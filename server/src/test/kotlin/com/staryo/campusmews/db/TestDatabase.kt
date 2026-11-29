@@ -19,7 +19,7 @@ internal object TestDatabase {
     fun fresh(): Database {
         assumeTrue(DockerClientFactory.instance().isDockerAvailable)
         transaction(database) {
-            exec("TRUNCATE users, oauth_accounts, captures, cat_profiles, detections, embeddings, zones CASCADE")
+            exec("TRUNCATE users, oauth_accounts, captures, cat_profiles, detections, embeddings, zones RESTART IDENTITY CASCADE")
         }
         return database
     }

@@ -10,7 +10,6 @@ import kotlin.uuid.Uuid
 internal class CatProfileContext(
     val sightingsByProfile: Map<Uuid, List<SightingRow>>,
     val detectionCounts: Map<Uuid, Int>,
-    val numbers: Map<Uuid, Int>,
     val zones: List<Zone>,
     val meetings: Map<Uuid, List<Instant>>?,
 ) {

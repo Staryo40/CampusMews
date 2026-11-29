@@ -11,7 +11,7 @@ internal object CatFixtures {
 
     fun at(seconds: Long): Instant = Instant.fromEpochSeconds(seconds)
 
-    fun profile(n: Int, createdAt: Long) = ProfileRow(id(n), null, null, at(createdAt))
+    fun profile(n: Int, createdAt: Long) = ProfileRow(id(n), null, null, at(createdAt), n)
 
     fun sighting(capture: Int, takenAt: Long, lat: Double = 0.0, lon: Double = 0.0) =
         SightingRow(id(100), id(capture), "captures/$capture.jpg", at(takenAt), GeoLocation(lat, lon))

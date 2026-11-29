@@ -20,4 +20,6 @@
     <string name="reload">Reload</string>
     <string name="signed_out">You've been signed out.</string>
     <string name="sign_in">Sign in</string>
+    <string name="logo_description">CampusMews, ITB Ganesha Edition</string>
+    <string name="splash_subtitle">the campus cats of ITB Ganesha</string>
 </resources>

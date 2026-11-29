@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.staryo.campusmews.common.session.SessionState
 import com.staryo.campusmews.common.ui.theme.CampusTheme
+import com.staryo.campusmews.common.ui.theme.rememberFontsReady
 import com.staryo.campusmews.feature.account.ui.screen.UsernameScreen
 import com.staryo.campusmews.shell.presentation.ShellViewModel
 import com.staryo.campusmews.shell.ui.screen.ShellScreen
@@ -18,6 +19,12 @@ fun App() {
     val viewModel = koinViewModel<ShellViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
     CampusTheme {
+        val fontsReady = rememberFontsReady()
+        if (!fontsReady) {
+            SplashScreen(fontsReady = false)
+            
+            return@CampusTheme
+        }
         when (state) {
             SessionState.Restoring -> SplashScreen()
             SessionState.Offline -> UnreachableScreen(offline = true, onRetry = viewModel::retry)

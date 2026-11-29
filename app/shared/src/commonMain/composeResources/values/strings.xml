@@ -1,0 +1,4 @@
+<resources>
+    <string name="paw_trail_loading">Loading</string>
+    <string name="chip_remove">Remove %1$s</string>
+</resources>

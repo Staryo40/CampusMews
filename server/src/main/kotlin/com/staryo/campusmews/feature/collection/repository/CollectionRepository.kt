@@ -4,13 +4,14 @@ import com.staryo.campusmews.db.table.Captures
 import com.staryo.campusmews.db.table.Detections
 import com.staryo.campusmews.db.table.Users
 import com.staryo.campusmews.feature.collection.rule.isCollected
+import com.staryo.campusmews.model.common.Box
 import com.staryo.campusmews.model.common.GeoLocation
-import kotlin.time.Instant
 import org.jetbrains.exposed.v1.core.SortOrder
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.inList
 import org.jetbrains.exposed.v1.jdbc.select
 import org.jetbrains.exposed.v1.jdbc.selectAll
+import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
 class CollectionRepository {
@@ -19,6 +20,7 @@ class CollectionRepository {
             .select(
                 Detections.captureId, Detections.profileId, Detections.identityState, Detections.isRevealed,
                 Captures.takenAt, Detections.revealedProfileId, Detections.revealedName, Detections.revealedState,
+                Detections.boxX1, Detections.boxY1, Detections.boxX2, Detections.boxY2,
             )
             .where { Captures.shooterId eq viewer }
             .map {
@@ -31,6 +33,7 @@ class CollectionRepository {
                     revealedProfileId = it[Detections.revealedProfileId],
                     revealedName = it[Detections.revealedName],
                     revealedState = it[Detections.revealedState],
+                    box = Box(it[Detections.boxX1], it[Detections.boxY1], it[Detections.boxX2], it[Detections.boxY2]),
                 )
             }
 

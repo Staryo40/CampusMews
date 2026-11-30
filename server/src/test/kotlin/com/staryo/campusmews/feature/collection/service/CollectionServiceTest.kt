@@ -13,6 +13,7 @@ import com.staryo.campusmews.feature.collection.repository.CollectionRepository
 import com.staryo.campusmews.feature.zone.repository.ZoneRepository
 import com.staryo.campusmews.model.capture.FirstGuess
 import com.staryo.campusmews.model.capture.RevealTier
+import com.staryo.campusmews.model.common.Box
 import com.staryo.campusmews.model.player.CatCount
 import com.staryo.campusmews.model.player.ZoneCount
 import com.staryo.campusmews.storage.LocalImageUrls
@@ -152,8 +153,10 @@ class CollectionServiceTest {
         val photo = rows.capture(me, "photo.jpg")
         rows.detect(photo, abu, SUSPECTED, revealed = false)
         rows.detect(photo, gary, MATCHED, revealed = true)
+        transaction(database) { Detections.update({ Detections.profileId eq gary }) { it[boxX2] = 40 } }
         
         val entry = service.history(me).single()
+        assertEquals(Box(0, 0, 40, 10), entry.mainBox)
         assertEquals("Labtek V", entry.locationName)
         assertEquals(listOf(gary, abu), entry.catIds)
         assertEquals(RevealTier.MATCHED, entry.mainTier)

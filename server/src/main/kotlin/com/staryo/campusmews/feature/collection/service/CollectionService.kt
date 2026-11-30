@@ -74,6 +74,7 @@ class CollectionService(
                 catCount = shown.size,
                 mainCatName = names[main.profileId] ?: return@mapNotNull null,
                 mainTier = revealTierOf(main.state),
+                mainBox = main.box,
                 locationName = captureLocationName(capture.location, zones),
                 catIds = listOf(main.profileId) + shown.filter { it != main }.map { it.profileId },
                 firstGuess = firstGuessOf(main, names),

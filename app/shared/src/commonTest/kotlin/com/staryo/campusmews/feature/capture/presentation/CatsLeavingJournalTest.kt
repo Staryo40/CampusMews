@@ -2,6 +2,7 @@ package com.staryo.campusmews.feature.capture.presentation
 
 import com.staryo.campusmews.model.capture.CaptureHistoryEntry
 import com.staryo.campusmews.model.capture.RevealTier
+import com.staryo.campusmews.model.common.Box
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Instant
@@ -20,6 +21,7 @@ class CatsLeavingJournalTest {
         locationName = "Labtek V",
         catIds = cats.toList(),
         mainTier = RevealTier.MATCHED,
+        mainBox = Box(10, 20, 300, 400),
         firstGuess = null,
     )
 

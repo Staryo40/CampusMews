@@ -271,7 +271,7 @@ private fun ZoneLine(zone: ZoneRow, checked: Boolean, onToggle: () -> Unit) {
 }
 
 @Composable
-private fun TickBox(checked: Boolean) {
+internal fun TickBox(checked: Boolean) {
     val colors = CampusTheme.colors
     
     Box(

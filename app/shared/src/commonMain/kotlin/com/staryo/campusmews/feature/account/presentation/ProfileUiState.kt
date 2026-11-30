@@ -10,6 +10,7 @@ import kotlin.uuid.Uuid
 
 data class ProfileUiState(
     val player: Player? = null,
+    val providers: List<String> = emptyList(),
     // null until the first load
     val stats: PlayerStats? = null,
     val history: List<CaptureHistoryEntry>? = null,
@@ -19,10 +20,15 @@ data class ProfileUiState(
     val photosOf: Uuid? = null,
     val loading: Boolean = false,
     val loadFailure: Failure? = null,
+    // Edit: what's wrong with the typed name, then how saving it or the picture goes
     val problem: UsernameFormatProblem? = null,
-    val busy: Boolean = false,
-    val failure: Failure? = null,
-    val confirmingDelete: Boolean = false,
+    val nameTaken: String? = null,
+    val saving: Boolean = false,
+    val notSaved: Boolean = false,
+    val savingPicture: Boolean = false,
+    val pictureFailed: Boolean = false,
+    val deleting: Boolean = false,
+    val deleteFailed: Boolean = false,
 ) {
     val photoCats: List<PhotoCat> get() = photoCatsOf(history.orEmpty(), cats)
 

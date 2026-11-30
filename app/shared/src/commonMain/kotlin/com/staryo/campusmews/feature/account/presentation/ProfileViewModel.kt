@@ -7,6 +7,7 @@ import com.staryo.campusmews.common.network.failureOf
 import com.staryo.campusmews.common.session.Session
 import com.staryo.campusmews.common.session.SessionState
 import com.staryo.campusmews.feature.account.data.AccountRepository
+import com.staryo.campusmews.protocol.error.ErrorCode
 import com.staryo.campusmews.rule.username.normalizeUsername
 import com.staryo.campusmews.rule.username.usernameFormatProblemOf
 import kotlinx.coroutines.Job
@@ -31,10 +32,12 @@ class ProfileViewModel(
     init {
         viewModelScope.launch {
             session.state.collect { sessionState ->
-                val player = (sessionState as? SessionState.SignedIn)?.player
+                val signedIn = sessionState as? SessionState.SignedIn
+                val player = signedIn?.player
+                val providers = signedIn?.providers.orEmpty()
                 val samePlayer = player?.id == _state.value.player?.id
                 _state.update {
-                    if (samePlayer) it.copy(player = player) else it.copy(player = player, stats = null, history = null, cats = emptyList(), photosOf = null)
+                    if (samePlayer) it.copy(player = player, providers = providers) else ProfileUiState(player, providers)
                 }
                 if (samePlayer) return@collect
                 loadJob?.cancel()
@@ -57,36 +60,72 @@ class ProfileViewModel(
         _state.update { it.copy(photosOf = cat) }
     }
 
-    fun rename(username: String) {
-        val problem = usernameFormatProblemOf(username)
-        _state.update { it.copy(problem = problem) }
-        if (problem != null) return
-        launchAction { repository.rename(normalizeUsername(username)) }
+    // Edit and Delete open without what an earlier try left behind
+    fun clearNotices() {
+        _state.update { it.copy(problem = null, nameTaken = null, notSaved = false, pictureFailed = false, deleteFailed = false) }
     }
 
-    fun setAvatar(photo: ByteArray) {
-        launchAction { repository.setAvatar(photo) }
+    fun rename(username: String, onSaved: () -> Unit = {}) {
+        val name = normalizeUsername(username)
+        val problem = usernameFormatProblemOf(username)
+        if (_state.value.saving) return
+        _state.update { it.copy(problem = problem, nameTaken = null, notSaved = false) }
+        if (problem != null) return
+        if (name == _state.value.player?.username) return onSaved()
+        _state.update { it.copy(saving = true) }
+        viewModelScope.launch {
+            try {
+                repository.rename(name)
+                _state.update { it.copy(saving = false) }
+                onSaved()
+            } catch (e: ApiException) {
+                val taken = e.code == ErrorCode.USERNAME_TAKEN
+                _state.update { it.copy(saving = false, nameTaken = name.takeIf { taken }, notSaved = !taken) }
+            }
+        }
+    }
+
+    // null: the picked file couldn't be read as a picture
+    fun setAvatar(photo: ByteArray?) {
+        if (photo == null) _state.update { it.copy(pictureFailed = true) } else changePicture { repository.setAvatar(photo) }
     }
 
     fun clearAvatar() {
-        launchAction { repository.clearAvatar() }
+        changePicture { repository.clearAvatar() }
     }
 
-    fun signOut() {
-        viewModelScope.launch { session.signOut() }
+    fun signOut(onLeft: () -> Unit = {}) {
+        viewModelScope.launch {
+            session.signOut()
+            onLeft()
+        }
     }
 
-    fun askDelete() {
-        _state.update { it.copy(confirmingDelete = true) }
+    fun deleteAccount(withPhotos: Boolean, onLeft: () -> Unit = {}) {
+        if (_state.value.deleting) return
+        _state.update { it.copy(deleting = true, deleteFailed = false) }
+        viewModelScope.launch {
+            try {
+                repository.deleteAccount(withPhotos)
+                _state.update { it.copy(deleting = false) }
+                onLeft()
+            } catch (_: ApiException) {
+                _state.update { it.copy(deleting = false, deleteFailed = true) }
+            }
+        }
     }
 
-    fun cancelDelete() {
-        _state.update { it.copy(confirmingDelete = false) }
-    }
-
-    fun confirmDelete() {
-        _state.update { it.copy(confirmingDelete = false) }
-        launchAction { repository.deleteAccount() }
+    private fun changePicture(change: suspend () -> Unit) {
+        if (_state.value.savingPicture) return
+        _state.update { it.copy(savingPicture = true, pictureFailed = false) }
+        viewModelScope.launch {
+            try {
+                change()
+                _state.update { it.copy(savingPicture = false) }
+            } catch (_: ApiException) {
+                _state.update { it.copy(savingPicture = false, pictureFailed = true) }
+            }
+        }
     }
 
     private fun load() {
@@ -105,19 +144,6 @@ class ProfileViewModel(
                 }
             } catch (e: ApiException) {
                 _state.update { it.copy(loading = false, loadFailure = failureOf(e)) }
-            }
-        }
-    }
-
-    private fun launchAction(action: suspend () -> Unit) {
-        if (_state.value.busy) return
-        _state.update { it.copy(busy = true, failure = null) }
-        viewModelScope.launch {
-            try {
-                action()
-                _state.update { it.copy(busy = false) }
-            } catch (e: ApiException) {
-                _state.update { it.copy(busy = false, failure = failureOf(e)) }
             }
         }
     }

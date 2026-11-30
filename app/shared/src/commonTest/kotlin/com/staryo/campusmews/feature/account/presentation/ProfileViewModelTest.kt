@@ -15,6 +15,8 @@ import com.staryo.campusmews.feature.collection.api.CollectionApi
 import com.staryo.campusmews.model.player.Me
 import com.staryo.campusmews.model.player.Player
 import com.staryo.campusmews.protocol.ApiJson
+import com.staryo.campusmews.protocol.error.ApiError
+import com.staryo.campusmews.protocol.error.ErrorCode
 import com.staryo.campusmews.protocol.request.SetUsername
 import com.staryo.campusmews.protocol.response.SignInResponse
 import com.staryo.campusmews.rule.username.UsernameFormatProblem
@@ -27,6 +29,7 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
@@ -52,6 +55,8 @@ class ProfileViewModelTest {
     private val gary = sampleCat(caughtByMe = true)
     private val history = listOf(sampleEntry(1, "2026-11-25T05:00:00Z", gary.id), sampleEntry(2, "2026-11-24T05:00:00Z"))
     private var historyStatus = HttpStatusCode.OK
+    private var renameAnswer = HttpStatusCode.OK to ApiJson.encodeToString(player.copy(username = "Staryo Cat"))
+    private var deleteAnswer = HttpStatusCode.NoContent to ""
     private val requests = mutableListOf<HttpRequestData>()
     private val requestsLock = Mutex()
     private lateinit var session: Session
@@ -73,6 +78,7 @@ class ProfileViewModelTest {
         val loaded = viewModel.state.first { it.stats != null }
 
         assertEquals(player, loaded.player)
+        assertEquals(listOf("google"), loaded.providers)
         assertEquals(stats, loaded.stats)
         assertEquals(history, loaded.history)
         assertEquals(listOf(gary), loaded.cats)
@@ -130,7 +136,7 @@ class ProfileViewModelTest {
     fun renameUpdatesThePlayerWithTheCleanedUpName() = runTest {
         val renamed = player.copy(username = "Staryo Cat")
         val viewModel = startProfile()
-        viewModel.state.first { it.stats != null && !it.busy }
+        viewModel.state.first { it.stats != null && !it.loading }
 
         viewModel.rename("  Staryo   Cat ")
 
@@ -142,7 +148,7 @@ class ProfileViewModelTest {
     @Test
     fun badNameIsAProblemAndNothingIsSent() = runTest {
         val viewModel = startProfile()
-        viewModel.state.first { it.stats != null && !it.busy }
+        viewModel.state.first { it.stats != null && !it.loading }
 
         viewModel.rename("ab")
 
@@ -151,33 +157,94 @@ class ProfileViewModelTest {
     }
 
     @Test
-    fun cancelledDeleteHidesTheConfirmation() = runTest {
+    fun aTakenNameSaysWhichOne() = runTest {
+        renameAnswer = HttpStatusCode.Conflict to ApiJson.encodeToString(ApiError(ErrorCode.USERNAME_TAKEN))
         val viewModel = startProfile()
-        viewModel.state.first { it.stats != null && !it.busy }
+        viewModel.state.first { it.stats != null && !it.loading }
 
-        viewModel.askDelete()
-        assertTrue(viewModel.state.value.confirmingDelete)
-        viewModel.cancelDelete()
+        viewModel.rename("Hayam Wuruk")
 
-        assertFalse(viewModel.state.value.confirmingDelete)
+        val taken = viewModel.state.first { it.nameTaken != null }
+        assertEquals("Hayam Wuruk", taken.nameTaken)
+        assertFalse(taken.notSaved)
     }
 
     @Test
-    fun confirmedDeleteSignsOut() = runTest {
+    fun aNameThatCouldntBeSentIsNotSaved() = runTest {
+        renameAnswer = HttpStatusCode.InternalServerError to "{}"
         val viewModel = startProfile()
-        viewModel.state.first { it.stats != null && !it.busy }
+        viewModel.state.first { it.stats != null && !it.loading }
 
-        viewModel.askDelete()
-        viewModel.confirmDelete()
+        viewModel.rename("Hayam Wuruk")
 
-        assertEquals(SessionState.Guest, session.state.first { it == SessionState.Guest })
-        assertFalse(viewModel.state.value.confirmingDelete)
+        assertEquals(player, viewModel.state.first { it.notSaved && !it.saving }.player)
+    }
+
+    @Test
+    fun savingTheSameNameSendsNothing() = runTest {
+        val viewModel = startProfile()
+        viewModel.state.first { it.stats != null && !it.loading }
+        var saved = false
+
+        viewModel.rename(player.username) { saved = true }
+
+        assertTrue(saved)
+        assertTrue(requests.none { it.url.encodedPath == "/api/me/username" })
+    }
+
+    @Test
+    fun anUnreadablePictureKeepsTheOldOne() = runTest {
+        val viewModel = startProfile()
+        viewModel.state.first { it.stats != null && !it.loading }
+
+        viewModel.setAvatar(null)
+
+        assertTrue(viewModel.state.value.pictureFailed)
+        assertEquals(player, viewModel.state.value.player)
+    }
+
+    @Test
+    fun deletingSignsOutAndLeaves() = runTest {
+        val viewModel = startProfile()
+        viewModel.state.first { it.stats != null && !it.loading }
+        val left = CompletableDeferred<Unit>()
+
+        viewModel.deleteAccount(withPhotos = true) { left.complete(Unit) }
+
+        left.await()
+        assertEquals(SessionState.Guest, session.state.value)
+        assertEquals("delete", requests.last { it.method == HttpMethod.Delete }.url.parameters["photos"])
+    }
+
+    @Test
+    fun aFailedDeleteKeepsYouSignedIn() = runTest {
+        deleteAnswer = HttpStatusCode.InternalServerError to "{}"
+        val viewModel = startProfile()
+        viewModel.state.first { it.stats != null && !it.loading }
+
+        viewModel.deleteAccount(withPhotos = false)
+
+        assertFalse(viewModel.state.first { it.deleteFailed }.deleting)
+        assertTrue(session.state.value is SessionState.SignedIn)
+    }
+
+    @Test
+    fun anAccountAlreadyGoneCountsAsDeleted() = runTest {
+        deleteAnswer = HttpStatusCode.NotFound to ApiJson.encodeToString(ApiError(ErrorCode.NOT_FOUND))
+        val viewModel = startProfile()
+        viewModel.state.first { it.stats != null && !it.loading }
+        val left = CompletableDeferred<Unit>()
+
+        viewModel.deleteAccount(withPhotos = false) { left.complete(Unit) }
+
+        left.await()
+        assertEquals(SessionState.Guest, session.state.value)
     }
 
     @Test
     fun signOutMakesTheSessionGuest() = runTest {
         val viewModel = startProfile()
-        viewModel.state.first { it.stats != null && !it.busy }
+        viewModel.state.first { it.stats != null && !it.loading }
 
         viewModel.signOut()
 
@@ -187,7 +254,7 @@ class ProfileViewModelTest {
     @Test
     fun statsReloadWhenAnotherPlayerSignsIn() = runTest {
         val viewModel = startProfile()
-        viewModel.state.first { it.stats == stats && !it.busy }
+        viewModel.state.first { it.stats == stats && !it.loading }
 
         session.signOut()
         session.signIn("google", "mock")
@@ -201,8 +268,8 @@ class ProfileViewModelTest {
         val second = request.headers[HttpHeaders.Authorization] == "Bearer access-2"
         
         return when (path) {
-            "/api/me" -> HttpStatusCode.OK to if (request.method == HttpMethod.Delete) "{}" else ApiJson.encodeToString(Me(player, listOf("google")))
-            "/api/me/username" -> HttpStatusCode.OK to ApiJson.encodeToString(player.copy(username = "Staryo Cat"))
+            "/api/me" -> if (request.method == HttpMethod.Delete) deleteAnswer else HttpStatusCode.OK to ApiJson.encodeToString(Me(player, listOf("google")))
+            "/api/me/username" -> renameAnswer
             "/api/auth/google" -> HttpStatusCode.OK to ApiJson.encodeToString<SignInResponse>(SignInResponse.SignedIn("access-2", Me(otherPlayer, listOf("google"))))
             "/api/me/stats" -> HttpStatusCode.OK to ApiJson.encodeToString(if (second) otherStats else stats)
             "/api/me/captures" -> historyStatus to ApiJson.encodeToString(history)

@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -21,6 +22,7 @@ import androidx.navigation3.runtime.rememberDecoratedNavEntries
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import campusmews.app.shared.generated.resources.Res
+import campusmews.app.shared.generated.resources.account_deleted
 import campusmews.app.shared.generated.resources.sign_in
 import campusmews.app.shared.generated.resources.signed_out
 import com.staryo.campusmews.common.ui.component.CampusToastHost
@@ -46,6 +48,7 @@ import com.staryo.campusmews.shell.Tab
 import com.staryo.campusmews.shell.presentation.ShellViewModel
 import com.staryo.campusmews.shell.ui.component.BottomBar
 import com.staryo.campusmews.shell.ui.component.SideRail
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import kotlin.uuid.Uuid
 
@@ -107,6 +110,10 @@ private fun ShellLayout(viewModel: ShellViewModel, toasts: SnackbarHostState) {
 
 @Composable
 private fun ShellContent(viewModel: ShellViewModel) {
+    val toasts = LocalToasts.current
+    val scope = rememberCoroutineScope()
+    val accountDeleted = stringResource(Res.string.account_deleted)
+    
     // the parked tabs are only kept, never shown: their entries sit before the visible stack's
     val entries = rememberDecoratedNavEntries(
         backStack = viewModel.parkedTabs + viewModel.backStack,
@@ -124,6 +131,10 @@ private fun ShellContent(viewModel: ShellViewModel) {
                     onOpenCapture = { id, from -> viewModel.open(CaptureRoute(id, from)) },
                     onOpenCatMap = { viewModel.open(CatMapRoute(it)) },
                     onSelect = viewModel::select,
+                    onLeftAccount = { deleted ->
+                        viewModel.select(Tab.Collection)
+                        if (deleted) scope.launch { toasts.showSnackbar(accountDeleted) }
+                    },
                     onFullScreen = { viewModel.barHidden = it },
                 )
             }
@@ -171,6 +182,7 @@ private fun TabContent(
     onOpenCapture: (Uuid, SummaryFrom) -> Unit,
     onOpenCatMap: (Uuid) -> Unit,
     onSelect: (Tab) -> Unit,
+    onLeftAccount: (deleted: Boolean) -> Unit,
     onFullScreen: (Boolean) -> Unit,
 ) {
     if (!isAvailable(tab)) {
@@ -192,7 +204,11 @@ private fun TabContent(
         )
         Tab.Collection -> CollectionScreen({ onOpenCat(it, CatFrom.Collection) }, onOpenCamera = { onSelect(Tab.Camera) })
         Tab.Map -> MapScreen(onOpenCat = { onOpenCat(it, CatFrom.Map) }, onOpenCatMap = onOpenCatMap)
-        Tab.Profile -> ProfileScreen(onOpenCapture = { onOpenCapture(it, SummaryFrom.History) }, onOpenCamera = { onSelect(Tab.Camera) })
+        Tab.Profile -> ProfileScreen(
+            onOpenCapture = { onOpenCapture(it, SummaryFrom.History) },
+            onOpenCamera = { onSelect(Tab.Camera) },
+            onLeft = onLeftAccount,
+        )
     }
 }
 

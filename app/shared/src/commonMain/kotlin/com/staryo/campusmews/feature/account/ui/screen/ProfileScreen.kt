@@ -20,6 +20,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,6 +42,9 @@ import campusmews.app.shared.generated.resources.ic_person
 import campusmews.app.shared.generated.resources.open_the_camera
 import campusmews.app.shared.generated.resources.profile_error
 import campusmews.app.shared.generated.resources.try_again
+import coil3.compose.LocalPlatformContext
+import com.staryo.campusmews.common.image.rememberPicturePicker
+import com.staryo.campusmews.common.image.shrinkPicture
 import com.staryo.campusmews.common.ui.component.ButtonStyle
 import com.staryo.campusmews.common.ui.component.CampusButton
 import com.staryo.campusmews.common.ui.component.GraphPaperZone
@@ -52,7 +57,10 @@ import com.staryo.campusmews.feature.account.presentation.HistoryHeader
 import com.staryo.campusmews.feature.account.presentation.ProfileUiState
 import com.staryo.campusmews.feature.account.presentation.ProfileViewModel
 import com.staryo.campusmews.feature.account.presentation.historySectionsOf
+import com.staryo.campusmews.feature.account.ui.component.AccountSheet
 import com.staryo.campusmews.feature.account.ui.component.CatFilterChip
+import com.staryo.campusmews.feature.account.ui.component.DeleteAccountSheet
+import com.staryo.campusmews.feature.account.ui.component.EditSheet
 import com.staryo.campusmews.feature.account.ui.component.HistoryHeading
 import com.staryo.campusmews.feature.account.ui.component.HistoryRow
 import com.staryo.campusmews.feature.account.ui.component.OwnerCard
@@ -62,6 +70,7 @@ import com.staryo.campusmews.feature.account.ui.component.WalkedLine
 import com.staryo.campusmews.feature.capture.canCapture
 import com.staryo.campusmews.model.player.Player
 import com.staryo.campusmews.model.player.PlayerStats
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -76,21 +85,59 @@ private val RowPadding = Modifier.padding(horizontal = 20.dp)
 fun ProfileScreen(
     onOpenCapture: (Uuid) -> Unit,
     onOpenCamera: () -> Unit,
+    onLeft: (deleted: Boolean) -> Unit,
     viewModel: ProfileViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     
+    val scope = rememberCoroutineScope()
+    val context = LocalPlatformContext.current
+    var sheet by rememberSaveable { mutableStateOf<ProfileSheet?>(null) }
+    val close = { sheet = null }
+    val pickPicture = rememberPicturePicker { bytes -> scope.launch { viewModel.setAvatar(shrinkPicture(bytes, context)) } }
+    val open = { next: ProfileSheet ->
+        viewModel.clearNotices()
+        sheet = next
+    }
+    
     LaunchedEffect(viewModel) { viewModel.onShown() }
     
-    // TODO: the Account and Edit sheets, and the zones you've walked
+    // TODO: the zones you've walked
     ProfileContent(
         state = state,
         onOpenCapture = onOpenCapture,
         onOpenCamera = onOpenCamera,
         onShowPhotosOf = viewModel::showPhotosOf,
+        onOpenAccount = { open(ProfileSheet.Account) },
+        onEdit = { open(ProfileSheet.Edit) },
         onRetry = viewModel::refresh,
     )
+    AccountSheet(
+        visible = sheet == ProfileSheet.Account,
+        state = state,
+        onSignOut = { viewModel.signOut { onLeft(false) } },
+        onDelete = { open(ProfileSheet.Delete) },
+        onDismiss = close,
+    )
+    EditSheet(
+        visible = sheet == ProfileSheet.Edit,
+        state = state,
+        onPickPicture = pickPicture,
+        onUseGenerated = viewModel::clearAvatar,
+        onNameChange = viewModel::clearNotices,
+        onSave = { viewModel.rename(it, onSaved = close) },
+        onDismissNotice = viewModel::clearNotices,
+        onDismiss = close,
+    )
+    DeleteAccountSheet(
+        visible = sheet == ProfileSheet.Delete,
+        state = state,
+        onDelete = { withPhotos -> viewModel.deleteAccount(withPhotos) { onLeft(true) } },
+        onDismiss = close,
+    )
 }
+
+private enum class ProfileSheet { Account, Edit, Delete }
 
 @Composable
 fun ProfileContent(

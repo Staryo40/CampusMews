@@ -57,8 +57,9 @@ fun CampusToastHost(
     }
 }
 
+// also used inside sheets, which cover the toast host
 @Composable
-private fun Toast(
+internal fun Toast(
     message: String,
     action: String?,
     onAction: () -> Unit,

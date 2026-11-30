@@ -53,7 +53,7 @@ class ShellViewModel(private val session: Session) : ViewModel() {
         backStack.add(route)
     }
 
-    fun needsSignIn(tab: Tab): Boolean = tab.needsAccount && state.value is SessionState.Guest
+    fun needsSignIn(tab: Tab, session: SessionState = state.value): Boolean = tab.needsAccount && session !is SessionState.SignedIn
 
     fun retry() {
         viewModelScope.launch { session.retry() }

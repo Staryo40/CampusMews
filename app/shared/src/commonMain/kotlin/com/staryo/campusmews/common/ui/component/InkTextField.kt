@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,6 +28,8 @@ fun InkTextField(
     trailing: String? = null,
     wrong: Boolean = false,
     enabled: Boolean = true,
+    // a small paw trail takes the count's place
+    busy: Boolean = false,
 ) {
     val colors = CampusTheme.colors
     val shape = CampusTheme.shapes.control
@@ -54,7 +57,8 @@ fun InkTextField(
                     if (value.isEmpty()) Text(placeholder, style = style, color = colors.faint)
                     field()
                 }
-                trailing?.let { Text(it, style = CampusTheme.type.handSmall, color = colors.soft) }
+                if (busy) PawTrail(Modifier.size(44.dp, 12.dp), color = colors.ink)
+                trailing?.takeIf { !busy }?.let { Text(it, style = CampusTheme.type.handSmall, color = colors.soft) }
             }
         },
     )

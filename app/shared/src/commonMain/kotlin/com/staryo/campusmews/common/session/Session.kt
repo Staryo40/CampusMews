@@ -26,6 +26,7 @@ class Session(
     private val tokens: TokenStore,
     private val connectivity: Connectivity,
     scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+    private val signups: SignupStore? = null,
 ) {
     private val _state = MutableStateFlow<SessionState>(SessionState.Restoring)
     val state: StateFlow<SessionState> = _state.asStateFlow()
@@ -47,7 +48,7 @@ class Session(
 
     suspend fun restore() {
         if (tokens.current() == null) {
-            _state.value = SessionState.Guest
+            _state.value = signups?.read()?.let { SessionState.NeedsUsername(it.signupToken, it.playerId, it.username) } ?: SessionState.Guest
             return
         }
         
@@ -71,7 +72,28 @@ class Session(
     suspend fun completeSignup(username: String) {
         val current = _state.value
         check(current is SessionState.NeedsUsername) { "No sign-up in progress" }
-        accept(accountApi.completeSignup(current.signupToken, username))
+        val response = try {
+            accountApi.completeSignup(current.signupToken, username)
+        } catch (e: ApiException) {
+            if (e.status == HttpStatusCode.Unauthorized.value) {
+                // it waited too long to be finished
+                cancelSignup()
+                _ended.tryEmit(Unit)
+            }
+            throw e
+        }
+        accept(response)
+    }
+
+    // so closing the app doesn't lose it
+    fun keepSignupName(username: String) {
+        val current = _state.value as? SessionState.NeedsUsername ?: return
+        signups?.save(SignupDraft(current.signupToken, current.playerId, username))
+    }
+
+    fun cancelSignup() {
+        signups?.clear()
+        _state.update { if (it is SessionState.NeedsUsername) SessionState.Guest else it }
     }
 
     fun updatePlayer(player: Player) {
@@ -91,10 +113,14 @@ class Session(
     private fun accept(response: SignInResponse) {
         _state.value = when (response) {
             is SignInResponse.SignedIn -> {
+                signups?.clear()
                 tokens.save(response.accessToken)
                 SessionState.SignedIn(response.me.player, response.me.providers)
             }
-            is SignInResponse.NeedsUsername -> SessionState.NeedsUsername(response.signupToken, response.playerId)
+            is SignInResponse.NeedsUsername -> {
+                signups?.save(SignupDraft(response.signupToken, response.playerId))
+                SessionState.NeedsUsername(response.signupToken, response.playerId)
+            }
         }
     }
 }

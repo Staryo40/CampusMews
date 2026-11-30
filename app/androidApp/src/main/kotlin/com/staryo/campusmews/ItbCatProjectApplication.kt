@@ -4,6 +4,7 @@ import android.app.Application
 import com.staryo.campusmews.common.network.AndroidConnectivity
 import com.staryo.campusmews.common.network.Connectivity
 import com.staryo.campusmews.common.session.SharedPreferencesTokenStorage
+import com.staryo.campusmews.common.session.SignupStore
 import com.staryo.campusmews.common.session.TokenStorage
 import com.staryo.campusmews.di.initKoin
 import org.koin.dsl.module
@@ -16,6 +17,7 @@ class ItbCatProjectApplication : Application() {
         initKoin(
             module {
                 single<TokenStorage> { SharedPreferencesTokenStorage(this@ItbCatProjectApplication) }
+                single { SignupStore(SharedPreferencesTokenStorage(this@ItbCatProjectApplication, "signup")) }
                 single<Connectivity> { AndroidConnectivity(this@ItbCatProjectApplication) }
                 single<CameraPrefs> { SharedPreferencesCameraPrefs(this@ItbCatProjectApplication) }
             },

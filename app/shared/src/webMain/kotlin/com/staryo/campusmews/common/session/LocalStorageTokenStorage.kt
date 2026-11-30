@@ -2,15 +2,15 @@ package com.staryo.campusmews.common.session
 
 private const val TOKEN_KEY = "itbcatproject.accessToken"
 
-class LocalStorageTokenStorage : TokenStorage {
-    override fun read(): String? = getItem(TOKEN_KEY)
+class LocalStorageTokenStorage(private val key: String = TOKEN_KEY) : TokenStorage {
+    override fun read(): String? = getItem(key)
 
     override fun write(token: String) {
-        setItem(TOKEN_KEY, token)
+        setItem(key, token)
     }
 
     override fun clear() {
-        removeItem(TOKEN_KEY)
+        removeItem(key)
     }
 }
 

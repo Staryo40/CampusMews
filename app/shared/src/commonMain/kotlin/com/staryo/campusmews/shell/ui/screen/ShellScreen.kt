@@ -11,11 +11,13 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberDecoratedNavEntries
@@ -31,6 +33,7 @@ import com.staryo.campusmews.common.ui.component.LocalToasts
 import com.staryo.campusmews.common.ui.isWide
 import com.staryo.campusmews.feature.account.ui.component.SignInPrompt
 import com.staryo.campusmews.feature.account.ui.screen.ProfileScreen
+import com.staryo.campusmews.feature.account.ui.screen.SetupScreen
 import com.staryo.campusmews.feature.capture.CaptureRoute
 import com.staryo.campusmews.feature.capture.SummaryFrom
 import com.staryo.campusmews.feature.capture.canCapture
@@ -69,7 +72,10 @@ fun ShellScreen(viewModel: ShellViewModel) {
     }
 
     CompositionLocalProvider(LocalToasts provides toasts) {
-        ShellLayout(viewModel, toasts)
+        Box(Modifier.fillMaxSize()) {
+            ShellLayout(viewModel, toasts)
+            SetupScreen()
+        }
     }
 }
 
@@ -129,10 +135,11 @@ private fun ShellContent(viewModel: ShellViewModel) {
         ),
         entryProvider = entryProvider {
             entry<Tab> { tab ->
+                val session by viewModel.state.collectAsStateWithLifecycle()
                 TabContent(
                     tab = tab,
                     // a photo mid-flight keeps the camera even when you're signed out
-                    needsSignIn = viewModel.needsSignIn(tab) && !(tab == Tab.Camera && viewModel.barHidden),
+                    needsSignIn = viewModel.needsSignIn(tab, session) && !(tab == Tab.Camera && viewModel.barHidden),
                     onOpenCat = { id, from -> viewModel.open(CatRoute(id, from)) },
                     onOpenCapture = { id, from -> viewModel.open(CaptureRoute(id, from)) },
                     onOpenCatMap = { viewModel.open(CatMapRoute(it)) },

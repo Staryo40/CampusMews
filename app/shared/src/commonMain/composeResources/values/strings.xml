@@ -269,6 +269,15 @@
     <string name="be_sample_line">a journal with cats, photos and history</string>
     <string name="be_new">Start as a new player</string>
     <string name="be_new_line">an empty journal, through setup</string>
+    <string name="setup_step">%1$d of 2</string>
+    <string name="setup_title">Start your journal</string>
+    <string name="setup_line">Pick the name other players see on your photos. You can change both later.</string>
+    <string name="setup_made_for_you">or keep this one, made for you</string>
+    <string name="setup_name">your name</string>
+    <string name="setup_name_rule">3–20 characters: letters, numbers, _ and single spaces.</string>
+    <string name="setup_continue">Continue</string>
+    <string name="setup_picture_failed">Couldn't upload that picture. Kept the one made for you.</string>
+    <string name="setup_not_saved">Couldn't start your journal. Try again.</string>
     <string name="guest_profile_title">Sign in to keep a journal</string>
     <string name="guest_profile_line">Your photos, the cats you've met and the zones you've walked, in one place.</string>
     <string name="account">Account</string>

@@ -32,6 +32,7 @@ class SessionTest {
     private val signedInJson = ApiJson.encodeToString<SignInResponse>(SignInResponse.SignedIn("access-1", Me(player, listOf("google"))))
     private val needsUsernameJson = ApiJson.encodeToString<SignInResponse>(SignInResponse.NeedsUsername("signup-1", player.id))
     private val storage = InMemoryTokenStorage()
+    private val drafts = SignupStore(InMemoryTokenStorage())
     private lateinit var accountApi: AccountApi
 
     @Test
@@ -121,6 +122,42 @@ class SessionTest {
 
         assertEquals(SessionState.SignedIn(player, listOf("google")), session.state.value)
         assertEquals("access-1", storage.read())
+    }
+
+    @Test
+    fun anUnfinishedSignupComesBackWithWhatWasTyped() = runTest {
+        val before = startSession(RecordingEngine(needsUsernameJson).engine)
+        before.signIn("google", "mock")
+        before.keepSignupName("Sta")
+        val after = startSession(RecordingEngine().engine)
+
+        after.restore()
+
+        assertEquals(SessionState.NeedsUsername("signup-1", player.id, "Sta"), after.state.value)
+    }
+
+    @Test
+    fun aFinishedSignupIsForgotten() = runTest {
+        val session = startSession(RecordingEngine(answers = listOf(HttpStatusCode.OK to needsUsernameJson, HttpStatusCode.OK to signedInJson)).engine)
+
+        session.signIn("google", "mock")
+        session.completeSignup("Staryo")
+
+        assertNull(drafts.read())
+    }
+
+    @Test
+    fun aSignupLeftTooLongEndsAsGuestAndSaysSo() = runTest {
+        val session = startSession(RecordingEngine(answers = listOf(HttpStatusCode.OK to needsUsernameJson, HttpStatusCode.Unauthorized to "{}")).engine)
+        val ended = endedEvents(session)
+        session.signIn("google", "mock")
+
+        assertFailsWith<ApiException> { session.completeSignup("Staryo") }
+        runCurrent()
+
+        assertEquals(SessionState.Guest, session.state.value)
+        assertNull(drafts.read())
+        assertEquals(1, ended.size)
     }
 
     @Test
@@ -230,6 +267,6 @@ class SessionTest {
         val tokens = TokenStore(storage)
         accountApi = AccountApi(createHttpClient(engine, SERVER_URL, tokens, tokens::clear))
 
-        return Session(accountApi, tokens, { online }, backgroundScope)
+        return Session(accountApi, tokens, { online }, backgroundScope, drafts)
     }
 }

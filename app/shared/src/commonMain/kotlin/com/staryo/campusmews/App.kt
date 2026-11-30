@@ -8,7 +8,6 @@ import com.staryo.campusmews.common.session.SessionState
 import com.staryo.campusmews.common.ui.image.campusImageLoader
 import com.staryo.campusmews.common.ui.theme.CampusTheme
 import com.staryo.campusmews.common.ui.theme.rememberFontsReady
-import com.staryo.campusmews.feature.account.ui.screen.UsernameScreen
 import com.staryo.campusmews.shell.presentation.ShellViewModel
 import com.staryo.campusmews.shell.ui.screen.ShellScreen
 import com.staryo.campusmews.shell.ui.screen.SplashScreen
@@ -33,8 +32,7 @@ fun App() {
             SessionState.Offline -> UnreachableScreen(offline = true, onRetry = viewModel::retry)
             SessionState.Unreachable -> UnreachableScreen(offline = false, onRetry = viewModel::retry)
             SessionState.TooOld -> TooOldScreen()
-            is SessionState.NeedsUsername -> UsernameScreen()
-            SessionState.Guest, is SessionState.SignedIn -> ShellScreen(viewModel)
+            SessionState.Guest, is SessionState.NeedsUsername, is SessionState.SignedIn -> ShellScreen(viewModel)
         }
     }
 }

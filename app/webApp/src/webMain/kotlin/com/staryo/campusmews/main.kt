@@ -5,6 +5,7 @@ import androidx.compose.ui.window.ComposeViewport
 import com.staryo.campusmews.common.network.BrowserConnectivity
 import com.staryo.campusmews.common.network.Connectivity
 import com.staryo.campusmews.common.session.LocalStorageTokenStorage
+import com.staryo.campusmews.common.session.SignupStore
 import com.staryo.campusmews.common.session.TokenStorage
 import com.staryo.campusmews.di.initKoin
 import org.koin.dsl.module
@@ -16,6 +17,7 @@ fun main() {
     initKoin(
         module {
             single<TokenStorage> { LocalStorageTokenStorage() }
+            single { SignupStore(LocalStorageTokenStorage("itbcatproject.signup")) }
             single<Connectivity> { BrowserConnectivity() }
             single<CameraPrefs> { LocalStorageCameraPrefs() }
         },

@@ -9,6 +9,7 @@ import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import com.staryo.campusmews.common.network.Connectivity
 import com.staryo.campusmews.common.session.PreferencesTokenStorage
+import com.staryo.campusmews.common.session.SignupStore
 import com.staryo.campusmews.common.session.TokenStorage
 import com.staryo.campusmews.di.initKoin
 import org.jetbrains.skia.Image
@@ -20,6 +21,7 @@ fun main() {
     initKoin(
         module {
             single<TokenStorage> { PreferencesTokenStorage() }
+            single { SignupStore(PreferencesTokenStorage(key = "signup")) }
             // no cheap offline check on desktop, so a failed connection reads as the server being down
             single { Connectivity { true } }
             single<CameraPrefs> { PreferencesCameraPrefs() }

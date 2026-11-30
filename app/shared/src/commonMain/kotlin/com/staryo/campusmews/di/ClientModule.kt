@@ -12,8 +12,8 @@ import com.staryo.campusmews.common.session.TokenStore
 import com.staryo.campusmews.feature.account.api.AccountApi
 import com.staryo.campusmews.feature.account.data.AccountRepository
 import com.staryo.campusmews.feature.account.presentation.ProfileViewModel
+import com.staryo.campusmews.feature.account.presentation.SetupViewModel
 import com.staryo.campusmews.feature.account.presentation.SignInViewModel
-import com.staryo.campusmews.feature.account.presentation.UsernameViewModel
 import com.staryo.campusmews.feature.capture.api.CaptureApi
 import com.staryo.campusmews.feature.capture.data.CaptureRepository
 import com.staryo.campusmews.feature.capture.presentation.CaptureSummaryViewModel
@@ -44,13 +44,13 @@ val clientModule = module {
     single { CollectionApi(get()) }
     single { MapApi(get()) }
     single { CaptureApi(get()) }
-    single { Session(get(), get(), get()) }
+    single { Session(get(), get(), get(), signups = get()) }
     // TODO: replace with each platform's real location once location permission exists
     single<LocationSource> { FixedLocationSource(LocationFix.At(GeoLocation(-6.8905, 107.6105))) }
     viewModel { ShellViewModel(get()) }
     single { AccountRepository(get(), get(), get()) }
     viewModel { SignInViewModel(get(), get()) }
-    viewModel { UsernameViewModel(get()) }
+    viewModel { SetupViewModel(get(), get()) }
     viewModel { ProfileViewModel(get(), get(), get()) }
     single { CollectionRepository(get(), get()) }
     single { CatRepository(get()) }

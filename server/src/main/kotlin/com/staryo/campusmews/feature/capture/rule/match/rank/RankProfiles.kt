@@ -3,7 +3,7 @@ package com.staryo.campusmews.feature.capture.rule.match.rank
 import com.staryo.campusmews.feature.capture.rule.match.MatchSettings
 import com.staryo.campusmews.feature.capture.rule.match.score.ScoreFormula
 import com.staryo.campusmews.feature.capture.rule.match.score.appearance
-import com.staryo.campusmews.feature.common.rule.haversineM
+import com.staryo.campusmews.rule.geo.haversineM
 import com.staryo.campusmews.model.common.GeoLocation
 
 fun rankProfiles(

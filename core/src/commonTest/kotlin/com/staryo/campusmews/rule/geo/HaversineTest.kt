@@ -1,4 +1,4 @@
-package com.staryo.campusmews.feature.common.rule
+package com.staryo.campusmews.rule.geo
 
 import com.staryo.campusmews.model.common.GeoLocation
 import kotlin.test.Test

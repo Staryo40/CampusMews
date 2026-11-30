@@ -219,7 +219,8 @@ fun MapContent(
             onClearFilters = onClearFilters,
             modifier = Modifier.align(Alignment.TopStart),
         )
-        if (state.noMatch) {
+        // an open zone card already says there are none
+        if (state.noMatch && liftedZone == null) {
             NoMatchCard(
                 state,
                 onClearFilters,
@@ -242,7 +243,7 @@ fun MapContent(
                     onShowOnly = {
                         onApplyZones(setOf(zone.name))
                         zoneCard = null
-                    },
+                    }.takeIf { state.ticked != setOf(zone.name) },
                 )
             }
             pickedCat?.let { cat -> PinCard(cat, onShowSightings = { onOpenCatMap(cat.id) }, onOpenCat = { onOpenCat(cat.id) }) }

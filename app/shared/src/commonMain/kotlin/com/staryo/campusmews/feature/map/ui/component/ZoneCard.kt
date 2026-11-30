@@ -48,7 +48,8 @@ fun ZoneCard(
     cats: List<CatSummary>,
     signedIn: Boolean,
     onOpenCat: (Uuid) -> Unit,
-    onShowOnly: () -> Unit,
+    // null when the map already shows only this zone
+    onShowOnly: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     val colors = CampusTheme.colors
@@ -86,7 +87,7 @@ fun ZoneCard(
                 }
             }
         }
-        CampusButton(stringResource(Res.string.map_zone_show_only, zone), onShowOnly, Modifier.fillMaxWidth().padding(top = 8.dp))
+        onShowOnly?.let { CampusButton(stringResource(Res.string.map_zone_show_only, zone), it, Modifier.fillMaxWidth().padding(top = 8.dp)) }
     }
 }
 

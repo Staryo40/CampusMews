@@ -192,7 +192,7 @@ private fun TabContent(
         )
         Tab.Collection -> CollectionScreen({ onOpenCat(it, CatFrom.Collection) }, onOpenCamera = { onSelect(Tab.Camera) })
         Tab.Map -> MapScreen(onOpenCat = { onOpenCat(it, CatFrom.Map) }, onOpenCatMap = onOpenCatMap)
-        Tab.Profile -> ProfileScreen()
+        Tab.Profile -> ProfileScreen(onOpenCapture = { onOpenCapture(it, SummaryFrom.History) }, onOpenCamera = { onSelect(Tab.Camera) })
     }
 }
 

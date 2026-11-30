@@ -260,5 +260,61 @@
     <string name="pin_seen_on">seen %1$s</string>
     <string name="pin_met_once">met once</string>
     <string name="pin_met_times">met %1$d×</string>
+    <string name="guest_profile_title">Sign in to keep a journal</string>
+    <string name="guest_profile_line">Your photos, the cats you've met and the zones you've walked, in one place.</string>
+    <string name="account">Account</string>
+    <string name="owner_belongs">this journal belongs to</string>
+    <string name="owner_since">exploring since %1$s</string>
+    <string name="owner_edit">Edit</string>
+    <string name="stat_cats_met">cats met</string>
+    <string name="stat_met_most">met most</string>
+    <string name="stat_rarest">rarest you've met</string>
+    <plurals name="stat_players">
+        <item quantity="one">%1$d player</item>
+        <item quantity="other">%1$d players</item>
+    </plurals>
+    <string name="stat_photos">photos</string>
+    <string name="stat_this_week">%1$d this week</string>
+    <string name="stat_this_month">· %1$d this month</string>
+    <string name="stat_favourite">favourite spot</string>
+    <plurals name="walked_zones">
+        <item quantity="one">you've walked through %1$d zone →</item>
+        <item quantity="other">you've walked through %1$d zones →</item>
+    </plurals>
+    <string name="history_title">Your photos</string>
+    <string name="history_title_of">Your photos of %1$s</string>
+    <string name="history_cat">Cat ▾</string>
+    <string name="history_today">Today</string>
+    <string name="history_this_week">This week</string>
+    <string name="history_year">%1$s %2$d</string>
+    <string name="history_its">It's %1$s</string>
+    <string name="history_new">New cat! %1$s</string>
+    <string name="history_turned_out">turned out to be %1$s</string>
+    <string name="history_more">· +%1$d</string>
+    <string name="history_place_when">%1$s · %2$s</string>
+    <string name="history_end">that's all</string>
+    <string name="history_empty_title">Your photos will show up here</string>
+    <string name="history_empty_line">Meet a cat on the Ganesha campus and snap a photo. Your stats and history start with it.</string>
+    <string name="profile_error">Couldn't load your journal</string>
+    <string name="photos_of">Photos of…</string>
+    <string name="photos_of_search">Search your cats</string>
+    <plurals name="photos_of_count">
+        <item quantity="one">%1$d photo</item>
+        <item quantity="other">%1$d photos</item>
+    </plurals>
+    <string-array name="months_long">
+        <item>January</item>
+        <item>February</item>
+        <item>March</item>
+        <item>April</item>
+        <item>May</item>
+        <item>June</item>
+        <item>July</item>
+        <item>August</item>
+        <item>September</item>
+        <item>October</item>
+        <item>November</item>
+        <item>December</item>
+    </string-array>
     <string name="map_sighting">Sighting at %1$s, %2$s</string>
 </resources>

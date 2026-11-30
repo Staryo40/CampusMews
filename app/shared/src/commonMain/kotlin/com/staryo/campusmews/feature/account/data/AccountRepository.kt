@@ -3,6 +3,8 @@ package com.staryo.campusmews.feature.account.data
 import com.staryo.campusmews.common.session.Session
 import com.staryo.campusmews.feature.account.api.AccountApi
 import com.staryo.campusmews.feature.collection.api.CollectionApi
+import com.staryo.campusmews.model.capture.CaptureHistoryEntry
+import com.staryo.campusmews.model.cat.CatSummary
 import com.staryo.campusmews.model.player.Player
 import com.staryo.campusmews.model.player.PlayerStats
 
@@ -18,6 +20,10 @@ class AccountRepository(
     suspend fun clearAvatar(): Player = accountApi.clearAvatar().also(session::updatePlayer)
 
     suspend fun stats(): PlayerStats = collectionApi.stats()
+
+    suspend fun history(): List<CaptureHistoryEntry> = collectionApi.history()
+
+    suspend fun collection(): List<CatSummary> = collectionApi.personalCollection()
 
     suspend fun deleteAccount(withPhotos: Boolean = false) {
         accountApi.deleteAccount(withPhotos)

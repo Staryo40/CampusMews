@@ -1,24 +1,235 @@
 package com.staryo.campusmews.feature.account.ui.screen
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.Button
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import campusmews.app.shared.generated.resources.Res
+import campusmews.app.shared.generated.resources.account
+import campusmews.app.shared.generated.resources.history_cat
+import campusmews.app.shared.generated.resources.history_empty_line
+import campusmews.app.shared.generated.resources.history_empty_title
+import campusmews.app.shared.generated.resources.history_end
+import campusmews.app.shared.generated.resources.history_title
+import campusmews.app.shared.generated.resources.history_title_of
+import campusmews.app.shared.generated.resources.ic_person
+import campusmews.app.shared.generated.resources.open_the_camera
+import campusmews.app.shared.generated.resources.profile_error
+import campusmews.app.shared.generated.resources.try_again
+import com.staryo.campusmews.common.ui.component.ButtonStyle
+import com.staryo.campusmews.common.ui.component.CampusButton
+import com.staryo.campusmews.common.ui.component.GraphPaperZone
+import com.staryo.campusmews.common.ui.component.InkControl
+import com.staryo.campusmews.common.ui.component.InlineNote
+import com.staryo.campusmews.common.ui.component.PaperBackground
+import com.staryo.campusmews.common.ui.component.Skeleton
+import com.staryo.campusmews.common.ui.theme.CampusTheme
+import com.staryo.campusmews.feature.account.presentation.HistoryHeader
+import com.staryo.campusmews.feature.account.presentation.ProfileUiState
 import com.staryo.campusmews.feature.account.presentation.ProfileViewModel
+import com.staryo.campusmews.feature.account.presentation.historySectionsOf
+import com.staryo.campusmews.feature.account.ui.component.CatFilterChip
+import com.staryo.campusmews.feature.account.ui.component.HistoryHeading
+import com.staryo.campusmews.feature.account.ui.component.HistoryRow
+import com.staryo.campusmews.feature.account.ui.component.OwnerCard
+import com.staryo.campusmews.feature.account.ui.component.PhotosOfSheet
+import com.staryo.campusmews.feature.account.ui.component.StatsNote
+import com.staryo.campusmews.feature.account.ui.component.WalkedLine
+import com.staryo.campusmews.feature.capture.canCapture
+import com.staryo.campusmews.model.player.Player
+import com.staryo.campusmews.model.player.PlayerStats
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import kotlin.time.Clock
+import kotlin.time.Instant
+import kotlin.uuid.Uuid
+
+private val NoteShape = RoundedCornerShape(16.dp)
+private val RowPadding = Modifier.padding(horizontal = 20.dp)
 
 @Composable
-fun ProfileScreen(viewModel: ProfileViewModel = koinViewModel()) {
+fun ProfileScreen(
+    onOpenCapture: (Uuid) -> Unit,
+    onOpenCamera: () -> Unit,
+    viewModel: ProfileViewModel = koinViewModel(),
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    Column {
-        Text("Profile")
-        state.player?.let { Text(it.username) }
-        state.stats?.let { Text("Cats met: ${it.catsMet}, photos this week: ${it.photosThisWeek}") }
-        Button(onClick = viewModel::signOut) {
-            Text("Sign out")
+    
+    LaunchedEffect(viewModel) { viewModel.onShown() }
+    
+    // TODO: the Account and Edit sheets, and the zones you've walked
+    ProfileContent(
+        state = state,
+        onOpenCapture = onOpenCapture,
+        onOpenCamera = onOpenCamera,
+        onShowPhotosOf = viewModel::showPhotosOf,
+        onRetry = viewModel::refresh,
+    )
+}
+
+@Composable
+fun ProfileContent(
+    state: ProfileUiState,
+    now: Instant = Clock.System.now(),
+    onOpenCapture: (Uuid) -> Unit = {},
+    onOpenCamera: () -> Unit = {},
+    onShowPhotosOf: (Uuid?) -> Unit = {},
+    onOpenAccount: () -> Unit = {},
+    onEdit: () -> Unit = {},
+    onOpenZones: () -> Unit = {},
+    onRetry: () -> Unit = {},
+) {
+    val player = state.player ?: return
+    val stats = state.stats
+    val history = state.history
+    val sections = historySectionsOf(state.shown, now)
+    var pickingCat by remember { mutableStateOf(false) }
+    
+    PaperBackground(Modifier.fillMaxSize()) {
+        LazyColumn(Modifier.fillMaxSize()) {
+            item { Top(player, stats, onOpenAccount, onEdit) }
+            when {
+                history?.isEmpty() == true -> item { EmptyNote(onOpenCamera, RowPadding.padding(top = 18.dp)) }
+                history == null || stats == null -> item {
+                    if (state.loadFailure != null) LoadFailed(onRetry, RowPadding.padding(top = 26.dp)) else Loading(RowPadding.padding(top = 26.dp))
+                }
+                else -> {
+                    item {
+                        Column(RowPadding) {
+                            StatsNote(stats, Modifier.padding(top = 2.dp))
+                            if (stats.zones.isNotEmpty()) WalkedLine(stats.zones.size, onOpenZones, Modifier.padding(start = 4.dp, top = 2.dp))
+                        }
+                    }
+                    item { HistoryTitle(state, { pickingCat = true }, { onShowPhotosOf(null) }, RowPadding.padding(top = 10.dp)) }
+                    sections.forEach { section ->
+                        item { HistoryHeading(section.header, Modifier.padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 4.dp)) }
+                        itemsIndexed(section.entries, key = { _, entry -> entry.captureId.toString() }) { index, entry ->
+                            HistoryRow(
+                                entry,
+                                today = section.header == HistoryHeader.Today,
+                                first = index == 0,
+                                last = index == section.entries.lastIndex,
+                                onClick = { onOpenCapture(entry.captureId) },
+                                modifier = RowPadding,
+                            )
+                        }
+                    }
+                    item {
+                        Text(
+                            stringResource(Res.string.history_end),
+                            style = CampusTheme.type.hand,
+                            color = CampusTheme.colors.soft,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth().padding(top = 18.dp),
+                        )
+                    }
+                }
+            }
+            item { Spacer(Modifier.height(32.dp)) }
         }
-        state.failure?.let { Text(it.toString()) }
     }
+    PhotosOfSheet(
+        visible = pickingCat,
+        cats = state.photoCats,
+        onPick = {
+            onShowPhotosOf(it)
+            pickingCat = false
+        },
+        onDismiss = { pickingCat = false },
+    )
+}
+
+// the graph paper behind Account and the owner card
+@Composable
+private fun Top(player: Player, stats: PlayerStats?, onOpenAccount: () -> Unit, onEdit: () -> Unit) {
+    Box(Modifier.fillMaxWidth()) {
+        GraphPaperZone(Modifier.matchParentSize(), bottomEdge = true)
+        Column(Modifier.fillMaxWidth().statusBarsPadding()) {
+            InkControl(
+                onOpenAccount,
+                Modifier.align(Alignment.End).padding(top = 6.dp, end = 16.dp),
+                text = stringResource(Res.string.account),
+                icon = painterResource(Res.drawable.ic_person),
+            )
+            OwnerCard(player, stats?.exploringSince, onEdit, RowPadding.padding(top = 10.dp, bottom = 26.dp))
+        }
+    }
+}
+
+@Composable
+private fun HistoryTitle(state: ProfileUiState, onPickCat: () -> Unit, onClear: () -> Unit, modifier: Modifier) {
+    val cat = state.filterCat
+    
+    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            if (cat == null) stringResource(Res.string.history_title) else stringResource(Res.string.history_title_of, cat.displayName),
+            style = CampusTheme.type.subheading,
+            color = CampusTheme.colors.ink,
+            modifier = Modifier.weight(1f),
+        )
+        when {
+            cat != null -> CatFilterChip(cat, onClear)
+            state.photoCats.isNotEmpty() -> InkControl(onPickCat, text = stringResource(Res.string.history_cat))
+        }
+    }
+}
+
+@Composable
+private fun EmptyNote(onOpenCamera: () -> Unit, modifier: Modifier) {
+    val colors = CampusTheme.colors
+    
+    Column(
+        modifier.fillMaxWidth().background(colors.sunNote.copy(alpha = 0.7f), NoteShape).padding(horizontal = 16.dp, vertical = 20.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(stringResource(Res.string.history_empty_title), style = CampusTheme.type.heading.copy(fontSize = 20.sp), color = colors.ink, textAlign = TextAlign.Center)
+        Text(
+            stringResource(Res.string.history_empty_line),
+            style = CampusTheme.type.bodySmall,
+            color = colors.soft,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = 6.dp),
+        )
+        if (canCapture) CampusButton(stringResource(Res.string.open_the_camera), onOpenCamera, Modifier.padding(top = 14.dp), style = ButtonStyle.Apricot)
+    }
+}
+
+@Composable
+private fun Loading(modifier: Modifier) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Skeleton(Modifier.fillMaxWidth().height(200.dp), shape = CampusTheme.shapes.control)
+        Skeleton(Modifier.fillMaxWidth().height(66.dp), shape = CampusTheme.shapes.control)
+        Skeleton(Modifier.fillMaxWidth().height(66.dp), shape = CampusTheme.shapes.control)
+    }
+}
+
+// TODO: no mock covers a failed load here; a plain note with Try again until there is one
+@Composable
+private fun LoadFailed(onRetry: () -> Unit, modifier: Modifier) {
+    InlineNote(AnnotatedString(stringResource(Res.string.profile_error)), modifier.fillMaxWidth(), action = stringResource(Res.string.try_again), onAction = onRetry)
 }

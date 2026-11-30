@@ -159,7 +159,7 @@ private fun BordersSwitch(on: Boolean, onToggle: () -> Unit, modifier: Modifier 
 }
 
 @Composable
-private fun SearchField(value: String, onChange: (String) -> Unit, hint: String, modifier: Modifier = Modifier) {
+internal fun SearchField(value: String, onChange: (String) -> Unit, hint: String, modifier: Modifier = Modifier, icon: Boolean = true) {
     val colors = CampusTheme.colors
     val style = CampusTheme.type.bodySmall.copy(color = colors.ink)
     
@@ -180,7 +180,7 @@ private fun SearchField(value: String, onChange: (String) -> Unit, hint: String,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(painterResource(Res.drawable.ic_filter), contentDescription = null, tint = colors.soft, modifier = Modifier.size(16.dp))
+                if (icon) Icon(painterResource(Res.drawable.ic_filter), contentDescription = null, tint = colors.soft, modifier = Modifier.size(16.dp))
                 Box(Modifier.weight(1f)) {
                     if (value.isEmpty()) Text(hint, style = style, color = colors.soft)
                     field()

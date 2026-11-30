@@ -28,6 +28,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.staryo.campusmews.common.ui.modifier.paperShadow
 import com.staryo.campusmews.common.ui.theme.CampusTheme
 
@@ -46,6 +47,9 @@ data class FieldNoteRow(
     val valueIcon: Painter? = null,
     val onClick: (() -> Unit)? = null,
     val pill: ValuePill? = null,
+    // the profile's bigger Fraunces value, with a small handwritten note after it
+    val headValue: Boolean = false,
+    val valueNote: String? = null,
 )
 
 @Composable
@@ -94,12 +98,13 @@ private fun NoteRow(row: FieldNoteRow) {
             row.valueIcon?.let { Icon(it, contentDescription = null, tint = colors.ink, modifier = Modifier.size(16.dp)) }
             Text(
                 row.value,
-                style = CampusTheme.type.bodyStrong,
+                style = if (row.headValue) CampusTheme.type.subheading.copy(fontSize = 17.sp) else CampusTheme.type.bodyStrong,
                 color = if (row.pill == ValuePill.Dashed) colors.soft else colors.ink,
                 textAlign = TextAlign.End,
                 textDecoration = if (link != null) TextDecoration.Underline else null,
                 modifier = row.pill?.let { Modifier.valuePill(it, colors.sageTint, colors.soft) } ?: Modifier,
             )
+            row.valueNote?.let { Text(it, style = CampusTheme.type.handSmall.copy(fontSize = 14.sp), color = colors.soft) }
             if (link != null) Text("→", style = CampusTheme.type.bodyStrong, color = colors.ink)
         }
     }

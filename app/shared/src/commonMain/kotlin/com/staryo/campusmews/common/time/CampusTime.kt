@@ -8,9 +8,12 @@ private const val SECONDS_PER_DAY = 86_400L
 
 data class CampusDateTime(val year: Int, val month: Int, val day: Int, val hour: Int, val minute: Int)
 
+// which campus day it is, counted from 1970-01-01
+fun campusDayOf(instant: Instant): Long = (instant.epochSeconds + CAMPUS_OFFSET_SECONDS).floorDiv(SECONDS_PER_DAY)
+
 // how many campus days lie between the two instants (later minus earlier)
 fun campusDaysBetween(earlier: Instant, later: Instant): Long =
-    (later.epochSeconds + CAMPUS_OFFSET_SECONDS).floorDiv(SECONDS_PER_DAY) - (earlier.epochSeconds + CAMPUS_OFFSET_SECONDS).floorDiv(SECONDS_PER_DAY)
+    campusDayOf(later) - campusDayOf(earlier)
 
 fun campusDateTimeOf(instant: Instant): CampusDateTime {
     val seconds = instant.epochSeconds + CAMPUS_OFFSET_SECONDS

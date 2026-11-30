@@ -65,4 +65,13 @@
     <string name="demo_photo_description">Demo photo %1$d</string>
     <string name="status_starting">Starting…</string>
     <string name="chip_campus">ITB Campus</string>
+    <string name="waiting_developing">developing…</string>
+    <string name="waiting_slow">still checking…</string>
+    <string name="waiting_slow_line">Busy campus. This can take a little longer.</string>
+    <string name="waiting_not_sent">couldn't send this photo</string>
+    <string name="waiting_offline_line">You seem to be offline. Nothing was saved.</string>
+    <string name="waiting_rejected_line">The server couldn't take this photo. Nothing was saved.</string>
+    <string name="waiting_signed_out">sign in to send this photo</string>
+    <string name="waiting_signed_out_line">You were signed out. Sign in and it goes on its way.</string>
+    <string name="waiting_back_held">Still checking your photo…</string>
 </resources>

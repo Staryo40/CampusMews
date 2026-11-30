@@ -5,7 +5,10 @@ import androidx.lifecycle.viewModelScope
 import com.staryo.campusmews.common.location.LocationFix
 import com.staryo.campusmews.common.location.LocationSource
 import com.staryo.campusmews.common.network.ApiException
+import com.staryo.campusmews.common.network.Connectivity
 import com.staryo.campusmews.common.network.failureOf
+import com.staryo.campusmews.common.session.Session
+import com.staryo.campusmews.common.session.SessionState
 import com.staryo.campusmews.feature.capture.data.CameraPrefs
 import com.staryo.campusmews.feature.capture.data.CaptureRepository
 import com.staryo.campusmews.feature.capture.data.DemoPhoto
@@ -14,27 +17,37 @@ import com.staryo.campusmews.model.map.Zone
 import com.staryo.campusmews.protocol.error.ErrorCode
 import com.staryo.campusmews.rule.geo.captureLocationName
 import com.staryo.campusmews.rule.geo.captureZone
+import io.ktor.http.HttpStatusCode
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.uuid.Uuid
 
+// the waiting words change after this long
+private const val SLOW_AFTER_MILLIS = 8_000L
+
 class CaptureViewModel(
     private val repository: CaptureRepository,
     private val locationSource: LocationSource,
     private val prefs: CameraPrefs,
+    private val session: Session,
+    private val connectivity: Connectivity,
 ) : ViewModel() {
     private val _state = MutableStateFlow(CaptureUiState(detectionMode = storedDetectionMode()))
     val state: StateFlow<CaptureUiState> = _state.asStateFlow()
     private val boundary = MutableStateFlow<CampusBoundary?>(null)
     private val zones = MutableStateFlow<List<Zone>>(emptyList())
     private val _revealed = Channel<Uuid>(Channel.BUFFERED)
+    private var slowTimer: Job? = null
     val revealed: Flow<Uuid> = _revealed.receiveAsFlow()
 
     init {
@@ -52,6 +65,13 @@ class CaptureViewModel(
                         cameraOpen = it.cameraOpen || (place.loaded && place.block == null),
                     )
                 }
+            }
+        }
+        // a photo held back by a sign-out goes on its way once you're signed in again
+        viewModelScope.launch {
+            session.state.filterIsInstance<SessionState.SignedIn>().collect {
+                val failed = _state.value.phase as? CapturePhase.Failed
+                if (failed?.reason == SendFailure.SignedOut) send(failed.upload)
             }
         }
         loadBoundary()
@@ -100,23 +120,42 @@ class CaptureViewModel(
     }
 
     fun retry() {
+        // a photo held back by a sign-out goes on its way once you're signed in again
+        viewModelScope.launch {
+            session.state.filterIsInstance<SessionState.SignedIn>().collect {
+                val failed = _state.value.phase as? CapturePhase.Failed
+                if (failed?.reason == SendFailure.SignedOut) send(failed.upload)
+            }
+        }
         loadBoundary()
     }
 
     private fun send(upload: PendingUpload) {
-        _state.update { it.copy(phase = CapturePhase.Uploading(upload)) }
-        viewModelScope.launch {
-            try {
-                val summary = repository.upload(upload.photo, upload.location, upload.uploadId)
-                _state.update { it.copy(phase = CapturePhase.Revealing(summary), lastShot = LastShot(upload.photo, summary.captureId)) }
-            } catch (e: ApiException) {
-                val phase = if (e.code == ErrorCode.CAPTURE_NOT_PROCESSED) {
-                    CapturePhase.NotProcessed(upload, captureLocationName(upload.location, zones.value))
-                } else {
-                    CapturePhase.Failed(upload)
-                }
-                _state.update { it.copy(phase = phase) }
+        val place = captureLocationName(upload.location, zones.value)
+        _state.update { it.copy(phase = CapturePhase.Uploading(upload, place)) }
+        slowTimer?.cancel()
+        slowTimer = viewModelScope.launch {
+            delay(SLOW_AFTER_MILLIS)
+            _state.update { state ->
+                val phase = state.phase
+                if (phase is CapturePhase.Uploading && phase.upload == upload) state.copy(phase = phase.copy(slow = true)) else state
             }
+        }
+        viewModelScope.launch {
+            val phase = try {
+                val summary = repository.upload(upload.photo, upload.location, upload.uploadId)
+                _state.update { it.copy(lastShot = LastShot(upload.photo, summary.captureId)) }
+                CapturePhase.Revealing(summary)
+            } catch (e: ApiException) {
+                when {
+                    e.code == ErrorCode.CAPTURE_NOT_PROCESSED -> CapturePhase.NotProcessed(upload, place)
+                    e.status == HttpStatusCode.Unauthorized.value -> CapturePhase.Failed(upload, place, SendFailure.SignedOut)
+                    e.status == null && !connectivity.isOnline() -> CapturePhase.Failed(upload, place, SendFailure.Offline)
+                    else -> CapturePhase.Failed(upload, place, SendFailure.Rejected)
+                }
+            }
+            slowTimer?.cancel()
+            _state.update { it.copy(phase = phase) }
         }
     }
 

@@ -5,8 +5,12 @@ import com.staryo.campusmews.common.location.LocationFix
 import com.staryo.campusmews.common.location.LocationSource
 import com.staryo.campusmews.common.network.Failure
 import com.staryo.campusmews.common.network.RecordingEngine.Companion.SERVER_URL
-import com.staryo.campusmews.common.network.TokenSource
 import com.staryo.campusmews.common.network.createHttpClient
+import com.staryo.campusmews.common.session.InMemoryTokenStorage
+import com.staryo.campusmews.common.session.Session
+import com.staryo.campusmews.common.session.TokenStore
+import com.staryo.campusmews.feature.account.api.AccountApi
+import com.staryo.campusmews.model.player.Player
 import com.staryo.campusmews.feature.capture.api.CaptureApi
 import com.staryo.campusmews.feature.capture.data.CameraPrefs
 import com.staryo.campusmews.feature.capture.data.CaptureRepository
@@ -27,12 +31,15 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -45,6 +52,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.uuid.Uuid
 
 class CaptureViewModelTest {
     private val onCampus = LocationFix.At(GeoLocation(-6.8905, 107.6105))
@@ -55,6 +63,9 @@ class CaptureViewModelTest {
     private val uploadIds = mutableListOf<String>()
     private val sentLatitudes = mutableListOf<String>()
     private val prefs = MemoryCameraPrefs()
+    private val tokens = TokenStore(InMemoryTokenStorage())
+    private lateinit var session: Session
+    private val player = Player(Uuid.parse("0f8fad5b-d9cb-469f-a165-70867728950e"), "Staryo", null)
 
     @BeforeTest
     fun useTestMain() {
@@ -276,6 +287,64 @@ class CaptureViewModelTest {
     }
 
     @Test
+    fun waitingTurnsSlowAfterEightSeconds() = runTest {
+        val server = CompletableDeferred<Unit>()
+        val viewModel = startCapture(onCampus, heldCaptures = server)
+        viewModel.state.first { it.canShoot }
+        viewModel.shoot(photo)
+
+        advanceTimeBy(7_000)
+        runCurrent()
+        val early = assertIs<CapturePhase.Uploading>(viewModel.state.value.phase)
+        advanceTimeBy(2_000)
+        runCurrent()
+        val late = assertIs<CapturePhase.Uploading>(viewModel.state.value.phase)
+        server.complete(Unit)
+
+        assertFalse(early.slow)
+        assertTrue(late.slow)
+        viewModel.state.first { it.phase is CapturePhase.Revealing }
+    }
+
+    @Test
+    fun photoSentWhileOfflineFailsAsOffline() = runTest {
+        val viewModel = startCapture(onCampus, offlineCaptures = 1, online = false)
+        viewModel.state.first { it.canShoot }
+
+        viewModel.shoot(photo)
+
+        val failed = viewModel.state.first { it.phase is CapturePhase.Failed }.phase as CapturePhase.Failed
+        assertEquals(SendFailure.Offline, failed.reason)
+    }
+
+    @Test
+    fun photoRefusedByTheServerFailsAsRejected() = runTest {
+        val viewModel = startCapture(onCampus, failedCaptures = 1, failedCaptureStatus = HttpStatusCode.PayloadTooLarge)
+        viewModel.state.first { it.canShoot }
+
+        viewModel.shoot(photo)
+
+        val failed = viewModel.state.first { it.phase is CapturePhase.Failed }.phase as CapturePhase.Failed
+        assertEquals(SendFailure.Rejected, failed.reason)
+    }
+
+    @Test
+    fun signedOutPhotoResendsItselfAfterSignIn() = runTest {
+        val viewModel = startCapture(onCampus, failedCaptures = 1, failedCaptureStatus = HttpStatusCode.Unauthorized)
+        viewModel.state.first { it.canShoot }
+        viewModel.shoot(photo)
+        val failed = viewModel.state.first { it.phase is CapturePhase.Failed }.phase as CapturePhase.Failed
+        assertEquals(SendFailure.SignedOut, failed.reason)
+
+        tokens.save("access-2")
+        session.restore()
+
+        viewModel.state.first { it.phase is CapturePhase.Revealing }
+        val sent = pathsLock.withLock { uploadIds.toList() }
+        assertEquals(listOf(failed.upload.uploadId.toString(), failed.upload.uploadId.toString()), sent)
+    }
+
+    @Test
     fun retryAfterBoundaryFailureLoadsIt() = runTest {
         val viewModel = startCapture(onCampus, failedBoundaries = 1)
         assertIs<Failure.Rejected>(viewModel.state.first { it.failure != null }.failure)
@@ -287,13 +356,17 @@ class CaptureViewModelTest {
         assertTrue(loaded.canShoot)
     }
 
-    private fun startCapture(
+    private fun TestScope.startCapture(
         location: LocationFix,
         captureStatus: HttpStatusCode = HttpStatusCode.Created,
         captureBody: String = ApiJson.encodeToString(sampleSummary()),
         failedBoundaries: Int = 0,
         failedCaptures: Int = 0,
         locationSource: LocationSource? = null,
+        failedCaptureStatus: HttpStatusCode = HttpStatusCode.ServiceUnavailable,
+        offlineCaptures: Int = 0,
+        online: Boolean = true,
+        heldCaptures: CompletableDeferred<Unit>? = null,
     ): CaptureViewModel {
         val engine = MockEngine { request ->
             val path = request.url.encodedPath
@@ -306,17 +379,27 @@ class CaptureViewModelTest {
                 }
                 paths.count { it == "/api/map" } to paths.count { it == "/api/captures" }
             }
+            if (path == "/api/captures") heldCaptures?.await()
+            if (path == "/api/captures" && capturesSoFar <= offlineCaptures) error("no network")
             val (status, body) = when {
-                path == "/api/captures" && capturesSoFar <= failedCaptures -> HttpStatusCode.ServiceUnavailable to "{}"
+                path == "/api/me" -> HttpStatusCode.OK to ApiJson.encodeToString(player)
+                path == "/api/captures" && capturesSoFar <= failedCaptures -> failedCaptureStatus to "{}"
                 path == "/api/captures" -> captureStatus to captureBody
                 boundariesSoFar <= failedBoundaries -> HttpStatusCode.ServiceUnavailable to "{}"
                 else -> HttpStatusCode.OK to ApiJson.encodeToString(MapData(CampusBoundary.Default, emptyList()))
             }
             respond(body, status, headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()))
         }
-        val client = createHttpClient(engine, SERVER_URL, TokenSource { null })
+        val client = createHttpClient(engine, SERVER_URL, tokens, tokens::clear)
+        session = Session(AccountApi(client), tokens, { online }, backgroundScope)
 
-        return CaptureViewModel(CaptureRepository(CaptureApi(client), MapApi(client)), locationSource ?: FixedLocationSource(location), prefs)
+        return CaptureViewModel(
+            CaptureRepository(CaptureApi(client), MapApi(client)),
+            locationSource ?: FixedLocationSource(location),
+            prefs,
+            session,
+            { online },
+        )
     }
 
     private fun fieldOf(body: String, name: String): String =

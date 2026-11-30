@@ -55,6 +55,8 @@ fun ShellScreen(viewModel: ShellViewModel) {
     // you stay on the same screen as a guest; Sign in goes to the Profile tab's sign-in
     LaunchedEffect(viewModel) {
         viewModel.sessionEnded.collect {
+            // a photo mid-flight says so itself
+            if (viewModel.barHidden) return@collect
             if (toasts.showSnackbar(signedOut, signIn) == SnackbarResult.ActionPerformed) viewModel.select(Tab.Profile)
         }
     }
@@ -113,7 +115,8 @@ private fun ShellContent(viewModel: ShellViewModel) {
             entry<Tab> { tab ->
                 TabContent(
                     tab = tab,
-                    needsSignIn = viewModel.needsSignIn(tab),
+                    // a photo mid-flight keeps the camera even when you're signed out
+                    needsSignIn = viewModel.needsSignIn(tab) && !(tab == Tab.Camera && viewModel.barHidden),
                     onOpenCat = { viewModel.open(CatRoute(it)) },
                     onOpenCapture = { viewModel.open(CaptureRoute(it)) },
                     onSelect = viewModel::select,

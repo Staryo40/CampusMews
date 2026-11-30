@@ -50,6 +50,7 @@ import com.staryo.campusmews.feature.cat.ui.component.GALLERY_FIRST
 import com.staryo.campusmews.feature.cat.ui.component.GalleryHeading
 import com.staryo.campusmews.feature.cat.ui.component.GalleryRow
 import com.staryo.campusmews.feature.cat.ui.component.GalleryToggle
+import com.staryo.campusmews.feature.cat.ui.component.PhotoViewer
 import com.staryo.campusmews.model.cat.CatDetail
 import com.staryo.campusmews.protocol.error.ErrorCode
 import org.jetbrains.compose.resources.painterResource
@@ -67,12 +68,11 @@ fun CatScreen(
     from: CatFrom,
     onBack: () -> Unit,
     onOpenMap: () -> Unit,
-    onOpenPhoto: (Int) -> Unit,
     viewModel: CatViewModel = koinViewModel { parametersOf(id) },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     
-    CatContent(state, from, onBack, onOpenMap, onOpenPhoto, viewModel::refresh)
+    CatContent(state, from, onBack, onOpenMap, viewModel::refresh)
 }
 
 @Composable
@@ -81,7 +81,6 @@ fun CatContent(
     from: CatFrom,
     onBack: () -> Unit = {},
     onOpenMap: () -> Unit = {},
-    onOpenPhoto: (Int) -> Unit = {},
     onRetry: () -> Unit = {},
 ) {
     val detail = state.detail
@@ -89,7 +88,7 @@ fun CatContent(
     
     Box(Modifier.fillMaxSize()) {
         when {
-            detail != null -> CatPage(detail, onOpenMap, onOpenPhoto)
+            detail != null -> CatPage(detail, onOpenMap)
             failure is Failure.Rejected && failure.code == ErrorCode.NOT_FOUND -> BlockedPage(
                 title = stringResource(Res.string.cat_removed_title),
                 line = stringResource(Res.string.cat_removed_line),
@@ -124,8 +123,10 @@ fun CatContent(
 }
 
 @Composable
-private fun CatPage(detail: CatDetail, onOpenMap: () -> Unit, onOpenPhoto: (Int) -> Unit) {
+private fun CatPage(detail: CatDetail, onOpenMap: () -> Unit) {
     var expanded by rememberSaveable { mutableStateOf(false) }
+    var viewing by rememberSaveable { mutableStateOf<Int?>(null) }
+    val onOpenPhoto = { index: Int -> viewing = index }
     val photos = detail.photos.withIndex().toList()
     val shown = if (expanded) photos else photos.take(GALLERY_FIRST)
     
@@ -148,6 +149,10 @@ private fun CatPage(detail: CatDetail, onOpenMap: () -> Unit, onOpenPhoto: (Int)
             }
             item { Spacer(Modifier.height(32.dp)) }
         }
+    }
+    viewing?.let { index ->
+        // TODO: the zone opens the one-cat map at that photo once the map can select a sighting
+        PhotoViewer(detail.photos, index, onClose = { viewing = null }, onOpenZone = onOpenMap)
     }
 }
 

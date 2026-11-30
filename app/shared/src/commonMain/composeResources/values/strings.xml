@@ -207,4 +207,8 @@
     <string name="back_to_the_cats">Back to the cats</string>
     <string name="cat_error_title">Couldn't load this cat</string>
     <string name="blank_gone">gone</string>
+    <string name="photo_position">%1$d of %2$d</string>
+    <string name="photo_by">by %1$s</string>
+    <string name="zone_link">%1$s →</string>
+    <string name="close">Close</string>
 </resources>

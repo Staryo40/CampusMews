@@ -131,8 +131,6 @@ private fun ShellContent(viewModel: ShellViewModel) {
                     from = it.from,
                     onBack = { viewModel.backStack.removeLastOrNull() },
                     onOpenMap = { viewModel.open(CatMapRoute(it.id)) },
-                    // TODO: open the full-size photo once its viewer exists
-                    onOpenPhoto = {},
                 )
             }
             // TODO: open the full-size photo once its screen exists

@@ -1,61 +1,121 @@
 package com.staryo.campusmews.feature.collection.ui.screen
 
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.staryo.campusmews.feature.account.ui.component.SignInPrompt
+import com.staryo.campusmews.common.ui.component.PaperBackground
+import com.staryo.campusmews.common.ui.component.ZonesSheet
+import com.staryo.campusmews.common.zone.zoneGroupsOf
+import com.staryo.campusmews.feature.account.presentation.SignInViewModel
+import com.staryo.campusmews.feature.capture.canCapture
+import com.staryo.campusmews.feature.collection.presentation.CollectionMode
+import com.staryo.campusmews.feature.collection.presentation.CollectionUiState
+import com.staryo.campusmews.feature.collection.presentation.CollectionView
 import com.staryo.campusmews.feature.collection.presentation.CollectionViewModel
-import com.staryo.campusmews.feature.collection.presentation.GlobalFilter
+import com.staryo.campusmews.feature.collection.presentation.staleLast
+import com.staryo.campusmews.feature.collection.ui.component.CollectionHeader
+import com.staryo.campusmews.feature.collection.ui.component.EmptyMineNote
+import com.staryo.campusmews.feature.collection.ui.component.GuestNote
+import com.staryo.campusmews.feature.collection.ui.component.LoadFailedNote
+import com.staryo.campusmews.feature.collection.ui.component.NoMatchNote
+import com.staryo.campusmews.feature.collection.ui.component.PlaceRow
+import com.staryo.campusmews.feature.collection.ui.component.SkeletonRow
+import com.staryo.campusmews.feature.collection.ui.component.StickerRow
 import com.staryo.campusmews.model.cat.CatSummary
+import kotlin.time.Clock
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.uuid.Uuid
 
 @Composable
 fun CollectionScreen(
     onOpenCat: (Uuid) -> Unit,
-    onOpenCapture: (Uuid) -> Unit,
+    onOpenCamera: () -> Unit,
     viewModel: CollectionViewModel = koinViewModel(),
+    signInViewModel: SignInViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-
-    Column(Modifier.verticalScroll(rememberScrollState())) {
-        Text("Collection")
-        if (state.loading) Text("Loading")
-        state.failure?.let { Text(it.toString()) }
-        if (state.signedIn) {
-            Text("History")
-            state.history.forEach { entry ->
-                Text(
-                    "${entry.mainCatName}, ${entry.catCount} cats, ${entry.takenAt}",
-                    Modifier.clickable { onOpenCapture(entry.captureId) },
-                )
-            }
-            Text("Mine")
-            state.personal.forEach { CatRow(it, onOpenCat) }
-        } else {
-            SignInPrompt()
-        }
-        Text("All")
-        if (state.signedIn) {
-            Button(onClick = { viewModel.select(nextFilter(state.filter)) }) {
-                Text(state.filter.name)
-            }
-        }
-        state.global.forEach { CatRow(it, onOpenCat) }
-    }
+    val signIn by signInViewModel.state.collectAsStateWithLifecycle()
+    
+    CollectionContent(
+        state = state,
+        onSelectMode = viewModel::selectMode,
+        onToggleOnlyNotMet = viewModel::toggleOnlyNotMet,
+        onApplyZones = viewModel::applyZones,
+        onRemoveZone = viewModel::removeZone,
+        onSelectView = viewModel::selectView,
+        onRetry = viewModel::refresh,
+        onOpenCat = onOpenCat,
+        onOpenCamera = onOpenCamera,
+        // TODO: send each button to its own provider once real sign-in exists
+        onSignIn = signInViewModel::signIn,
+        signingIn = signIn.busy,
+    )
 }
 
 @Composable
-private fun CatRow(cat: CatSummary, onOpenCat: (Uuid) -> Unit) {
-    Text(cat.displayName, Modifier.clickable { onOpenCat(cat.id) })
+fun CollectionContent(
+    state: CollectionUiState,
+    onSelectMode: (CollectionMode) -> Unit = {},
+    onToggleOnlyNotMet: () -> Unit = {},
+    onApplyZones: (Set<String>) -> Unit = {},
+    onRemoveZone: (String) -> Unit = {},
+    onSelectView: (CollectionView) -> Unit = {},
+    onRetry: () -> Unit = {},
+    onOpenCat: (Uuid) -> Unit = {},
+    onOpenCamera: () -> Unit = {},
+    onSignIn: () -> Unit = {},
+    signingIn: Boolean = false,
+) {
+    var zonesOpen by remember { mutableStateOf(false) }
+    val shown = staleLast(state.shown, Clock.System.now())
+    
+    PaperBackground(Modifier.fillMaxSize()) {
+        LazyColumn(Modifier.fillMaxSize()) {
+            item {
+                CollectionHeader(state, onSelectMode, onToggleOnlyNotMet, { zonesOpen = true }, onRemoveZone, onSelectView)
+                Spacer(Modifier.height(16.dp))
+            }
+            val mine = state.mode == CollectionMode.Mine
+            when {
+                state.cats.isEmpty() && state.loading -> items(3) { SkeletonRow(Modifier.padding(bottom = 14.dp)) }
+                state.cats.isEmpty() && state.failure != null -> item { LoadFailedNote(onRetry) }
+                mine && !state.signedIn -> item { GuestNote(onSignIn, busy = signingIn) }
+                mine && state.met.isEmpty() -> item { EmptyMineNote(canCapture, onOpenCamera) }
+                shown.isEmpty() && state.ticked.isNotEmpty() -> item { NoMatchNote({ onApplyZones(emptySet()) }) }
+                state.view == CollectionView.Grid -> items(shown.chunked(3)) { row -> StickerRow(row, onOpenCat, Modifier.padding(bottom = 16.dp)) }
+                else -> items(placesOf(state, shown)) { (zone, cats) -> PlaceRow(zone, cats, state.signedIn, onOpenCat) }
+            }
+            item { Spacer(Modifier.height(24.dp)) }
+        }
+    }
+    ZonesSheet(
+        visible = zonesOpen,
+        zones = state.zones,
+        cats = state.inMode,
+        ticked = state.ticked,
+        onApply = {
+            onApplyZones(it)
+            zonesOpen = false
+        },
+        onDismiss = { zonesOpen = false },
+        yourZone = state.yourZone,
+    )
 }
 
-private fun nextFilter(filter: GlobalFilter): GlobalFilter =
-    if (filter == GlobalFilter.All) GlobalFilter.NotCaught else GlobalFilter.All
+// by place: the ticked zones, or every zone with a cat shown, south to north
+private fun placesOf(state: CollectionUiState, shown: List<CatSummary>) =
+    zoneGroupsOf(state.zones, shown)
+        .flatMap { it.zones }
+        .filter { if (state.ticked.isEmpty()) it.cats > 0 else it.name in state.ticked }
+        .map { zone -> zone.name to shown.filter { zone.name in it.zoneNames } }

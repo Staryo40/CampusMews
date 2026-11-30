@@ -53,7 +53,7 @@ val clientModule = module {
     viewModel { ProfileViewModel(get(), get()) }
     single { CollectionRepository(get(), get()) }
     single { CatRepository(get()) }
-    viewModel { CollectionViewModel(get(), get()) }
+    viewModel { CollectionViewModel(get(), get(), get()) }
     viewModel { (id: Uuid) -> CatViewModel(id, get()) }
     single { MapRepository(get(), get()) }
     viewModel { MapViewModel(get(), get()) }

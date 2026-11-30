@@ -1,5 +1,7 @@
 package com.staryo.campusmews.feature.collection.presentation
 
+import com.staryo.campusmews.common.location.FixedLocationSource
+import com.staryo.campusmews.common.location.LocationFix
 import com.staryo.campusmews.common.network.Failure
 import com.staryo.campusmews.common.network.RecordingEngine.Companion.SERVER_URL
 import com.staryo.campusmews.common.network.createHttpClient
@@ -9,11 +11,14 @@ import com.staryo.campusmews.common.session.TokenStore
 import com.staryo.campusmews.feature.account.api.AccountApi
 import com.staryo.campusmews.feature.cat.api.CatApi
 import com.staryo.campusmews.feature.cat.api.sampleCat
-import com.staryo.campusmews.feature.collection.api.CollectionApi
 import com.staryo.campusmews.feature.collection.data.CollectionRepository
-import com.staryo.campusmews.model.capture.CaptureHistoryEntry
+import com.staryo.campusmews.feature.map.api.MapApi
+import com.staryo.campusmews.model.common.GeoLocation
+import com.staryo.campusmews.model.map.CampusBoundary
+import com.staryo.campusmews.model.map.Zone
 import com.staryo.campusmews.model.player.Player
 import com.staryo.campusmews.protocol.ApiJson
+import com.staryo.campusmews.protocol.response.MapData
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.http.ContentType
@@ -36,23 +41,16 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
-import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
 class CollectionViewModelTest {
     private val player = Player(Uuid.parse("0f8fad5b-d9cb-469f-a165-70867728950e"), "Staryo", null)
     private val cats = listOf(sampleCat(caughtByMe = true))
-    private val history = listOf(
-        CaptureHistoryEntry(
-            captureId = Uuid.parse("3e1f2a4b-5c6d-4e7f-8a9b-0c1d2e3f4a5b"),
-            takenAt = Instant.parse("2026-11-01T03:00:00Z"),
-            thumbnailUrl = "http://server.test/images/captures/a.jpg",
-            catCount = 1,
-            mainCatName = "Oyen",
-            locationName = "Labtek V",
-            catIds = listOf(Uuid.parse("2c5ea4c0-4067-11e9-8bad-9b1deb4d3b7d")),
-            firstGuessName = null,
-        ),
+    private val zone = Zone(
+        Uuid.random(),
+        "Labtek V",
+        listOf(GeoLocation(-6.891, 107.610), GeoLocation(-6.891, 107.611), GeoLocation(-6.890, 107.611), GeoLocation(-6.890, 107.610)),
+        3,
     )
     private val paths = mutableListOf<String>()
     private val pathsLock = Mutex()
@@ -69,26 +67,49 @@ class CollectionViewModelTest {
     }
 
     @Test
-    fun guestLoadsCatsWithoutHistory() = runTest {
+    fun guestLoadsCats() = runTest {
         val viewModel = startCollection(storedToken = null)
-
-        val loaded = viewModel.state.first { it.cats.isNotEmpty() }
-
-        assertFalse(loaded.signedIn)
-        assertEquals(cats, loaded.cats)
-        assertTrue(loaded.history.isEmpty())
-        assertFalse("/api/me/captures" in paths)
-    }
-
-    @Test
-    fun signedInPlayerLoadsCatsAndHistory() = runTest {
-        val viewModel = startCollection(storedToken = "access-1")
 
         val loaded = viewModel.state.first { it.cats.isNotEmpty() && !it.loading }
 
-        assertTrue(loaded.signedIn)
+        assertFalse(loaded.signedIn)
         assertEquals(cats, loaded.cats)
-        assertEquals(history, loaded.history)
+    }
+
+    @Test
+    fun signedInPlayerLoadsCats() = runTest {
+        val viewModel = startCollection(storedToken = "access-1")
+
+        val loaded = viewModel.state.first { it.signedIn && it.cats.isNotEmpty() && !it.loading }
+
+        assertEquals(cats, loaded.cats)
+    }
+
+    @Test
+    fun zonesLoadAndYourZoneFollowsYourLocation() = runTest {
+        val viewModel = startCollection(storedToken = null)
+
+        val loaded = viewModel.state.first { it.zones.isNotEmpty() && it.yourZone != null }
+
+        assertEquals("Labtek V", loaded.yourZone)
+    }
+
+    @Test
+    fun choicesChangeTheState() = runTest {
+        val viewModel = startCollection(storedToken = "access-1")
+        viewModel.state.first { it.cats.isNotEmpty() && !it.loading }
+
+        viewModel.selectMode(CollectionMode.All)
+        viewModel.toggleOnlyNotMet()
+        viewModel.applyZones(setOf("Labtek V", "CC Barat"))
+        viewModel.removeZone("CC Barat")
+        viewModel.selectView(CollectionView.ByPlace)
+
+        val state = viewModel.state.value
+        assertEquals(CollectionMode.All, state.mode)
+        assertTrue(state.onlyNotMet)
+        assertEquals(setOf("Labtek V"), state.ticked)
+        assertEquals(CollectionView.ByPlace, state.view)
     }
 
     @Test
@@ -104,12 +125,11 @@ class CollectionViewModelTest {
     @Test
     fun signOutReloadsCatsAsGuest() = runTest {
         val viewModel = startCollection(storedToken = "access-1")
-        viewModel.state.first { it.history.isNotEmpty() && !it.loading }
+        viewModel.state.first { it.signedIn && it.cats.isNotEmpty() && !it.loading }
 
         session.signOut()
 
-        val reloaded = viewModel.state.first { !it.signedIn && it.cats.isNotEmpty() && !it.loading }
-        assertTrue(reloaded.history.isEmpty())
+        viewModel.state.first { !it.signedIn && it.cats.isNotEmpty() && !it.loading }
         assertEquals(2, paths.count { it == "/api/cats" })
     }
 
@@ -126,7 +146,7 @@ class CollectionViewModelTest {
             pathsLock.withLock { paths += path }
             val (status, body) = when (path) {
                 "/api/me" -> HttpStatusCode.OK to ApiJson.encodeToString(player)
-                "/api/me/captures" -> HttpStatusCode.OK to ApiJson.encodeToString(history)
+                "/api/map" -> HttpStatusCode.OK to ApiJson.encodeToString(MapData(CampusBoundary.Default, listOf(zone)))
                 else -> catsStatus to ApiJson.encodeToString(cats)
             }
             respond(body, status, headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()))
@@ -136,6 +156,10 @@ class CollectionViewModelTest {
         session = Session(AccountApi(client), tokens, { true }, backgroundScope)
         session.restore()
 
-        return CollectionViewModel(CollectionRepository(CatApi(client), CollectionApi(client)), session)
+        return CollectionViewModel(
+            CollectionRepository(CatApi(client), MapApi(client)),
+            session,
+            FixedLocationSource(LocationFix.At(GeoLocation(-6.8905, 107.6105))),
+        )
     }
 }

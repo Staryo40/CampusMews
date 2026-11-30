@@ -168,7 +168,7 @@ private fun TabContent(
             onBrowseCats = { onSelect(Tab.Collection) },
             onFullScreen = onFullScreen,
         )
-        Tab.Collection -> CollectionScreen(onOpenCat, onOpenCapture = { onOpenCapture(it, SummaryFrom.History) })
+        Tab.Collection -> CollectionScreen(onOpenCat, onOpenCamera = { onSelect(Tab.Camera) })
         Tab.Map -> MapScreen(onOpenCat)
         Tab.Profile -> ProfileScreen()
     }

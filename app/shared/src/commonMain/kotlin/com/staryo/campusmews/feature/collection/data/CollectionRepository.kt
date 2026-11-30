@@ -1,15 +1,15 @@
 package com.staryo.campusmews.feature.collection.data
 
 import com.staryo.campusmews.feature.cat.api.CatApi
-import com.staryo.campusmews.feature.collection.api.CollectionApi
-import com.staryo.campusmews.model.capture.CaptureHistoryEntry
+import com.staryo.campusmews.feature.map.api.MapApi
 import com.staryo.campusmews.model.cat.CatSummary
+import com.staryo.campusmews.model.map.Zone
 
 class CollectionRepository(
     private val catApi: CatApi,
-    private val collectionApi: CollectionApi,
+    private val mapApi: MapApi,
 ) {
     suspend fun cats(): List<CatSummary> = catApi.summaries()
 
-    suspend fun history(): List<CaptureHistoryEntry> = collectionApi.history()
+    suspend fun zones(): List<Zone> = mapApi.map().zones
 }

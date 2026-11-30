@@ -149,4 +149,44 @@
     <string name="zone_band_4">NORTH-MIDDLE (LABTEK I-XI, OKTAGON)</string>
     <string name="zone_band_5">NORTH (PERPUSTAKAAN, SBM)</string>
     <string name="zone_band_other">OTHER</string>
+    <string name="collection_title_mine">Cats you've met</string>
+    <string name="collection_title_all">All campus cats</string>
+    <string name="collection_mine">Mine</string>
+    <string name="collection_all">All cats</string>
+    <string name="count_mine">met so far · %1$d still around campus</string>
+    <string name="count_mine_none">met so far · %1$d around campus</string>
+    <string name="count_mine_zones">met in these zones</string>
+    <string name="count_all">cats on campus · you've met %1$d</string>
+    <string name="count_all_every">cats on campus · you've met them all</string>
+    <string name="count_all_guest">cats on campus</string>
+    <string name="count_zones">cats in these zones · you've met %1$d</string>
+    <string name="count_zones_guest">cats in these zones</string>
+    <plurals name="hunt_not_met">
+        <item quantity="one">you haven't met %1$d cat yet</item>
+        <item quantity="other">you haven't met %1$d cats yet</item>
+    </plurals>
+    <plurals name="hunt_showing">
+        <item quantity="one">showing only %1$d cat you haven't met</item>
+        <item quantity="other">showing only %1$d cats you haven't met</item>
+    </plurals>
+    <string name="hunt_show_only">Show only them</string>
+    <string name="hunt_show_all">Show all ✕</string>
+    <string name="hunt_all_met">you've met every cat on campus!</string>
+    <string name="hunt_all_met_zones">you've met every cat in these zones!</string>
+    <string name="all_zones">All zones</string>
+    <string name="view_grid">Grid</string>
+    <string name="view_by_place">By place</string>
+    <string name="place_met_to_meet">%1$d met · %2$d to meet</string>
+    <string name="place_met">%1$d met</string>
+    <string name="no_match_title">No cats around these zones</string>
+    <string name="clear_zones">Clear zones</string>
+    <string name="guest_note_caption">yours?</string>
+    <string name="guest_note_title">Keep your own journal</string>
+    <string name="guest_note_line">CampusMews recognises ITB's campus cats from your photos. Sign in to meet them and collect the ones you find.</string>
+    <string name="empty_note_caption">your first cat</string>
+    <string name="empty_note_title">No cats yet</string>
+    <string name="empty_note_line">Meet one on the Ganesha campus and snap a photo; it lands here.</string>
+    <string name="empty_note_line_desktop">Meet cats with CampusMews on your phone. They show up here too.</string>
+    <string name="open_the_camera">Open the camera</string>
+    <string name="collection_error">Couldn't load the cats. Check your connection and try again.</string>
 </resources>

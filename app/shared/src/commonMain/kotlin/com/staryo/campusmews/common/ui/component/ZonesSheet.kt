@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
@@ -45,6 +47,7 @@ import campusmews.app.shared.generated.resources.zone_band_3
 import campusmews.app.shared.generated.resources.zone_band_4
 import campusmews.app.shared.generated.resources.zone_band_5
 import campusmews.app.shared.generated.resources.zone_band_other
+import campusmews.app.shared.generated.resources.zones_borders
 import campusmews.app.shared.generated.resources.zones_cats
 import campusmews.app.shared.generated.resources.zones_clear
 import campusmews.app.shared.generated.resources.zones_no_cats
@@ -69,6 +72,7 @@ import org.jetbrains.compose.resources.stringResource
 
 private val FieldShape = RoundedCornerShape(12.dp)
 private val BoxShape = RoundedCornerShape(6.dp)
+private val TrackShape = RoundedCornerShape(13.dp)
 private val BandNames = mapOf(
     1 to Res.string.zone_band_1,
     2 to Res.string.zone_band_2,
@@ -77,7 +81,8 @@ private val BandNames = mapOf(
     5 to Res.string.zone_band_5,
 )
 
-// pick zones to see only the cats usually around them; ticks wait for Show, the counts follow the cats given
+// pick zones to see only the cats usually around them; ticks wait for Show, the counts follow the cats given;
+// the map adds its borders switch on top, which acts at once
 @Composable
 fun ZonesSheet(
     visible: Boolean,
@@ -87,6 +92,8 @@ fun ZonesSheet(
     onApply: (Set<String>) -> Unit,
     onDismiss: () -> Unit,
     yourZone: String? = null,
+    showBorders: Boolean? = null,
+    onToggleBorders: () -> Unit = {},
 ) {
     var draft by remember(visible) { mutableStateOf(ticked) }
     var search by remember(visible) { mutableStateOf("") }
@@ -94,6 +101,7 @@ fun ZonesSheet(
     val toggle = { name: String -> draft = if (name in draft) draft - name else draft + name }
     
     CampusSheet(visible, onDismiss, stringResource(Res.string.zones_title)) {
+        showBorders?.let { BordersSwitch(it, onToggleBorders, Modifier.padding(top = 10.dp, bottom = 12.dp)) }
         Text(stringResource(Res.string.zones_note), style = CampusTheme.type.handSmall, color = CampusTheme.colors.soft)
         SearchField(search, { search = it }, stringResource(Res.string.zones_search, zones.size), Modifier.padding(top = 10.dp))
         yourZone?.let { YourZone(it, onTick = { draft = draft + it }, Modifier.padding(top = 10.dp)) }
@@ -107,6 +115,38 @@ fun ZonesSheet(
             onClear = { draft = emptySet() },
             onShow = { onApply(draft) },
         )
+    }
+}
+
+@Composable
+private fun BordersSwitch(on: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier) {
+    val colors = CampusTheme.colors
+    
+    Row(
+        modifier
+            .fillMaxWidth()
+            .background(colors.card, FieldShape)
+            .toggleable(on, role = Role.Switch, onValueChange = { onToggle() })
+            .heightIn(min = 48.dp)
+            .padding(horizontal = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            stringResource(Res.string.zones_borders),
+            style = CampusTheme.type.bodySmall.copy(fontWeight = FontWeight.Black),
+            color = colors.ink,
+            modifier = Modifier.weight(1f),
+        )
+        Box(
+            Modifier
+                .size(44.dp, 26.dp)
+                .background(if (on) colors.blueTint else colors.paperShade, TrackShape)
+                .border(CampusTheme.shapes.outline, colors.ink, TrackShape)
+                .padding(3.dp),
+            contentAlignment = if (on) Alignment.CenterEnd else Alignment.CenterStart,
+        ) {
+            Box(Modifier.size(18.dp).background(colors.card, CircleShape).border(1.6.dp, colors.ink, CircleShape))
+        }
     }
 }
 

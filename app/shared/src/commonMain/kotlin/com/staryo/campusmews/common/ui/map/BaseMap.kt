@@ -24,6 +24,12 @@ object BaseMap {
     // where a place falls on the map, in metres from its top left
     fun metresOf(location: GeoLocation): Offset = fractionOf(location).let { Offset(it.x * WIDTH_METRES, it.y * HEIGHT_METRES) }
 
+    // the place at a point on the map, in metres from its top left
+    fun locationOf(metres: Offset): GeoLocation = GeoLocation(
+        NORTH - metres.y / HEIGHT_METRES * (NORTH - SOUTH),
+        WEST + metres.x / WIDTH_METRES * (EAST - WEST),
+    )
+
     // where a place falls on the map, as a share of its width and height (0..1)
     fun fractionOf(location: GeoLocation): Offset = Offset(
         ((location.lon - WEST) / (EAST - WEST)).toFloat(),

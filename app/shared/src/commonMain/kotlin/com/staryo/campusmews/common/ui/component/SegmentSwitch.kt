@@ -22,6 +22,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.staryo.campusmews.common.ui.modifier.hardShadow
 import com.staryo.campusmews.common.ui.modifier.inkOutline
@@ -37,6 +38,8 @@ fun SegmentSwitch(
     onSelect: (Int) -> Unit,
     tint: Color,
     modifier: Modifier = Modifier,
+    // the map's lighter top row is shorter; small targets still get 48 dp to touch
+    minHeight: Dp = 44.dp,
 ) {
     val colors = CampusTheme.colors
     val shapes = CampusTheme.shapes
@@ -54,7 +57,7 @@ fun SegmentSwitch(
             Box(
                 Modifier
                     .weight(1f)
-                    .heightIn(min = 44.dp)
+                    .heightIn(min = minHeight)
                     .clip(shapes.control)
                     .background(if (isSelected) tint else Color.Transparent)
                     .selectable(isSelected, interactionSource = null, indication = null, role = Role.Tab) { onSelect(index) },

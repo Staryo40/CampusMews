@@ -1,54 +1,294 @@
 package com.staryo.campusmews.feature.map.ui.screen
 
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.Text
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.staryo.campusmews.feature.map.presentation.CatFilter
+import campusmews.app.shared.generated.resources.Res
+import campusmews.app.shared.generated.resources.map_cluster
+import campusmews.app.shared.generated.resources.map_pin_not_met
+import coil3.compose.rememberAsyncImagePainter
+import com.staryo.campusmews.common.ui.component.ZonesSheet
+import com.staryo.campusmews.common.ui.map.BaseMap
+import com.staryo.campusmews.common.ui.map.MAX_DP_PER_METRE
+import com.staryo.campusmews.common.ui.map.MapCamera
+import com.staryo.campusmews.common.ui.map.MapLevels
+import com.staryo.campusmews.common.ui.map.MapProjection
+import com.staryo.campusmews.common.ui.map.MapView
+import com.staryo.campusmews.common.ui.map.rememberMapCamera
+import com.staryo.campusmews.common.ui.theme.CampusTheme
+import com.staryo.campusmews.common.ui.theme.catColorOf
+import com.staryo.campusmews.feature.map.presentation.MapMode
+import com.staryo.campusmews.feature.map.presentation.MapUiState
 import com.staryo.campusmews.feature.map.presentation.MapViewModel
+import com.staryo.campusmews.feature.map.presentation.layoutScaleOf
+import com.staryo.campusmews.feature.map.presentation.pinMarksAt
+import com.staryo.campusmews.feature.map.presentation.splitScaleOf
+import com.staryo.campusmews.feature.map.ui.component.CatPin
+import com.staryo.campusmews.feature.map.ui.component.ClusterBadge
+import com.staryo.campusmews.feature.map.ui.component.ClusterSheet
+import com.staryo.campusmews.feature.map.ui.component.LeaderLines
+import com.staryo.campusmews.feature.map.ui.component.LocateButton
+import com.staryo.campusmews.feature.map.ui.component.MapControls
+import com.staryo.campusmews.feature.map.ui.component.NoMatchCard
+import com.staryo.campusmews.feature.map.ui.component.PinDotFromTop
+import com.staryo.campusmews.feature.map.ui.component.PinTapLift
+import com.staryo.campusmews.feature.map.ui.component.PlayerDot
+import com.staryo.campusmews.feature.map.ui.component.ZoneCardSheet
+import com.staryo.campusmews.feature.map.ui.component.ZoneLayer
+import com.staryo.campusmews.feature.map.ui.component.placeAt
+import com.staryo.campusmews.model.cat.CatSummary
+import com.staryo.campusmews.model.common.GeoLocation
+import com.staryo.campusmews.model.map.CampusBoundary
+import com.staryo.campusmews.rule.geo.captureZone
+import com.staryo.campusmews.rule.geo.isPointInsidePolygon
+import com.staryo.campusmews.rule.map.PinMark
+import com.staryo.campusmews.rule.map.Spot
+import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import kotlin.math.hypot
 import kotlin.uuid.Uuid
+
+// between Labtek V and Plaza Widya Nusantara
+private val CampusMiddle = GeoLocation(-6.8904, 107.6100)
+private const val StartScale = 1f
+// a tap this close to a pin's sticker (or a cluster) opens it; marks are 48 dp apart, so the nearest one wins
+private const val TapRadiusDp = 34f
+private const val PinFadeMillis = 400
 
 @Composable
 fun MapScreen(
-    onOpenCat: (Uuid) -> Unit,
+    onOpenCatMap: (Uuid) -> Unit,
     viewModel: MapViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
-    Column(Modifier.verticalScroll(rememberScrollState())) {
-        Text("Map")
-        if (state.loading) Text("Loading")
-        state.failure?.let { Text(it.toString()) }
-        if (state.signedIn) {
-            CatFilter.entries.forEach { filter ->
-                Button(onClick = { viewModel.select(filter) }) {
-                    Text(if (filter == state.filter) "[${filter.name}]" else filter.name)
+    MapContent(
+        state = state,
+        onSelectMode = viewModel::selectMode,
+        onToggleOnlyNotMet = viewModel::toggleOnlyNotMet,
+        onApplyZones = viewModel::applyZones,
+        onClearFilters = viewModel::clearFilters,
+        onToggleBorders = viewModel::toggleBorders,
+        onOpenCatMap = onOpenCatMap,
+    )
+}
+
+@Composable
+fun MapContent(
+    state: MapUiState,
+    onSelectMode: (MapMode) -> Unit = {},
+    onToggleOnlyNotMet: () -> Unit = {},
+    onApplyZones: (Set<String>) -> Unit = {},
+    onClearFilters: () -> Unit = {},
+    onToggleBorders: () -> Unit = {},
+    onOpenCatMap: (Uuid) -> Unit = {},
+    camera: MapCamera = rememberMapCamera(CampusMiddle, StartScale),
+) {
+    val scope = rememberCoroutineScope()
+    var zonesOpen by remember { mutableStateOf(false) }
+    var cluster by remember { mutableStateOf<List<CatSummary>?>(null) }
+    var lastCluster by remember { mutableStateOf(emptyList<CatSummary>()) }
+    var zoneCard by remember { mutableStateOf<Uuid?>(null) }
+    var lastZone by remember { mutableStateOf("") }
+    var placed by rememberSaveable { mutableStateOf(false) }
+    val catsById = remember(state.cats) { state.cats.associateBy { it.id } }
+    val layoutScale = layoutScaleOf(camera.scale)
+    val atMaxZoom = camera.atMaxZoom
+    val marks = remember(state.pins, layoutScale, atMaxZoom) { pinMarksAt(state.pins, layoutScale, atMaxZoom) }
+    val pinAlpha by animateFloatAsState(
+        if (state.cats.isEmpty()) 0f else 1f,
+        if (CampusTheme.reducedMotion) snap() else tween(PinFadeMillis),
+    )
+
+    // the first time you're known to be on campus, the map opens on you
+    LaunchedEffect(state.player) {
+        val player = state.player ?: return@LaunchedEffect
+        if (placed) return@LaunchedEffect
+        placed = true
+        if (isPointInsidePolygon(player, CampusBoundary.Default.shape)) camera.jumpTo(BaseMap.metresOf(player))
+    }
+
+    val openCluster: (PinMark.Cluster) -> Unit = { mark ->
+        if (atMaxZoom) {
+            cluster = mark.catIds.mapNotNull { catsById[it] }.also { lastCluster = it }
+        } else {
+            val target = splitScaleOf(mark, state.pins, camera.scale) ?: MAX_DP_PER_METRE
+            scope.launch { camera.animateTo(mark.spot.toOffset(), target) }
+        }
+    }
+    
+    Box(Modifier.fillMaxSize()) {
+        MapView(
+            camera,
+            Modifier.fillMaxSize(),
+            bare = state.showBorders,
+            onTap = { screen, projection ->
+                when (val mark = nearestMark(marks, screen, projection)) {
+                    is PinMark.Single -> onOpenCatMap(mark.catId)
+                    is PinMark.Cluster -> openCluster(mark)
+                    null -> if (state.showBorders) {
+                        captureZone(BaseMap.locationOf(projection.toMetres(screen)), state.zones)?.let {
+                            zoneCard = it.id
+                            lastZone = it.name
+                        }
+                    }
                 }
+            },
+        ) { projection ->
+            if (state.showBorders) {
+                ZoneLayer(state.zones, state.zoneTints, projection, showNames = MapLevels.forScale(camera.scale) != MapLevels.Far, lifted = zoneCard)
+            }
+            state.player?.let { player -> PlayerDot(Modifier.placeAt({ projection.toScreen(player) })) }
+            Box(Modifier.fillMaxSize().alpha(pinAlpha)) {
+                PinLayer(marks, catsById, state.signedIn, projection, onOpenCatMap, openCluster)
             }
         }
-        Button(onClick = viewModel::toggleZones) {
-            Text(if (state.showZones) "Hide zones" else "Show zones")
-        }
-        state.map?.zones?.forEach { zone ->
-            Text(
-                "${if (zone.name in state.zoneFilter) "[x]" else "[ ]"} ${zone.name}",
-                Modifier.clickable { viewModel.toggleZone(zone.name) },
+        MapControls(
+            state,
+            zonesOpen,
+            onSelectMode,
+            onToggleOnlyNotMet,
+            onOpenZones = { zonesOpen = true },
+            onClearFilters = onClearFilters,
+            modifier = Modifier.align(Alignment.TopStart),
+        )
+        if (state.noMatch) {
+            NoMatchCard(
+                state,
+                onClearFilters,
+                onShowAll = { onSelectMode(MapMode.All) },
+                Modifier.align(Alignment.Center).padding(horizontal = 36.dp),
             )
         }
-        state.pins.forEach { cat ->
-            Text("${cat.displayName} at ${cat.pin.lat}, ${cat.pin.lon}", Modifier.clickable { viewModel.selectCat(cat.id) })
-            if (cat.id == state.selectedCat) {
-                Button(onClick = { onOpenCat(cat.id) }) {
-                    Text("Open ${cat.displayName}")
+        LocateButton(
+            enabled = state.player != null,
+            onClick = { state.player?.let { scope.launch { camera.animateTo(it) } } },
+            modifier = Modifier.align(Alignment.BottomEnd).padding(end = 14.dp, bottom = 34.dp),
+        )
+    }
+    ZonesSheet(
+        visible = zonesOpen,
+        zones = state.zones,
+        cats = state.inMode,
+        ticked = state.ticked,
+        onApply = {
+            onApplyZones(it)
+            zonesOpen = false
+        },
+        onDismiss = { zonesOpen = false },
+        yourZone = state.yourZone,
+        showBorders = state.showBorders,
+        onToggleBorders = onToggleBorders,
+    )
+    ClusterSheet(
+        visible = cluster != null,
+        cats = cluster ?: lastCluster,
+        signedIn = state.signedIn,
+        onOpenCat = {
+            cluster = null
+            onOpenCatMap(it)
+        },
+        onDismiss = { cluster = null },
+    )
+    ZoneCardSheet(
+        visible = zoneCard != null,
+        zone = lastZone,
+        cats = state.catsAround(lastZone),
+        signedIn = state.signedIn,
+        onOpenCat = {
+            zoneCard = null
+            onOpenCatMap(it)
+        },
+        onShowOnly = {
+            onApplyZones(setOf(lastZone))
+            zoneCard = null
+        },
+        onDismiss = { zoneCard = null },
+    )
+}
+
+// leader lines first, then clusters and pins; south pins drawn last so they sit in front
+@Composable
+private fun PinLayer(
+    marks: List<PinMark>,
+    catsById: Map<Uuid, CatSummary>,
+    signedIn: Boolean,
+    projection: MapProjection,
+    onOpenCatMap: (Uuid) -> Unit,
+    onOpenCluster: (PinMark.Cluster) -> Unit,
+) {
+    val colors = CampusTheme.colors
+    val moved = marks.filterIsInstance<PinMark.Single>().filter { it.spot != it.trueSpot }
+
+    if (moved.isNotEmpty()) {
+        LeaderLines({ moved.map { projection.toScreen(it.spot.toOffset()) to projection.toScreen(it.trueSpot.toOffset()) } })
+    }
+    marks.sortedBy { it.spot.y }.forEach { mark ->
+        when (mark) {
+            is PinMark.Cluster -> {
+                val label = pluralStringResource(Res.plurals.map_cluster, mark.catIds.size, mark.catIds.size)
+                ClusterBadge(
+                    mark.catIds.size,
+                    Modifier
+                        .placeAt({ projection.toScreen(mark.spot.toOffset()) - Offset(0f, PinTapLift.value) })
+                        .semantics {
+                            contentDescription = label
+                            onClick { onOpenCluster(mark); true }
+                        },
+                )
+            }
+            is PinMark.Single -> {
+                val cat = catsById[mark.catId] ?: return@forEach
+                val met = !signedIn || cat.caughtByMe == true
+                val label = if (met) cat.displayName else stringResource(Res.string.map_pin_not_met, cat.displayName)
+                key(cat.id) {
+                    CatPin(
+                        cat.displayName,
+                        rememberAsyncImagePainter(cat.coverUrl),
+                        catColorOf(cat.id, colors.catTints),
+                        met,
+                        Modifier
+                            .placeAt({ projection.toScreen(mark.spot.toOffset()) }, anchorY = PinDotFromTop)
+                            .semantics {
+                                contentDescription = label
+                                onClick { onOpenCatMap(cat.id); true }
+                            },
+                    )
                 }
             }
         }
     }
 }
+
+// the mark whose sticker is nearest the tap, if the tap is on one
+private fun nearestMark(marks: List<PinMark>, screen: Offset, projection: MapProjection): PinMark? = marks
+    .map { mark -> mark to projection.toScreen(mark.spot.toOffset()).let { Offset(it.x, it.y - PinTapLift.value) } }
+    .map { (mark, centre) -> mark to hypot(centre.x - screen.x, centre.y - screen.y) }
+    .filter { it.second <= TapRadiusDp }
+    .minByOrNull { it.second }
+    ?.first
+
+private fun Spot.toOffset(): Offset = Offset(x.toFloat(), y.toFloat())

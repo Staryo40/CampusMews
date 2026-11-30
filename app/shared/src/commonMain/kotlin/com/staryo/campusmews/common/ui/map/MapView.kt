@@ -44,25 +44,29 @@ class MapProjection(private val camera: MapCamera, private val widthDp: Float, p
     fun toScreen(location: GeoLocation): Offset = toScreen(BaseMap.metresOf(location))
 
     fun toScreen(metres: Offset): Offset = (metres - camera.centre) * camera.scale + Offset(widthDp / 2, heightDp / 2)
+
+    fun toMetres(screen: Offset): Offset = (screen - Offset(widthDp / 2, heightDp / 2)) / camera.scale + camera.centre
 }
 
-// the levelled campus map: pan, pinch, double tap and wheel to zoom; overlays (pins, dots) are drawn by the caller
+// the levelled campus map (bare: without its labels): pan, pinch, double tap and wheel to zoom; overlays (pins, dots) are drawn by the caller
 @Composable
 fun MapView(
     camera: MapCamera,
     modifier: Modifier = Modifier,
-    onTap: (Offset) -> Unit = {},
+    bare: Boolean = false,
+    onTap: (screen: Offset, projection: MapProjection) -> Unit = { _, _ -> },
     overlay: @Composable BoxScope.(MapProjection) -> Unit = {},
 ) {
     val colors = CampusTheme.colors
-    val cache = rememberTileCache()
+    val cache = rememberTileCache(bare)
     val scope = rememberCoroutineScope()
     
     BoxWithConstraints(modifier.clipToBounds().background(colors.mapGround)) {
         val widthDp = maxWidth.value
         val heightDp = maxHeight.value
         val level = MapLevels.forScale(camera.scale)
-        val visible = visibleTiles(level, camera, widthDp, heightDp)
+        val visible = visibleTiles(level, bare, camera, widthDp, heightDp)
+        val projection = MapProjection(camera, widthDp, heightDp)
         
         LaunchedEffect(visible) { cache.load(visible) }
         Canvas(
@@ -75,7 +79,7 @@ fun MapView(
                 }
                 .pointerInput(camera) {
                     detectTapGestures(
-                        onTap = { onTap(it.toDp(this)) },
+                        onTap = { onTap(it.toDp(this), projection) },
                         onDoubleTap = { at ->
                             val focus = at.toDp(this) - Offset(widthDp / 2, heightDp / 2)
                             scope.launch { camera.animateTo(camera.centre + focus / camera.scale, camera.scale * 2) }
@@ -95,10 +99,10 @@ fun MapView(
                     }
                 },
         ) {
-            drawLevel(MapLevels.Far, allTiles(MapLevels.Far), cache, camera, widthDp, heightDp)
+            drawLevel(MapLevels.Far, allTiles(MapLevels.Far, bare), cache, camera, widthDp, heightDp)
             if (level != MapLevels.Far) drawLevel(level, visible, cache, camera, widthDp, heightDp)
         }
-        overlay(MapProjection(camera, widthDp, heightDp))
+        overlay(projection)
         Text(
             stringResource(Res.string.map_attribution),
             style = CampusTheme.type.label.copy(fontSize = 9.5.sp),
@@ -114,11 +118,8 @@ fun MapView(
 
 private fun Offset.toDp(density: Density): Offset = this / density.density
 
-private fun allTiles(level: MapLevel): List<TileKey> =
-    (0 until level.rows).flatMap { row -> (0 until level.columns).map { TileKey(level.name, row, it) } }
-
 // the tiles under the view, plus one ring round it so panning finds them ready
-private fun visibleTiles(level: MapLevel, camera: MapCamera, widthDp: Float, heightDp: Float): List<TileKey> {
+private fun visibleTiles(level: MapLevel, bare: Boolean, camera: MapCamera, widthDp: Float, heightDp: Float): List<TileKey> {
     val halfW = widthDp / 2 / camera.scale
     val halfH = heightDp / 2 / camera.scale
     val first = { metres: Float -> floor(metres / level.tileMetres).toInt() - 1 }
@@ -126,7 +127,7 @@ private fun visibleTiles(level: MapLevel, camera: MapCamera, widthDp: Float, hei
     val columns = first(camera.centre.x - halfW).coerceAtLeast(0)..last(camera.centre.x + halfW).coerceAtMost(level.columns - 1)
     val rows = first(camera.centre.y - halfH).coerceAtLeast(0)..last(camera.centre.y + halfH).coerceAtMost(level.rows - 1)
     
-    return rows.flatMap { row -> columns.map { TileKey(level.name, row, it) } }
+    return rows.flatMap { row -> columns.map { TileKey(level.folder(bare), row, it) } }
 }
 
 // each tile's edges are rounded from the same metre lines its neighbours use, so no seams open between them

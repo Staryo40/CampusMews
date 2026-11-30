@@ -121,6 +121,7 @@ private fun ShellContent(viewModel: ShellViewModel) {
                     needsSignIn = viewModel.needsSignIn(tab) && !(tab == Tab.Camera && viewModel.barHidden),
                     onOpenCat = { id, from -> viewModel.open(CatRoute(id, from)) },
                     onOpenCapture = { id, from -> viewModel.open(CaptureRoute(id, from)) },
+                    onOpenCatMap = { viewModel.open(CatMapRoute(it)) },
                     onSelect = viewModel::select,
                     onFullScreen = { viewModel.barHidden = it },
                 )
@@ -156,6 +157,7 @@ private fun TabContent(
     needsSignIn: Boolean,
     onOpenCat: (Uuid, CatFrom) -> Unit,
     onOpenCapture: (Uuid, SummaryFrom) -> Unit,
+    onOpenCatMap: (Uuid) -> Unit,
     onSelect: (Tab) -> Unit,
     onFullScreen: (Boolean) -> Unit,
 ) {
@@ -177,7 +179,7 @@ private fun TabContent(
             onFullScreen = onFullScreen,
         )
         Tab.Collection -> CollectionScreen({ onOpenCat(it, CatFrom.Collection) }, onOpenCamera = { onSelect(Tab.Camera) })
-        Tab.Map -> MapScreen({ onOpenCat(it, CatFrom.Map) })
+        Tab.Map -> MapScreen(onOpenCatMap = onOpenCatMap)
         Tab.Profile -> ProfileScreen()
     }
 }

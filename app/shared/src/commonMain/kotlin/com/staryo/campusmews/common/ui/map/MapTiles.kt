@@ -10,7 +10,7 @@ import org.jetbrains.compose.resources.decodeToImageBitmap
 
 const val TILE_PIXELS = 512
 
-// the most tiles kept decoded at once; the far level's are always kept for the fallback
+// the most tiles kept decoded at once; the far level's (either copy) are always kept for the fallback
 private const val CACHE_TILES = 160
 
 // one zoom level of the base map, cut into tiles by Design/style/map_tiles/render_tiles.py
@@ -23,6 +23,9 @@ class MapLevel(
 ) {
     // how many metres one full tile covers
     val tileMetres: Float get() = TILE_PIXELS / (density * dpPerMetre)
+
+    // the label-free copy goes under the zone borders, which bring their own names
+    fun folder(bare: Boolean): String = if (bare) "${name}_bare" else name
 }
 
 object MapLevels {
@@ -55,20 +58,21 @@ class TileCache {
             order.addLast(key)
         }
         while (order.size > CACHE_TILES) {
-            val oldest = order.firstOrNull { it.level != MapLevels.Far.name } ?: break
+            val oldest = order.firstOrNull { !it.level.startsWith(MapLevels.Far.name) } ?: break
             order.remove(oldest)
             tiles.remove(oldest)
         }
     }
 }
 
+// the far level is loaded whole up front, in the copy being shown
 @Composable
-fun rememberTileCache(): TileCache {
+fun rememberTileCache(bare: Boolean): TileCache {
     val cache = remember { TileCache() }
     
-    LaunchedEffect(cache) {
-        val far = MapLevels.Far
-        cache.load((0 until far.rows).flatMap { row -> (0 until far.columns).map { TileKey(far.name, row, it) } })
-    }
+    LaunchedEffect(cache, bare) { cache.load(allTiles(MapLevels.Far, bare)) }
     return cache
 }
+
+fun allTiles(level: MapLevel, bare: Boolean): List<TileKey> =
+    (0 until level.rows).flatMap { row -> (0 until level.columns).map { TileKey(level.folder(bare), row, it) } }

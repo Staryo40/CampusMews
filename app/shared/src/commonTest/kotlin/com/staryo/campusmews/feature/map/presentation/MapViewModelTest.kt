@@ -1,5 +1,7 @@
 package com.staryo.campusmews.feature.map.presentation
 
+import com.staryo.campusmews.common.location.FixedLocationSource
+import com.staryo.campusmews.common.location.LocationFix
 import com.staryo.campusmews.common.network.Failure
 import com.staryo.campusmews.common.network.RecordingEngine.Companion.SERVER_URL
 import com.staryo.campusmews.common.network.createHttpClient
@@ -9,9 +11,9 @@ import com.staryo.campusmews.common.session.TokenStore
 import com.staryo.campusmews.feature.account.api.AccountApi
 import com.staryo.campusmews.feature.cat.api.CatApi
 import com.staryo.campusmews.feature.cat.api.sampleCat
-import com.staryo.campusmews.feature.cat.api.sampleCatId
 import com.staryo.campusmews.feature.map.api.MapApi
 import com.staryo.campusmews.feature.map.data.MapRepository
+import com.staryo.campusmews.model.common.GeoLocation
 import com.staryo.campusmews.model.player.Player
 import com.staryo.campusmews.protocol.ApiJson
 import io.ktor.client.engine.mock.MockEngine
@@ -42,6 +44,7 @@ import kotlin.uuid.Uuid
 class MapViewModelTest {
     private val player = Player(Uuid.parse("0f8fad5b-d9cb-469f-a165-70867728950e"), "Staryo", null)
     private val cats = listOf(sampleCat(caughtByMe = true))
+    private val onCampus = GeoLocation(-6.8905, 107.6105)
     private val paths = mutableListOf<String>()
     private val pathsLock = Mutex()
     private lateinit var session: Session
@@ -68,42 +71,72 @@ class MapViewModelTest {
     }
 
     @Test
-    fun viewerChangeReloadsOnlyCatsAndClearsSelection() = runTest {
+    fun viewerChangeReloadsOnlyCatsAndTurnsNotMetOnlyOff() = runTest {
         val viewModel = startMap(storedToken = "access-1")
         viewModel.state.first { it.signedIn && it.cats.isNotEmpty() && !it.loading }
-        viewModel.selectCat(sampleCatId)
+        viewModel.toggleOnlyNotMet()
 
         session.signOut()
 
         val reloaded = viewModel.state.first { !it.signedIn && it.cats.isNotEmpty() && !it.loading }
-        assertNull(reloaded.selectedCat)
+        assertFalse(reloaded.onlyNotMet)
         assertEquals(sampleMap, reloaded.map)
         assertEquals(1, paths.count { it == "/api/map" })
         assertEquals(2, paths.count { it == "/api/cats" })
     }
 
     @Test
-    fun toggleZoneChecksAndUnchecksIt() = runTest {
+    fun loadedZonesGetATintEach() = runTest {
         val viewModel = startMap(storedToken = null)
-        viewModel.state.first { it.map != null && !it.loading }
 
-        viewModel.toggleZone("Labtek V")
-        assertEquals(setOf("Labtek V"), viewModel.state.value.zoneFilter)
-        viewModel.toggleZone("Labtek V")
+        val loaded = viewModel.state.first { it.map != null && !it.loading }
 
-        assertTrue(viewModel.state.value.zoneFilter.isEmpty())
+        assertEquals(sampleMap.zones.map { it.id }.toSet(), loaded.zoneTints.keys)
     }
 
     @Test
-    fun toggleZonesHidesAndShowsThem() = runTest {
+    fun yourLocationGivesTheDotAndYourZone() = runTest {
         val viewModel = startMap(storedToken = null)
-        
+
+        val located = viewModel.state.first { it.yourZone != null }
+
+        assertEquals(onCampus, located.player)
+        assertEquals("Labtek V", located.yourZone)
+    }
+
+    @Test
+    fun noLocationMeansNoDot() = runTest {
+        val viewModel = startMap(storedToken = null, fix = LocationFix.Off)
+
+        val loaded = viewModel.state.first { it.map != null && !it.loading }
+
+        assertNull(loaded.player)
+        assertNull(loaded.yourZone)
+    }
+
+    @Test
+    fun clearFiltersDropsTheHuntFilterAndTheZones() = runTest {
+        val viewModel = startMap(storedToken = "access-1")
+        viewModel.state.first { it.signedIn && it.cats.isNotEmpty() && !it.loading }
+        viewModel.toggleOnlyNotMet()
+        viewModel.applyZones(setOf("Labtek V"))
+
+        viewModel.clearFilters()
+
+        assertFalse(viewModel.state.value.onlyNotMet)
+        assertTrue(viewModel.state.value.ticked.isEmpty())
+    }
+
+    @Test
+    fun toggleBordersShowsAndHidesThem() = runTest {
+        val viewModel = startMap(storedToken = null)
         viewModel.state.first { it.map != null && !it.loading }
-        viewModel.toggleZones()
-        assertFalse(viewModel.state.value.showZones)
-        
-        viewModel.toggleZones()
-        assertTrue(viewModel.state.value.showZones)
+
+        viewModel.toggleBorders()
+        assertTrue(viewModel.state.value.showBorders)
+        viewModel.toggleBorders()
+
+        assertFalse(viewModel.state.value.showBorders)
     }
 
     @Test
@@ -119,6 +152,7 @@ class MapViewModelTest {
     private suspend fun TestScope.startMap(
         storedToken: String?,
         catsStatus: HttpStatusCode = HttpStatusCode.OK,
+        fix: LocationFix = LocationFix.At(onCampus),
     ): MapViewModel {
         val storage = InMemoryTokenStorage()
         storedToken?.let(storage::write)
@@ -137,6 +171,6 @@ class MapViewModelTest {
         session = Session(AccountApi(client), tokens, { true }, backgroundScope)
         session.restore()
 
-        return MapViewModel(MapRepository(MapApi(client), CatApi(client)), session)
+        return MapViewModel(MapRepository(MapApi(client), CatApi(client)), session, FixedLocationSource(fix))
     }
 }

@@ -40,4 +40,7 @@ data class CampusColors(
     val shutterOffRing: Color = Color(0xFF9A8F84),
     val shutterOffCore: Color = Color(0xFFC9BEAF),
     val catTints: List<Color> = listOf(Color(0xFFD9DEE6), Color(0xFFDCE3D6), Color(0xFFEFD7C8), Color(0xFFF1E3C1)),
+    // zone borders: a light tint per zone, edged in the darker ink of the same colour
+    val zoneTints: List<Color> = listOf(Color(0xFFC9D8BC), Color(0xFFEDC9AE), Color(0xFFBCCADC), Color(0xFFEBD49A), Color(0xFFDDBFC8)),
+    val zoneInks: List<Color> = listOf(Color(0xFF5E7552), Color(0xFF9A6244), Color(0xFF4C6283), Color(0xFF8F7430), Color(0xFF8A5D6A)),
 )

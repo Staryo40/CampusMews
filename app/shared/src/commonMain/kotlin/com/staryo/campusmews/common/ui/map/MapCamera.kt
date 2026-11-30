@@ -6,7 +6,8 @@ import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import com.staryo.campusmews.model.common.GeoLocation
@@ -51,5 +52,13 @@ class MapCamera(centre: Offset, scale: Float) {
     private fun clamp(point: Offset): Offset = Offset(point.x.coerceIn(0f, BaseMap.WIDTH_METRES), point.y.coerceIn(0f, BaseMap.HEIGHT_METRES))
 }
 
+// kept across tab switches and configuration changes
 @Composable
-fun rememberMapCamera(centre: GeoLocation, scale: Float): MapCamera = remember { MapCamera(BaseMap.metresOf(centre), scale) }
+fun rememberMapCamera(centre: GeoLocation, scale: Float): MapCamera = rememberSaveable(saver = CameraSaver) {
+    MapCamera(BaseMap.metresOf(centre), scale)
+}
+
+private val CameraSaver = listSaver<MapCamera, Float>(
+    save = { listOf(it.centre.x, it.centre.y, it.scale) },
+    restore = { MapCamera(Offset(it[0], it[1]), it[2]) },
+)

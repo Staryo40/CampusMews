@@ -211,4 +211,5 @@
     <string name="photo_by">by %1$s</string>
     <string name="zone_link">%1$s →</string>
     <string name="close">Close</string>
+    <string name="map_attribution">© OpenStreetMap contributors</string>
 </resources>

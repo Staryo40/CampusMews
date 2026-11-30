@@ -261,6 +261,14 @@
     <string name="pin_seen_on">seen %1$s</string>
     <string name="pin_met_once">met once</string>
     <string name="pin_met_times">met %1$d×</string>
+    <string name="sign_in_failed">Couldn't sign in with %1$s.</string>
+    <string name="be_tag">local mode</string>
+    <string name="be_title">Who do you want to be?</string>
+    <string name="be_why">Google and GitHub aren't connected here.</string>
+    <string name="be_sample">Continue as the sample player</string>
+    <string name="be_sample_line">a journal with cats, photos and history</string>
+    <string name="be_new">Start as a new player</string>
+    <string name="be_new_line">an empty journal, through setup</string>
     <string name="guest_profile_title">Sign in to keep a journal</string>
     <string name="guest_profile_line">Your photos, the cats you've met and the zones you've walked, in one place.</string>
     <string name="account">Account</string>

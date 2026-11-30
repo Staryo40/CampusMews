@@ -23,6 +23,7 @@ import campusmews.app.shared.generated.resources.waiting_signed_out
 import campusmews.app.shared.generated.resources.waiting_signed_out_line
 import campusmews.app.shared.generated.resources.waiting_slow
 import campusmews.app.shared.generated.resources.waiting_slow_line
+import com.staryo.campusmews.common.session.SignInProvider
 import com.staryo.campusmews.common.ui.component.ButtonStyle
 import com.staryo.campusmews.common.ui.component.CampusButton
 import com.staryo.campusmews.common.ui.component.PawTrail
@@ -42,9 +43,9 @@ fun WaitingPage(
     failure: SendFailure?,
     onTryAgain: () -> Unit,
     onBackToCamera: () -> Unit,
-    onSignIn: () -> Unit,
+    onSignIn: (SignInProvider) -> Unit,
     modifier: Modifier = Modifier,
-    signingIn: Boolean = false,
+    signingIn: SignInProvider? = null,
 ) {
     PolaroidPage(photo, placeName, tilt = -2.5f, modifier) {
         when (failure) {
@@ -56,7 +57,7 @@ fun WaitingPage(
             SendFailure.SignedOut -> {
                 Message(stringResource(Res.string.waiting_signed_out))
                 Line(stringResource(Res.string.waiting_signed_out_line))
-                ProviderButtons(onSignIn, onSignIn, Modifier.padding(top = 18.dp).width(ActionsWidth), busy = signingIn)
+                ProviderButtons(onSignIn, Modifier.padding(top = 18.dp).width(ActionsWidth), busy = signingIn)
             }
             SendFailure.Offline, SendFailure.Rejected -> {
                 Message(stringResource(Res.string.waiting_not_sent))

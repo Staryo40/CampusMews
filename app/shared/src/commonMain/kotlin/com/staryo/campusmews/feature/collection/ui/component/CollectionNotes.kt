@@ -32,6 +32,7 @@ import campusmews.app.shared.generated.resources.guest_note_title
 import campusmews.app.shared.generated.resources.no_match_title
 import campusmews.app.shared.generated.resources.open_the_camera
 import campusmews.app.shared.generated.resources.try_again
+import com.staryo.campusmews.common.session.SignInProvider
 import com.staryo.campusmews.common.ui.component.ButtonStyle
 import com.staryo.campusmews.common.ui.component.CampusButton
 import com.staryo.campusmews.common.ui.component.InlineNote
@@ -45,14 +46,14 @@ private val NoteShape = RoundedCornerShape(18.dp)
 
 // Mine for a guest: what CampusMews is, a blank polaroid and both sign-in buttons
 @Composable
-fun GuestNote(onSignIn: () -> Unit, modifier: Modifier = Modifier, busy: Boolean = false) {
+fun GuestNote(onSignIn: (SignInProvider) -> Unit, modifier: Modifier = Modifier, busy: SignInProvider? = null) {
     BigNote(
         caption = stringResource(Res.string.guest_note_caption),
         title = stringResource(Res.string.guest_note_title),
         line = stringResource(Res.string.guest_note_line),
         modifier = modifier,
     ) {
-        ProviderButtons(onSignIn, onSignIn, Modifier.padding(top = 16.dp), busy = busy)
+        ProviderButtons(onSignIn, Modifier.padding(top = 16.dp), busy = busy)
     }
 }
 

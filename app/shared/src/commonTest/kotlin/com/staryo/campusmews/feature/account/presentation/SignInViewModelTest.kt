@@ -1,20 +1,26 @@
 package com.staryo.campusmews.feature.account.presentation
 
-import com.staryo.campusmews.common.network.Failure
-import com.staryo.campusmews.common.network.RecordingEngine
 import com.staryo.campusmews.common.network.RecordingEngine.Companion.SERVER_URL
 import com.staryo.campusmews.common.network.createHttpClient
 import com.staryo.campusmews.common.session.InMemoryTokenStorage
 import com.staryo.campusmews.common.session.Session
 import com.staryo.campusmews.common.session.SessionState
+import com.staryo.campusmews.common.session.SignInProvider
 import com.staryo.campusmews.common.session.TokenStore
 import com.staryo.campusmews.feature.account.api.AccountApi
 import com.staryo.campusmews.model.player.Me
 import com.staryo.campusmews.model.player.Player
 import com.staryo.campusmews.protocol.ApiJson
+import com.staryo.campusmews.protocol.request.SignIn
+import com.staryo.campusmews.protocol.response.AuthOptions
 import com.staryo.campusmews.protocol.response.SignInResponse
-import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.respond
+import io.ktor.client.engine.mock.toByteArray
+import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.headersOf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -31,7 +37,12 @@ import kotlin.uuid.Uuid
 
 class SignInViewModelTest {
     private val player = Player(Uuid.parse("0f8fad5b-d9cb-469f-a165-70867728950e"), "Staryo", null)
-    private val signedInJson = ApiJson.encodeToString<SignInResponse>(SignInResponse.SignedIn("access-1", Me(player, listOf("google"))))
+    private val signedInJson = ApiJson.encodeToString<SignInResponse>(SignInResponse.SignedIn("access-1", Me(player, listOf("mock"))))
+    private val paths = mutableListOf<String>()
+    private val credentials = mutableListOf<String>()
+    private var mock = true
+    private var reachable = true
+    private var failedSignIns = 0
     private lateinit var session: Session
 
     @BeforeTest
@@ -45,29 +56,100 @@ class SignInViewModelTest {
     }
 
     @Test
-    fun signInSignsTheSessionIn() = runTest {
-        val viewModel = startSignIn(RecordingEngine(signedInJson).engine)
+    fun localModeAsksWhoToBeAndSignsNobodyInYet() = runTest {
+        val viewModel = startSignIn()
 
-        viewModel.signIn()
+        viewModel.signIn(SignInProvider.GitHub)
+        assertEquals(SignInProvider.GitHub, viewModel.state.value.busy)
 
-        assertEquals(SessionState.SignedIn(player, listOf("google")), session.state.first { it is SessionState.SignedIn })
-        assertFalse(viewModel.state.first { !it.busy }.busy)
+        val asked = viewModel.state.first { it.choosing && it.busy == null }
+        assertEquals(player, asked.samplePlayer)
+        assertEquals(listOf("/api/auth"), paths)
     }
 
     @Test
-    fun unreachableServerShowsUnreachable() = runTest {
-        val viewModel = startSignIn(MockEngine { throw IllegalStateException("connection refused") })
+    fun theSamplePlayerSignsInThroughTheTappedProvider() = runTest {
+        val viewModel = startSignIn()
+        viewModel.signIn(SignInProvider.GitHub)
+        viewModel.state.first { it.choosing && it.busy == null }
 
-        viewModel.signIn()
+        viewModel.beSamplePlayer()
 
-        assertEquals(Failure.Unreachable, viewModel.state.first { it.failure != null }.failure)
-        assertEquals(SessionState.Restoring, session.state.value)
+        assertEquals(SessionState.SignedIn(player, listOf("mock")), session.state.first { it is SessionState.SignedIn })
+        assertFalse(viewModel.state.first { it.busy == null }.choosing)
+        assertEquals("/api/auth/github", paths.last())
+        assertEquals("sample", credentials.single())
     }
 
-    private fun TestScope.startSignIn(engine: HttpClientEngine): SignInViewModel {
-        val tokens = TokenStore(InMemoryTokenStorage())
-        session = Session(AccountApi(createHttpClient(engine, SERVER_URL, tokens, tokens::clear)), tokens, { true }, backgroundScope)
+    @Test
+    fun everyNewPlayerIsADifferentOne() = runTest {
+        val viewModel = startSignIn()
+        repeat(2) {
+            viewModel.signIn(SignInProvider.Google)
+            viewModel.state.first { it.choosing && it.busy == null }
+            viewModel.beNewPlayer()
+            viewModel.state.first { !it.choosing && it.busy == null }
+        }
 
-        return SignInViewModel(session)
+        assertEquals(2, credentials.toSet().size)
+    }
+
+    @Test
+    fun tryingAgainSendsTheSameChoiceWithoutAsking() = runTest {
+        failedSignIns = 1
+        val viewModel = startSignIn()
+        viewModel.signIn(SignInProvider.Google)
+        viewModel.state.first { it.choosing && it.busy == null }
+        viewModel.beNewPlayer()
+        assertEquals(SignInProvider.Google, viewModel.failed.first())
+        viewModel.state.first { it.busy == null }
+
+        viewModel.tryAgain()
+
+        session.state.first { it is SessionState.SignedIn }
+        assertEquals(1, credentials.toSet().size)
+        assertEquals(1, paths.count { it == "/api/auth" })
+    }
+
+    @Test
+    fun unreachableServerFailsTheTappedProvider() = runTest {
+        reachable = false
+        val viewModel = startSignIn()
+
+        viewModel.signIn(SignInProvider.GitHub)
+
+        assertEquals(SignInProvider.GitHub, viewModel.failed.first())
+        assertFalse(viewModel.state.first { it.busy == null }.choosing)
+    }
+
+    @Test
+    fun withoutLocalModeItFailsUntilRealSignInExists() = runTest {
+        mock = false
+        val viewModel = startSignIn()
+
+        viewModel.signIn(SignInProvider.Google)
+
+        assertEquals(SignInProvider.Google, viewModel.failed.first())
+        assertFalse(viewModel.state.value.choosing)
+    }
+
+    private fun TestScope.startSignIn(): SignInViewModel {
+        val engine = MockEngine { request ->
+            if (!reachable) error("connection refused")
+            val path = request.url.encodedPath
+            paths += path
+            if (path != "/api/auth") credentials += ApiJson.decodeFromString<SignIn>(request.body.toByteArray().decodeToString()).credential
+            val (status, body) = when {
+                path == "/api/auth" -> HttpStatusCode.OK to ApiJson.encodeToString(AuthOptions(mock, player.takeIf { mock }))
+                credentials.size <= failedSignIns -> HttpStatusCode.ServiceUnavailable to "{}"
+                else -> HttpStatusCode.OK to signedInJson
+            }
+            respond(body, status, headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()))
+        }
+        val tokens = TokenStore(InMemoryTokenStorage())
+        val api = AccountApi(createHttpClient(engine, SERVER_URL, tokens, tokens::clear))
+        session = Session(api, tokens, { true }, backgroundScope)
+
+        return SignInViewModel(session, api)
     }
 }

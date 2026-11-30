@@ -13,22 +13,22 @@ import com.staryo.campusmews.common.ui.component.BlockedPage
 import com.staryo.campusmews.common.ui.component.CoverStack
 import com.staryo.campusmews.common.ui.component.ProviderButtons
 import com.staryo.campusmews.feature.account.presentation.SignInViewModel
+import com.staryo.campusmews.feature.account.ui.component.SignInSupport
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 // the Camera tab as a guest: the sign-in cover's stack and both providers right here
-// TODO: send each button to its own provider once real sign-in exists
 @Composable
 fun CameraSignInScreen(viewModel: SignInViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     
+    SignInSupport(viewModel)
     BlockedPage(
         title = stringResource(Res.string.guest_camera_title),
         line = stringResource(Res.string.guest_camera_line),
         extra = {
             ProviderButtons(
-                onGoogle = viewModel::signIn,
-                onGitHub = viewModel::signIn,
+                onSignIn = viewModel::signIn,
                 modifier = Modifier.padding(top = 18.dp),
                 busy = state.busy,
             )

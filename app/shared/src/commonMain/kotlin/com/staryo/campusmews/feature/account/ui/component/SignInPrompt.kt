@@ -21,14 +21,13 @@ import org.koin.compose.viewmodel.koinViewModel
 fun SignInPrompt(viewModel: SignInViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     
+    SignInSupport(viewModel)
     BlockedPage(
         title = stringResource(Res.string.guest_profile_title),
         line = stringResource(Res.string.guest_profile_line),
         extra = {
-            // TODO: send each button to its own provider once real sign-in exists
             ProviderButtons(
-                onGoogle = viewModel::signIn,
-                onGitHub = viewModel::signIn,
+                onSignIn = viewModel::signIn,
                 modifier = Modifier.padding(top = 18.dp),
                 busy = state.busy,
             )

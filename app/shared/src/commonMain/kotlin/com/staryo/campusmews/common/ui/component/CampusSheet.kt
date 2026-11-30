@@ -7,6 +7,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -44,6 +45,7 @@ import androidx.compose.ui.window.PopupProperties
 import com.staryo.campusmews.common.ui.isWide
 import com.staryo.campusmews.common.ui.modifier.inkOutline
 import com.staryo.campusmews.common.ui.modifier.openTopOutline
+import com.staryo.campusmews.common.ui.modifier.tilt
 import com.staryo.campusmews.common.ui.theme.CampusTheme
 
 private val SheetRadius = 24.dp
@@ -58,12 +60,14 @@ fun CampusSheet(
     onDismiss: () -> Unit,
     title: String,
     modifier: Modifier = Modifier,
+    // a small handwritten label above the title
+    tag: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     if (isWide()) {
-        CentredSheet(visible, onDismiss, title, modifier, content)
+        CentredSheet(visible, onDismiss, title, tag, modifier, content)
     } else {
-        BottomSheet(visible, onDismiss, title, modifier, content)
+        BottomSheet(visible, onDismiss, title, tag, modifier, content)
     }
 }
 
@@ -74,6 +78,7 @@ private fun BottomSheet(
     visible: Boolean,
     onDismiss: () -> Unit,
     title: String,
+    tag: String?,
     modifier: Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -101,7 +106,7 @@ private fun BottomSheet(
             dragHandle = null,
             contentWindowInsets = { WindowInsets(0) },
         ) {
-            SheetBody(title, centred = false, modifier, content)
+            SheetBody(title, centred = false, modifier, tag, content)
         }
     }
 }
@@ -112,6 +117,7 @@ private fun CentredSheet(
     visible: Boolean,
     onDismiss: () -> Unit,
     title: String,
+    tag: String?,
     modifier: Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -135,7 +141,7 @@ private fun CentredSheet(
                             .widthIn(max = CentredWidth)
                             .pointerInput(Unit) { detectTapGestures { } },
                     ) {
-                        SheetBody(title, centred = true, modifier, content)
+                        SheetBody(title, centred = true, modifier, tag, content)
                     }
                 }
             }
@@ -148,6 +154,7 @@ private fun SheetBody(
     title: String,
     centred: Boolean,
     modifier: Modifier = Modifier,
+    tag: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = CampusTheme.colors
@@ -180,10 +187,28 @@ private fun SheetBody(
                         .background(colors.sheetHandle, RoundedCornerShape(3.dp)),
                 )
             }
+            tag?.let { SheetTag(it, Modifier.padding(bottom = 8.dp)) }
             Text(title, style = CampusTheme.type.heading, color = colors.ink)
             content()
         }
     }
+}
+
+@Composable
+private fun SheetTag(text: String, modifier: Modifier) {
+    val colors = CampusTheme.colors
+    val shape = RoundedCornerShape(8.dp)
+
+    Text(
+        text,
+        style = CampusTheme.type.handSmall,
+        color = colors.ink,
+        modifier = modifier
+            .tilt(-2f)
+            .background(colors.sunSticker, shape)
+            .border(1.5.dp, colors.ink, shape)
+            .padding(horizontal = 10.dp, vertical = 2.dp),
+    )
 }
 
 @Preview

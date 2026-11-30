@@ -17,6 +17,7 @@ import campusmews.app.shared.generated.resources.Res
 import campusmews.app.shared.generated.resources.waiting_back_held
 import com.staryo.campusmews.common.ui.component.LocalToasts
 import com.staryo.campusmews.feature.account.presentation.SignInViewModel
+import com.staryo.campusmews.feature.account.ui.component.SignInSupport
 import com.staryo.campusmews.feature.capture.SummaryFrom
 import com.staryo.campusmews.feature.capture.data.DemoPhoto
 import com.staryo.campusmews.feature.capture.data.loadDemoPhotos
@@ -77,6 +78,7 @@ fun CameraScreen(
             return
         }
         is CapturePhase.Failed -> {
+            SignInSupport(signInViewModel)
             WaitingPage(
                 phase.upload.photo,
                 phase.placeName,
@@ -84,7 +86,6 @@ fun CameraScreen(
                 failure = phase.reason,
                 onTryAgain = viewModel::tryAgain,
                 onBackToCamera = viewModel::backToCamera,
-                // TODO: send each button to its own provider once real sign-in exists
                 onSignIn = signInViewModel::signIn,
                 signingIn = signIn.busy,
             )

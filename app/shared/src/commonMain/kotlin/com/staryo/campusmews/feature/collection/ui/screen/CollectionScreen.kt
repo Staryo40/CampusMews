@@ -15,10 +15,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.staryo.campusmews.common.session.SignInProvider
 import com.staryo.campusmews.common.ui.component.PaperBackground
 import com.staryo.campusmews.common.ui.component.ZonesSheet
 import com.staryo.campusmews.common.zone.zoneGroupsOf
 import com.staryo.campusmews.feature.account.presentation.SignInViewModel
+import com.staryo.campusmews.feature.account.ui.component.SignInSupport
 import com.staryo.campusmews.feature.capture.canCapture
 import com.staryo.campusmews.feature.collection.presentation.CollectionMode
 import com.staryo.campusmews.feature.collection.presentation.CollectionUiState
@@ -50,6 +52,7 @@ fun CollectionScreen(
     
     LaunchedEffect(viewModel) { viewModel.onShown() }
     
+    SignInSupport(signInViewModel)
     CollectionContent(
         state = state,
         onSelectMode = viewModel::selectMode,
@@ -60,7 +63,6 @@ fun CollectionScreen(
         onRetry = viewModel::refresh,
         onOpenCat = onOpenCat,
         onOpenCamera = onOpenCamera,
-        // TODO: send each button to its own provider once real sign-in exists
         onSignIn = signInViewModel::signIn,
         signingIn = signIn.busy,
     )
@@ -77,8 +79,8 @@ fun CollectionContent(
     onRetry: () -> Unit = {},
     onOpenCat: (Uuid) -> Unit = {},
     onOpenCamera: () -> Unit = {},
-    onSignIn: () -> Unit = {},
-    signingIn: Boolean = false,
+    onSignIn: (SignInProvider) -> Unit = {},
+    signingIn: SignInProvider? = null,
 ) {
     var zonesOpen by remember { mutableStateOf(false) }
     val shown = staleLast(state.shown, Clock.System.now())

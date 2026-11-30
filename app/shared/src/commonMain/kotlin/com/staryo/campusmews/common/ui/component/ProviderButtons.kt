@@ -14,6 +14,7 @@ import campusmews.app.shared.generated.resources.continue_with_github
 import campusmews.app.shared.generated.resources.continue_with_google
 import campusmews.app.shared.generated.resources.ic_github
 import campusmews.app.shared.generated.resources.ic_google
+import com.staryo.campusmews.common.session.SignInProvider
 import com.staryo.campusmews.common.ui.theme.CampusTheme
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -21,27 +22,27 @@ import org.jetbrains.compose.resources.stringResource
 // the two sign-in providers, one button each
 @Composable
 fun ProviderButtons(
-    onGoogle: () -> Unit,
-    onGitHub: () -> Unit,
+    onSignIn: (SignInProvider) -> Unit,
     modifier: Modifier = Modifier,
-    busy: Boolean = false,
+    // the one that was tapped
+    busy: SignInProvider? = null,
 ) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         CampusButton(
             stringResource(Res.string.continue_with_google),
-            onGoogle,
+            { onSignIn(SignInProvider.Google) },
             Modifier.fillMaxWidth(),
             style = ButtonStyle.Apricot,
             icon = painterResource(Res.drawable.ic_google),
-            busy = busy,
+            busy = busy == SignInProvider.Google,
         )
         CampusButton(
             stringResource(Res.string.continue_with_github),
-            onGitHub,
+            { onSignIn(SignInProvider.GitHub) },
             Modifier.fillMaxWidth(),
             style = ButtonStyle.Secondary,
             icon = painterResource(Res.drawable.ic_github),
-            busy = busy,
+            busy = busy == SignInProvider.GitHub,
         )
     }
 }
@@ -50,6 +51,6 @@ fun ProviderButtons(
 @Composable
 private fun ProviderButtonsPreview() {
     CampusTheme {
-        ProviderButtons({}, {}, Modifier.width(330.dp).padding(16.dp))
+        ProviderButtons({}, Modifier.width(330.dp).padding(16.dp))
     }
 }

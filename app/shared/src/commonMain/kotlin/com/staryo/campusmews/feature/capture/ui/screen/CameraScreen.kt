@@ -1,8 +1,5 @@
 package com.staryo.campusmews.feature.capture.ui.screen
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.Button
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -105,34 +102,22 @@ fun CameraScreen(
 
         return
     }
-    if (state.phase == CapturePhase.Ready && state.failure == null) {
-        // TODO: the shutter takes a real photo once the camera exists; until then it offers the demo photos
-        CameraOverlay(
-            state = state,
-            onOpenMap = onOpenMap,
-            onShutter = { picking = true },
-            onOpenLastPhoto = { state.lastShot?.let { onOpenCapture(it.captureId, SummaryFrom.Camera) } },
-            onCycleFlash = viewModel::cycleFlash,
-            onCycleDetectionMode = viewModel::cycleDetectionMode,
-        )
-        DemoPickerSheet(
-            visible = picking,
-            photos = demoPhotos,
-            onPick = {
-                picking = false
-                viewModel.shootDemo(it)
-            },
-            onDismiss = { picking = false },
-        )
-
-        return
-    }
-
-    // TODO: the campus couldn't be loaded; give this its own state
-    state.failure?.let {
-        Column {
-            Text(it.toString())
-            Button(onClick = viewModel::retry) { Text("Retry") }
-        }
-    }
+    // TODO: the shutter takes a real photo once the camera exists; until then it offers the demo photos
+    CameraOverlay(
+        state = state,
+        onOpenMap = onOpenMap,
+        onShutter = { picking = true },
+        onOpenLastPhoto = { state.lastShot?.let { onOpenCapture(it.captureId, SummaryFrom.Camera) } },
+        onCycleFlash = viewModel::cycleFlash,
+        onCycleDetectionMode = viewModel::cycleDetectionMode,
+    )
+    DemoPickerSheet(
+        visible = picking,
+        photos = demoPhotos,
+        onPick = {
+            picking = false
+            viewModel.shootDemo(it)
+        },
+        onDismiss = { picking = false },
+    )
 }

@@ -3,7 +3,6 @@ package com.staryo.campusmews.feature.capture.presentation
 import com.staryo.campusmews.common.location.FixedLocationSource
 import com.staryo.campusmews.common.location.LocationFix
 import com.staryo.campusmews.common.location.LocationSource
-import com.staryo.campusmews.common.network.Failure
 import com.staryo.campusmews.common.network.RecordingEngine.Companion.SERVER_URL
 import com.staryo.campusmews.common.network.createHttpClient
 import com.staryo.campusmews.common.session.InMemoryTokenStorage
@@ -79,21 +78,36 @@ class CaptureViewModelTest {
     }
 
     @Test
-    fun shutterIsLockedUntilTheBoundaryLoads() = runTest {
+    fun shutterOnCampusIsReadyBeforeTheServerAnswers() = runTest {
         val viewModel = startCapture(onCampus)
 
-        assertFalse(viewModel.state.value.canShoot)
-        val loaded = viewModel.state.first { it.boundaryLoaded }
+        assertNull(viewModel.state.value.block)
+        assertTrue(viewModel.state.value.canShoot)
+    }
 
-        assertNull(loaded.block)
-        assertTrue(loaded.canShoot)
+    @Test
+    fun shutterElsewhereIsBlockedBeforeTheServerAnswers() = runTest {
+        val viewModel = startCapture(offCampus)
+
+        assertIs<ShutterBlock.OutsideCampus>(viewModel.state.value.block)
+        assertTrue(viewModel.state.value.showsBlockedPage)
+    }
+
+    @Test
+    fun theCameraWorksWithoutTheZones() = runTest {
+        val viewModel = startCapture(onCampus, failedZones = 1)
+        runCurrent()
+
+        viewModel.shoot(photo)
+
+        assertIs<CapturePhase.Revealing>(viewModel.state.first { it.phase is CapturePhase.Revealing }.phase)
     }
 
     @Test
     fun locationOffBlocksTheShutter() = runTest {
         val viewModel = startCapture(LocationFix.Off)
 
-        val loaded = viewModel.state.first { it.boundaryLoaded && it.block != null }
+        val loaded = viewModel.state.first { it.block != null }
 
         assertEquals(ShutterBlock.NoLocation, loaded.block)
         assertFalse(loaded.canShoot)
@@ -103,7 +117,7 @@ class CaptureViewModelTest {
     fun locationOffCampusBlocksTheShutter() = runTest {
         val viewModel = startCapture(offCampus)
 
-        val loaded = viewModel.state.first { it.boundaryLoaded && it.block != null }
+        val loaded = viewModel.state.first { it.block != null }
 
         assertIs<ShutterBlock.OutsideCampus>(loaded.block)
     }
@@ -112,7 +126,7 @@ class CaptureViewModelTest {
     fun findingTheLocationBlocksTheShutter() = runTest {
         val viewModel = startCapture(LocationFix.Finding)
 
-        val loaded = viewModel.state.first { it.boundaryLoaded && it.block != null }
+        val loaded = viewModel.state.first { it.block != null }
 
         assertEquals(ShutterBlock.FindingLocation, loaded.block)
         assertFalse(loaded.canShoot)
@@ -121,7 +135,7 @@ class CaptureViewModelTest {
     @Test
     fun blockedShotSendsNothing() = runTest {
         val viewModel = startCapture(offCampus)
-        viewModel.state.first { it.boundaryLoaded && it.block != null }
+        viewModel.state.first { it.block != null }
 
         viewModel.shoot(photo)
         runCurrent()
@@ -224,7 +238,7 @@ class CaptureViewModelTest {
     @Test
     fun demoPhotoGoesWithItsOwnLocationEvenFromOffCampus() = runTest {
         val viewModel = startCapture(offCampus)
-        viewModel.state.first { it.boundaryLoaded && it.block != null }
+        viewModel.state.first { it.block != null }
 
         viewModel.shootDemo(DemoPhoto(photo, GeoLocation(-6.8920472, 107.6119583)))
 
@@ -269,7 +283,7 @@ class CaptureViewModelTest {
     fun openingTheCameraOutsideShowsTheBlockedPage() = runTest {
         val viewModel = startCapture(offCampus)
 
-        val loaded = viewModel.state.first { it.boundaryLoaded && it.block != null }
+        val loaded = viewModel.state.first { it.block != null }
 
         assertTrue(loaded.showsBlockedPage)
     }
@@ -345,23 +359,11 @@ class CaptureViewModelTest {
         assertEquals(listOf(failed.upload.uploadId.toString(), failed.upload.uploadId.toString()), sent)
     }
 
-    @Test
-    fun retryAfterBoundaryFailureLoadsIt() = runTest {
-        val viewModel = startCapture(onCampus, failedBoundaries = 1)
-        assertIs<Failure.Rejected>(viewModel.state.first { it.failure != null }.failure)
-
-        viewModel.retry()
-
-        val loaded = viewModel.state.first { it.boundaryLoaded }
-        assertNull(loaded.failure)
-        assertTrue(loaded.canShoot)
-    }
-
     private fun TestScope.startCapture(
         location: LocationFix,
         captureStatus: HttpStatusCode = HttpStatusCode.Created,
         captureBody: String = ApiJson.encodeToString(sampleSummary()),
-        failedBoundaries: Int = 0,
+        failedZones: Int = 0,
         failedCaptures: Int = 0,
         locationSource: LocationSource? = null,
         failedCaptureStatus: HttpStatusCode = HttpStatusCode.ServiceUnavailable,
@@ -372,7 +374,7 @@ class CaptureViewModelTest {
         val engine = MockEngine { request ->
             val path = request.url.encodedPath
             val sent = if (path == "/api/captures") request.body.toByteArray().decodeToString() else null
-            val (boundariesSoFar, capturesSoFar) = pathsLock.withLock {
+            val (mapsSoFar, capturesSoFar) = pathsLock.withLock {
                 paths += path
                 sent?.let {
                     uploadIds += fieldOf(it, "uploadId")
@@ -386,7 +388,7 @@ class CaptureViewModelTest {
                 path == "/api/me" -> HttpStatusCode.OK to ApiJson.encodeToString(Me(player, listOf("google")))
                 path == "/api/captures" && capturesSoFar <= failedCaptures -> failedCaptureStatus to "{}"
                 path == "/api/captures" -> captureStatus to captureBody
-                boundariesSoFar <= failedBoundaries -> HttpStatusCode.ServiceUnavailable to "{}"
+                mapsSoFar <= failedZones -> HttpStatusCode.ServiceUnavailable to "{}"
                 else -> HttpStatusCode.OK to ApiJson.encodeToString(MapData(CampusBoundary.Default, emptyList()))
             }
             respond(body, status, headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()))

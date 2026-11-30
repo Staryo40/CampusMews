@@ -25,7 +25,6 @@ import campusmews.app.shared.generated.resources.flash_on
 import campusmews.app.shared.generated.resources.ic_pin
 import campusmews.app.shared.generated.resources.status_outside
 import campusmews.app.shared.generated.resources.status_point_at_cat
-import campusmews.app.shared.generated.resources.status_starting
 import com.staryo.campusmews.common.ui.component.InkControl
 import com.staryo.campusmews.common.ui.theme.CampusTheme
 import com.staryo.campusmews.feature.capture.hasLiveDetector
@@ -71,7 +70,7 @@ fun CameraOverlay(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             when {
-                !state.boundaryLoaded -> StatusTag(stringResource(Res.string.status_starting), StatusTone.Waiting)
+                // TODO: "Starting…" while the real camera opens
                 walkedOut -> StatusTag(stringResource(Res.string.status_outside), StatusTone.Blocked)
                 else -> StatusTag(stringResource(Res.string.status_point_at_cat), StatusTone.Fine)
             }

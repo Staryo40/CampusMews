@@ -57,7 +57,7 @@ import com.staryo.campusmews.feature.map.ui.component.PinCard
 import com.staryo.campusmews.feature.map.ui.component.PinDotFromTop
 import com.staryo.campusmews.feature.map.ui.component.PinTapLift
 import com.staryo.campusmews.feature.map.ui.component.PlayerDot
-import com.staryo.campusmews.feature.map.ui.component.ZoneCardSheet
+import com.staryo.campusmews.feature.map.ui.component.ZoneCard
 import com.staryo.campusmews.feature.map.ui.component.ZoneLayer
 import com.staryo.campusmews.feature.map.ui.component.placeAt
 import com.staryo.campusmews.model.cat.CatSummary
@@ -80,6 +80,7 @@ private const val StartScale = 1f
 // a tap this close to a pin's sticker (or a cluster) opens it; marks are 48 dp apart, so the nearest one wins
 private const val TapRadiusDp = 34f
 private const val PinFadeMillis = 400
+private const val FadedPin = 0.35f
 
 @Composable
 fun MapScreen(
@@ -119,13 +120,14 @@ fun MapContent(
     var zonesOpen by remember { mutableStateOf(false) }
     var cluster by remember { mutableStateOf<List<CatSummary>?>(null) }
     var lastCluster by remember { mutableStateOf(emptyList<CatSummary>()) }
+    var clusterPlace by remember { mutableStateOf<String?>(null) }
     var zoneCard by remember { mutableStateOf<Uuid?>(null) }
-    var lastZone by remember { mutableStateOf("") }
     var placed by rememberSaveable { mutableStateOf(false) }
     // the cat whose pin card is open, by id
     var picked by rememberSaveable { mutableStateOf<String?>(null) }
     val catsById = remember(state.cats) { state.cats.associateBy { it.id } }
     val pickedCat = picked?.let { id -> state.pins.firstOrNull { it.id.toString() == id } }
+    val liftedZone = if (state.showBorders && pickedCat == null) state.zones.firstOrNull { it.id == zoneCard } else null
     val layoutScale = layoutScaleOf(camera.scale)
     val atMaxZoom = camera.atMaxZoom
     val marks = remember(state.pins, layoutScale, atMaxZoom) { pinMarksAt(state.pins, layoutScale, atMaxZoom) }
@@ -144,6 +146,7 @@ fun MapContent(
 
     val openCluster: (PinMark.Cluster) -> Unit = { mark ->
         if (atMaxZoom) {
+            clusterPlace = captureZone(BaseMap.locationOf(mark.spot.toOffset()), state.zones)?.name
             cluster = mark.catIds.mapNotNull { catsById[it] }.also { lastCluster = it }
         } else {
             val target = splitScaleOf(mark, state.pins, camera.scale) ?: MAX_DP_PER_METRE
@@ -158,25 +161,27 @@ fun MapContent(
             bare = state.showBorders,
             onTap = { screen, projection ->
                 when (val mark = nearestMark(marks, screen, projection)) {
-                    is PinMark.Single -> picked = mark.catId.toString()
+                    is PinMark.Single -> {
+                        zoneCard = null
+                        picked = mark.catId.toString()
+                    }
                     is PinMark.Cluster -> openCluster(mark)
                     null -> if (pickedCat != null) {
                         picked = null
                     } else if (state.showBorders) {
-                        captureZone(BaseMap.locationOf(projection.toMetres(screen)), state.zones)?.let {
-                            zoneCard = it.id
-                            lastZone = it.name
-                        }
+                        // another zone moves the card there; the same one, or none, closes it
+                        val tapped = captureZone(BaseMap.locationOf(projection.toMetres(screen)), state.zones)?.id
+                        zoneCard = tapped.takeIf { it != zoneCard }
                     }
                 }
             },
         ) { projection ->
             if (state.showBorders) {
-                ZoneLayer(state.zones, state.zoneTints, projection, showNames = MapLevels.forScale(camera.scale) != MapLevels.Far, lifted = zoneCard)
+                ZoneLayer(state.zones, state.zoneTints, projection, showNames = MapLevels.forScale(camera.scale) != MapLevels.Far, lifted = liftedZone?.id)
             }
             state.player?.let { player -> PlayerDot(Modifier.placeAt({ projection.toScreen(player) })) }
             Box(Modifier.fillMaxSize().alpha(pinAlpha)) {
-                PinLayer(marks, catsById, state.signedIn, pickedCat?.id, projection, { picked = it.toString() }, openCluster)
+                PinLayer(marks, catsById, state.signedIn, pickedCat?.id, liftedZone?.name, projection, { picked = it.toString() }, openCluster)
             }
         }
         MapControls(
@@ -200,8 +205,20 @@ fun MapContent(
             LocateButton(
                 enabled = state.player != null,
                 onClick = { state.player?.let { scope.launch { camera.animateTo(it) } } },
-                modifier = Modifier.align(Alignment.End).padding(end = 2.dp, bottom = if (pickedCat == null) 18.dp else 12.dp),
+                modifier = Modifier.align(Alignment.End).padding(end = 2.dp, bottom = if (pickedCat == null && liftedZone == null) 18.dp else 12.dp),
             )
+            liftedZone?.let { zone ->
+                ZoneCard(
+                    zone.name,
+                    state.catsAround(zone.name),
+                    state.signedIn,
+                    onOpenCat = onOpenCatMap,
+                    onShowOnly = {
+                        onApplyZones(setOf(zone.name))
+                        zoneCard = null
+                    },
+                )
+            }
             pickedCat?.let { cat -> PinCard(cat, onShowSightings = { onOpenCatMap(cat.id) }, onOpenCat = { onOpenCat(cat.id) }) }
         }
     }
@@ -221,6 +238,7 @@ fun MapContent(
     )
     ClusterSheet(
         visible = cluster != null,
+        place = clusterPlace,
         cats = cluster ?: lastCluster,
         signedIn = state.signedIn,
         onOpenCat = {
@@ -228,21 +246,6 @@ fun MapContent(
             picked = it.toString()
         },
         onDismiss = { cluster = null },
-    )
-    ZoneCardSheet(
-        visible = zoneCard != null,
-        zone = lastZone,
-        cats = state.catsAround(lastZone),
-        signedIn = state.signedIn,
-        onOpenCat = {
-            zoneCard = null
-            onOpenCatMap(it)
-        },
-        onShowOnly = {
-            onApplyZones(setOf(lastZone))
-            zoneCard = null
-        },
-        onDismiss = { zoneCard = null },
     )
 }
 
@@ -253,6 +256,8 @@ private fun PinLayer(
     catsById: Map<Uuid, CatSummary>,
     signedIn: Boolean,
     picked: Uuid?,
+    // a lifted zone: pins of cats not usually there fade
+    onlyZone: String?,
     projection: MapProjection,
     onPick: (Uuid) -> Unit,
     onOpenCluster: (PinMark.Cluster) -> Unit,
@@ -264,6 +269,9 @@ private fun PinLayer(
         LeaderLines({ moved.map { projection.toScreen(it.spot.toOffset()) to projection.toScreen(it.trueSpot.toOffset()) } })
     }
     marks.sortedWith(compareBy({ (it as? PinMark.Single)?.catId == picked && picked != null }, { it.spot.y })).forEach { mark ->
+        val catIds = if (mark is PinMark.Cluster) mark.catIds else listOf((mark as PinMark.Single).catId)
+        val faded = onlyZone != null && catIds.none { id -> catsById[id]?.zoneNames.orEmpty().contains(onlyZone) }
+        val fade = Modifier.alpha(if (faded) FadedPin else 1f)
         when (mark) {
             is PinMark.Cluster -> {
                 val label = pluralStringResource(Res.plurals.map_cluster, mark.catIds.size, mark.catIds.size)
@@ -271,6 +279,7 @@ private fun PinLayer(
                     mark.catIds.size,
                     Modifier
                         .placeAt({ projection.toScreen(mark.spot.toOffset()) - Offset(0f, PinTapLift.value) })
+                        .then(fade)
                         .semantics {
                             contentDescription = label
                             onClick { onOpenCluster(mark); true }
@@ -289,6 +298,7 @@ private fun PinLayer(
                         met,
                         Modifier
                             .placeAt({ projection.toScreen(mark.spot.toOffset()) }, anchorY = PinDotFromTop)
+                            .then(fade)
                             .semantics {
                                 contentDescription = label
                                 onClick { onPick(cat.id); true }

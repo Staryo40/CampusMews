@@ -112,7 +112,7 @@ fun PinCard(cat: CatSummary, onShowSightings: () -> Unit, onOpenCat: () -> Unit,
 
 // sage once met, dashed before; guests have no met state
 @Composable
-private fun MetPill(cat: CatSummary) {
+internal fun MetPill(cat: CatSummary) {
     val colors = CampusTheme.colors
     val met = cat.caughtByMe ?: return
     val times = cat.timesMet ?: 0

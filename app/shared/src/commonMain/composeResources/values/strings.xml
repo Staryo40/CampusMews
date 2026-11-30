@@ -235,10 +235,16 @@
         <item quantity="one">%1$d cat here</item>
         <item quantity="other">%1$d cats here</item>
     </plurals>
-    <plurals name="map_zone_cats">
-        <item quantity="one">%1$d cat usually around here</item>
-        <item quantity="other">%1$d cats usually around here</item>
+    <plurals name="map_cluster_at">
+        <item quantity="one">%1$d cat at %2$s</item>
+        <item quantity="other">%1$d cats at %2$s</item>
     </plurals>
+    <plurals name="map_zone_cats">
+        <item quantity="one">%1$d cat usually here</item>
+        <item quantity="other">%1$d cats usually here</item>
+    </plurals>
+    <string name="map_zone_met">%1$d met</string>
+    <string name="map_zone_to_meet">%1$d to meet</string>
     <string name="map_zone_no_cats">No cats seen around here yet</string>
     <string name="map_zone_show_only">Show only %1$s</string>
     <plurals name="map_sightings">

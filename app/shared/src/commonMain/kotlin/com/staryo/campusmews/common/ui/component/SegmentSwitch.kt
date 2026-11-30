@@ -22,13 +22,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.staryo.campusmews.common.ui.modifier.hardShadow
 import com.staryo.campusmews.common.ui.modifier.inkOutline
 import com.staryo.campusmews.common.ui.theme.CampusTheme
 
 private val OuterShape = RoundedCornerShape(16.dp)
+private val CompactShape = RoundedCornerShape(12.dp)
+private val CompactHalf = RoundedCornerShape(9.dp)
 
 // the one strong ink control on a screen (Mine / All cats); the chosen half takes the section's tint
 @Composable
@@ -38,18 +39,19 @@ fun SegmentSwitch(
     onSelect: (Int) -> Unit,
     tint: Color,
     modifier: Modifier = Modifier,
-    // the map's lighter top row is shorter; small targets still get 48 dp to touch
-    minHeight: Dp = 44.dp,
+    // the map's lighter top row; small targets still get 48 dp to touch
+    compact: Boolean = false,
 ) {
     val colors = CampusTheme.colors
     val shapes = CampusTheme.shapes
+    val outer = if (compact) CompactShape else OuterShape
     
     Row(
         modifier
-            .hardShadow(OuterShape, colors.ink, shapes.hardShadow)
-            .background(colors.card, OuterShape)
-            .inkOutline(OuterShape, colors.ink, shapes.outline)
-            .padding(4.dp)
+            .hardShadow(outer, colors.ink, shapes.hardShadow)
+            .background(colors.card, outer)
+            .inkOutline(outer, colors.ink, shapes.outline)
+            .padding(if (compact) 3.dp else 4.dp)
             .selectableGroup(),
     ) {
         options.forEachIndexed { index, option ->
@@ -57,13 +59,13 @@ fun SegmentSwitch(
             Box(
                 Modifier
                     .weight(1f)
-                    .heightIn(min = minHeight)
-                    .clip(shapes.control)
+                    .heightIn(min = if (compact) 28.dp else 44.dp)
+                    .clip(if (compact) CompactHalf else shapes.control)
                     .background(if (isSelected) tint else Color.Transparent)
                     .selectable(isSelected, interactionSource = null, indication = null, role = Role.Tab) { onSelect(index) },
                 contentAlignment = Alignment.Center,
             ) {
-                Text(option, style = CampusTheme.type.button, color = if (isSelected) colors.ink else colors.soft)
+                Text(option, style = if (compact) CampusTheme.type.control else CampusTheme.type.button, color = if (isSelected) colors.ink else colors.soft)
             }
         }
     }

@@ -50,7 +50,6 @@ import org.jetbrains.compose.resources.stringResource
 
 // the ✕ target reaches past the pill's end
 private val ClearOverhang = 14.dp
-private val ControlHeight = 28.dp
 
 // Mine / All cats (guests: All cats only) · Not met only in All · Zones; under them the chip summing up the filters
 @Composable
@@ -73,8 +72,8 @@ fun MapControls(
                     selected = if (state.mode == MapMode.Mine) 0 else 1,
                     onSelect = { onSelectMode(if (it == 0) MapMode.Mine else MapMode.All) },
                     tint = colors.blueTint,
-                    modifier = Modifier.width(148.dp),
-                    minHeight = ControlHeight,
+                    modifier = Modifier.width(140.dp),
+                    compact = true,
                 )
                 if (state.mode == MapMode.All) {
                     InkControl(
@@ -85,7 +84,7 @@ fun MapControls(
                     )
                 }
             } else {
-                SegmentSwitch(listOf(stringResource(Res.string.collection_all)), 0, {}, colors.blueTint, Modifier.width(92.dp), minHeight = ControlHeight)
+                SegmentSwitch(listOf(stringResource(Res.string.collection_all)), 0, {}, colors.blueTint, Modifier.width(84.dp), compact = true)
             }
             Spacer(Modifier.weight(1f))
             InkControl(

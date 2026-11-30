@@ -6,15 +6,12 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -24,57 +21,57 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import campusmews.app.shared.generated.resources.Res
 import campusmews.app.shared.generated.resources.map_cluster
-import campusmews.app.shared.generated.resources.map_zone_cats
-import campusmews.app.shared.generated.resources.map_zone_no_cats
-import campusmews.app.shared.generated.resources.map_zone_show_only
-import campusmews.app.shared.generated.resources.not_met_yet
-import campusmews.app.shared.generated.resources.seen_days_ago
-import campusmews.app.shared.generated.resources.seen_on
-import campusmews.app.shared.generated.resources.seen_today
-import campusmews.app.shared.generated.resources.seen_yesterday
+import campusmews.app.shared.generated.resources.map_cluster_at
+import campusmews.app.shared.generated.resources.pin_usually_around
 import coil3.compose.rememberAsyncImagePainter
-import com.staryo.campusmews.common.ui.component.CampusButton
 import com.staryo.campusmews.common.ui.component.CampusSheet
-import com.staryo.campusmews.common.ui.component.CatSticker
-import com.staryo.campusmews.common.ui.text.dayMonthOf
 import com.staryo.campusmews.common.ui.theme.CampusTheme
 import com.staryo.campusmews.common.ui.theme.catColorOf
-import com.staryo.campusmews.feature.cat.presentation.LastSeen
-import com.staryo.campusmews.feature.cat.presentation.lastSeenOf
 import com.staryo.campusmews.model.cat.CatSummary
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import kotlin.time.Clock
 import kotlin.uuid.Uuid
 
-private val ThumbShape = RoundedCornerShape(12.dp)
-private val ThumbPhotoShape = RoundedCornerShape(9.dp)
+private val ListShape = RoundedCornerShape(12.dp)
+private val ThumbShape = RoundedCornerShape(13.dp)
+private val ThumbPhotoShape = RoundedCornerShape(10.dp)
 
-// cats that share one spot even at the closest zoom: a row each, which opens it like its pin
+// cats that share one spot even at the closest zoom: a row each, which opens its pin card
 @Composable
 fun ClusterSheet(
     visible: Boolean,
+    // the zone they share; null off every zone
+    place: String?,
     cats: List<CatSummary>,
     signedIn: Boolean,
     onOpenCat: (Uuid) -> Unit,
     onDismiss: () -> Unit,
 ) {
     val colors = CampusTheme.colors
-
-    CampusSheet(visible, onDismiss, pluralStringResource(Res.plurals.map_cluster, cats.size, cats.size)) {
+    val title = if (place == null) {
+        pluralStringResource(Res.plurals.map_cluster, cats.size, cats.size)
+    } else {
+        pluralStringResource(Res.plurals.map_cluster_at, cats.size, cats.size, place)
+    }
+    
+    CampusSheet(visible, onDismiss, title) {
         Column(
             Modifier
                 .weight(1f, fill = false)
                 .padding(top = 10.dp)
                 .fillMaxWidth()
-                .background(colors.card, ThumbShape)
+                .background(colors.card, ListShape)
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 12.dp),
         ) {
@@ -89,78 +86,53 @@ fun ClusterSheet(
 @Composable
 private fun ClusterRow(cat: CatSummary, met: Boolean, onClick: () -> Unit) {
     val colors = CampusTheme.colors
-
+    
     Row(
-        Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).heightIn(min = 64.dp).padding(vertical = 8.dp),
+        Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).heightIn(min = 62.dp).padding(vertical = 9.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(48.dp).background(if (met) catColorOf(cat.id, colors.catTints) else colors.paperShade, ThumbShape).padding(3.dp)) {
-            Image(
-                rememberAsyncImagePainter(cat.coverUrl),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize().clip(ThumbPhotoShape),
-            )
-        }
+        CatThumb(cat, met, Modifier.size(44.dp))
         Column(Modifier.weight(1f)) {
-            Text(cat.displayName, style = CampusTheme.type.bodySmall.copy(fontWeight = FontWeight.Black), color = colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(seenLine(cat), style = CampusTheme.type.bodySmall, color = colors.soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(cat.displayName, style = CampusTheme.type.subheading.copy(fontSize = 17.sp), color = colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (cat.zoneNames.isNotEmpty()) {
+                Text(
+                    "${stringResource(Res.string.pin_usually_around)} ${cat.zoneNames.joinToString(", ")}",
+                    style = CampusTheme.type.handSmall,
+                    color = colors.soft,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
-        if (!met) Text(stringResource(Res.string.not_met_yet), style = CampusTheme.type.handSmall, color = colors.soft)
+        MetPill(cat)
     }
 }
 
+// a small sticker: the cat's colour once met, dashed and greyed before
 @Composable
-private fun seenLine(cat: CatSummary): String {
-    val place = cat.zoneNames.firstOrNull().orEmpty()
-    return when (val last = lastSeenOf(cat.lastSeenAt, Clock.System.now())) {
-        LastSeen.Today -> stringResource(Res.string.seen_today, place)
-        LastSeen.Yesterday -> stringResource(Res.string.seen_yesterday, place)
-        is LastSeen.DaysAgo -> stringResource(Res.string.seen_days_ago, last.days, place)
-        is LastSeen.On -> stringResource(Res.string.seen_on, dayMonthOf(last.at), place)
-    }.removeSuffix(" · ")
-}
-
-// a tapped zone (borders on): the cats usually around it, met first, and a way to show only them
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-fun ZoneCardSheet(
-    visible: Boolean,
-    zone: String,
-    cats: List<CatSummary>,
-    signedIn: Boolean,
-    onOpenCat: (Uuid) -> Unit,
-    onShowOnly: () -> Unit,
-    onDismiss: () -> Unit,
-) {
+internal fun CatThumb(cat: CatSummary, met: Boolean, modifier: Modifier = Modifier) {
     val colors = CampusTheme.colors
-    val metFirst = cats.sortedWith(compareByDescending<CatSummary> { !signedIn || it.caughtByMe == true }.thenBy { it.displayName.lowercase() })
-
-    CampusSheet(visible, onDismiss, zone) {
-        Text(
-            if (cats.isEmpty()) stringResource(Res.string.map_zone_no_cats) else pluralStringResource(Res.plurals.map_zone_cats, cats.size, cats.size),
-            style = CampusTheme.type.handSmall,
-            color = colors.soft,
-        )
-        if (cats.isNotEmpty()) {
-            FlowRow(
-                Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(top = 14.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                metFirst.forEach { cat ->
-                    CatSticker(
-                        cat.displayName,
-                        rememberAsyncImagePainter(cat.coverUrl),
-                        catColorOf(cat.id, colors.catTints),
-                        Modifier.width(80.dp),
-                        met = !signedIn || cat.caughtByMe == true,
-                        onClick = { onOpenCat(cat.id) },
-                    )
-                }
-            }
-            CampusButton(stringResource(Res.string.map_zone_show_only, zone), onShowOnly, Modifier.fillMaxWidth().padding(top = 16.dp))
+    val tile = if (met) {
+        Modifier.background(catColorOf(cat.id, colors.catTints), ThumbShape)
+    } else {
+        Modifier.background(colors.card, ThumbShape).drawBehind {
+            drawRoundRect(
+                colors.ink,
+                cornerRadius = CornerRadius(13.dp.toPx()),
+                style = Stroke(1.6.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx()))),
+            )
         }
+    }
+    
+    Box(modifier.then(tile).padding(3.dp)) {
+        Image(
+            rememberAsyncImagePainter(cat.coverUrl),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            colorFilter = if (met) null else NotMetFilter,
+            alpha = if (met) 1f else 0.85f,
+            modifier = Modifier.fillMaxSize().clip(ThumbPhotoShape),
+        )
     }
 }

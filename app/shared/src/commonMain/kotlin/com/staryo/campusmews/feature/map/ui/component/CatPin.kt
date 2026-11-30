@@ -50,7 +50,7 @@ private val PinWidth = 64.dp
 private const val ClusterTilt = 4f
 private const val PickedTilt = -5f
 private const val PICKED_SCALE = 1.12f
-private val NotMetFilter = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0.15f) })
+internal val NotMetFilter = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0.15f) })
 
 // the pin's ink dot sits this far below its top; the dot is the cat's spot
 val PinDotFromTop = 58.5.dp

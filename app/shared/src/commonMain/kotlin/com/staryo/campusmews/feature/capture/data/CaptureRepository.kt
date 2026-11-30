@@ -1,9 +1,11 @@
 package com.staryo.campusmews.feature.capture.data
 
+import com.staryo.campusmews.common.network.ApiException
 import com.staryo.campusmews.feature.capture.api.CaptureApi
 import com.staryo.campusmews.feature.map.api.MapApi
 import com.staryo.campusmews.model.capture.CaptureSummary
 import com.staryo.campusmews.model.common.GeoLocation
+import com.staryo.campusmews.protocol.error.ErrorCode
 import com.staryo.campusmews.protocol.response.MapData
 import kotlin.uuid.Uuid
 
@@ -15,7 +17,14 @@ class CaptureRepository(
 
     suspend fun summary(id: Uuid): CaptureSummary = captureApi.summary(id)
 
-    suspend fun delete(id: Uuid) = captureApi.delete(id)
+    suspend fun delete(id: Uuid) {
+        try {
+            captureApi.delete(id)
+        } catch (e: ApiException) {
+            // already gone: an earlier try worked and only its reply was lost
+            if (e.code != ErrorCode.NOT_FOUND) throw e
+        }
+    }
 
     suspend fun map(): MapData = mapApi.map()
 }

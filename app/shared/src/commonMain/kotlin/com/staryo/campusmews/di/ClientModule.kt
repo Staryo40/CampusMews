@@ -18,6 +18,7 @@ import com.staryo.campusmews.feature.capture.api.CaptureApi
 import com.staryo.campusmews.feature.capture.data.CaptureRepository
 import com.staryo.campusmews.feature.capture.presentation.CaptureSummaryViewModel
 import com.staryo.campusmews.feature.capture.presentation.CaptureViewModel
+import com.staryo.campusmews.feature.capture.presentation.DeletePhotoViewModel
 import com.staryo.campusmews.feature.cat.api.CatApi
 import com.staryo.campusmews.feature.cat.data.CatRepository
 import com.staryo.campusmews.feature.cat.presentation.CatViewModel
@@ -61,4 +62,5 @@ val clientModule = module {
     single { CaptureRepository(get(), get()) }
     viewModel { CaptureViewModel(get(), get(), get(), get(), get()) }
     viewModel { (id: Uuid) -> CaptureSummaryViewModel(id, get()) }
+    viewModel { DeletePhotoViewModel(get(), get(), get()) }
 }

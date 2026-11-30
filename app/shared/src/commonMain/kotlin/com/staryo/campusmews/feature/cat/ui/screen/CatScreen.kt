@@ -68,11 +68,12 @@ fun CatScreen(
     from: CatFrom,
     onBack: () -> Unit,
     onOpenMap: (photoId: Uuid?) -> Unit,
+    onPhotoDeleted: () -> Unit,
     viewModel: CatViewModel = koinViewModel { parametersOf(id) },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     
-    CatContent(state, from, onBack, onOpenMap, viewModel::refresh)
+    CatContent(state, from, onBack, onOpenMap, viewModel::refresh, onPhotoDeleted)
 }
 
 @Composable
@@ -82,13 +83,14 @@ fun CatContent(
     onBack: () -> Unit = {},
     onOpenMap: (photoId: Uuid?) -> Unit = {},
     onRetry: () -> Unit = {},
+    onPhotoDeleted: () -> Unit = {},
 ) {
     val detail = state.detail
     val failure = state.failure
     
     Box(Modifier.fillMaxSize()) {
         when {
-            detail != null -> CatPage(detail, onOpenMap)
+            detail != null -> CatPage(detail, onOpenMap, onPhotoDeleted)
             failure is Failure.Rejected && failure.code == ErrorCode.NOT_FOUND -> BlockedPage(
                 title = stringResource(Res.string.cat_removed_title),
                 line = stringResource(Res.string.cat_removed_line),
@@ -123,7 +125,7 @@ fun CatContent(
 }
 
 @Composable
-private fun CatPage(detail: CatDetail, onOpenMap: (photoId: Uuid?) -> Unit) {
+private fun CatPage(detail: CatDetail, onOpenMap: (photoId: Uuid?) -> Unit, onPhotoDeleted: () -> Unit) {
     var expanded by rememberSaveable { mutableStateOf(false) }
     var viewing by rememberSaveable { mutableStateOf<Int?>(null) }
     val onOpenPhoto = { index: Int -> viewing = index }
@@ -151,7 +153,7 @@ private fun CatPage(detail: CatDetail, onOpenMap: (photoId: Uuid?) -> Unit) {
         }
     }
     viewing?.let { index ->
-        PhotoViewer(detail.photos, index, onClose = { viewing = null }, onOpenZone = { onOpenMap(it.captureId) })
+        PhotoViewer(detail.photos, index, onClose = { viewing = null }, onOpenZone = { onOpenMap(it.captureId) }, onDeleted = onPhotoDeleted)
     }
 }
 

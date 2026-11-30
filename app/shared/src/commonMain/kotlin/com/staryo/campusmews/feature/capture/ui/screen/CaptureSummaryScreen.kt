@@ -18,7 +18,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -45,6 +48,9 @@ import com.staryo.campusmews.common.ui.theme.CampusTheme
 import com.staryo.campusmews.feature.capture.SummaryFrom
 import com.staryo.campusmews.feature.capture.presentation.CaptureSummaryUiState
 import com.staryo.campusmews.feature.capture.presentation.CaptureSummaryViewModel
+import com.staryo.campusmews.feature.capture.presentation.DeletePhotoViewModel
+import com.staryo.campusmews.feature.capture.ui.component.DeletePhotoSheet
+import com.staryo.campusmews.feature.capture.ui.component.PhotoMenu
 import com.staryo.campusmews.feature.capture.ui.component.SummaryCatDetails
 import com.staryo.campusmews.feature.capture.ui.component.SummaryDock
 import com.staryo.campusmews.feature.capture.ui.component.SummaryHero
@@ -69,9 +75,13 @@ fun CaptureSummaryScreen(
     onOpenCat: (Uuid) -> Unit,
     onOpenCollection: () -> Unit,
     onOpenMap: (Uuid) -> Unit,
+    onDeleted: () -> Unit,
     viewModel: CaptureSummaryViewModel = koinViewModel { parametersOf(captureId) },
+    deletion: DeletePhotoViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val deleteState by deletion.state.collectAsStateWithLifecycle()
+    var confirming by rememberSaveable { mutableStateOf(false) }
     
     CaptureSummaryContent(
         state = state,
@@ -84,7 +94,23 @@ fun CaptureSummaryScreen(
         onOpenCat = onOpenCat,
         onOpenCollection = onOpenCollection,
         onOpenMap = onOpenMap,
+        // a recap from your history is always your own photo
+        onDelete = {
+            deletion.ask(captureId)
+            confirming = true
+        }.takeIf { from == SummaryFrom.History },
     )
+    state.summary?.let { summary ->
+        DeletePhotoSheet(
+            visible = confirming,
+            state = deleteState,
+            imageUrl = summary.imageUrl,
+            placeName = summary.locationName,
+            takenAt = summary.takenAt,
+            onDelete = { deletion.delete(onDeleted) },
+            onDismiss = { confirming = false },
+        )
+    }
 }
 
 @Composable
@@ -99,6 +125,7 @@ fun CaptureSummaryContent(
     onOpenCat: (Uuid) -> Unit = {},
     onOpenCollection: () -> Unit = {},
     onOpenMap: (Uuid) -> Unit = {},
+    onDelete: (() -> Unit)? = null,
 ) {
     val fresh = from == SummaryFrom.Reveal
     
@@ -118,6 +145,7 @@ fun CaptureSummaryContent(
             onOpenCat = onOpenCat,
             onOpenCollection = onOpenCollection,
             onOpenMap = onOpenMap,
+            onDelete = onDelete,
         )
         state.failure != null -> BlockedPage(
             title = stringResource(Res.string.summary_error_title),
@@ -144,6 +172,7 @@ private fun SummaryContent(
     onOpenCat: (Uuid) -> Unit,
     onOpenCollection: () -> Unit,
     onOpenMap: (Uuid) -> Unit,
+    onDelete: (() -> Unit)?,
 ) {
     val photo = rememberPhoto(summary.imageUrl)
     val selected = if (wholePhoto) null else main
@@ -186,6 +215,7 @@ private fun SummaryContent(
                         modifier = Modifier.statusBarsPadding().padding(start = 14.dp, top = 10.dp),
                     )
                 }
+                onDelete?.let { PhotoMenu(it, Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(end = 14.dp, top = 10.dp)) }
             }
             SummaryDock(
                 catName = dockCat.cat.displayName,

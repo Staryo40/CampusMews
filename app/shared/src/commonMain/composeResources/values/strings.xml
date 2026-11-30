@@ -208,6 +208,7 @@
     <string name="cat_error_title">Couldn't load this cat</string>
     <string name="blank_gone">gone</string>
     <string name="photo_position">%1$d of %2$d</string>
+    <string name="photo_by_you">by you</string>
     <string name="photo_by">by %1$s</string>
     <string name="zone_link">%1$s →</string>
     <string name="close">Close</string>
@@ -294,6 +295,18 @@
         <item quantity="other">%1$d photos. Cats only you have met leave the map.</item>
     </plurals>
     <string name="delete_type">type %1$s to confirm</string>
+    <string name="more">More</string>
+    <string name="delete_this_photo">Delete this photo</string>
+    <string name="delete_photo_title">Delete this photo?</string>
+    <string name="delete_photo_for_good">It's removed for everyone, for good.</string>
+    <string name="delete_photo_leaves">It's your only photo of %1$s, so %1$s leaves your journal.</string>
+    <string name="delete_photo_leaves_many">It's your only photo of %1$s, so they leave your journal.</string>
+    <string name="delete_photo_stays">The other cat in it (%1$s) stays: you have more photos of %1$s.</string>
+    <string name="delete_photo_stays_many">The other cats in it (%1$s) stay: you have more photos of them.</string>
+    <string name="delete_photo">Delete photo</string>
+    <string name="delete_photo_failed">Couldn't delete this photo.</string>
+    <string name="photo_deleted">Photo deleted</string>
+    <string name="names_and">%1$s and %2$s</string>
     <string name="delete_failed">Couldn't delete your account.</string>
     <string name="owner_belongs">this journal belongs to</string>
     <string name="owner_since">exploring since %1$s</string>

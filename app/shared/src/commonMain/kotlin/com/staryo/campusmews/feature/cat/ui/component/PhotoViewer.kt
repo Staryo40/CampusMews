@@ -17,6 +17,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
@@ -26,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
@@ -34,6 +39,7 @@ import campusmews.app.shared.generated.resources.close
 import campusmews.app.shared.generated.resources.ic_close
 import campusmews.app.shared.generated.resources.ic_pin
 import campusmews.app.shared.generated.resources.photo_by
+import campusmews.app.shared.generated.resources.photo_by_you
 import campusmews.app.shared.generated.resources.photo_position
 import campusmews.app.shared.generated.resources.when_date
 import campusmews.app.shared.generated.resources.zone_link
@@ -44,9 +50,13 @@ import com.staryo.campusmews.common.ui.component.InkControl
 import com.staryo.campusmews.common.ui.text.dayMonthOf
 import com.staryo.campusmews.common.ui.text.hourMinuteOf
 import com.staryo.campusmews.common.ui.theme.CampusTheme
+import com.staryo.campusmews.feature.capture.presentation.DeletePhotoViewModel
+import com.staryo.campusmews.feature.capture.ui.component.DeletePhotoSheet
+import com.staryo.campusmews.feature.capture.ui.component.PhotoMenu
 import com.staryo.campusmews.model.cat.CatPhoto
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.viewmodel.koinViewModel
 
 // the page dots show at most this many, centred on the photo you're on
 private const val DOTS = 7
@@ -58,10 +68,15 @@ fun PhotoViewer(
     startIndex: Int,
     onClose: () -> Unit,
     onOpenZone: (CatPhoto) -> Unit,
+    onDeleted: () -> Unit,
+    deletion: DeletePhotoViewModel = koinViewModel(),
 ) {
     val colors = CampusTheme.colors
     val pager = rememberPagerState(startIndex) { photos.size }
     val photo = photos[pager.currentPage]
+    val deleteState by deletion.state.collectAsStateWithLifecycle()
+    val own = deleteState.me != null && photo.takenBy?.id == deleteState.me
+    var confirming by rememberSaveable { mutableStateOf(false) }
     
     NavigationBackHandler(rememberNavigationEventState(NavigationEventInfo.None)) { onClose() }
     Popup(onDismissRequest = onClose, properties = PopupProperties(focusable = true)) {
@@ -79,21 +94,41 @@ fun PhotoViewer(
                     textAlign = TextAlign.End,
                     modifier = Modifier.weight(1f),
                 )
+                if (own) {
+                    PhotoMenu(
+                        onDelete = {
+                            deletion.ask(photo.captureId)
+                            confirming = true
+                        },
+                        modifier = Modifier.padding(start = 10.dp),
+                        dark = true,
+                    )
+                }
             }
             HorizontalPager(pager, Modifier.weight(1f).fillMaxWidth().padding(vertical = 16.dp)) { page ->
                 AsyncImage(photos[page].imageUrl, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
             }
             Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 32.dp)) {
-                PhotoFacts(photo, onOpenZone)
+                PhotoFacts(photo, own, onOpenZone)
                 PageDots(photos.size, pager.currentPage, Modifier.align(Alignment.CenterHorizontally).padding(top = 22.dp))
             }
         }
     }
+    // over the viewer, so it comes after it
+    DeletePhotoSheet(
+        visible = confirming,
+        state = deleteState,
+        imageUrl = photo.imageUrl,
+        placeName = photo.locationName,
+        takenAt = photo.takenAt,
+        onDelete = { deletion.delete(onDeleted) },
+        onDismiss = { confirming = false },
+    )
 }
 
 // one row: the zone as an ink control (→ the map) on the left; when and who on the right
 @Composable
-private fun PhotoFacts(photo: CatPhoto, onOpenZone: (CatPhoto) -> Unit) {
+private fun PhotoFacts(photo: CatPhoto, own: Boolean, onOpenZone: (CatPhoto) -> Unit) {
     val colors = CampusTheme.colors
     val taker = photo.takenBy
     
@@ -110,7 +145,7 @@ private fun PhotoFacts(photo: CatPhoto, onOpenZone: (CatPhoto) -> Unit) {
                 style = CampusTheme.type.bodyStrong.copy(fontSize = 13.5.sp),
                 color = colors.card,
             )
-            taker?.let { Text(stringResource(Res.string.photo_by, it.username), style = CampusTheme.type.bodySmall.copy(fontSize = 12.5.sp), color = colors.line) }
+            taker?.let { Text(if (own) stringResource(Res.string.photo_by_you) else stringResource(Res.string.photo_by, it.username), style = CampusTheme.type.bodySmall.copy(fontSize = 12.5.sp), color = colors.line) }
         }
         taker?.let { Avatar(it.avatarUrl?.let { url -> rememberAsyncImagePainter(url) }, it.id, size = 30.dp) }
     }

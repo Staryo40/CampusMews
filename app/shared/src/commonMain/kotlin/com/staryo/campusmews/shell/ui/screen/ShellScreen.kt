@@ -23,6 +23,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import campusmews.app.shared.generated.resources.Res
 import campusmews.app.shared.generated.resources.account_deleted
+import campusmews.app.shared.generated.resources.photo_deleted
 import campusmews.app.shared.generated.resources.sign_in
 import campusmews.app.shared.generated.resources.signed_out
 import com.staryo.campusmews.common.ui.component.CampusToastHost
@@ -113,6 +114,11 @@ private fun ShellContent(viewModel: ShellViewModel) {
     val toasts = LocalToasts.current
     val scope = rememberCoroutineScope()
     val accountDeleted = stringResource(Res.string.account_deleted)
+    val photoDeleted = stringResource(Res.string.photo_deleted)
+    val onPhotoDeleted: () -> Unit = {
+        viewModel.select(Tab.Profile)
+        scope.launch { toasts.showSnackbar(photoDeleted) }
+    }
     
     // the parked tabs are only kept, never shown: their entries sit before the visible stack's
     val entries = rememberDecoratedNavEntries(
@@ -144,6 +150,7 @@ private fun ShellContent(viewModel: ShellViewModel) {
                     from = it.from,
                     onBack = { viewModel.backStack.removeLastOrNull() },
                     onOpenMap = { photo -> viewModel.open(CatMapRoute(it.id, photo)) },
+                    onPhotoDeleted = onPhotoDeleted,
                 )
             }
             entry<CatMapRoute> {
@@ -153,6 +160,7 @@ private fun ShellContent(viewModel: ShellViewModel) {
                     // back to all cats; system back still goes to whatever opened it
                     onClose = { viewModel.select(Tab.Map) },
                     onOpenCat = { id -> viewModel.open(CatRoute(id, CatFrom.Map)) },
+                    onPhotoDeleted = onPhotoDeleted,
                 )
             }
             entry<CaptureRoute> {
@@ -164,6 +172,7 @@ private fun ShellContent(viewModel: ShellViewModel) {
                     onOpenCat = { id -> viewModel.open(CatRoute(id, CatFrom.Photo)) },
                     onOpenCollection = { viewModel.select(Tab.Collection) },
                     onOpenMap = { id -> viewModel.open(CatMapRoute(id, it.captureId)) },
+                    onDeleted = onPhotoDeleted,
                 )
             }
         },

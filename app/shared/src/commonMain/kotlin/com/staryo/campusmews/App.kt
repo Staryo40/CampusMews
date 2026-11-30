@@ -3,7 +3,9 @@ package com.staryo.campusmews
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import coil3.compose.setSingletonImageLoaderFactory
 import com.staryo.campusmews.common.session.SessionState
+import com.staryo.campusmews.common.ui.image.campusImageLoader
 import com.staryo.campusmews.common.ui.theme.CampusTheme
 import com.staryo.campusmews.common.ui.theme.rememberFontsReady
 import com.staryo.campusmews.feature.account.ui.screen.UsernameScreen
@@ -16,6 +18,7 @@ import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun App() {
+    setSingletonImageLoaderFactory(::campusImageLoader)
     val viewModel = koinViewModel<ShellViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
     CampusTheme {

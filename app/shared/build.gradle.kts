@@ -66,6 +66,8 @@ kotlin {
             implementation(libs.ktor.clientSerializationKotlinxJson)
             api(libs.koin.core)
             implementation(libs.koin.composeViewmodel)
+            implementation(libs.coil.compose)
+            implementation(libs.coil.networkKtor3)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

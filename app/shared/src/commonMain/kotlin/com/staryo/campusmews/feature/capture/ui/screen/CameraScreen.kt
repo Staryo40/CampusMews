@@ -29,7 +29,7 @@ import com.staryo.campusmews.feature.capture.ui.component.CameraOverlay
 import com.staryo.campusmews.feature.capture.ui.component.DemoPickerSheet
 import com.staryo.campusmews.feature.capture.ui.component.NotProcessedPage
 import com.staryo.campusmews.feature.capture.ui.component.WaitingPage
-import com.staryo.campusmews.feature.capture.ui.component.revealLinesOf
+import com.staryo.campusmews.feature.capture.ui.component.RevealPage
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -94,6 +94,11 @@ fun CameraScreen(
         }
         else -> Unit
     }
+    (state.phase as? CapturePhase.Revealing)?.let {
+        RevealPage(it.summary, it.photo, viewModel::finishReveal)
+
+        return
+    }
     (state.phase as? CapturePhase.NotProcessed)?.let {
         NotProcessedPage(it.upload.photo, it.placeName, viewModel::backToCamera)
 
@@ -122,19 +127,11 @@ fun CameraScreen(
         return
     }
 
-    Column {
-        when (val phase = state.phase) {
-            CapturePhase.Ready -> {
-                state.failure?.let {
-                    Text(it.toString())
-                    Button(onClick = viewModel::retry) { Text("Retry") }
-                }
-            }
-            is CapturePhase.Uploading, is CapturePhase.Failed, is CapturePhase.NotProcessed -> Unit
-            is CapturePhase.Revealing -> {
-                revealLinesOf(phase.summary).forEach { Text(it) }
-                Button(onClick = viewModel::finishReveal) { Text("Continue") }
-            }
+    // TODO: the campus couldn't be loaded; give this its own state
+    state.failure?.let {
+        Column {
+            Text(it.toString())
+            Button(onClick = viewModel::retry) { Text("Retry") }
         }
     }
 }

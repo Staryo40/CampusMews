@@ -145,7 +145,7 @@ class CaptureViewModel(
             val phase = try {
                 val summary = repository.upload(upload.photo, upload.location, upload.uploadId)
                 _state.update { it.copy(lastShot = LastShot(upload.photo, summary.captureId)) }
-                CapturePhase.Revealing(summary)
+                CapturePhase.Revealing(summary, upload.photo)
             } catch (e: ApiException) {
                 when {
                     e.code == ErrorCode.CAPTURE_NOT_PROCESSED -> CapturePhase.NotProcessed(upload, place)

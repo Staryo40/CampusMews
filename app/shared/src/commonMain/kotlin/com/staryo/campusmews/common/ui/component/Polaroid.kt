@@ -43,7 +43,7 @@ private const val TapeTilt = 3f
 private const val MinCaptionSp = 15f
 
 // sepia .55 · saturate .45 · contrast .55 · brightness 1.12, folded into one matrix
-private val MilkyFilter = ColorFilter.colorMatrix(
+internal val MilkyFilter = ColorFilter.colorMatrix(
     ColorMatrix().apply {
         setToSaturation(0.35f)
         timesAssign(

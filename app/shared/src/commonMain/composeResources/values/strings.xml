@@ -74,4 +74,33 @@
     <string name="waiting_signed_out">sign in to send this photo</string>
     <string name="waiting_signed_out_line">You were signed out. Sign in and it goes on its way.</string>
     <string name="waiting_back_held">Still checking your photo…</string>
+    <string name="reveal_its">It's %1$s!</string>
+    <string name="reveal_looks_like">Looks like %1$s?</string>
+    <string name="reveal_new">New cat!</string>
+    <string name="reveal_caption_guess">%1$s?</string>
+    <string name="reveal_caption_new">%1$s · %2$s</string>
+    <string name="reveal_cover_note">this is %1$s, from their page</string>
+    <string name="pill_new_cat">New to your journal · %1$s</string>
+    <string name="pill_first_meeting">New to your journal</string>
+    <string name="pill_met_again_today">Met again today</string>
+    <string name="pill_met_before">Met before · %1$s time</string>
+    <string name="reveal_several">You met %1$d cats!</string>
+    <string name="reveal_several_aside">first, the one in front…</string>
+    <string name="reveal_tap">Tap anywhere to continue</string>
+    <string name="date_day_month">%1$d %2$s</string>
+    <string name="time_hour_minute">%1$s:%2$s</string>
+    <string-array name="months_short">
+        <item>Jan</item>
+        <item>Feb</item>
+        <item>Mar</item>
+        <item>Apr</item>
+        <item>May</item>
+        <item>Jun</item>
+        <item>Jul</item>
+        <item>Aug</item>
+        <item>Sep</item>
+        <item>Oct</item>
+        <item>Nov</item>
+        <item>Dec</item>
+    </string-array>
 </resources>

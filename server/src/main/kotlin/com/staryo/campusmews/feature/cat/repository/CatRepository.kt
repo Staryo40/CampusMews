@@ -5,6 +5,7 @@ import com.staryo.campusmews.db.table.CatProfiles
 import com.staryo.campusmews.db.table.Detections
 import com.staryo.campusmews.db.table.Users
 import com.staryo.campusmews.enums.DetectionIdentityState
+import com.staryo.campusmews.model.common.Box
 import com.staryo.campusmews.model.common.GeoLocation
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.SortOrder
@@ -70,6 +71,10 @@ class CatRepository {
 
     private fun sightingQuery() = Detections.innerJoin(Captures).innerJoin(Users).select(
         Detections.profileId,
+        Detections.boxX1,
+        Detections.boxY1,
+        Detections.boxX2,
+        Detections.boxY2,
         Captures.id,
         Captures.imageKey,
         Captures.takenAt,
@@ -92,6 +97,7 @@ class CatRepository {
         profileId = row[Detections.profileId],
         captureId = row[Captures.id],
         imageKey = row[Captures.imageKey],
+        box = Box(row[Detections.boxX1], row[Detections.boxY1], row[Detections.boxX2], row[Detections.boxY2]),
         takenAt = row[Captures.takenAt],
         location = GeoLocation(row[Captures.lat], row[Captures.lon]),
         takerId = row[Users.id],

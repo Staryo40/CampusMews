@@ -110,6 +110,7 @@ class CatService(
                 catPlaceholderZone(catSightings, context.zones),
             ),
             coverUrl = imageUrls.urlFor(cover.imageKey),
+            coverBox = cover.box,
             zoneNames = catLocationTags(catSightings, context.zones),
             lastSeenAt = sightings.maxOf { it.takenAt },
             pin = medoid(sightings.map { it.location })!!,

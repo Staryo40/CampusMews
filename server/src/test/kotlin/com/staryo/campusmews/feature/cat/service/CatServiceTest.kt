@@ -12,6 +12,7 @@ import com.staryo.campusmews.enums.DetectionIdentityState.WILD
 import com.staryo.campusmews.feature.cat.repository.CatRepository
 import com.staryo.campusmews.feature.collection.repository.CollectionRepository
 import com.staryo.campusmews.feature.zone.repository.ZoneRepository
+import com.staryo.campusmews.model.common.Box
 import com.staryo.campusmews.storage.LocalImageUrls
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
@@ -54,13 +55,13 @@ class CatServiceTest {
         }.single()[Captures.id]
     }
 
-    private fun detect(capture: Uuid, profile: Uuid, state: DetectionIdentityState = MATCHED) = transaction(database) {
+    private fun detect(capture: Uuid, profile: Uuid, state: DetectionIdentityState = MATCHED, box: Box = Box(0, 0, 10, 10)) = transaction(database) {
         Detections.insert {
             it[captureId] = capture
-            it[boxX1] = 0
-            it[boxY1] = 0
-            it[boxX2] = 10
-            it[boxY2] = 10
+            it[boxX1] = box.x1
+            it[boxY1] = box.y1
+            it[boxX2] = box.x2
+            it[boxY2] = box.y2
             it[profileId] = profile
             it[identityState] = state
             it[isRevealed] = true
@@ -130,6 +131,16 @@ class CatServiceTest {
         detect(crowded, other)
         detect(capture("solo.jpg"), cat)
         assertEquals("http://test/images/solo.jpg", service.summary(cat, null)!!.coverUrl)
+    }
+
+    @Test
+    fun coverBoxIsTheCatsOwnBoxInTheCover() {
+        val cat = profile()
+        val other = profile()
+        val photo = capture("pair.jpg")
+        detect(photo, other, box = Box(500, 500, 700, 700))
+        detect(photo, cat, box = Box(40, 60, 240, 300))
+        assertEquals(Box(40, 60, 240, 300), service.summary(cat, null)!!.coverBox)
     }
 
     @Test

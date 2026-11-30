@@ -127,4 +127,26 @@
     <string name="back_your_photos">Your photos</string>
     <string name="summary_error_title">Couldn't load this photo</string>
     <string name="summary_error_line">Check your connection and try again.</string>
+    <string name="zones_title">Zones</string>
+    <string name="zones_note">show only cats usually around the zones you tick</string>
+    <string name="zones_search">Search %1$d zones</string>
+    <string name="zones_you_are_in">You're in %1$s</string>
+    <string name="zones_tick_it">tick it</string>
+    <string name="zones_tick_all">tick all</string>
+    <string name="zones_no_cats">no cats yet</string>
+    <plurals name="zones_cats">
+        <item quantity="one">%1$d cat</item>
+        <item quantity="other">%1$d cats</item>
+    </plurals>
+    <string name="zones_clear">Clear</string>
+    <plurals name="zones_show">
+        <item quantity="one">Show %1$d cat</item>
+        <item quantity="other">Show %1$d cats</item>
+    </plurals>
+    <string name="zone_band_1">SOUTH (SENI RUPA, SIPIL)</string>
+    <string name="zone_band_2">SOUTH-MIDDLE (CC, PLANOLOGI)</string>
+    <string name="zone_band_3">MIDDLE (LABTEK V-VIII)</string>
+    <string name="zone_band_4">NORTH-MIDDLE (LABTEK I-XI, OKTAGON)</string>
+    <string name="zone_band_5">NORTH (PERPUSTAKAAN, SBM)</string>
+    <string name="zone_band_other">OTHER</string>
 </resources>

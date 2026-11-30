@@ -35,7 +35,7 @@ import kotlin.uuid.Uuid
 
 class UsernameViewModelTest {
     private val player = Player(Uuid.parse("0f8fad5b-d9cb-469f-a165-70867728950e"), "Staryo", null)
-    private val needsUsernameJson = ApiJson.encodeToString<SignInResponse>(SignInResponse.NeedsUsername("signup-1"))
+    private val needsUsernameJson = ApiJson.encodeToString<SignInResponse>(SignInResponse.NeedsUsername("signup-1", player.id))
     private val signedInJson = ApiJson.encodeToString<SignInResponse>(SignInResponse.SignedIn("access-1", Me(player, listOf("google"))))
     private lateinit var session: Session
 
@@ -95,7 +95,7 @@ class UsernameViewModelTest {
         viewModel.submit()
 
         assertEquals(Failure.Rejected(ErrorCode.USERNAME_TAKEN), viewModel.state.first { it.failure != null }.failure)
-        assertEquals(SessionState.NeedsUsername("signup-1"), session.state.value)
+        assertEquals(SessionState.NeedsUsername("signup-1", player.id), session.state.value)
     }
 
     private suspend fun TestScope.startUsernameStep(engine: RecordingEngine): UsernameViewModel {

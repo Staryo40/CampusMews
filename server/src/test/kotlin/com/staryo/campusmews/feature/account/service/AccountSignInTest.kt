@@ -14,6 +14,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
+import kotlin.test.assertNull
 
 class AccountSignInTest {
     private val google = FakeIdentityVerifier()
@@ -101,6 +102,32 @@ class AccountSignInTest {
 
         assertEquals(player, again.me.player)
         assertIs<SignInResult.NeedsUsername>(service.signIn(mock, "new-player-2"))
+    }
+
+    @Test
+    fun theNewPlayerKeepsTheIdItWasPromised() {
+        val needsName = assertIs<SignInResult.NeedsUsername>(service.signIn(google, "account-1"))
+
+        assertEquals(needsName.playerId, service.completeSignup(needsName.signupToken, "Staryo").me.player.id)
+    }
+
+    @Test
+    fun aDeletedAccountsSignupCannotBeReplayed() {
+        val token = signupTokenFor("account-1")
+        service.deleteAccount(service.completeSignup(token, "Staryo").me.player.id)
+
+        val error = assertFailsWith<AccountRejected> { service.completeSignup(token, "Staryo") }
+
+        assertEquals(ErrorCode.NOT_SIGNED_IN, error.code)
+    }
+
+    @Test
+    fun theSamplePlayerIsTheMockAccountCalledSample() {
+        assertNull(service.samplePlayer())
+        val needsName = assertIs<SignInResult.NeedsUsername>(service.signIn(MockIdentityVerifier(), SAMPLE_ACCOUNT))
+        val sample = service.completeSignup(needsName.signupToken, "Raden Wijaya").me.player
+
+        assertEquals(sample, service.samplePlayer())
     }
 
     @Test

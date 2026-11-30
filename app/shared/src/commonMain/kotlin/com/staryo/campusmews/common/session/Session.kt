@@ -94,7 +94,7 @@ class Session(
                 tokens.save(response.accessToken)
                 SessionState.SignedIn(response.me.player, response.me.providers)
             }
-            is SignInResponse.NeedsUsername -> SessionState.NeedsUsername(response.signupToken)
+            is SignInResponse.NeedsUsername -> SessionState.NeedsUsername(response.signupToken, response.playerId)
         }
     }
 }

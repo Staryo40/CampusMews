@@ -114,7 +114,7 @@ val serverModule = module {
         val config = get<AuthConfig>()
         if (config.mockAuth) {
             LoggerFactory.getLogger("AuthConfig").warn("MOCK_AUTH is on: sign-in is mocked; credential \"sample\" is the sample player, any other value a new player")
-            mapOf("google" to MockIdentityVerifier())
+            MockIdentityVerifier().let { mapOf("google" to it, "github" to it) }
         } else {
             mapOf("google" to GoogleIdentityVerifier(config.googleClientIds))
         }

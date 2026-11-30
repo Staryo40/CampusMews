@@ -2,6 +2,7 @@ package com.staryo.campusmews.feature.sample.service
 
 import com.staryo.campusmews.enums.DetectionIdentityState
 import com.staryo.campusmews.feature.account.repository.AccountRepository
+import com.staryo.campusmews.feature.account.service.MOCK_PROVIDER
 import com.staryo.campusmews.feature.capture.repository.CaptureRepository
 import com.staryo.campusmews.feature.cat.repository.CatRepository
 import com.staryo.campusmews.feature.sample.repository.SampleRepository
@@ -17,7 +18,7 @@ import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
-const val SAMPLE_PROVIDER = "mock"
+const val SAMPLE_PROVIDER = MOCK_PROVIDER
 const val SAMPLE_EMBEDDING_VERSION = "mock"
 const val SAMPLE_EMBEDDING_DIM = 1024
 private const val JOINED_DAYS_AGO = 4

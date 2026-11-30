@@ -32,8 +32,12 @@ class AccountRepository {
         .where { Users.username.lowerCase() eq usernameKey }
         .any { it[Users.id] != exceptUserId }
 
-    fun createUser(username: String): Uuid = Users
-        .insertReturning(listOf(Users.id)) { it[Users.username] = username }
+    // without an id the database picks one
+    fun createUser(username: String, id: Uuid? = null): Uuid = Users
+        .insertReturning(listOf(Users.id)) {
+            id?.let { id -> it[Users.id] = id }
+            it[Users.username] = username
+        }
         .single()[Users.id]
 
     fun linkOauth(userId: Uuid, provider: String, providerAccountId: String) {

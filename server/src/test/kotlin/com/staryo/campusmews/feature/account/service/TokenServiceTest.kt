@@ -5,14 +5,13 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.time.Duration.Companion.days
-import kotlin.time.Duration.Companion.minutes
 import kotlin.uuid.Uuid
 
 class TokenServiceTest {
     private val config = AuthConfig(jwtSecret = "test-secret", googleClientIds = emptyList(), mockAuth = false)
     private val tokens = TokenService(config)
     private val userId = Uuid.random()
-    private val identity = SignupIdentity("google", "account-1")
+    private val identity = SignupIdentity("google", "account-1", Uuid.random())
 
     @Test
     fun accessTokenRoundTrips() {
@@ -33,7 +32,7 @@ class TokenServiceTest {
 
     @Test
     fun expiredSignupTokenIsRejected() {
-        val issuedLongAgo = TokenService(config) { System.currentTimeMillis() - 16.minutes.inWholeMilliseconds }
+        val issuedLongAgo = TokenService(config) { System.currentTimeMillis() - 8.days.inWholeMilliseconds }
 
         assertNull(tokens.readSignupToken(issuedLongAgo.issueSignupToken(identity)))
     }

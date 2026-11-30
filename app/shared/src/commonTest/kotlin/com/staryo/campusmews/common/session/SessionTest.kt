@@ -30,7 +30,7 @@ class SessionTest {
     private val player = Player(Uuid.parse("0f8fad5b-d9cb-469f-a165-70867728950e"), "Staryo", null)
     private val playerJson = ApiJson.encodeToString(Me(player, listOf("google")))
     private val signedInJson = ApiJson.encodeToString<SignInResponse>(SignInResponse.SignedIn("access-1", Me(player, listOf("google"))))
-    private val needsUsernameJson = ApiJson.encodeToString<SignInResponse>(SignInResponse.NeedsUsername("signup-1"))
+    private val needsUsernameJson = ApiJson.encodeToString<SignInResponse>(SignInResponse.NeedsUsername("signup-1", player.id))
     private val storage = InMemoryTokenStorage()
     private lateinit var accountApi: AccountApi
 
@@ -107,7 +107,7 @@ class SessionTest {
 
         session.signIn("google", "mock")
 
-        assertEquals(SessionState.NeedsUsername("signup-1"), session.state.value)
+        assertEquals(SessionState.NeedsUsername("signup-1", player.id), session.state.value)
         assertNull(storage.read())
     }
 

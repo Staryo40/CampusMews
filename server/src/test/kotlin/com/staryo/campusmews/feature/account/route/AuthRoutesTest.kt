@@ -1,6 +1,10 @@
 package com.staryo.campusmews.feature.account.route
 
 import com.staryo.campusmews.db.TestDatabase
+import com.staryo.campusmews.feature.account.service.FakeIdentityVerifier
+import com.staryo.campusmews.feature.account.service.IdentityVerifier
+import com.staryo.campusmews.feature.account.service.MockIdentityVerifier
+import com.staryo.campusmews.feature.account.service.SAMPLE_ACCOUNT
 import com.staryo.campusmews.feature.common.route.assertError
 import com.staryo.campusmews.feature.common.route.postJson
 import com.staryo.campusmews.feature.common.route.signIn
@@ -9,7 +13,10 @@ import com.staryo.campusmews.module
 import com.staryo.campusmews.plugin.TestServer
 import com.staryo.campusmews.protocol.ApiJson
 import com.staryo.campusmews.protocol.error.ErrorCode
+import com.staryo.campusmews.protocol.response.AuthOptions
 import com.staryo.campusmews.protocol.response.SignInResponse
+import io.ktor.client.HttpClient
+import io.ktor.client.request.get
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
@@ -49,6 +56,21 @@ class AuthRoutesTest {
         val signedIn = assertIs<SignInResponse.SignedIn>(client.signIn("account-1"))
         
         assertEquals(signedUp.me, signedIn.me)
+    }
+
+    @Test
+    fun realSignInOffersNoSamplePlayer() = testApplication {
+        application { accountApp() }
+
+        assertEquals(AuthOptions(mock = false, samplePlayer = null), client.authOptions())
+    }
+
+    @Test
+    fun localModeOffersTheSamplePlayer() = testApplication {
+        application { accountApp(MockIdentityVerifier()) }
+        val sample = client.signUp(SAMPLE_ACCOUNT, "Raden Wijaya").me.player
+
+        assertEquals(AuthOptions(mock = true, samplePlayer = sample), client.authOptions())
     }
 
     @Test
@@ -105,7 +127,9 @@ class AuthRoutesTest {
         assertError(HttpStatusCode.BadRequest, ErrorCode.INVALID_REQUEST, response)
     }
 
-    private fun Application.accountApp() {
-        module(TestServer.modules(TestDatabase.fresh()))
+    private suspend fun HttpClient.authOptions(): AuthOptions = ApiJson.decodeFromString(get("/api/auth").bodyAsText())
+
+    private fun Application.accountApp(verifier: IdentityVerifier = FakeIdentityVerifier()) {
+        module(TestServer.modules(TestDatabase.fresh(), verifier = verifier))
     }
 }

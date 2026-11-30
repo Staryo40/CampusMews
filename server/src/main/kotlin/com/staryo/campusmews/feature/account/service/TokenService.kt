@@ -14,6 +14,7 @@ private const val ACCESS_AUDIENCE = "itbcatproject-access"
 private const val SIGNUP_AUDIENCE = "itbcatproject-signup"
 private const val PROVIDER_CLAIM = "provider"
 private const val ACCOUNT_CLAIM = "account"
+private const val PLAYER_CLAIM = "player"
 
 class TokenService(
     private val config: AuthConfig,
@@ -33,6 +34,7 @@ class TokenService(
         .withAudience(SIGNUP_AUDIENCE)
         .withClaim(PROVIDER_CLAIM, identity.provider)
         .withClaim(ACCOUNT_CLAIM, identity.providerAccountId)
+        .withClaim(PLAYER_CLAIM, identity.playerId.toString())
         .withExpiresAt(expiryAfter(config.signupTokenLifetime))
         .sign(algorithm)
 
@@ -46,7 +48,11 @@ class TokenService(
 
     fun readSignupToken(token: String): SignupIdentity? = try {
         val decoded = verifierFor(SIGNUP_AUDIENCE).verify(token)
-        SignupIdentity(decoded.getClaim(PROVIDER_CLAIM).asString(), decoded.getClaim(ACCOUNT_CLAIM).asString())
+        SignupIdentity(
+            decoded.getClaim(PROVIDER_CLAIM).asString(),
+            decoded.getClaim(ACCOUNT_CLAIM).asString(),
+            Uuid.parse(decoded.getClaim(PLAYER_CLAIM).asString()),
+        )
     } catch (e: JWTVerificationException) {
         null
     }

@@ -2,6 +2,7 @@ package com.staryo.campusmews.feature.account.route
 
 import com.staryo.campusmews.feature.account.service.AccountService
 import com.staryo.campusmews.feature.account.service.IdentityVerifier
+import com.staryo.campusmews.feature.account.service.MOCK_PROVIDER
 import com.staryo.campusmews.feature.account.service.SignInResult
 import com.staryo.campusmews.feature.common.route.receivePhotoForm
 import com.staryo.campusmews.plugin.PLAYER_AUTH
@@ -9,6 +10,7 @@ import com.staryo.campusmews.plugin.blocking
 import com.staryo.campusmews.protocol.request.CompleteSignup
 import com.staryo.campusmews.protocol.request.SetUsername
 import com.staryo.campusmews.protocol.request.SignIn
+import com.staryo.campusmews.protocol.response.AuthOptions
 import com.staryo.campusmews.protocol.response.SignInResponse
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.auth.authenticate
@@ -26,6 +28,12 @@ import org.koin.ktor.ext.inject
 fun Route.accountRoutes() {
     val accountService by inject<AccountService>()
     val verifiers by inject<Map<String, IdentityVerifier>>()
+
+    get("/auth") {
+        val mock = verifiers.values.any { it.provider == MOCK_PROVIDER }
+
+        call.respond(AuthOptions(mock, if (mock) blocking { accountService.samplePlayer() } else null))
+    }
 
     post("/auth/{provider}") {
         val verifier = verifiers[call.parameters["provider"]] ?: throw NotFoundException()
@@ -80,5 +88,5 @@ fun Route.accountRoutes() {
 
 private fun responseOf(result: SignInResult): SignInResponse = when (result) {
     is SignInResult.SignedIn -> SignInResponse.SignedIn(result.accessToken, result.me)
-    is SignInResult.NeedsUsername -> SignInResponse.NeedsUsername(result.signupToken)
+    is SignInResult.NeedsUsername -> SignInResponse.NeedsUsername(result.signupToken, result.playerId)
 }

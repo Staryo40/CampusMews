@@ -19,7 +19,7 @@ class SignInResponseTest {
 
     @Test
     fun needsUsernameCarriesItsType() {
-        assertEquals("needsUsername", typeOf(SignInResponse.NeedsUsername("signup")))
+        assertEquals("needsUsername", typeOf(SignInResponse.NeedsUsername("signup", me.player.id)))
     }
 
     @Test
@@ -31,16 +31,16 @@ class SignInResponseTest {
 
     @Test
     fun needsUsernameRoundTrips() {
-        val response: SignInResponse = SignInResponse.NeedsUsername("signup")
+        val response: SignInResponse = SignInResponse.NeedsUsername("signup", me.player.id)
         
         assertEquals(response, ApiJson.decodeFromString<SignInResponse>(ApiJson.encodeToString(response)))
     }
 
     @Test
     fun unknownFieldIsIgnored() {
-        val json = """{"type": "needsUsername", "signupToken": "signup", "addedLater": true}"""
+        val json = """{"type": "needsUsername", "signupToken": "signup", "playerId": "${me.player.id}", "addedLater": true}"""
         
-        assertEquals(SignInResponse.NeedsUsername("signup"), ApiJson.decodeFromString<SignInResponse>(json))
+        assertEquals(SignInResponse.NeedsUsername("signup", me.player.id), ApiJson.decodeFromString<SignInResponse>(json))
     }
 
     private fun typeOf(response: SignInResponse): String =

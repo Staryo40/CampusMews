@@ -30,11 +30,11 @@ class AccountApiTest {
 
     @Test
     fun signInReadsNeedsUsername() = runTest {
-        val recording = RecordingEngine("""{"type":"needsUsername","signupToken":"sign-1"}""")
+        val recording = RecordingEngine("""{"type":"needsUsername","signupToken":"sign-1","playerId":"$playerId"}""")
 
         val response = AccountApi(recording.client()).signIn("google", "cred-1")
 
-        assertEquals(SignInResponse.NeedsUsername("sign-1"), response)
+        assertEquals(SignInResponse.NeedsUsername("sign-1", player.id), response)
     }
 
     @Test

@@ -2,14 +2,13 @@ package com.staryo.campusmews.config
 
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
-import kotlin.time.Duration.Companion.minutes
 
 data class AuthConfig(
     val jwtSecret: String,
     val googleClientIds: List<String>,
     val mockAuth: Boolean,
     val accessTokenLifetime: Duration = 30.days,
-    val signupTokenLifetime: Duration = 15.minutes,
+    val signupTokenLifetime: Duration = 7.days,
 ) {
     companion object {
         fun fromEnvironment(): AuthConfig = AuthConfig(

@@ -36,7 +36,10 @@ class AccountService(
         
         when {
             linked != null -> signedIn(linked)
-            else -> SignInResult.NeedsUsername(tokenService.issueSignupToken(SignupIdentity(verifier.provider, accountId)))
+            else -> {
+                val identity = SignupIdentity(verifier.provider, accountId, Uuid.random())
+                SignInResult.NeedsUsername(tokenService.issueSignupToken(identity), identity.playerId)
+            }
         }
     }
 
@@ -44,7 +47,12 @@ class AccountService(
         val identity = tokenService.readSignupToken(signupToken) ?: throw AccountRejected(ErrorCode.NOT_SIGNED_IN)
         val linked = accountRepository.userByOauth(identity.provider, identity.providerAccountId)
         
-        signedIn(linked ?: createAccount(identity.provider, identity.providerAccountId, checkedUsername(username, null)))
+        signedIn(linked ?: createAccount(identity, checkedUsername(username, null)))
+    }
+
+    // local mode's seeded player
+    fun samplePlayer(): Player? = transaction(database) {
+        accountRepository.userByOauth(MOCK_PROVIDER, SAMPLE_ACCOUNT)?.let { playerOf(it) }
     }
 
     fun me(userId: Uuid): Me? = transaction(database) {
@@ -112,9 +120,11 @@ class AccountService(
         return normalizeUsername(input)
     }
 
-    private fun createAccount(provider: String, accountId: String, username: String): UserRow {
-        val userId = accountRepository.createUser(username)
-        accountRepository.linkOauth(userId, provider, accountId)
+    private fun createAccount(identity: SignupIdentity, username: String): UserRow {
+        // this sign-up was already used, by an account deleted since
+        if (accountRepository.user(identity.playerId) != null) throw AccountRejected(ErrorCode.NOT_SIGNED_IN)
+        val userId = accountRepository.createUser(username, identity.playerId)
+        accountRepository.linkOauth(userId, identity.provider, identity.providerAccountId)
         
         return accountRepository.user(userId)!!
     }

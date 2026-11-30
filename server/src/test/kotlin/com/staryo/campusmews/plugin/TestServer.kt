@@ -50,6 +50,7 @@ internal object TestServer {
         identifier: Identifier = FakeIdentifier(),
         images: ImageStore = FakeImageStore(),
         imageDir: Path = Path.of("unused"),
+        verifier: IdentityVerifier = FakeIdentityVerifier(),
     ): List<Module> = listOf(
         module {
             single { database }
@@ -78,7 +79,7 @@ internal object TestServer {
             single { CleanupService(get(), get()) }
             single { RemovalService(get(), get(), get(), get()) }
             single { CurationService(get(), get(), get(), get(), get()) }
-            single<Map<String, IdentityVerifier>> { mapOf("google" to FakeIdentityVerifier()) }
+            single<Map<String, IdentityVerifier>> { mapOf("google" to verifier) }
         },
     )
 }

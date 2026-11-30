@@ -241,4 +241,11 @@
     </plurals>
     <string name="map_zone_no_cats">No cats seen around here yet</string>
     <string name="map_zone_show_only">Show only %1$s</string>
+    <plurals name="map_sightings">
+        <item quantity="one">%1$d sighting</item>
+        <item quantity="other">%1$d sightings</item>
+    </plurals>
+    <string name="map_open_photo">Open photo</string>
+    <string name="map_sighting_when_by">%1$s · %2$s</string>
+    <string name="map_sighting">Sighting at %1$s, %2$s</string>
 </resources>

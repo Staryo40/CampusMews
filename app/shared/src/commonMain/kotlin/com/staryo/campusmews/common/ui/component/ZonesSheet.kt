@@ -118,6 +118,14 @@ fun ZonesSheet(
     }
 }
 
+// one cat's map: the Zones control only switches the borders, since filtering one cat by zone means nothing
+@Composable
+fun ZoneBordersSheet(visible: Boolean, showBorders: Boolean, onToggleBorders: () -> Unit, onDismiss: () -> Unit) {
+    CampusSheet(visible, onDismiss, stringResource(Res.string.zones_title)) {
+        BordersSwitch(showBorders, onToggleBorders, Modifier.padding(top = 10.dp, bottom = 8.dp))
+    }
+}
+
 @Composable
 private fun BordersSwitch(on: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier) {
     val colors = CampusTheme.colors

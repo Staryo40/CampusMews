@@ -2,9 +2,13 @@ package com.staryo.campusmews.feature.map.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.staryo.campusmews.common.location.LocationFix
+import com.staryo.campusmews.common.location.LocationSource
 import com.staryo.campusmews.common.network.ApiException
 import com.staryo.campusmews.common.network.failureOf
 import com.staryo.campusmews.feature.map.data.MapRepository
+import com.staryo.campusmews.rule.map.zoneColours
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -13,24 +17,31 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlin.uuid.Uuid
 
 class CatMapViewModel(
     private val catId: Uuid,
+    photoId: Uuid?,
     private val repository: MapRepository,
+    private val locationSource: LocationSource,
 ) : ViewModel() {
-    private val _state = MutableStateFlow(CatMapUiState())
+    private val _state = MutableStateFlow(CatMapUiState(selectedPhoto = photoId))
     val state: StateFlow<CatMapUiState> = _state.asStateFlow()
     private var loadJob: Job? = null
 
     init {
+        viewModelScope.launch {
+            locationSource.location.collect { fix -> _state.update { it.copy(player = (fix as? LocationFix.At)?.location) } }
+        }
         load()
     }
 
-    fun toggleZones() {
-        _state.update { it.copy(showZones = !it.showZones) }
+    fun toggleBorders() {
+        _state.update { it.copy(showBorders = !it.showBorders) }
     }
 
+    // null closes the card
     fun selectPhoto(captureId: Uuid?) {
         _state.update { it.copy(selectedPhoto = captureId) }
     }
@@ -48,9 +59,13 @@ class CatMapViewModel(
                 coroutineScope {
                     val map = if (knownMap == null) async { repository.mapData() } else null
                     val detail = async { repository.detail(catId) }
-                    val loadedMap = map?.await() ?: knownMap
+                    val loadedMap = map?.await()
+                    if (loadedMap != null) {
+                        val tints = withContext(Dispatchers.Default) { zoneColours(loadedMap.zones, ZONE_TINTS) }
+                        _state.update { it.copy(map = loadedMap, zoneTints = tints) }
+                    }
                     val loadedDetail = detail.await()
-                    _state.update { it.copy(map = loadedMap, detail = loadedDetail, loading = false) }
+                    _state.update { it.copy(detail = loadedDetail, loading = false) }
                 }
             } catch (e: ApiException) {
                 _state.update { it.copy(loading = false, failure = failureOf(e)) }

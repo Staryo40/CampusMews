@@ -1,5 +1,7 @@
 package com.staryo.campusmews.feature.map.presentation
 
+import com.staryo.campusmews.common.location.FixedLocationSource
+import com.staryo.campusmews.common.location.LocationFix
 import com.staryo.campusmews.common.network.RecordingEngine.Companion.SERVER_URL
 import com.staryo.campusmews.common.network.TokenSource
 import com.staryo.campusmews.common.network.createHttpClient
@@ -30,7 +32,9 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
@@ -43,6 +47,7 @@ class CatMapViewModelTest {
         locationName = "Labtek V",
         takenBy = null,
     )
+    private val onCampus = GeoLocation(-6.8905, 107.6105)
     private val detail = CatDetail(sampleCat(caughtByMe = true), listOf(photo))
     private val paths = mutableListOf<String>()
     private val pathsLock = Mutex()
@@ -68,13 +73,54 @@ class CatMapViewModelTest {
     }
 
     @Test
-    fun selectPhotoMarksItSelected() = runTest {
+    fun nothingIsPickedUntilADotIsTapped() = runTest {
         val viewModel = startCatMap()
-        
+
+        val loaded = viewModel.state.first { it.detail != null && !it.loading }
+
+        assertNull(loaded.selected)
+    }
+
+    @Test
+    fun openedFromAPhotoPicksItsSighting() = runTest {
+        val viewModel = startCatMap(photoId = photo.captureId)
+
+        val loaded = viewModel.state.first { it.detail != null && !it.loading }
+
+        assertEquals(photo, loaded.selected)
+    }
+
+    @Test
+    fun tappingADotPicksItAndTheEmptyMapClosesIt() = runTest {
+        val viewModel = startCatMap()
         viewModel.state.first { it.detail != null && !it.loading }
+
         viewModel.selectPhoto(photo.captureId)
-        
-        assertEquals(photo.captureId, viewModel.state.value.selectedPhoto)
+        assertEquals(photo, viewModel.state.value.selected)
+        viewModel.selectPhoto(null)
+
+        assertNull(viewModel.state.value.selected)
+    }
+
+    @Test
+    fun bordersStartOffAndToggle() = runTest {
+        val viewModel = startCatMap()
+        val loaded = viewModel.state.first { it.detail != null && !it.loading }
+        assertFalse(loaded.showBorders)
+
+        viewModel.toggleBorders()
+
+        assertTrue(viewModel.state.value.showBorders)
+        assertEquals(sampleMap.zones.map { it.id }.toSet(), viewModel.state.value.zoneTints.keys)
+    }
+
+    @Test
+    fun yourLocationGivesTheDot() = runTest {
+        val viewModel = startCatMap()
+
+        val located = viewModel.state.first { it.player != null }
+
+        assertEquals(onCampus, located.player)
     }
 
     @Test
@@ -101,7 +147,7 @@ class CatMapViewModelTest {
         assertEquals(2, paths.count { it == "/api/cats/$sampleCatId" })
     }
 
-    private fun startCatMap(failedDetails: Int = 0): CatMapViewModel {
+    private fun startCatMap(failedDetails: Int = 0, photoId: Uuid? = null): CatMapViewModel {
         val engine = MockEngine { request ->
             val path = request.url.encodedPath
             val detailsSoFar = pathsLock.withLock {
@@ -117,6 +163,6 @@ class CatMapViewModelTest {
         }
         val client = createHttpClient(engine, SERVER_URL, TokenSource { null })
 
-        return CatMapViewModel(sampleCatId, MapRepository(MapApi(client), CatApi(client)))
+        return CatMapViewModel(sampleCatId, photoId, MapRepository(MapApi(client), CatApi(client)), FixedLocationSource(LocationFix.At(onCampus)))
     }
 }

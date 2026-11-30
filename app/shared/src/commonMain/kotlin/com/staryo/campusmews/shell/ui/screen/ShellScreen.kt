@@ -131,11 +131,17 @@ private fun ShellContent(viewModel: ShellViewModel) {
                     id = it.id,
                     from = it.from,
                     onBack = { viewModel.backStack.removeLastOrNull() },
-                    onOpenMap = { viewModel.open(CatMapRoute(it.id)) },
+                    onOpenMap = { photo -> viewModel.open(CatMapRoute(it.id, photo)) },
                 )
             }
-            // TODO: open the full-size photo once its screen exists
-            entry<CatMapRoute> { CatMapScreen(it.catId, onOpenPhoto = {}) }
+            entry<CatMapRoute> {
+                CatMapScreen(
+                    catId = it.catId,
+                    photoId = it.photoId,
+                    onBack = { viewModel.backStack.removeLastOrNull() },
+                    onOpenCat = { id -> viewModel.open(CatRoute(id, CatFrom.Map)) },
+                )
+            }
             entry<CaptureRoute> {
                 CaptureSummaryScreen(
                     captureId = it.captureId,
@@ -144,7 +150,7 @@ private fun ShellContent(viewModel: ShellViewModel) {
                     onBackToCamera = { viewModel.select(Tab.Camera) },
                     onOpenCat = { id -> viewModel.open(CatRoute(id, CatFrom.Photo)) },
                     onOpenCollection = { viewModel.select(Tab.Collection) },
-                    onOpenMap = { id -> viewModel.open(CatMapRoute(id)) },
+                    onOpenMap = { id -> viewModel.open(CatMapRoute(id, it.captureId)) },
                 )
             }
         },

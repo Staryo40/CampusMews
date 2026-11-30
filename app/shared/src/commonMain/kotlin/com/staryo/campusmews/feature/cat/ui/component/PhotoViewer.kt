@@ -57,7 +57,7 @@ fun PhotoViewer(
     photos: List<CatPhoto>,
     startIndex: Int,
     onClose: () -> Unit,
-    onOpenZone: () -> Unit,
+    onOpenZone: (CatPhoto) -> Unit,
 ) {
     val colors = CampusTheme.colors
     val pager = rememberPagerState(startIndex) { photos.size }
@@ -93,13 +93,13 @@ fun PhotoViewer(
 
 // one row: the zone as an ink control (→ the map) on the left; when and who on the right
 @Composable
-private fun PhotoFacts(photo: CatPhoto, onOpenZone: () -> Unit) {
+private fun PhotoFacts(photo: CatPhoto, onOpenZone: (CatPhoto) -> Unit) {
     val colors = CampusTheme.colors
     val taker = photo.takenBy
     
     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
         InkControl(
-            onOpenZone,
+            { onOpenZone(photo) },
             text = stringResource(Res.string.zone_link, photo.locationName),
             icon = painterResource(Res.drawable.ic_pin),
             iconTint = colors.blue,

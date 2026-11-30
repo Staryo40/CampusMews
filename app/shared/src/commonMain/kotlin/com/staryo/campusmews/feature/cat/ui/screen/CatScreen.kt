@@ -67,7 +67,7 @@ fun CatScreen(
     id: Uuid,
     from: CatFrom,
     onBack: () -> Unit,
-    onOpenMap: () -> Unit,
+    onOpenMap: (photoId: Uuid?) -> Unit,
     viewModel: CatViewModel = koinViewModel { parametersOf(id) },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -80,7 +80,7 @@ fun CatContent(
     state: CatUiState,
     from: CatFrom,
     onBack: () -> Unit = {},
-    onOpenMap: () -> Unit = {},
+    onOpenMap: (photoId: Uuid?) -> Unit = {},
     onRetry: () -> Unit = {},
 ) {
     val detail = state.detail
@@ -123,7 +123,7 @@ fun CatContent(
 }
 
 @Composable
-private fun CatPage(detail: CatDetail, onOpenMap: () -> Unit) {
+private fun CatPage(detail: CatDetail, onOpenMap: (photoId: Uuid?) -> Unit) {
     var expanded by rememberSaveable { mutableStateOf(false) }
     var viewing by rememberSaveable { mutableStateOf<Int?>(null) }
     val onOpenPhoto = { index: Int -> viewing = index }
@@ -140,7 +140,7 @@ private fun CatPage(detail: CatDetail, onOpenMap: () -> Unit) {
                     }
                 }
                 CatNote(detail, Modifier.padding(start = 20.dp, end = 20.dp, top = if (detail.cat.confirmed) 0.dp else 18.dp))
-                CatMapCard(detail, onOpenMap, Modifier.padding(top = 26.dp))
+                CatMapCard(detail, { onOpenMap(null) }, Modifier.padding(top = 26.dp))
                 GalleryHeading(detail.cat.displayName, detail.photos.size, Modifier.padding(top = 26.dp, bottom = 12.dp))
             }
             items(shown.chunked(3)) { row -> GalleryRow(row, onOpenPhoto, Modifier.padding(bottom = 12.dp)) }
@@ -151,8 +151,7 @@ private fun CatPage(detail: CatDetail, onOpenMap: () -> Unit) {
         }
     }
     viewing?.let { index ->
-        // TODO: the zone opens the one-cat map at that photo once the map can select a sighting
-        PhotoViewer(detail.photos, index, onClose = { viewing = null }, onOpenZone = onOpenMap)
+        PhotoViewer(detail.photos, index, onClose = { viewing = null }, onOpenZone = { onOpenMap(it.captureId) })
     }
 }
 

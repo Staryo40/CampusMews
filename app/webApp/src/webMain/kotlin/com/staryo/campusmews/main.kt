@@ -8,6 +8,8 @@ import com.staryo.campusmews.common.session.LocalStorageTokenStorage
 import com.staryo.campusmews.common.session.TokenStorage
 import com.staryo.campusmews.di.initKoin
 import org.koin.dsl.module
+import com.staryo.campusmews.feature.capture.data.CameraPrefs
+import com.staryo.campusmews.feature.capture.data.LocalStorageCameraPrefs
 
 @OptIn(ExperimentalComposeUiApi::class)
 fun main() {
@@ -15,6 +17,7 @@ fun main() {
         module {
             single<TokenStorage> { LocalStorageTokenStorage() }
             single<Connectivity> { BrowserConnectivity() }
+            single<CameraPrefs> { LocalStorageCameraPrefs() }
         },
     )
     ComposeViewport {

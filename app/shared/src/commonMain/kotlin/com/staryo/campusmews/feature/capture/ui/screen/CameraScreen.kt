@@ -7,25 +7,22 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import campusmews.app.shared.generated.resources.Res
+import com.staryo.campusmews.feature.capture.data.DemoPhoto
+import com.staryo.campusmews.feature.capture.data.loadDemoPhotos
 import com.staryo.campusmews.feature.capture.presentation.CapturePhase
 import com.staryo.campusmews.feature.capture.presentation.CaptureViewModel
 import com.staryo.campusmews.feature.capture.ui.component.CameraBlockedPage
+import com.staryo.campusmews.feature.capture.ui.component.CameraOverlay
+import com.staryo.campusmews.feature.capture.ui.component.DemoPickerSheet
 import com.staryo.campusmews.feature.capture.ui.component.NotProcessedPage
 import com.staryo.campusmews.feature.capture.ui.component.revealLinesOf
-import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.uuid.Uuid
-
-private val mockPhotos = listOf(
-    "Siti" to "files/demo/siti.jpg",
-    "Calico" to "files/demo/calico.jpg",
-    "New cat" to "files/demo/new-cat.jpg",
-    "Look-alike" to "files/demo/look-alike.jpg",
-    "Family" to "files/demo/family.jpg",
-)
 
 @Composable
 fun CameraScreen(
@@ -36,7 +33,8 @@ fun CameraScreen(
     viewModel: CaptureViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val scope = rememberCoroutineScope()
+    val demoPhotos by produceState(emptyList<DemoPhoto>()) { value = loadDemoPhotos() }
+    var picking by remember { mutableStateOf(false) }
     val fullScreen = state.phase is CapturePhase.NotProcessed
     
     LaunchedEffect(viewModel) {
@@ -48,7 +46,7 @@ fun CameraScreen(
     }
 
     val block = state.block
-    if (state.phase == CapturePhase.Ready && state.boundaryLoaded && block != null) {
+    if (state.showsBlockedPage && block != null) {
         // TODO: ask for location once real location exists
         CameraBlockedPage(block, onOpenMap, onBrowseCats, onTurnOnLocation = {})
 
@@ -59,23 +57,35 @@ fun CameraScreen(
 
         return
     }
+    if (state.phase == CapturePhase.Ready && state.failure == null) {
+        // TODO: the shutter takes a real photo once the camera exists; until then it offers the demo photos
+        CameraOverlay(
+            state = state,
+            onOpenMap = onOpenMap,
+            onShutter = { picking = true },
+            onOpenLastPhoto = { state.lastShot?.let { onOpenCapture(it.captureId) } },
+            onCycleFlash = viewModel::cycleFlash,
+            onCycleDetectionMode = viewModel::cycleDetectionMode,
+        )
+        DemoPickerSheet(
+            visible = picking,
+            photos = demoPhotos,
+            onPick = {
+                picking = false
+                viewModel.shootDemo(it)
+            },
+            onDismiss = { picking = false },
+        )
+
+        return
+    }
 
     Column {
         when (val phase = state.phase) {
             CapturePhase.Ready -> {
-                Text("Camera")
                 state.failure?.let {
                     Text(it.toString())
                     Button(onClick = viewModel::retry) { Text("Retry") }
-                }
-                if (!state.boundaryLoaded && state.failure == null) Text("Loading")
-                mockPhotos.forEach { (label, path) ->
-                    Button(
-                        onClick = { scope.launch { viewModel.shoot(Res.readBytes(path)) } },
-                        enabled = state.canShoot,
-                    ) {
-                        Text("Mock shutter: $label")
-                    }
                 }
             }
             is CapturePhase.Uploading -> Text("Waiting… (${phase.upload.photo.size} bytes)")

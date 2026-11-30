@@ -2,12 +2,15 @@ package com.staryo.campusmews.feature.capture.presentation
 
 import com.staryo.campusmews.common.location.FixedLocationSource
 import com.staryo.campusmews.common.location.LocationFix
+import com.staryo.campusmews.common.location.LocationSource
 import com.staryo.campusmews.common.network.Failure
 import com.staryo.campusmews.common.network.RecordingEngine.Companion.SERVER_URL
 import com.staryo.campusmews.common.network.TokenSource
 import com.staryo.campusmews.common.network.createHttpClient
 import com.staryo.campusmews.feature.capture.api.CaptureApi
+import com.staryo.campusmews.feature.capture.data.CameraPrefs
 import com.staryo.campusmews.feature.capture.data.CaptureRepository
+import com.staryo.campusmews.feature.capture.data.DemoPhoto
 import com.staryo.campusmews.feature.capture.sampleCaptureId
 import com.staryo.campusmews.feature.capture.sampleSummary
 import com.staryo.campusmews.feature.map.api.MapApi
@@ -25,6 +28,7 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -49,6 +53,8 @@ class CaptureViewModelTest {
     private val paths = mutableListOf<String>()
     private val pathsLock = Mutex()
     private val uploadIds = mutableListOf<String>()
+    private val sentLatitudes = mutableListOf<String>()
+    private val prefs = MemoryCameraPrefs()
 
     @BeforeTest
     fun useTestMain() {
@@ -204,6 +210,72 @@ class CaptureViewModelTest {
     }
 
     @Test
+    fun demoPhotoGoesWithItsOwnLocationEvenFromOffCampus() = runTest {
+        val viewModel = startCapture(offCampus)
+        viewModel.state.first { it.boundaryLoaded && it.block != null }
+
+        viewModel.shootDemo(DemoPhoto(photo, GeoLocation(-6.8920472, 107.6119583)))
+
+        viewModel.state.first { it.phase is CapturePhase.Revealing }
+        assertEquals(listOf("-6.8920472"), pathsLock.withLock { sentLatitudes.toList() })
+    }
+
+    @Test
+    fun revealedShotBecomesTheLastPhoto() = runTest {
+        val viewModel = startCapture(onCampus)
+        viewModel.state.first { it.canShoot }
+
+        viewModel.shoot(photo)
+
+        val revealing = viewModel.state.first { it.phase is CapturePhase.Revealing }
+        assertEquals(sampleCaptureId, revealing.lastShot?.captureId)
+        assertTrue(revealing.lastShot!!.photo.contentEquals(photo))
+    }
+
+    @Test
+    fun detectionModeStartsAsBoxesAndCyclesAndIsRemembered() = runTest {
+        val viewModel = startCapture(onCampus)
+        assertEquals(DetectionMode.Boxes, viewModel.state.value.detectionMode)
+
+        viewModel.cycleDetectionMode()
+
+        assertEquals(DetectionMode.BoxesAndScore, viewModel.state.value.detectionMode)
+        assertEquals("BoxesAndScore", prefs.mode)
+        assertEquals(DetectionMode.BoxesAndScore, startCapture(onCampus).state.value.detectionMode)
+    }
+
+    @Test
+    fun flashCyclesAutoOnOff() = runTest {
+        val viewModel = startCapture(onCampus)
+
+        val seen = List(3) { viewModel.cycleFlash(); viewModel.state.value.flash }
+
+        assertEquals(listOf(FlashMode.On, FlashMode.Off, FlashMode.Auto), seen)
+    }
+
+    @Test
+    fun openingTheCameraOutsideShowsTheBlockedPage() = runTest {
+        val viewModel = startCapture(offCampus)
+
+        val loaded = viewModel.state.first { it.boundaryLoaded && it.block != null }
+
+        assertTrue(loaded.showsBlockedPage)
+    }
+
+    @Test
+    fun walkingOutWithTheCameraOpenKeepsItWithTheShutterOff() = runTest {
+        val location = MovingLocationSource(onCampus)
+        val viewModel = startCapture(onCampus, locationSource = location)
+        viewModel.state.first { it.canShoot }
+
+        location.location.value = offCampus
+
+        val walkedOut = viewModel.state.first { it.block != null }
+        assertFalse(walkedOut.showsBlockedPage)
+        assertFalse(walkedOut.canShoot)
+    }
+
+    @Test
     fun retryAfterBoundaryFailureLoadsIt() = runTest {
         val viewModel = startCapture(onCampus, failedBoundaries = 1)
         assertIs<Failure.Rejected>(viewModel.state.first { it.failure != null }.failure)
@@ -221,13 +293,17 @@ class CaptureViewModelTest {
         captureBody: String = ApiJson.encodeToString(sampleSummary()),
         failedBoundaries: Int = 0,
         failedCaptures: Int = 0,
+        locationSource: LocationSource? = null,
     ): CaptureViewModel {
         val engine = MockEngine { request ->
             val path = request.url.encodedPath
-            val uploadId = if (path == "/api/captures") uploadIdOf(request.body.toByteArray().decodeToString()) else null
+            val sent = if (path == "/api/captures") request.body.toByteArray().decodeToString() else null
             val (boundariesSoFar, capturesSoFar) = pathsLock.withLock {
                 paths += path
-                uploadId?.let { uploadIds += it }
+                sent?.let {
+                    uploadIds += fieldOf(it, "uploadId")
+                    sentLatitudes += fieldOf(it, "lat")
+                }
                 paths.count { it == "/api/map" } to paths.count { it == "/api/captures" }
             }
             val (status, body) = when {
@@ -240,9 +316,21 @@ class CaptureViewModelTest {
         }
         val client = createHttpClient(engine, SERVER_URL, TokenSource { null })
 
-        return CaptureViewModel(CaptureRepository(CaptureApi(client), MapApi(client)), FixedLocationSource(location))
+        return CaptureViewModel(CaptureRepository(CaptureApi(client), MapApi(client)), locationSource ?: FixedLocationSource(location), prefs)
     }
 
-    private fun uploadIdOf(body: String): String =
-        body.substringAfter("name=\"uploadId\"").substringAfter("\r\n\r\n").substringBefore("\r\n")
+    private fun fieldOf(body: String, name: String): String =
+        body.substringAfter("name=\"$name\"").substringAfter("\r\n\r\n").substringBefore("\r\n")
+
+    private class MemoryCameraPrefs(var mode: String? = null) : CameraPrefs {
+        override fun readDetectionMode(): String? = mode
+
+        override fun writeDetectionMode(mode: String) {
+            this.mode = mode
+        }
+    }
+
+    private class MovingLocationSource(start: LocationFix) : LocationSource {
+        override val location = MutableStateFlow(start)
+    }
 }

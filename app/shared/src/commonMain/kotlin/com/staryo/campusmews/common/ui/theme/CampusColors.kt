@@ -36,5 +36,8 @@ data class CampusColors(
     val graphLine: Color = Color(0x29506B90),
     val graphEdge: Color = Color(0x59506B90),
     val mapGround: Color = Color(0xFFEFE7D9),
+    val cameraDark: Color = Color(0xFF231F1C),
+    val shutterOffRing: Color = Color(0xFF9A8F84),
+    val shutterOffCore: Color = Color(0xFFC9BEAF),
     val catTints: List<Color> = listOf(Color(0xFFD9DEE6), Color(0xFFDCE3D6), Color(0xFFEFD7C8), Color(0xFFF1E3C1)),
 )

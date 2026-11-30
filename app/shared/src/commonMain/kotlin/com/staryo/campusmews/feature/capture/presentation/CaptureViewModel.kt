@@ -6,11 +6,14 @@ import com.staryo.campusmews.common.location.LocationFix
 import com.staryo.campusmews.common.location.LocationSource
 import com.staryo.campusmews.common.network.ApiException
 import com.staryo.campusmews.common.network.failureOf
+import com.staryo.campusmews.feature.capture.data.CameraPrefs
 import com.staryo.campusmews.feature.capture.data.CaptureRepository
+import com.staryo.campusmews.feature.capture.data.DemoPhoto
 import com.staryo.campusmews.model.map.CampusBoundary
 import com.staryo.campusmews.model.map.Zone
 import com.staryo.campusmews.protocol.error.ErrorCode
 import com.staryo.campusmews.rule.geo.captureLocationName
+import com.staryo.campusmews.rule.geo.captureZone
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,19 +28,31 @@ import kotlin.uuid.Uuid
 class CaptureViewModel(
     private val repository: CaptureRepository,
     private val locationSource: LocationSource,
+    private val prefs: CameraPrefs,
 ) : ViewModel() {
-    private val _state = MutableStateFlow(CaptureUiState())
+    private val _state = MutableStateFlow(CaptureUiState(detectionMode = storedDetectionMode()))
     val state: StateFlow<CaptureUiState> = _state.asStateFlow()
     private val boundary = MutableStateFlow<CampusBoundary?>(null)
-    private var zones: List<Zone> = emptyList()
+    private val zones = MutableStateFlow<List<Zone>>(emptyList())
     private val _revealed = Channel<Uuid>(Channel.BUFFERED)
     val revealed: Flow<Uuid> = _revealed.receiveAsFlow()
 
     init {
         viewModelScope.launch {
-            combine(locationSource.location, boundary) { location, boundary ->
-                boundary?.let { shutterBlockOf(location, it) }
-            }.collect { block -> _state.update { it.copy(block = block) } }
+            combine(locationSource.location, boundary, zones) { location, boundary, zones ->
+                val block = boundary?.let { shutterBlockOf(location, it) }
+                val place = (location as? LocationFix.At)?.let { captureZone(it.location, zones)?.name }
+                CameraPlace(boundary != null, block, place)
+            }.collect { place ->
+                _state.update {
+                    it.copy(
+                        boundaryLoaded = place.loaded,
+                        block = place.block,
+                        placeName = place.name,
+                        cameraOpen = it.cameraOpen || (place.loaded && place.block == null),
+                    )
+                }
+            }
         }
         loadBoundary()
     }
@@ -48,6 +63,25 @@ class CaptureViewModel(
         if (!_state.value.canShoot || location == null) return
         
         send(PendingUpload(photo, location, Uuid.random()))
+    }
+
+    // a demo photo goes with the place it was taken, wherever you are
+    fun shootDemo(photo: DemoPhoto) {
+        val state = _state.value
+        
+        if (!state.boundaryLoaded || state.phase != CapturePhase.Ready) return
+        
+        send(PendingUpload(photo.bytes, photo.location, Uuid.random()))
+    }
+
+    fun cycleDetectionMode() {
+        val mode = _state.value.detectionMode.next()
+        prefs.writeDetectionMode(mode.name)
+        _state.update { it.copy(detectionMode = mode) }
+    }
+
+    fun cycleFlash() {
+        _state.update { it.copy(flash = it.flash.next()) }
     }
 
     fun tryAgain() {
@@ -74,10 +108,10 @@ class CaptureViewModel(
         viewModelScope.launch {
             try {
                 val summary = repository.upload(upload.photo, upload.location, upload.uploadId)
-                _state.update { it.copy(phase = CapturePhase.Revealing(summary)) }
+                _state.update { it.copy(phase = CapturePhase.Revealing(summary), lastShot = LastShot(upload.photo, summary.captureId)) }
             } catch (e: ApiException) {
                 val phase = if (e.code == ErrorCode.CAPTURE_NOT_PROCESSED) {
-                    CapturePhase.NotProcessed(upload, captureLocationName(upload.location, zones))
+                    CapturePhase.NotProcessed(upload, captureLocationName(upload.location, zones.value))
                 } else {
                     CapturePhase.Failed(upload)
                 }
@@ -91,12 +125,16 @@ class CaptureViewModel(
         viewModelScope.launch {
             try {
                 val map = repository.map()
-                zones = map.zones
+                zones.value = map.zones
                 boundary.value = map.boundary
-                _state.update { it.copy(boundaryLoaded = true) }
             } catch (e: ApiException) {
                 _state.update { it.copy(failure = failureOf(e)) }
             }
         }
     }
+
+    private class CameraPlace(val loaded: Boolean, val block: ShutterBlock?, val name: String?)
+
+    private fun storedDetectionMode(): DetectionMode =
+        DetectionMode.entries.firstOrNull { it.name == prefs.readDetectionMode() } ?: DetectionMode.Boxes
 }

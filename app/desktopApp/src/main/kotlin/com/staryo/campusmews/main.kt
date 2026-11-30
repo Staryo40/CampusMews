@@ -13,6 +13,8 @@ import com.staryo.campusmews.common.session.TokenStorage
 import com.staryo.campusmews.di.initKoin
 import org.jetbrains.skia.Image
 import org.koin.dsl.module
+import com.staryo.campusmews.feature.capture.data.CameraPrefs
+import com.staryo.campusmews.feature.capture.data.PreferencesCameraPrefs
 
 fun main() {
     initKoin(
@@ -20,6 +22,7 @@ fun main() {
             single<TokenStorage> { PreferencesTokenStorage() }
             // no cheap offline check on desktop, so a failed connection reads as the server being down
             single { Connectivity { true } }
+            single<CameraPrefs> { PreferencesCameraPrefs() }
         },
     )
     application {

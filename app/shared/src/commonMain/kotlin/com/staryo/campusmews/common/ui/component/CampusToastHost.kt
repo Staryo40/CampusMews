@@ -13,6 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.dropShadow
@@ -31,6 +32,9 @@ import kotlinx.coroutines.delay
 private const val ToastMillis = 3000L
 private const val ToastTilt = -1f
 private val ToastShadowColor = Color(0x8C000000)
+
+// the shell's one toast host, for any screen that shows a toast
+val LocalToasts = staticCompositionLocalOf<SnackbarHostState> { error("No toast host provided") }
 
 // every toast lasts ~3 s whatever duration it was shown with; the platform may lengthen it for accessibility
 @Composable

@@ -27,6 +27,7 @@ fun InkControl(
     modifier: Modifier = Modifier,
     text: String? = null,
     icon: Painter? = null,
+    iconTint: Color? = null,
     contentDescription: String? = null,
     active: Boolean = false,
     activeTint: Color = CampusTheme.colors.apricot,
@@ -53,7 +54,7 @@ fun InkControl(
             if (busy) {
                 PawTrail(Modifier.size(44.dp, 10.dp), color = ink)
             } else {
-                icon?.let { Icon(it, contentDescription = null, tint = ink, modifier = Modifier.size(15.dp)) }
+                icon?.let { Icon(it, contentDescription = null, tint = iconTint ?: ink, modifier = Modifier.size(15.dp)) }
                 text?.let { Text(it, style = CampusTheme.type.control, color = ink) }
             }
         }

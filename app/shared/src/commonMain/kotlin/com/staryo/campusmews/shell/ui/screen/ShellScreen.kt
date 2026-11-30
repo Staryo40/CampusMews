@@ -9,6 +9,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -22,6 +23,7 @@ import campusmews.app.shared.generated.resources.Res
 import campusmews.app.shared.generated.resources.sign_in
 import campusmews.app.shared.generated.resources.signed_out
 import com.staryo.campusmews.common.ui.component.CampusToastHost
+import com.staryo.campusmews.common.ui.component.LocalToasts
 import com.staryo.campusmews.common.ui.isWide
 import com.staryo.campusmews.feature.account.ui.component.SignInPrompt
 import com.staryo.campusmews.feature.account.ui.screen.ProfileScreen
@@ -57,6 +59,13 @@ fun ShellScreen(viewModel: ShellViewModel) {
         }
     }
 
+    CompositionLocalProvider(LocalToasts provides toasts) {
+        ShellLayout(viewModel, toasts)
+    }
+}
+
+@Composable
+private fun ShellLayout(viewModel: ShellViewModel, toasts: SnackbarHostState) {
     if (isWide()) {
         Row(Modifier.fillMaxSize()) {
             if (!viewModel.barHidden) {

@@ -7,6 +7,8 @@ import com.staryo.campusmews.common.session.SharedPreferencesTokenStorage
 import com.staryo.campusmews.common.session.TokenStorage
 import com.staryo.campusmews.di.initKoin
 import org.koin.dsl.module
+import com.staryo.campusmews.feature.capture.data.CameraPrefs
+import com.staryo.campusmews.feature.capture.data.SharedPreferencesCameraPrefs
 
 class ItbCatProjectApplication : Application() {
     override fun onCreate() {
@@ -15,6 +17,7 @@ class ItbCatProjectApplication : Application() {
             module {
                 single<TokenStorage> { SharedPreferencesTokenStorage(this@ItbCatProjectApplication) }
                 single<Connectivity> { AndroidConnectivity(this@ItbCatProjectApplication) }
+                single<CameraPrefs> { SharedPreferencesCameraPrefs(this@ItbCatProjectApplication) }
             },
         )
     }

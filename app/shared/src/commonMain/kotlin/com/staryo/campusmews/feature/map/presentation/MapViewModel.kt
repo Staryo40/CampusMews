@@ -75,6 +75,15 @@ class MapViewModel(
         _state.update { it.copy(showBorders = !it.showBorders) }
     }
 
+    // another screen's zone: all its cats, its borders and its card
+    fun focusOn(zone: String) {
+        _state.update { it.copy(mode = MapMode.All, onlyNotMet = false, ticked = setOf(zone), showBorders = true, focus = zone) }
+    }
+
+    fun onFocusShown() {
+        _state.update { it.copy(focus = null) }
+    }
+
     fun refresh() {
         load()
     }

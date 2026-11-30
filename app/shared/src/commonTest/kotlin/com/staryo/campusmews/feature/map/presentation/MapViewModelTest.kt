@@ -141,6 +141,25 @@ class MapViewModelTest {
     }
 
     @Test
+    fun focusingAZoneShowsAllItsCatsAndItsBordersOnce() = runTest {
+        val viewModel = startMap(storedToken = null)
+        viewModel.state.first { it.map != null && !it.loading }
+        viewModel.selectMode(MapMode.Mine)
+        viewModel.toggleOnlyNotMet()
+
+        viewModel.focusOn("Labtek V")
+
+        val focused = viewModel.state.value
+        assertEquals(MapMode.All, focused.mode)
+        assertFalse(focused.onlyNotMet)
+        assertEquals(setOf("Labtek V"), focused.ticked)
+        assertTrue(focused.showBorders)
+        assertEquals("Labtek V", focused.focus)
+        viewModel.onFocusShown()
+        assertEquals(null, viewModel.state.value.focus)
+    }
+
+    @Test
     fun comingBackReloadsTheCatsAndKeepsTheFilters() = runTest {
         val viewModel = startMap(storedToken = "access-1")
         viewModel.state.first { it.signedIn && it.cats.isNotEmpty() && !it.loading }

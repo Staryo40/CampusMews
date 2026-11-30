@@ -10,8 +10,12 @@ import com.staryo.campusmews.feature.account.api.AccountApi
 import com.staryo.campusmews.feature.account.data.AccountRepository
 import com.staryo.campusmews.feature.account.sampleEntry
 import com.staryo.campusmews.feature.account.sampleStats
+import com.staryo.campusmews.feature.cat.api.CatApi
 import com.staryo.campusmews.feature.cat.api.sampleCat
 import com.staryo.campusmews.feature.collection.api.CollectionApi
+import com.staryo.campusmews.feature.map.api.MapApi
+import com.staryo.campusmews.feature.map.data.MapRepository
+import com.staryo.campusmews.feature.map.presentation.sampleMap
 import com.staryo.campusmews.model.player.Me
 import com.staryo.campusmews.model.player.Player
 import com.staryo.campusmews.protocol.ApiJson
@@ -263,6 +267,17 @@ class ProfileViewModelTest {
         assertEquals(otherPlayer, reloaded.player)
     }
 
+    @Test
+    fun theMapsZonesLoadOnlyWhenAskedFor() = runTest {
+        val viewModel = startProfile()
+        val loaded = viewModel.state.first { it.stats != null && !it.loading }
+        assertTrue(loaded.zones.isEmpty())
+
+        viewModel.loadZones()
+
+        assertEquals(sampleMap.zones, viewModel.state.first { it.zones.isNotEmpty() }.zones)
+    }
+
     private fun fakeServer(request: HttpRequestData): Pair<HttpStatusCode, String> {
         val path = request.url.encodedPath
         val second = request.headers[HttpHeaders.Authorization] == "Bearer access-2"
@@ -273,6 +288,7 @@ class ProfileViewModelTest {
             "/api/auth/google" -> HttpStatusCode.OK to ApiJson.encodeToString<SignInResponse>(SignInResponse.SignedIn("access-2", Me(otherPlayer, listOf("google"))))
             "/api/me/stats" -> HttpStatusCode.OK to ApiJson.encodeToString(if (second) otherStats else stats)
             "/api/me/captures" -> historyStatus to ApiJson.encodeToString(history)
+            "/api/map" -> HttpStatusCode.OK to ApiJson.encodeToString(sampleMap)
             "/api/me/collection" -> HttpStatusCode.OK to ApiJson.encodeToString(listOf(gary))
             else -> HttpStatusCode.NotFound to "{}"
         }
@@ -292,6 +308,6 @@ class ProfileViewModelTest {
         session = Session(accountApi, tokens, { true }, backgroundScope)
         session.restore()
 
-        return ProfileViewModel(AccountRepository(accountApi, CollectionApi(client), session), session)
+        return ProfileViewModel(AccountRepository(accountApi, CollectionApi(client), session), MapRepository(MapApi(client), CatApi(client)), session)
     }
 }

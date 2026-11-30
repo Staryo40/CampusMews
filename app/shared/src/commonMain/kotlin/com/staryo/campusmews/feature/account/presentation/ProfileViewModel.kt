@@ -7,6 +7,7 @@ import com.staryo.campusmews.common.network.failureOf
 import com.staryo.campusmews.common.session.Session
 import com.staryo.campusmews.common.session.SessionState
 import com.staryo.campusmews.feature.account.data.AccountRepository
+import com.staryo.campusmews.feature.map.data.MapRepository
 import com.staryo.campusmews.protocol.error.ErrorCode
 import com.staryo.campusmews.rule.username.normalizeUsername
 import com.staryo.campusmews.rule.username.usernameFormatProblemOf
@@ -22,12 +23,14 @@ import kotlin.uuid.Uuid
 
 class ProfileViewModel(
     private val repository: AccountRepository,
+    private val maps: MapRepository,
     private val session: Session,
 ) : ViewModel() {
     private val _state = MutableStateFlow(ProfileUiState())
     val state: StateFlow<ProfileUiState> = _state.asStateFlow()
 
     private var loadJob: Job? = null
+    private var zonesJob: Job? = null
 
     init {
         viewModelScope.launch {
@@ -49,6 +52,18 @@ class ProfileViewModel(
     // a kept tab shows what it had at once, then catches up; the first load is the view model's own
     fun onShown() {
         if (_state.value.player != null && loadJob != null && !_state.value.loading) load()
+    }
+
+    // the sheet opens without them; a failure only leaves out the areas
+    fun loadZones() {
+        if (_state.value.zones.isNotEmpty() || zonesJob?.isActive == true) return
+        zonesJob = viewModelScope.launch {
+            try {
+                val zones = maps.mapData().zones
+                _state.update { it.copy(zones = zones) }
+            } catch (_: ApiException) {
+            }
+        }
     }
 
     fun refresh() {

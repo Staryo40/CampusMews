@@ -4,6 +4,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -59,6 +60,7 @@ import com.staryo.campusmews.feature.map.ui.component.PinTapLift
 import com.staryo.campusmews.feature.map.ui.component.PlayerDot
 import com.staryo.campusmews.feature.map.ui.component.ZoneCard
 import com.staryo.campusmews.feature.map.ui.component.ZoneLayer
+import com.staryo.campusmews.feature.map.ui.component.fit
 import com.staryo.campusmews.feature.map.ui.component.placeAt
 import com.staryo.campusmews.model.cat.CatSummary
 import com.staryo.campusmews.model.common.GeoLocation
@@ -80,17 +82,28 @@ private const val StartScale = 1f
 // a tap this close to a pin's sticker (or a cluster) opens it; marks are 48 dp apart, so the nearest one wins
 private const val TapRadiusDp = 34f
 private const val PinFadeMillis = 400
+// what the controls and the zone's card cover, kept clear when the map frames a zone
+private const val FocusTopDp = 140f
+private const val FocusBottomDp = 230f
 private const val FadedPin = 0.35f
 
 @Composable
 fun MapScreen(
     onOpenCat: (Uuid) -> Unit,
     onOpenCatMap: (Uuid) -> Unit,
+    focusZone: String?,
+    onZoneFocused: () -> Unit,
     viewModel: MapViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     LaunchedEffect(viewModel) { viewModel.onShown() }
+    LaunchedEffect(focusZone) {
+        focusZone?.let {
+            viewModel.focusOn(it)
+            onZoneFocused()
+        }
+    }
 
     MapContent(
         state = state,
@@ -101,6 +114,7 @@ fun MapScreen(
         onToggleBorders = viewModel::toggleBorders,
         onOpenCat = onOpenCat,
         onOpenCatMap = onOpenCatMap,
+        onFocusShown = viewModel::onFocusShown,
     )
 }
 
@@ -114,6 +128,7 @@ fun MapContent(
     onToggleBorders: () -> Unit = {},
     onOpenCat: (Uuid) -> Unit = {},
     onOpenCatMap: (Uuid) -> Unit = {},
+    onFocusShown: () -> Unit = {},
     camera: MapCamera = rememberMapCamera(CampusMiddle, StartScale),
 ) {
     val scope = rememberCoroutineScope()
@@ -154,7 +169,18 @@ fun MapContent(
         }
     }
     
-    Box(Modifier.fillMaxSize()) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val width = maxWidth.value
+        val height = maxHeight.value
+
+        LaunchedEffect(state.focus, state.zones) {
+            val zone = state.zones.firstOrNull { it.name == state.focus } ?: return@LaunchedEffect
+            placed = true
+            picked = null
+            zoneCard = zone.id
+            camera.fit(zone.shape, width, height, FocusTopDp, FocusBottomDp)
+            onFocusShown()
+        }
         MapView(
             camera,
             Modifier.fillMaxSize(),

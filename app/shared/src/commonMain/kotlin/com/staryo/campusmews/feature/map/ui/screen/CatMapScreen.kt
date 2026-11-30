@@ -17,7 +17,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
@@ -33,8 +32,6 @@ import campusmews.app.shared.generated.resources.when_date
 import campusmews.app.shared.generated.resources.zones_title
 import com.staryo.campusmews.common.ui.component.InkControl
 import com.staryo.campusmews.common.ui.component.ZoneBordersSheet
-import com.staryo.campusmews.common.ui.map.BaseMap
-import com.staryo.campusmews.common.ui.map.MAX_DP_PER_METRE
 import com.staryo.campusmews.common.ui.map.MapCamera
 import com.staryo.campusmews.common.ui.map.MapLevels
 import com.staryo.campusmews.common.ui.map.MapView
@@ -52,6 +49,7 @@ import com.staryo.campusmews.feature.map.ui.component.SightingCard
 import com.staryo.campusmews.feature.map.ui.component.SightingDot
 import com.staryo.campusmews.feature.map.ui.component.ZoneLayer
 import com.staryo.campusmews.feature.map.ui.component.placeAt
+import com.staryo.campusmews.feature.map.ui.component.fit
 import com.staryo.campusmews.model.cat.CatPhoto
 import com.staryo.campusmews.model.common.GeoLocation
 import kotlinx.coroutines.launch
@@ -68,8 +66,6 @@ private const val DotTapRadiusDp = 24f
 // room the header and the card take, kept clear when the map fits the sightings
 private const val FitTopDp = 140f
 private const val FitBottomDp = 130f
-private const val FitSideDp = 32f
-private const val SingleSightingScale = 1.5f
 
 @Composable
 fun CatMapScreen(
@@ -119,7 +115,7 @@ fun CatMapContent(
         LaunchedEffect(sightings) {
             if (fitted || sightings.isEmpty()) return@LaunchedEffect
             fitted = true
-            fit(camera, sightings, width, height)
+            camera.fit(sightings.map { it.location }, width, height, FitTopDp, FitBottomDp)
         }
         MapView(
             camera,
@@ -196,22 +192,4 @@ fun CatMapContent(
             onDeleted = onPhotoDeleted,
         )
     }
-}
-
-private fun fit(camera: MapCamera, sightings: List<CatPhoto>, width: Float, height: Float) {
-    val points = sightings.map { BaseMap.metresOf(it.location) }
-    val left = points.minOf { it.x }
-    val right = points.maxOf { it.x }
-    val top = points.minOf { it.y }
-    val bottom = points.maxOf { it.y }
-    val spanX = right - left
-    val spanY = bottom - top
-    val scale = if (spanX < 1f && spanY < 1f) {
-        SingleSightingScale
-    } else {
-        minOf((width - 2 * FitSideDp) / spanX.coerceAtLeast(1f), (height - FitTopDp - FitBottomDp) / spanY.coerceAtLeast(1f)).coerceAtMost(MAX_DP_PER_METRE)
-    }
-    // shift so the sightings sit centred in the room between header and card
-    val middle = Offset((left + right) / 2, (top + bottom) / 2 - (FitTopDp - FitBottomDp) / 2 / scale)
-    camera.jumpTo(middle, scale)
 }

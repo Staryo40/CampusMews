@@ -51,7 +51,7 @@ val clientModule = module {
     single { AccountRepository(get(), get(), get()) }
     viewModel { SignInViewModel(get()) }
     viewModel { UsernameViewModel(get()) }
-    viewModel { ProfileViewModel(get(), get()) }
+    viewModel { ProfileViewModel(get(), get(), get()) }
     single { CollectionRepository(get(), get()) }
     single { CatRepository(get()) }
     viewModel { CollectionViewModel(get(), get(), get()) }

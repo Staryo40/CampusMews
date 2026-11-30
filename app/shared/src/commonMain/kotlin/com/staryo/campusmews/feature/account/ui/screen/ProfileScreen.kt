@@ -67,6 +67,7 @@ import com.staryo.campusmews.feature.account.ui.component.OwnerCard
 import com.staryo.campusmews.feature.account.ui.component.PhotosOfSheet
 import com.staryo.campusmews.feature.account.ui.component.StatsNote
 import com.staryo.campusmews.feature.account.ui.component.WalkedLine
+import com.staryo.campusmews.feature.account.ui.component.WalkedZonesSheet
 import com.staryo.campusmews.feature.capture.canCapture
 import com.staryo.campusmews.model.player.Player
 import com.staryo.campusmews.model.player.PlayerStats
@@ -85,6 +86,7 @@ private val RowPadding = Modifier.padding(horizontal = 20.dp)
 fun ProfileScreen(
     onOpenCapture: (Uuid) -> Unit,
     onOpenCamera: () -> Unit,
+    onOpenZone: (String) -> Unit,
     onLeft: (deleted: Boolean) -> Unit,
     viewModel: ProfileViewModel = koinViewModel(),
 ) {
@@ -102,7 +104,6 @@ fun ProfileScreen(
     
     LaunchedEffect(viewModel) { viewModel.onShown() }
     
-    // TODO: the zones you've walked
     ProfileContent(
         state = state,
         onOpenCapture = onOpenCapture,
@@ -110,7 +111,21 @@ fun ProfileScreen(
         onShowPhotosOf = viewModel::showPhotosOf,
         onOpenAccount = { open(ProfileSheet.Account) },
         onEdit = { open(ProfileSheet.Edit) },
+        onOpenZones = {
+            viewModel.loadZones()
+            open(ProfileSheet.Zones)
+        },
         onRetry = viewModel::refresh,
+    )
+    WalkedZonesSheet(
+        visible = sheet == ProfileSheet.Zones,
+        walked = state.stats?.zones.orEmpty(),
+        zones = state.zones,
+        onOpenZone = {
+            close()
+            onOpenZone(it)
+        },
+        onDismiss = close,
     )
     AccountSheet(
         visible = sheet == ProfileSheet.Account,
@@ -137,7 +152,7 @@ fun ProfileScreen(
     )
 }
 
-private enum class ProfileSheet { Account, Edit, Delete }
+private enum class ProfileSheet { Account, Edit, Delete, Zones }
 
 @Composable
 fun ProfileContent(

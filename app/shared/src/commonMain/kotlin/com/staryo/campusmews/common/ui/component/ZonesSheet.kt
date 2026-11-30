@@ -304,4 +304,4 @@ private fun Footer(showing: Int, onClear: () -> Unit, onShow: () -> Unit) {
     }
 }
 
-private fun bandNameOf(band: Int?): StringResource = BandNames[band] ?: Res.string.zone_band_other
+internal fun bandNameOf(band: Int?): StringResource = BandNames[band] ?: Res.string.zone_band_other

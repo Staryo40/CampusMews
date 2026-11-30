@@ -24,6 +24,9 @@ class ShellViewModel(private val session: Session) : ViewModel() {
     val parkedTabs: SnapshotStateList<Tab> = mutableStateListOf()
     // a full-screen moment (waiting, couldn't process) hides the bar and the rail
     var barHidden by mutableStateOf(false)
+    // a zone the map opens on, once
+    var focusZone by mutableStateOf<String?>(null)
+        private set
 
     init {
         viewModelScope.launch { session.restore() }
@@ -35,6 +38,15 @@ class ShellViewModel(private val session: Session) : ViewModel() {
         parkedTabs.remove(tab)
         backStack.clear()
         backStack.add(tab)
+    }
+
+    fun openZone(name: String) {
+        focusZone = name
+        select(Tab.Map)
+    }
+
+    fun onZoneFocused() {
+        focusZone = null
     }
 
     fun open(route: Route) {

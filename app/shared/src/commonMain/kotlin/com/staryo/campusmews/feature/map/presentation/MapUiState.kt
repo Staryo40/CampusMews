@@ -20,6 +20,8 @@ data class MapUiState(
     val onlyNotMet: Boolean = false,
     val ticked: Set<String> = emptySet(),
     val showBorders: Boolean = false,
+    // a zone the map should frame and lift, once its shape is known
+    val focus: String? = null,
     // each zone's tint, neighbours never sharing one
     val zoneTints: Map<Uuid, Int> = emptyMap(),
     val player: GeoLocation? = null,

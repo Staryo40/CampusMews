@@ -3,6 +3,7 @@ package com.staryo.campusmews.feature.account.presentation
 import com.staryo.campusmews.common.network.Failure
 import com.staryo.campusmews.model.capture.CaptureHistoryEntry
 import com.staryo.campusmews.model.cat.CatSummary
+import com.staryo.campusmews.model.map.Zone
 import com.staryo.campusmews.model.player.Player
 import com.staryo.campusmews.model.player.PlayerStats
 import com.staryo.campusmews.rule.username.UsernameFormatProblem
@@ -14,6 +15,8 @@ data class ProfileUiState(
     // null until the first load
     val stats: PlayerStats? = null,
     val history: List<CaptureHistoryEntry>? = null,
+    // the map's zones, for the areas of the ones you've walked
+    val zones: List<Zone> = emptyList(),
     // your collection, for the cats' names and covers
     val cats: List<CatSummary> = emptyList(),
     // only photos of this cat

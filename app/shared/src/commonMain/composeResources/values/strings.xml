@@ -326,6 +326,11 @@
         <item quantity="one">you've walked through %1$d zone →</item>
         <item quantity="other">you've walked through %1$d zones →</item>
     </plurals>
+    <string name="walked_title">Zones you've walked</string>
+    <plurals name="walked_line">
+        <item quantity="one">%1$d of the campus's zones, by area</item>
+        <item quantity="other">%1$d of the campus's zones, by area</item>
+    </plurals>
     <string name="history_title">Your photos</string>
     <string name="history_title_of">Your photos of %1$s</string>
     <string name="history_cat">Cat ▾</string>

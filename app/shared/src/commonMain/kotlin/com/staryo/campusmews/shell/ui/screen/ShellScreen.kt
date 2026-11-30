@@ -137,6 +137,9 @@ private fun ShellContent(viewModel: ShellViewModel) {
                     onOpenCapture = { id, from -> viewModel.open(CaptureRoute(id, from)) },
                     onOpenCatMap = { viewModel.open(CatMapRoute(it)) },
                     onSelect = viewModel::select,
+                    focusZone = viewModel.focusZone,
+                    onZoneFocused = viewModel::onZoneFocused,
+                    onOpenZone = viewModel::openZone,
                     onLeftAccount = { deleted ->
                         viewModel.select(Tab.Collection)
                         if (deleted) scope.launch { toasts.showSnackbar(accountDeleted) }
@@ -191,6 +194,9 @@ private fun TabContent(
     onOpenCapture: (Uuid, SummaryFrom) -> Unit,
     onOpenCatMap: (Uuid) -> Unit,
     onSelect: (Tab) -> Unit,
+    focusZone: String?,
+    onZoneFocused: () -> Unit,
+    onOpenZone: (String) -> Unit,
     onLeftAccount: (deleted: Boolean) -> Unit,
     onFullScreen: (Boolean) -> Unit,
 ) {
@@ -212,10 +218,11 @@ private fun TabContent(
             onFullScreen = onFullScreen,
         )
         Tab.Collection -> CollectionScreen({ onOpenCat(it, CatFrom.Collection) }, onOpenCamera = { onSelect(Tab.Camera) })
-        Tab.Map -> MapScreen(onOpenCat = { onOpenCat(it, CatFrom.Map) }, onOpenCatMap = onOpenCatMap)
+        Tab.Map -> MapScreen(onOpenCat = { onOpenCat(it, CatFrom.Map) }, onOpenCatMap = onOpenCatMap, focusZone = focusZone, onZoneFocused = onZoneFocused)
         Tab.Profile -> ProfileScreen(
             onOpenCapture = { onOpenCapture(it, SummaryFrom.History) },
             onOpenCamera = { onSelect(Tab.Camera) },
+            onOpenZone = onOpenZone,
             onLeft = onLeftAccount,
         )
     }

@@ -81,6 +81,18 @@ class ShellViewModelTest {
     }
 
     @Test
+    fun openingAZoneSelectsTheMapAndCarriesItOnce() = runTest {
+        val viewModel = startShell(RecordingEngine())
+
+        viewModel.openZone("Labtek V")
+
+        assertEquals(Tab.Map, viewModel.selectedTab)
+        assertEquals("Labtek V", viewModel.focusZone)
+        viewModel.onZoneFocused()
+        assertEquals(null, viewModel.focusZone)
+    }
+
+    @Test
     fun openPushesTheRouteOnTopOfTheTab() = runTest {
         val viewModel = startShell(RecordingEngine())
         val catRoute = CatRoute(player.id, CatFrom.Collection)

@@ -20,6 +20,8 @@ class ShellViewModel(private val session: Session) : ViewModel() {
     val sessionEnded: Flow<Unit> = session.ended
     val backStack: SnapshotStateList<Route> = mutableStateListOf(Tab.Collection)
     val selectedTab: Tab get() = backStack.first() as Tab
+    // tabs you've left, kept alive with their state; the camera always opens fresh
+    val parkedTabs: SnapshotStateList<Tab> = mutableStateListOf()
     // a full-screen moment (waiting, couldn't process) hides the bar and the rail
     var barHidden by mutableStateOf(false)
 
@@ -28,6 +30,9 @@ class ShellViewModel(private val session: Session) : ViewModel() {
     }
 
     fun select(tab: Tab) {
+        val left = selectedTab
+        if (left != tab && left != Tab.Camera) parkedTabs.add(left)
+        parkedTabs.remove(tab)
         backStack.clear()
         backStack.add(tab)
     }

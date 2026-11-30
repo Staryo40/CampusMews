@@ -1,15 +1,11 @@
 package com.staryo.campusmews.feature.map.ui.screen
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -25,7 +21,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import campusmews.app.shared.generated.resources.Res
@@ -36,8 +31,6 @@ import campusmews.app.shared.generated.resources.summary_error_line
 import campusmews.app.shared.generated.resources.try_again
 import campusmews.app.shared.generated.resources.when_date
 import campusmews.app.shared.generated.resources.zones_title
-import com.staryo.campusmews.common.ui.component.ButtonStyle
-import com.staryo.campusmews.common.ui.component.CampusButton
 import com.staryo.campusmews.common.ui.component.InkControl
 import com.staryo.campusmews.common.ui.component.ZoneBordersSheet
 import com.staryo.campusmews.common.ui.map.BaseMap
@@ -46,7 +39,6 @@ import com.staryo.campusmews.common.ui.map.MapCamera
 import com.staryo.campusmews.common.ui.map.MapLevels
 import com.staryo.campusmews.common.ui.map.MapView
 import com.staryo.campusmews.common.ui.map.rememberMapCamera
-import com.staryo.campusmews.common.ui.modifier.paperShadow
 import com.staryo.campusmews.common.ui.text.dayMonthOf
 import com.staryo.campusmews.common.ui.text.hourMinuteOf
 import com.staryo.campusmews.common.ui.theme.CampusTheme
@@ -54,6 +46,7 @@ import com.staryo.campusmews.feature.cat.ui.component.PhotoViewer
 import com.staryo.campusmews.feature.map.presentation.CatMapUiState
 import com.staryo.campusmews.feature.map.presentation.CatMapViewModel
 import com.staryo.campusmews.feature.map.ui.component.CatHeaderChip
+import com.staryo.campusmews.feature.map.ui.component.MapNote
 import com.staryo.campusmews.feature.map.ui.component.PlayerDot
 import com.staryo.campusmews.feature.map.ui.component.SightingCard
 import com.staryo.campusmews.feature.map.ui.component.SightingDot
@@ -77,13 +70,12 @@ private const val FitTopDp = 140f
 private const val FitBottomDp = 130f
 private const val FitSideDp = 32f
 private const val SingleSightingScale = 1.5f
-private val CardShape = RoundedCornerShape(22.dp)
 
 @Composable
 fun CatMapScreen(
     catId: Uuid,
     photoId: Uuid?,
-    onBack: () -> Unit,
+    onClose: () -> Unit,
     onOpenCat: (Uuid) -> Unit,
     viewModel: CatMapViewModel = koinViewModel { parametersOf(catId, photoId) },
 ) {
@@ -91,7 +83,7 @@ fun CatMapScreen(
 
     CatMapContent(
         state = state,
-        onBack = onBack,
+        onClose = onClose,
         onOpenCat = { onOpenCat(catId) },
         onSelectPhoto = viewModel::selectPhoto,
         onToggleBorders = viewModel::toggleBorders,
@@ -102,7 +94,7 @@ fun CatMapScreen(
 @Composable
 fun CatMapContent(
     state: CatMapUiState,
-    onBack: () -> Unit = {},
+    onClose: () -> Unit = {},
     onOpenCat: () -> Unit = {},
     onSelectPhoto: (Uuid?) -> Unit = {},
     onToggleBorders: () -> Unit = {},
@@ -159,7 +151,7 @@ fun CatMapContent(
             }
         }
         Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp)) {
-            detail?.let { CatHeaderChip(it.cat, sightings.size, onOpenCat, onBack) }
+            detail?.let { CatHeaderChip(it.cat, sightings.size, onOpenCat, onClose) }
             InkControl(
                 { zonesOpen = true },
                 Modifier.align(Alignment.End).padding(top = 6.dp),
@@ -170,7 +162,13 @@ fun CatMapContent(
             )
         }
         if (detail == null && state.failure != null) {
-            LoadFailedCard(onRetry, Modifier.align(Alignment.Center).padding(horizontal = 36.dp))
+            MapNote(
+                title = stringResource(Res.string.cat_error_title),
+                line = stringResource(Res.string.summary_error_line),
+                action = stringResource(Res.string.try_again),
+                onAction = onRetry,
+                modifier = Modifier.align(Alignment.Center).padding(horizontal = 24.dp),
+            )
         }
         state.selected?.let { photo ->
             SightingCard(
@@ -212,23 +210,4 @@ private fun fit(camera: MapCamera, sightings: List<CatPhoto>, width: Float, heig
     // shift so the sightings sit centred in the room between header and card
     val middle = Offset((left + right) / 2, (top + bottom) / 2 - (FitTopDp - FitBottomDp) / 2 / scale)
     camera.jumpTo(middle, scale)
-}
-
-@Composable
-private fun LoadFailedCard(onRetry: () -> Unit, modifier: Modifier = Modifier) {
-    val colors = CampusTheme.colors
-
-    Column(
-        modifier
-            .fillMaxWidth()
-            .paperShadow(CardShape)
-            .background(colors.card, CardShape)
-            .border(1.6.dp, colors.line, CardShape)
-            .padding(horizontal = 20.dp, vertical = 22.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(stringResource(Res.string.cat_error_title), style = CampusTheme.type.subheading, color = colors.ink)
-        Text(stringResource(Res.string.summary_error_line), style = CampusTheme.type.bodySmall, color = colors.soft, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 8.dp))
-        CampusButton(stringResource(Res.string.try_again), onRetry, Modifier.padding(top = 16.dp), style = ButtonStyle.Secondary)
-    }
 }

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -33,8 +34,8 @@ import com.staryo.campusmews.feature.collection.ui.component.PlaceRow
 import com.staryo.campusmews.feature.collection.ui.component.SkeletonRow
 import com.staryo.campusmews.feature.collection.ui.component.StickerRow
 import com.staryo.campusmews.model.cat.CatSummary
-import kotlin.time.Clock
 import org.koin.compose.viewmodel.koinViewModel
+import kotlin.time.Clock
 import kotlin.uuid.Uuid
 
 @Composable
@@ -46,6 +47,8 @@ fun CollectionScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val signIn by signInViewModel.state.collectAsStateWithLifecycle()
+    
+    LaunchedEffect(viewModel) { viewModel.onShown() }
     
     CollectionContent(
         state = state,

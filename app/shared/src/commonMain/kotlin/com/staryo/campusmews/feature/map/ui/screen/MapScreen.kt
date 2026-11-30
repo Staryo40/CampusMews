@@ -4,7 +4,9 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -51,6 +53,7 @@ import com.staryo.campusmews.feature.map.ui.component.LeaderLines
 import com.staryo.campusmews.feature.map.ui.component.LocateButton
 import com.staryo.campusmews.feature.map.ui.component.MapControls
 import com.staryo.campusmews.feature.map.ui.component.NoMatchCard
+import com.staryo.campusmews.feature.map.ui.component.PinCard
 import com.staryo.campusmews.feature.map.ui.component.PinDotFromTop
 import com.staryo.campusmews.feature.map.ui.component.PinTapLift
 import com.staryo.campusmews.feature.map.ui.component.PlayerDot
@@ -80,10 +83,13 @@ private const val PinFadeMillis = 400
 
 @Composable
 fun MapScreen(
+    onOpenCat: (Uuid) -> Unit,
     onOpenCatMap: (Uuid) -> Unit,
     viewModel: MapViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+
+    LaunchedEffect(viewModel) { viewModel.onShown() }
 
     MapContent(
         state = state,
@@ -92,6 +98,7 @@ fun MapScreen(
         onApplyZones = viewModel::applyZones,
         onClearFilters = viewModel::clearFilters,
         onToggleBorders = viewModel::toggleBorders,
+        onOpenCat = onOpenCat,
         onOpenCatMap = onOpenCatMap,
     )
 }
@@ -104,6 +111,7 @@ fun MapContent(
     onApplyZones: (Set<String>) -> Unit = {},
     onClearFilters: () -> Unit = {},
     onToggleBorders: () -> Unit = {},
+    onOpenCat: (Uuid) -> Unit = {},
     onOpenCatMap: (Uuid) -> Unit = {},
     camera: MapCamera = rememberMapCamera(CampusMiddle, StartScale),
 ) {
@@ -114,7 +122,10 @@ fun MapContent(
     var zoneCard by remember { mutableStateOf<Uuid?>(null) }
     var lastZone by remember { mutableStateOf("") }
     var placed by rememberSaveable { mutableStateOf(false) }
+    // the cat whose pin card is open, by id
+    var picked by rememberSaveable { mutableStateOf<String?>(null) }
     val catsById = remember(state.cats) { state.cats.associateBy { it.id } }
+    val pickedCat = picked?.let { id -> state.pins.firstOrNull { it.id.toString() == id } }
     val layoutScale = layoutScaleOf(camera.scale)
     val atMaxZoom = camera.atMaxZoom
     val marks = remember(state.pins, layoutScale, atMaxZoom) { pinMarksAt(state.pins, layoutScale, atMaxZoom) }
@@ -147,9 +158,11 @@ fun MapContent(
             bare = state.showBorders,
             onTap = { screen, projection ->
                 when (val mark = nearestMark(marks, screen, projection)) {
-                    is PinMark.Single -> onOpenCatMap(mark.catId)
+                    is PinMark.Single -> picked = mark.catId.toString()
                     is PinMark.Cluster -> openCluster(mark)
-                    null -> if (state.showBorders) {
+                    null -> if (pickedCat != null) {
+                        picked = null
+                    } else if (state.showBorders) {
                         captureZone(BaseMap.locationOf(projection.toMetres(screen)), state.zones)?.let {
                             zoneCard = it.id
                             lastZone = it.name
@@ -163,7 +176,7 @@ fun MapContent(
             }
             state.player?.let { player -> PlayerDot(Modifier.placeAt({ projection.toScreen(player) })) }
             Box(Modifier.fillMaxSize().alpha(pinAlpha)) {
-                PinLayer(marks, catsById, state.signedIn, projection, onOpenCatMap, openCluster)
+                PinLayer(marks, catsById, state.signedIn, pickedCat?.id, projection, { picked = it.toString() }, openCluster)
             }
         }
         MapControls(
@@ -180,14 +193,17 @@ fun MapContent(
                 state,
                 onClearFilters,
                 onShowAll = { onSelectMode(MapMode.All) },
-                Modifier.align(Alignment.Center).padding(horizontal = 36.dp),
+                Modifier.align(Alignment.Center).padding(horizontal = 24.dp),
             )
         }
-        LocateButton(
-            enabled = state.player != null,
-            onClick = { state.player?.let { scope.launch { camera.animateTo(it) } } },
-            modifier = Modifier.align(Alignment.BottomEnd).padding(end = 14.dp, bottom = 34.dp),
-        )
+        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp)) {
+            LocateButton(
+                enabled = state.player != null,
+                onClick = { state.player?.let { scope.launch { camera.animateTo(it) } } },
+                modifier = Modifier.align(Alignment.End).padding(end = 2.dp, bottom = if (pickedCat == null) 18.dp else 12.dp),
+            )
+            pickedCat?.let { cat -> PinCard(cat, onShowSightings = { onOpenCatMap(cat.id) }, onOpenCat = { onOpenCat(cat.id) }) }
+        }
     }
     ZonesSheet(
         visible = zonesOpen,
@@ -209,7 +225,7 @@ fun MapContent(
         signedIn = state.signedIn,
         onOpenCat = {
             cluster = null
-            onOpenCatMap(it)
+            picked = it.toString()
         },
         onDismiss = { cluster = null },
     )
@@ -230,14 +246,15 @@ fun MapContent(
     )
 }
 
-// leader lines first, then clusters and pins; south pins drawn last so they sit in front
+// leader lines first, then clusters and pins; south pins drawn last so they sit in front, the picked one over all
 @Composable
 private fun PinLayer(
     marks: List<PinMark>,
     catsById: Map<Uuid, CatSummary>,
     signedIn: Boolean,
+    picked: Uuid?,
     projection: MapProjection,
-    onOpenCatMap: (Uuid) -> Unit,
+    onPick: (Uuid) -> Unit,
     onOpenCluster: (PinMark.Cluster) -> Unit,
 ) {
     val colors = CampusTheme.colors
@@ -246,7 +263,7 @@ private fun PinLayer(
     if (moved.isNotEmpty()) {
         LeaderLines({ moved.map { projection.toScreen(it.spot.toOffset()) to projection.toScreen(it.trueSpot.toOffset()) } })
     }
-    marks.sortedBy { it.spot.y }.forEach { mark ->
+    marks.sortedWith(compareBy({ (it as? PinMark.Single)?.catId == picked && picked != null }, { it.spot.y })).forEach { mark ->
         when (mark) {
             is PinMark.Cluster -> {
                 val label = pluralStringResource(Res.plurals.map_cluster, mark.catIds.size, mark.catIds.size)
@@ -274,8 +291,9 @@ private fun PinLayer(
                             .placeAt({ projection.toScreen(mark.spot.toOffset()) }, anchorY = PinDotFromTop)
                             .semantics {
                                 contentDescription = label
-                                onClick { onOpenCatMap(cat.id); true }
+                                onClick { onPick(cat.id); true }
                             },
+                        picked = cat.id == picked,
                     )
                 }
             }

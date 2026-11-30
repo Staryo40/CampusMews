@@ -247,5 +247,12 @@
     </plurals>
     <string name="map_open_photo">Open photo</string>
     <string name="map_sighting_when_by">%1$s · %2$s</string>
+    <string name="pin_usually_around">usually around</string>
+    <string name="pin_seen_today">seen today</string>
+    <string name="pin_seen_yesterday">seen yesterday</string>
+    <string name="pin_seen_days_ago">seen %1$d days ago</string>
+    <string name="pin_seen_on">seen %1$s</string>
+    <string name="pin_met_once">met once</string>
+    <string name="pin_met_times">met %1$d×</string>
     <string name="map_sighting">Sighting at %1$s, %2$s</string>
 </resources>

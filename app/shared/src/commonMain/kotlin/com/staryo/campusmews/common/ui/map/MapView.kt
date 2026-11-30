@@ -12,7 +12,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
@@ -68,25 +70,29 @@ fun MapView(
         val visible = visibleTiles(level, bare, camera, widthDp, heightDp)
         val projection = MapProjection(camera, widthDp, heightDp)
         
+        // the gesture blocks outlive recompositions, so they read the latest of these
+        val latestTap by rememberUpdatedState(onTap)
+        val latestProjection by rememberUpdatedState(projection)
+        
         LaunchedEffect(visible) { cache.load(visible) }
         Canvas(
             Modifier
                 .fillMaxSize()
-                .pointerInput(camera) {
+                .pointerInput(camera, widthDp, heightDp) {
                     detectTransformGestures { centroid, pan, zoom, _ ->
                         camera.transform(centroid.toDp(this) - Offset(widthDp / 2, heightDp / 2), zoom, pan.toDp(this))
                     }
                 }
-                .pointerInput(camera) {
+                .pointerInput(camera, widthDp, heightDp) {
                     detectTapGestures(
-                        onTap = { onTap(it.toDp(this), projection) },
+                        onTap = { latestTap(it.toDp(this), latestProjection) },
                         onDoubleTap = { at ->
                             val focus = at.toDp(this) - Offset(widthDp / 2, heightDp / 2)
                             scope.launch { camera.animateTo(camera.centre + focus / camera.scale, camera.scale * 2) }
                         },
                     )
                 }
-                .pointerInput(camera) {
+                .pointerInput(camera, widthDp, heightDp) {
                     awaitPointerEventScope {
                         while (true) {
                             val event = awaitPointerEvent()

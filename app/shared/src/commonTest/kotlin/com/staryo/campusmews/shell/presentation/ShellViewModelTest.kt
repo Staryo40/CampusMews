@@ -102,6 +102,39 @@ class ShellViewModelTest {
     }
 
     @Test
+    fun leavingATabParksItUntilYouComeBack() = runTest {
+        val viewModel = startShell(RecordingEngine())
+
+        viewModel.select(Tab.Map)
+        assertEquals(listOf(Tab.Collection), viewModel.parkedTabs.toList())
+        viewModel.select(Tab.Profile)
+        assertEquals(listOf(Tab.Collection, Tab.Map), viewModel.parkedTabs.toList())
+        viewModel.select(Tab.Collection)
+
+        assertEquals(listOf(Tab.Map, Tab.Profile), viewModel.parkedTabs.toList())
+    }
+
+    @Test
+    fun theCameraIsNeverParked() = runTest {
+        val viewModel = startShell(RecordingEngine())
+
+        viewModel.select(Tab.Camera)
+        viewModel.select(Tab.Map)
+
+        assertEquals(listOf(Tab.Collection), viewModel.parkedTabs.toList())
+    }
+
+    @Test
+    fun selectingTheSameTabParksNothing() = runTest {
+        val viewModel = startShell(RecordingEngine())
+        viewModel.open(CatRoute(player.id, CatFrom.Collection))
+
+        viewModel.select(Tab.Collection)
+
+        assertTrue(viewModel.parkedTabs.isEmpty())
+    }
+
+    @Test
     fun guestNeedsSignInOnlyForAccountTabs() = runTest {
         val viewModel = startShell(RecordingEngine())
         runCurrent()

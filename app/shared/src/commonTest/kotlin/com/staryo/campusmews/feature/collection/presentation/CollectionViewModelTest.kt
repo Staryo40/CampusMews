@@ -114,6 +114,32 @@ class CollectionViewModelTest {
     }
 
     @Test
+    fun comingBackReloadsTheCatsAndKeepsTheFilters() = runTest {
+        val viewModel = startCollection(storedToken = "access-1")
+        viewModel.state.first { it.signedIn && it.cats.isNotEmpty() && !it.loading }
+        viewModel.applyZones(setOf("Labtek V"))
+
+        viewModel.onShown()
+
+        val shown = viewModel.state.value
+        assertTrue(shown.loading)
+        assertEquals(cats, shown.cats)
+        assertEquals(setOf("Labtek V"), shown.ticked)
+        viewModel.state.first { !it.loading }
+        assertEquals(2, paths.count { it == "/api/cats" })
+    }
+
+    @Test
+    fun showingItTheFirstTimeLoadsNothingExtra() = runTest {
+        val viewModel = startCollection(storedToken = "access-1")
+
+        viewModel.onShown()
+
+        viewModel.state.first { it.signedIn && it.cats.isNotEmpty() && !it.loading }
+        assertEquals(1, paths.count { it == "/api/cats" })
+    }
+
+    @Test
     fun failedLoadSetsFailure() = runTest {
         val viewModel = startCollection(storedToken = null, catsStatus = HttpStatusCode.InternalServerError)
 

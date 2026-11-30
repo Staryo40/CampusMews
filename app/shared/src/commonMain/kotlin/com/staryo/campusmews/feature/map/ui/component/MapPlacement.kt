@@ -1,7 +1,9 @@
 package com.staryo.campusmews.feature.map.ui.component
 
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Dp
 import kotlin.math.roundToInt
@@ -16,3 +18,6 @@ fun Modifier.placeAt(point: () -> Offset, anchorY: Dp? = null): Modifier = layou
         placeable.place((at.x * density - placeable.width / 2f).roundToInt(), (at.y * density).roundToInt() - down)
     }
 }
+
+// a card over the map keeps its taps, so they don't reach the map under it
+fun Modifier.keepTaps(): Modifier = pointerInput(Unit) { detectTapGestures { } }

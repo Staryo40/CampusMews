@@ -60,7 +60,7 @@ private val CloseShape = RoundedCornerShape(9.dp)
 private val CardShape = RoundedCornerShape(18.dp)
 private const val PrintTilt = -3f
 
-// the one-cat header: the cat's sticker, name and sightings (opens its page); ✕ goes back
+// the one-cat header: the cat's sticker, name and sightings (opens its page); ✕ goes to all cats
 @Composable
 fun CatHeaderChip(cat: CatSummary, sightings: Int, onOpenCat: () -> Unit, onClose: () -> Unit, modifier: Modifier = Modifier) {
     val colors = CampusTheme.colors
@@ -145,6 +145,7 @@ fun SightingCard(photo: CatPhoto, onOpenPhoto: () -> Unit, modifier: Modifier = 
     Row(
         modifier
             .fillMaxWidth()
+            .keepTaps()
             .paperShadow(CardShape)
             .background(colors.card, CardShape)
             .padding(10.dp),

@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberDecoratedNavEntries
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import campusmews.app.shared.generated.resources.Res
@@ -106,9 +107,9 @@ private fun ShellLayout(viewModel: ShellViewModel, toasts: SnackbarHostState) {
 
 @Composable
 private fun ShellContent(viewModel: ShellViewModel) {
-    NavDisplay(
-        backStack = viewModel.backStack,
-        onBack = { viewModel.backStack.removeLastOrNull() },
+    // the parked tabs are only kept, never shown: their entries sit before the visible stack's
+    val entries = rememberDecoratedNavEntries(
+        backStack = viewModel.parkedTabs + viewModel.backStack,
         entryDecorators = listOf(
             rememberSaveableStateHolderNavEntryDecorator(),
             rememberViewModelStoreNavEntryDecorator(),
@@ -138,7 +139,8 @@ private fun ShellContent(viewModel: ShellViewModel) {
                 CatMapScreen(
                     catId = it.catId,
                     photoId = it.photoId,
-                    onBack = { viewModel.backStack.removeLastOrNull() },
+                    // back to all cats; system back still goes to whatever opened it
+                    onClose = { viewModel.select(Tab.Map) },
                     onOpenCat = { id -> viewModel.open(CatRoute(id, CatFrom.Map)) },
                 )
             }
@@ -154,6 +156,10 @@ private fun ShellContent(viewModel: ShellViewModel) {
                 )
             }
         },
+    )
+    NavDisplay(
+        entries = entries.takeLast(viewModel.backStack.size),
+        onBack = { viewModel.backStack.removeLastOrNull() },
     )
 }
 
@@ -185,7 +191,7 @@ private fun TabContent(
             onFullScreen = onFullScreen,
         )
         Tab.Collection -> CollectionScreen({ onOpenCat(it, CatFrom.Collection) }, onOpenCamera = { onSelect(Tab.Camera) })
-        Tab.Map -> MapScreen(onOpenCatMap = onOpenCatMap)
+        Tab.Map -> MapScreen(onOpenCat = { onOpenCat(it, CatFrom.Map) }, onOpenCatMap = onOpenCatMap)
         Tab.Profile -> ProfileScreen()
     }
 }

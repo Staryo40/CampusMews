@@ -79,6 +79,11 @@ class MapViewModel(
         load()
     }
 
+    // a kept tab shows what it had at once, then catches up; the first load is the view model's own
+    fun onShown() {
+        if (loadJob != null && !_state.value.loading) refresh()
+    }
+
     private fun load() {
         val knownMap = _state.value.map
 

@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -36,6 +37,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.staryo.campusmews.common.ui.modifier.hardShadow
 import com.staryo.campusmews.common.ui.modifier.paperShadow
 import com.staryo.campusmews.common.ui.modifier.tilt
 import com.staryo.campusmews.common.ui.theme.CampusTheme
@@ -46,6 +48,8 @@ private val ClusterShape = RoundedCornerShape(13.dp)
 private val StickerSide = 46.dp
 private val PinWidth = 64.dp
 private const val ClusterTilt = 4f
+private const val PickedTilt = -5f
+private const val PICKED_SCALE = 1.12f
 private val NotMetFilter = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0.15f) })
 
 // the pin's ink dot sits this far below its top; the dot is the cat's spot
@@ -53,9 +57,10 @@ val PinDotFromTop = 58.5.dp
 // the sticker's middle, above the spot: where a pin or a cluster is tapped
 val PinTapLift = 35.5.dp
 
-// a cat's sticker on a tail, an ink dot on its spot, the name under it; not met is dashed and greyed (never for guests)
+// a cat's sticker on a tail, an ink dot on its spot, the name under it; not met is dashed and greyed (never for guests);
+// the picked one grows, tilts and gets a hard shadow
 @Composable
-fun CatPin(name: String, photo: Painter?, tint: Color, met: Boolean, modifier: Modifier = Modifier) {
+fun CatPin(name: String, photo: Painter?, tint: Color, met: Boolean, modifier: Modifier = Modifier, picked: Boolean = false) {
     val colors = CampusTheme.colors
     val fill = if (met) tint else colors.card
 
@@ -63,7 +68,7 @@ fun CatPin(name: String, photo: Painter?, tint: Color, met: Boolean, modifier: M
         Box(
             Modifier
                 .size(StickerSide)
-                .then(if (met) Modifier.paperShadow(StickerShape) else Modifier)
+                .then(if (picked) Modifier.tilt(PickedTilt).scale(PICKED_SCALE).hardShadow(StickerShape, colors.ink, 2.5.dp) else if (met) Modifier.paperShadow(StickerShape) else Modifier)
                 .drawBehind {
                     val stroke = 1.8.dp.toPx()
                     val effect = if (met) null else PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 3.5.dp.toPx()))

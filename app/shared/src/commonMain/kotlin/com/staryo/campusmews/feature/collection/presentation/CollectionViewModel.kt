@@ -74,6 +74,11 @@ class CollectionViewModel(
         if (_state.value.zones.isEmpty()) loadZones()
     }
 
+    // a kept tab shows what it had at once, then catches up; the first load is the view model's own
+    fun onShown() {
+        if (loadJob != null && !_state.value.loading) refresh()
+    }
+
     private fun load() {
         loadJob?.cancel()
         _state.update { it.copy(loading = true, failure = null) }

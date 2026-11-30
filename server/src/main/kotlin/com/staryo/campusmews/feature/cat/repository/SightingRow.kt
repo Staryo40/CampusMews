@@ -16,4 +16,6 @@ data class SightingRow(
     val takerId: Uuid,
     val takerName: String?,
     val takerAvatarKey: String?,
+    // matched or confirmed, so anyone may see it; false for your own revealed wild cat
+    val public: Boolean = true,
 )

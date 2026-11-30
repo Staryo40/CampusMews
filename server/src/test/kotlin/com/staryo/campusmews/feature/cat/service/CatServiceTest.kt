@@ -92,6 +92,17 @@ class CatServiceTest {
     }
 
     @Test
+    fun yourOwnWildCatIsUnconfirmedAndAPublicCatIsConfirmed() {
+        val wild = profile()
+        detect(capture("a.jpg"), wild, WILD)
+        val known = profile()
+        detect(capture("b.jpg"), known, MATCHED)
+
+        assertEquals(false, service.summary(wild, shooter)!!.confirmed)
+        assertEquals(true, service.summary(known, shooter)!!.confirmed)
+    }
+
+    @Test
     fun unnamedCatGetsCreationNumberAndZone() {
         zone("Labtek V")
         

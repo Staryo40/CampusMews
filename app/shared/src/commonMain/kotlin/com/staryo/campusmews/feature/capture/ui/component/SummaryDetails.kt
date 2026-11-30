@@ -34,16 +34,18 @@ import com.staryo.campusmews.common.time.campusDaysBetween
 import com.staryo.campusmews.common.ui.component.FieldNote
 import com.staryo.campusmews.common.ui.component.FieldNoteRow
 import com.staryo.campusmews.common.ui.modifier.drawnUnderline
+import com.staryo.campusmews.common.ui.text.dayMonthOf
+import com.staryo.campusmews.common.ui.text.hourMinuteOf
 import com.staryo.campusmews.common.ui.theme.CampusTheme
 import com.staryo.campusmews.feature.capture.presentation.revealPillOf
 import com.staryo.campusmews.model.capture.CaptureSummary
 import com.staryo.campusmews.model.capture.CatReveal
 import com.staryo.campusmews.model.capture.RevealTier
-import kotlin.time.Clock
-import kotlin.time.Instant
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Clock
+import kotlin.time.Instant
 
 // the selected cat: tier word, name and pill, then the field note (where → its map, when, first met)
 @Composable

@@ -17,7 +17,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
@@ -31,6 +35,9 @@ private val NoteShape = RoundedCornerShape(6.dp)
 private val TabShape = RoundedCornerShape(6.dp)
 
 // a row with onClick is a link row: underlined value and an arrow; icon is the flat tab before the key
+// a value shown on a pill: sage for counts, dashed for "not met yet"
+enum class ValuePill { Sage, Dashed }
+
 data class FieldNoteRow(
     val key: String,
     val value: String,
@@ -38,6 +45,7 @@ data class FieldNoteRow(
     val iconTint: Color? = null,
     val valueIcon: Painter? = null,
     val onClick: (() -> Unit)? = null,
+    val pill: ValuePill? = null,
 )
 
 @Composable
@@ -87,9 +95,10 @@ private fun NoteRow(row: FieldNoteRow) {
             Text(
                 row.value,
                 style = CampusTheme.type.bodyStrong,
-                color = colors.ink,
+                color = if (row.pill == ValuePill.Dashed) colors.soft else colors.ink,
                 textAlign = TextAlign.End,
                 textDecoration = if (link != null) TextDecoration.Underline else null,
+                modifier = row.pill?.let { Modifier.valuePill(it, colors.sageTint, colors.soft) } ?: Modifier,
             )
             if (link != null) Text("→", style = CampusTheme.type.bodyStrong, color = colors.ink)
         }
@@ -109,4 +118,17 @@ private fun FieldNotePreview() {
             Modifier.width(340.dp).padding(16.dp),
         )
     }
+}
+
+private val PillShape = RoundedCornerShape(8.dp)
+
+private fun Modifier.valuePill(pill: ValuePill, sage: Color, dash: Color): Modifier = when (pill) {
+    ValuePill.Sage -> background(sage, PillShape).padding(horizontal = 7.dp)
+    ValuePill.Dashed -> drawBehind {
+        drawRoundRect(
+            dash,
+            cornerRadius = CornerRadius(8.dp.toPx()),
+            style = Stroke(1.4.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx()))),
+        )
+    }.padding(horizontal = 7.dp)
 }

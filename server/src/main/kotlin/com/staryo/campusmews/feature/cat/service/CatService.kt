@@ -116,6 +116,7 @@ class CatService(
             pin = medoid(sightings.map { it.location })!!,
             caughtByMe = context.meetings?.let { profile.id in it },
             timesMet = context.meetings?.let { daysMetOf(it[profile.id].orEmpty()) },
+            confirmed = sightings.any { it.public },
         )
     }
 }

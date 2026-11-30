@@ -1,4 +1,4 @@
-package com.staryo.campusmews.feature.capture.ui.component
+package com.staryo.campusmews.common.ui.image
 
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.DrawScope

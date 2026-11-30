@@ -34,6 +34,7 @@ import com.staryo.campusmews.feature.capture.ui.screen.CameraScreen
 import com.staryo.campusmews.feature.capture.ui.screen.CameraSignInScreen
 import com.staryo.campusmews.feature.capture.ui.screen.CaptureSummaryScreen
 import com.staryo.campusmews.feature.capture.ui.screen.CaptureUnavailableScreen
+import com.staryo.campusmews.feature.cat.CatFrom
 import com.staryo.campusmews.feature.cat.CatRoute
 import com.staryo.campusmews.feature.cat.ui.screen.CatScreen
 import com.staryo.campusmews.feature.collection.ui.screen.CollectionScreen
@@ -44,8 +45,8 @@ import com.staryo.campusmews.shell.Tab
 import com.staryo.campusmews.shell.presentation.ShellViewModel
 import com.staryo.campusmews.shell.ui.component.BottomBar
 import com.staryo.campusmews.shell.ui.component.SideRail
-import kotlin.uuid.Uuid
 import org.jetbrains.compose.resources.stringResource
+import kotlin.uuid.Uuid
 
 @Composable
 fun ShellScreen(viewModel: ShellViewModel) {
@@ -118,13 +119,22 @@ private fun ShellContent(viewModel: ShellViewModel) {
                     tab = tab,
                     // a photo mid-flight keeps the camera even when you're signed out
                     needsSignIn = viewModel.needsSignIn(tab) && !(tab == Tab.Camera && viewModel.barHidden),
-                    onOpenCat = { viewModel.open(CatRoute(it)) },
+                    onOpenCat = { id, from -> viewModel.open(CatRoute(id, from)) },
                     onOpenCapture = { id, from -> viewModel.open(CaptureRoute(id, from)) },
                     onSelect = viewModel::select,
                     onFullScreen = { viewModel.barHidden = it },
                 )
             }
-            entry<CatRoute> { CatScreen(it.id, onOpenMap = { viewModel.open(CatMapRoute(it.id)) }) }
+            entry<CatRoute> {
+                CatScreen(
+                    id = it.id,
+                    from = it.from,
+                    onBack = { viewModel.backStack.removeLastOrNull() },
+                    onOpenMap = { viewModel.open(CatMapRoute(it.id)) },
+                    // TODO: open the full-size photo once its viewer exists
+                    onOpenPhoto = {},
+                )
+            }
             // TODO: open the full-size photo once its screen exists
             entry<CatMapRoute> { CatMapScreen(it.catId, onOpenPhoto = {}) }
             entry<CaptureRoute> {
@@ -133,7 +143,7 @@ private fun ShellContent(viewModel: ShellViewModel) {
                     from = it.from,
                     onBack = { viewModel.backStack.removeLastOrNull() },
                     onBackToCamera = { viewModel.select(Tab.Camera) },
-                    onOpenCat = { id -> viewModel.open(CatRoute(id)) },
+                    onOpenCat = { id -> viewModel.open(CatRoute(id, CatFrom.Photo)) },
                     onOpenCollection = { viewModel.select(Tab.Collection) },
                     onOpenMap = { id -> viewModel.open(CatMapRoute(id)) },
                 )
@@ -146,7 +156,7 @@ private fun ShellContent(viewModel: ShellViewModel) {
 private fun TabContent(
     tab: Tab,
     needsSignIn: Boolean,
-    onOpenCat: (Uuid) -> Unit,
+    onOpenCat: (Uuid, CatFrom) -> Unit,
     onOpenCapture: (Uuid, SummaryFrom) -> Unit,
     onSelect: (Tab) -> Unit,
     onFullScreen: (Boolean) -> Unit,
@@ -168,8 +178,8 @@ private fun TabContent(
             onBrowseCats = { onSelect(Tab.Collection) },
             onFullScreen = onFullScreen,
         )
-        Tab.Collection -> CollectionScreen(onOpenCat, onOpenCamera = { onSelect(Tab.Camera) })
-        Tab.Map -> MapScreen(onOpenCat)
+        Tab.Collection -> CollectionScreen({ onOpenCat(it, CatFrom.Collection) }, onOpenCamera = { onSelect(Tab.Camera) })
+        Tab.Map -> MapScreen({ onOpenCat(it, CatFrom.Map) })
         Tab.Profile -> ProfileScreen()
     }
 }

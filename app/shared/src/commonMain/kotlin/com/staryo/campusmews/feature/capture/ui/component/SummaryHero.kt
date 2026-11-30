@@ -24,8 +24,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
@@ -38,23 +38,26 @@ import campusmews.app.shared.generated.resources.Res
 import campusmews.app.shared.generated.resources.summary_caption
 import campusmews.app.shared.generated.resources.summary_photo
 import campusmews.app.shared.generated.resources.summary_whole_photo
+import com.staryo.campusmews.common.image.centreCropOf
+import com.staryo.campusmews.common.image.heroAspectOf
+import com.staryo.campusmews.common.image.paddedCropOf
 import com.staryo.campusmews.common.ui.component.CatSticker
 import com.staryo.campusmews.common.ui.component.GraphPaperZone
 import com.staryo.campusmews.common.ui.component.Polaroid
 import com.staryo.campusmews.common.ui.component.Postmark
 import com.staryo.campusmews.common.ui.component.StickerSize
+import com.staryo.campusmews.common.ui.image.CropPainter
 import com.staryo.campusmews.common.ui.modifier.hardShadow
 import com.staryo.campusmews.common.ui.modifier.paperShadow
 import com.staryo.campusmews.common.ui.modifier.tilt
+import com.staryo.campusmews.common.ui.text.dayMonthOf
+import com.staryo.campusmews.common.ui.text.hourMinuteOf
 import com.staryo.campusmews.common.ui.theme.CampusTheme
 import com.staryo.campusmews.common.ui.theme.catColorOf
-import com.staryo.campusmews.feature.capture.presentation.centreCropOf
-import com.staryo.campusmews.feature.capture.presentation.heroAspectOf
-import com.staryo.campusmews.feature.capture.presentation.paddedCropOf
 import com.staryo.campusmews.model.capture.CaptureSummary
 import com.staryo.campusmews.model.capture.CatReveal
-import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.roundToInt
 
 private val HeroWidth = 300.dp
 private val ThumbShape = RoundedCornerShape(4.dp)

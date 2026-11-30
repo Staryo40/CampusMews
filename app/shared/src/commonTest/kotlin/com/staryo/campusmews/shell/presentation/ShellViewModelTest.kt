@@ -8,6 +8,7 @@ import com.staryo.campusmews.common.session.Session
 import com.staryo.campusmews.common.session.SessionState
 import com.staryo.campusmews.common.session.TokenStore
 import com.staryo.campusmews.feature.account.api.AccountApi
+import com.staryo.campusmews.feature.cat.CatFrom
 import com.staryo.campusmews.feature.cat.CatRoute
 import com.staryo.campusmews.model.player.Player
 import com.staryo.campusmews.protocol.ApiJson
@@ -81,7 +82,7 @@ class ShellViewModelTest {
     @Test
     fun openPushesTheRouteOnTopOfTheTab() = runTest {
         val viewModel = startShell(RecordingEngine())
-        val catRoute = CatRoute(player.id)
+        val catRoute = CatRoute(player.id, CatFrom.Collection)
 
         viewModel.open(catRoute)
 
@@ -92,7 +93,7 @@ class ShellViewModelTest {
     @Test
     fun selectAfterOpenDropsTheOpenedRoute() = runTest {
         val viewModel = startShell(RecordingEngine())
-        viewModel.open(CatRoute(player.id))
+        viewModel.open(CatRoute(player.id, CatFrom.Collection))
 
         viewModel.select(Tab.Collection)
 

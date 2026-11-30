@@ -1,4 +1,4 @@
-package com.staryo.campusmews.feature.capture.presentation
+package com.staryo.campusmews.common.image
 
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect

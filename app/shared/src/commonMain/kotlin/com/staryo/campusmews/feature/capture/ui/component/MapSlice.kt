@@ -49,29 +49,25 @@ import campusmews.app.shared.generated.resources.map_town
 import campusmews.app.shared.generated.resources.slice_campus
 import campusmews.app.shared.generated.resources.slice_distance
 import campusmews.app.shared.generated.resources.slice_this_way
+import com.staryo.campusmews.common.ui.map.BaseMap
 import com.staryo.campusmews.common.ui.modifier.paperShadow
 import com.staryo.campusmews.common.ui.theme.CampusTheme
 import com.staryo.campusmews.model.common.GeoLocation
 import com.staryo.campusmews.model.map.CampusEntrance
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.roundToInt
 import kotlin.math.sin
-import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.resources.stringResource
 
 private val SliceSize = 260.dp
 private const val SliceHalf = 130f
 
-// map_near.png: its geo bounds and size, as printed by Design/style/map_slices/render.py
-private const val NearNorth = -6.882287
-private const val NearSouth = -6.898713
-private const val NearWest = 107.603285
-private const val NearEast = 107.617715
-private const val NearWidthDp = 797f
-private const val NearHeightDp = 908f
-private const val NearDpPerMetre = 0.5f
+private const val NearWidthDp = BaseMap.NEAR_WIDTH_DP
+private const val NearHeightDp = BaseMap.NEAR_HEIGHT_DP
+private const val NearDpPerMetre = BaseMap.NEAR_DP_PER_METRE
 // the slice shows at least 520 m across, more when you're further out so both ends fit
 private const val NearMinMetres = 520.0
 private const val NearPaddingMetres = 220.0
@@ -174,10 +170,7 @@ fun NearSlice(
 
 fun roundedMetres(distanceM: Double): Int = (distanceM / 10).roundToInt() * 10
 
-private fun nearPoint(location: GeoLocation): Offset = Offset(
-    ((location.lon - NearWest) / (NearEast - NearWest) * NearWidthDp).toFloat(),
-    ((NearNorth - location.lat) / (NearNorth - NearSouth) * NearHeightDp).toFloat(),
-)
+private fun nearPoint(location: GeoLocation): Offset = BaseMap.fractionOf(location).let { Offset(it.x * NearWidthDp, it.y * NearHeightDp) }
 
 private fun Offset.toPx(scope: DrawScope): Offset = with(scope) { Offset(x.dp.toPx(), y.dp.toPx()) }
 

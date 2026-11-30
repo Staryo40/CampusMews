@@ -18,4 +18,5 @@ internal fun sampleCat(caughtByMe: Boolean? = null, timesMet: Int? = caughtByMe?
     pin = GeoLocation(-6.8905, 107.6105),
     caughtByMe = caughtByMe,
     timesMet = timesMet,
+    confirmed = true,
 )

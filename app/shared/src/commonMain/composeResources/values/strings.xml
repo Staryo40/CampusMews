@@ -189,4 +189,22 @@
     <string name="empty_note_line_desktop">Meet cats with CampusMews on your phone. They show up here too.</string>
     <string name="open_the_camera">Open the camera</string>
     <string name="collection_error">Couldn't load the cats. Check your connection and try again.</string>
+    <string name="cat_youve_met">you've met</string>
+    <string name="cat_last_seen">last seen</string>
+    <string name="cat_usually_around">usually around</string>
+    <string name="cat_times">%1$d×</string>
+    <string name="seen_today">today · %1$s</string>
+    <string name="seen_yesterday">yesterday · %1$s</string>
+    <string name="seen_days_ago">%1$d days ago · %2$s</string>
+    <string name="seen_on">%1$s · %2$s</string>
+    <string name="cat_where_been">Where %1$s's been</string>
+    <string name="show_sightings">Show sightings</string>
+    <string name="cat_photos">Photos of %1$s</string>
+    <string name="see_all">See all %1$d</string>
+    <string name="show_less">Show less</string>
+    <string name="cat_removed_title">Cat not found</string>
+    <string name="cat_removed_line">This cat isn't in the journal any more.</string>
+    <string name="back_to_the_cats">Back to the cats</string>
+    <string name="cat_error_title">Couldn't load this cat</string>
+    <string name="blank_gone">gone</string>
 </resources>

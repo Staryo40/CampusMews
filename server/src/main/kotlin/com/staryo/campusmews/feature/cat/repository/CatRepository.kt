@@ -75,6 +75,7 @@ class CatRepository {
         Detections.boxY1,
         Detections.boxX2,
         Detections.boxY2,
+        Detections.identityState,
         Captures.id,
         Captures.imageKey,
         Captures.takenAt,
@@ -103,5 +104,6 @@ class CatRepository {
         takerId = row[Users.id],
         takerName = row[Users.username],
         takerAvatarKey = row[Users.avatarKey],
+        public = row[Detections.identityState] in PUBLIC_STATES,
     )
 }

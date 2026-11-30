@@ -1,6 +1,7 @@
 package com.staryo.campusmews.feature.capture.presentation
 
 import com.staryo.campusmews.common.location.FixedLocationSource
+import com.staryo.campusmews.common.location.LocationFix
 import com.staryo.campusmews.common.network.Failure
 import com.staryo.campusmews.common.network.RecordingEngine.Companion.SERVER_URL
 import com.staryo.campusmews.common.network.TokenSource
@@ -13,6 +14,8 @@ import com.staryo.campusmews.feature.map.api.MapApi
 import com.staryo.campusmews.model.common.GeoLocation
 import com.staryo.campusmews.model.map.CampusBoundary
 import com.staryo.campusmews.protocol.ApiJson
+import com.staryo.campusmews.protocol.error.ApiError
+import com.staryo.campusmews.protocol.error.ErrorCode
 import com.staryo.campusmews.protocol.response.MapData
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
@@ -40,8 +43,8 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class CaptureViewModelTest {
-    private val onCampus = GeoLocation(-6.8905, 107.6105)
-    private val offCampus = GeoLocation(-6.80, 107.60)
+    private val onCampus = LocationFix.At(GeoLocation(-6.8905, 107.6105))
+    private val offCampus = LocationFix.At(GeoLocation(-6.80, 107.60))
     private val photo = byteArrayOf(1, 2, 3)
     private val paths = mutableListOf<String>()
     private val pathsLock = Mutex()
@@ -69,8 +72,8 @@ class CaptureViewModelTest {
     }
 
     @Test
-    fun noLocationBlocksTheShutter() = runTest {
-        val viewModel = startCapture(location = null)
+    fun locationOffBlocksTheShutter() = runTest {
+        val viewModel = startCapture(LocationFix.Off)
 
         val loaded = viewModel.state.first { it.boundaryLoaded && it.block != null }
 
@@ -84,7 +87,17 @@ class CaptureViewModelTest {
 
         val loaded = viewModel.state.first { it.boundaryLoaded && it.block != null }
 
-        assertEquals(ShutterBlock.OutsideCampus, loaded.block)
+        assertIs<ShutterBlock.OutsideCampus>(loaded.block)
+    }
+
+    @Test
+    fun findingTheLocationBlocksTheShutter() = runTest {
+        val viewModel = startCapture(LocationFix.Finding)
+
+        val loaded = viewModel.state.first { it.boundaryLoaded && it.block != null }
+
+        assertEquals(ShutterBlock.FindingLocation, loaded.block)
+        assertFalse(loaded.canShoot)
     }
 
     @Test
@@ -119,6 +132,22 @@ class CaptureViewModelTest {
         viewModel.shoot(photo)
 
         assertIs<CapturePhase.Failed>(viewModel.state.first { it.phase is CapturePhase.Failed }.phase)
+    }
+
+    @Test
+    fun photoWithNoCatIsNotProcessedAndNamesItsPlace() = runTest {
+        val viewModel = startCapture(
+            onCampus,
+            captureStatus = HttpStatusCode.UnprocessableEntity,
+            captureBody = ApiJson.encodeToString(ApiError(ErrorCode.CAPTURE_NOT_PROCESSED)),
+        )
+        viewModel.state.first { it.canShoot }
+
+        viewModel.shoot(photo)
+
+        val phase = assertIs<CapturePhase.NotProcessed>(viewModel.state.first { it.phase is CapturePhase.NotProcessed }.phase)
+        assertEquals("ITB Campus", phase.placeName)
+        assertTrue(phase.upload.photo.contentEquals(photo))
     }
 
     @Test
@@ -187,8 +216,9 @@ class CaptureViewModelTest {
     }
 
     private fun startCapture(
-        location: GeoLocation?,
+        location: LocationFix,
         captureStatus: HttpStatusCode = HttpStatusCode.Created,
+        captureBody: String = ApiJson.encodeToString(sampleSummary()),
         failedBoundaries: Int = 0,
         failedCaptures: Int = 0,
     ): CaptureViewModel {
@@ -202,7 +232,7 @@ class CaptureViewModelTest {
             }
             val (status, body) = when {
                 path == "/api/captures" && capturesSoFar <= failedCaptures -> HttpStatusCode.ServiceUnavailable to "{}"
-                path == "/api/captures" -> captureStatus to ApiJson.encodeToString(sampleSummary())
+                path == "/api/captures" -> captureStatus to captureBody
                 boundariesSoFar <= failedBoundaries -> HttpStatusCode.ServiceUnavailable to "{}"
                 else -> HttpStatusCode.OK to ApiJson.encodeToString(MapData(CampusBoundary.Default, emptyList()))
             }

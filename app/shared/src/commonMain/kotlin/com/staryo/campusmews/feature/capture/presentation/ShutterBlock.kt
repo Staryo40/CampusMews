@@ -1,4 +1,10 @@
 package com.staryo.campusmews.feature.capture.presentation
 
+import com.staryo.campusmews.model.common.GeoLocation
+import com.staryo.campusmews.rule.geo.OutsideTier
 
-enum class ShutterBlock { NoLocation, OutsideCampus }
+sealed interface ShutterBlock {
+    data object NoLocation : ShutterBlock
+    data object FindingLocation : ShutterBlock
+    data class OutsideCampus(val you: GeoLocation, val tier: OutsideTier) : ShutterBlock
+}

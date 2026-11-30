@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.dp
 import com.staryo.campusmews.common.ui.theme.CampusColors
 import com.staryo.campusmews.common.ui.theme.CampusTheme
 
-enum class ButtonStyle { Primary, Secondary, Sage, Delete }
+enum class ButtonStyle { Primary, Secondary, Sage, Apricot, Delete }
 
 // busy: the label becomes a paw trail and taps are ignored until it answers
 @Composable
@@ -62,6 +62,7 @@ private fun colorsOf(style: ButtonStyle, colors: CampusColors): Pair<Color, Colo
     ButtonStyle.Primary -> colors.terraDeep to Color.White
     ButtonStyle.Secondary -> colors.card to colors.ink
     ButtonStyle.Sage -> colors.sageTint to colors.ink
+    ButtonStyle.Apricot -> colors.apricot to colors.ink
     ButtonStyle.Delete -> colors.deleteRed to Color.White
 }
 

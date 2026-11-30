@@ -4,7 +4,7 @@ import com.staryo.campusmews.feature.capture.api.CaptureApi
 import com.staryo.campusmews.feature.map.api.MapApi
 import com.staryo.campusmews.model.capture.CaptureSummary
 import com.staryo.campusmews.model.common.GeoLocation
-import com.staryo.campusmews.model.map.CampusBoundary
+import com.staryo.campusmews.protocol.response.MapData
 import kotlin.uuid.Uuid
 
 class CaptureRepository(
@@ -17,5 +17,5 @@ class CaptureRepository(
 
     suspend fun delete(id: Uuid) = captureApi.delete(id)
 
-    suspend fun boundary(): CampusBoundary = mapApi.map().boundary
+    suspend fun map(): MapData = mapApi.map()
 }

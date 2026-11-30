@@ -28,6 +28,7 @@ import com.staryo.campusmews.feature.account.ui.screen.ProfileScreen
 import com.staryo.campusmews.feature.capture.CaptureRoute
 import com.staryo.campusmews.feature.capture.canCapture
 import com.staryo.campusmews.feature.capture.ui.screen.CameraScreen
+import com.staryo.campusmews.feature.capture.ui.screen.CameraSignInScreen
 import com.staryo.campusmews.feature.capture.ui.screen.CaptureSummaryScreen
 import com.staryo.campusmews.feature.capture.ui.screen.CaptureUnavailableScreen
 import com.staryo.campusmews.feature.cat.CatRoute
@@ -58,11 +59,13 @@ fun ShellScreen(viewModel: ShellViewModel) {
 
     if (isWide()) {
         Row(Modifier.fillMaxSize()) {
-            SideRail(
-                selected = viewModel.selectedTab,
-                onSelect = viewModel::select,
-                isOff = { !isAvailable(it) },
-            )
+            if (!viewModel.barHidden) {
+                SideRail(
+                    selected = viewModel.selectedTab,
+                    onSelect = viewModel::select,
+                    isOff = { !isAvailable(it) },
+                )
+            }
             Box(Modifier.weight(1f).fillMaxHeight()) {
                 ShellContent(viewModel)
                 CampusToastHost(toasts, Modifier.align(Alignment.BottomCenter).padding(bottom = 24.dp))
@@ -71,11 +74,13 @@ fun ShellScreen(viewModel: ShellViewModel) {
     } else {
         Scaffold(
             bottomBar = {
-                BottomBar(
-                    selected = viewModel.selectedTab,
-                    onSelect = viewModel::select,
-                    isOff = { !isAvailable(it) },
-                )
+                if (!viewModel.barHidden) {
+                    BottomBar(
+                        selected = viewModel.selectedTab,
+                        onSelect = viewModel::select,
+                        isOff = { !isAvailable(it) },
+                    )
+                }
             },
             snackbarHost = { CampusToastHost(toasts, Modifier.padding(bottom = 12.dp)) },
         ) { padding ->
@@ -102,6 +107,8 @@ private fun ShellContent(viewModel: ShellViewModel) {
                     needsSignIn = viewModel.needsSignIn(tab),
                     onOpenCat = { viewModel.open(CatRoute(it)) },
                     onOpenCapture = { viewModel.open(CaptureRoute(it)) },
+                    onSelect = viewModel::select,
+                    onFullScreen = { viewModel.barHidden = it },
                 )
             }
             entry<CatRoute> { CatScreen(it.id, onOpenMap = { viewModel.open(CatMapRoute(it.id)) }) }
@@ -126,6 +133,8 @@ private fun TabContent(
     needsSignIn: Boolean,
     onOpenCat: (Uuid) -> Unit,
     onOpenCapture: (Uuid) -> Unit,
+    onSelect: (Tab) -> Unit,
+    onFullScreen: (Boolean) -> Unit,
 ) {
     if (!isAvailable(tab)) {
         CaptureUnavailableScreen()
@@ -133,12 +142,17 @@ private fun TabContent(
         return
     }
     if (needsSignIn) {
-        SignInPrompt()
+        if (tab == Tab.Camera) CameraSignInScreen() else SignInPrompt()
 
         return
     }
     when (tab) {
-        Tab.Camera -> CameraScreen(onOpenCapture)
+        Tab.Camera -> CameraScreen(
+            onOpenCapture = onOpenCapture,
+            onOpenMap = { onSelect(Tab.Map) },
+            onBrowseCats = { onSelect(Tab.Collection) },
+            onFullScreen = onFullScreen,
+        )
         Tab.Collection -> CollectionScreen(onOpenCat, onOpenCapture)
         Tab.Map -> MapScreen(onOpenCat)
         Tab.Profile -> ProfileScreen()

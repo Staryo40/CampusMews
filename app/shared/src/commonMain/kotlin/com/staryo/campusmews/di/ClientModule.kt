@@ -1,6 +1,7 @@
 package com.staryo.campusmews.di
 
 import com.staryo.campusmews.common.location.FixedLocationSource
+import com.staryo.campusmews.common.location.LocationFix
 import com.staryo.campusmews.common.location.LocationSource
 import com.staryo.campusmews.common.network.TokenSource
 import com.staryo.campusmews.common.network.createHttpClient
@@ -44,7 +45,7 @@ val clientModule = module {
     single { CaptureApi(get()) }
     single { Session(get(), get(), get()) }
     // TODO: replace with each platform's real location once location permission exists
-    single<LocationSource> { FixedLocationSource(GeoLocation(-6.8905, 107.6105)) }
+    single<LocationSource> { FixedLocationSource(LocationFix.At(GeoLocation(-6.8905, 107.6105))) }
     viewModel { ShellViewModel(get()) }
     single { AccountRepository(get(), get(), get()) }
     viewModel { SignInViewModel(get()) }

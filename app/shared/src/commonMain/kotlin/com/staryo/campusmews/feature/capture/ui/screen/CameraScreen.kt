@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
@@ -11,7 +12,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import campusmews.app.shared.generated.resources.Res
 import com.staryo.campusmews.feature.capture.presentation.CapturePhase
 import com.staryo.campusmews.feature.capture.presentation.CaptureViewModel
-import com.staryo.campusmews.feature.capture.presentation.ShutterBlock
+import com.staryo.campusmews.feature.capture.ui.component.CameraBlockedPage
+import com.staryo.campusmews.feature.capture.ui.component.NotProcessedPage
 import com.staryo.campusmews.feature.capture.ui.component.revealLinesOf
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
@@ -28,13 +30,34 @@ private val mockPhotos = listOf(
 @Composable
 fun CameraScreen(
     onOpenCapture: (Uuid) -> Unit,
+    onOpenMap: () -> Unit,
+    onBrowseCats: () -> Unit,
+    onFullScreen: (Boolean) -> Unit,
     viewModel: CaptureViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
+    val fullScreen = state.phase is CapturePhase.NotProcessed
     
     LaunchedEffect(viewModel) {
         viewModel.revealed.collect(onOpenCapture)
+    }
+    DisposableEffect(fullScreen) {
+        onFullScreen(fullScreen)
+        onDispose { onFullScreen(false) }
+    }
+
+    val block = state.block
+    if (state.phase == CapturePhase.Ready && state.boundaryLoaded && block != null) {
+        // TODO: ask for location once real location exists
+        CameraBlockedPage(block, onOpenMap, onBrowseCats, onTurnOnLocation = {})
+
+        return
+    }
+    (state.phase as? CapturePhase.NotProcessed)?.let {
+        NotProcessedPage(it.upload.photo, it.placeName, viewModel::backToCamera)
+
+        return
     }
 
     Column {
@@ -46,7 +69,6 @@ fun CameraScreen(
                     Button(onClick = viewModel::retry) { Text("Retry") }
                 }
                 if (!state.boundaryLoaded && state.failure == null) Text("Loading")
-                state.block?.let { Text(blockMessageOf(it)) }
                 mockPhotos.forEach { (label, path) ->
                     Button(
                         onClick = { scope.launch { viewModel.shoot(Res.readBytes(path)) } },
@@ -61,15 +83,11 @@ fun CameraScreen(
                 Text("Couldn't process capture")
                 Button(onClick = viewModel::backToCamera) { Text("Back") }
             }
+            is CapturePhase.NotProcessed -> Unit
             is CapturePhase.Revealing -> {
                 revealLinesOf(phase.summary).forEach { Text(it) }
                 Button(onClick = viewModel::finishReveal) { Text("Continue") }
             }
         }
     }
-}
-
-private fun blockMessageOf(block: ShutterBlock): String = when (block) {
-    ShutterBlock.NoLocation -> "Waiting for your location"
-    ShutterBlock.OutsideCampus -> "You're outside ITB"
 }

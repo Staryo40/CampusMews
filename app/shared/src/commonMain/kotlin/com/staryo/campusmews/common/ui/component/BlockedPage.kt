@@ -1,6 +1,12 @@
 package com.staryo.campusmews.common.ui.component
 
 import androidx.compose.foundation.Image
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,16 +34,35 @@ import org.jetbrains.compose.resources.painterResource
 
 private val DrawingShape = RoundedCornerShape(40.dp)
 private const val DrawingTilt = -4f
+private val PictureTop = 70.dp
+private val PictureHeight = 330.dp
 
 // a whole screen that can't do its job: an object on graph paper, an underlined title, one line, the fix as the only button
 @Composable
 fun BlockedPage(
     title: String,
     line: String,
-    action: String,
-    onAction: () -> Unit,
     modifier: Modifier = Modifier,
+    action: String? = null,
+    onAction: () -> Unit = {},
+    actionIcon: Painter? = null,
     busy: Boolean = false,
+    extra: @Composable ColumnScope.() -> Unit = {},
+    picture: @Composable () -> Unit,
+) {
+    BlockedPage(AnnotatedString(title), AnnotatedString(line), modifier, action, onAction, actionIcon, busy, extra, picture)
+}
+
+@Composable
+fun BlockedPage(
+    title: AnnotatedString,
+    line: AnnotatedString,
+    modifier: Modifier = Modifier,
+    action: String? = null,
+    onAction: () -> Unit = {},
+    actionIcon: Painter? = null,
+    busy: Boolean = false,
+    extra: @Composable ColumnScope.() -> Unit = {},
     picture: @Composable () -> Unit,
 ) {
     val colors = CampusTheme.colors
@@ -45,22 +70,27 @@ fun BlockedPage(
     GraphPaperZone(modifier.fillMaxSize()) {
         Column(
             Modifier
-                .align(Alignment.Center)
+                .align(Alignment.TopCenter)
                 .fillMaxSize()
                 .widthIn(max = 480.dp)
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 28.dp),
         ) {
-            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+            Box(Modifier.padding(top = PictureTop).height(PictureHeight).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 picture()
             }
             Text(
                 title,
                 style = CampusTheme.type.title,
                 color = colors.ink,
-                modifier = Modifier.drawnUnderline(colors.ink),
+                modifier = Modifier.padding(top = 30.dp).drawnUnderline(colors.ink),
             )
             Text(line, style = CampusTheme.type.bodySmall, color = colors.soft, modifier = Modifier.padding(top = 18.dp))
-            CampusButton(action, onAction, Modifier.padding(top = 20.dp, bottom = 56.dp), busy = busy)
+            action?.let {
+                CampusButton(it, onAction, Modifier.padding(top = 20.dp), icon = actionIcon, busy = busy)
+            }
+            extra()
+            Spacer(Modifier.height(56.dp))
         }
     }
 }

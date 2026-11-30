@@ -19,4 +19,14 @@ class CampusTimeTest {
     fun leapDayIsKept() {
         assertEquals(CampusDateTime(2028, 2, 29, 7, 0), campusDateTimeOf(Instant.parse("2028-02-29T00:00:00Z")))
     }
+
+    @Test
+    fun sameCampusDayIsZeroDaysApart() {
+        assertEquals(0, campusDaysBetween(Instant.parse("2026-11-23T17:30:00Z"), Instant.parse("2026-11-24T16:59:00Z")))
+    }
+
+    @Test
+    fun campusMidnightStartsTheNextDay() {
+        assertEquals(1, campusDaysBetween(Instant.parse("2026-11-24T16:59:00Z"), Instant.parse("2026-11-24T17:00:00Z")))
+    }
 }

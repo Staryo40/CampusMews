@@ -40,24 +40,13 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import campusmews.app.shared.generated.resources.Res
-import campusmews.app.shared.generated.resources.date_day_month
-import campusmews.app.shared.generated.resources.months_short
-import campusmews.app.shared.generated.resources.pill_first_meeting
-import campusmews.app.shared.generated.resources.pill_met_again_today
-import campusmews.app.shared.generated.resources.pill_met_before
-import campusmews.app.shared.generated.resources.pill_new_cat
 import campusmews.app.shared.generated.resources.reveal_caption_guess
 import campusmews.app.shared.generated.resources.reveal_caption_new
 import campusmews.app.shared.generated.resources.reveal_cover_note
-import campusmews.app.shared.generated.resources.reveal_its
-import campusmews.app.shared.generated.resources.reveal_looks_like
-import campusmews.app.shared.generated.resources.reveal_new
 import campusmews.app.shared.generated.resources.reveal_several
 import campusmews.app.shared.generated.resources.reveal_several_aside
 import campusmews.app.shared.generated.resources.reveal_tap
-import campusmews.app.shared.generated.resources.time_hour_minute
 import coil3.compose.AsyncImage
-import com.staryo.campusmews.common.time.campusDateTimeOf
 import com.staryo.campusmews.common.ui.component.GraphPaperZone
 import com.staryo.campusmews.common.ui.component.Polaroid
 import com.staryo.campusmews.common.ui.component.Postmark
@@ -65,9 +54,7 @@ import com.staryo.campusmews.common.ui.modifier.drawnUnderline
 import com.staryo.campusmews.common.ui.modifier.paperShadow
 import com.staryo.campusmews.common.ui.modifier.tilt
 import com.staryo.campusmews.common.ui.theme.CampusTheme
-import com.staryo.campusmews.feature.capture.presentation.RevealPill
 import com.staryo.campusmews.feature.capture.presentation.centreCropOf
-import com.staryo.campusmews.feature.capture.presentation.ordinalOf
 import com.staryo.campusmews.feature.capture.presentation.paddedCropOf
 import com.staryo.campusmews.feature.capture.presentation.revealPillOf
 import com.staryo.campusmews.model.capture.CaptureSummary
@@ -76,7 +63,6 @@ import com.staryo.campusmews.model.capture.RevealTier
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.decodeToImageBitmap
-import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
 
 private val PolaroidWidth = 272.dp
@@ -122,8 +108,7 @@ private fun MainReveal(summary: CaptureSummary, image: ImageBitmap) {
     val zoom = remember { Animatable(if (reduced) 1f else 0f) }
     val stamp = remember { Animatable(if (reduced) 1f else 0f) }
     val words = remember { Animatable(if (reduced) 1f else 0f) }
-    val dateTime = campusDateTimeOf(summary.takenAt)
-    val month = stringArrayResource(Res.array.months_short).getOrElse(dateTime.month - 1) { "" }
+    val date = dayMonthOf(summary.takenAt)
     
     LaunchedEffect(Unit) {
         zoom.animateTo(1f, tween(ZoomMillis, easing = FastOutSlowInEasing))
@@ -139,12 +124,12 @@ private fun MainReveal(summary: CaptureSummary, image: ImageBitmap) {
             Polaroid(
                 ZoomPainter(image, centreCropOf(size), paddedCropOf(reveal.box, size), zoom.value),
                 Modifier.width(PolaroidWidth).tilt(-2.5f),
-                caption = captionOf(reveal, stringResource(Res.string.date_day_month, dateTime.day, month)),
+                caption = captionOf(reveal, date),
             )
             Postmark(
                 top = summary.locationName.uppercase(),
-                line1 = stringResource(Res.string.date_day_month, dateTime.day, month).uppercase(),
-                line2 = stringResource(Res.string.time_hour_minute, dateTime.hour.toString().padStart(2, '0'), dateTime.minute.toString().padStart(2, '0')),
+                line1 = date.uppercase(),
+                line2 = hourMinuteOf(summary.takenAt),
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .offset(x = 20.dp, y = (-18).dp)
@@ -160,14 +145,14 @@ private fun MainReveal(summary: CaptureSummary, image: ImageBitmap) {
         }
         Column(Modifier.alpha(words.value), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
-                titleOf(reveal),
+                revealTitleOf(reveal.tier, reveal.cat.displayName),
                 style = CampusTheme.type.display.copy(fontSize = 40.sp),
                 color = colors.ink,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(top = 28.dp).drawnUnderline(colors.ink),
             )
             if (reveal.tier == RevealTier.SUSPECTED) CoverNote(reveal)
-            Pill(revealPillOf(reveal), Modifier.padding(top = 20.dp))
+            RevealPillTag(revealPillOf(reveal), Modifier.padding(top = 20.dp), large = true)
         }
     }
 }
@@ -226,27 +211,6 @@ private fun CoverNote(reveal: CatReveal) {
 }
 
 @Composable
-private fun Pill(pill: RevealPill, modifier: Modifier = Modifier) {
-    val colors = CampusTheme.colors
-    val text = when (pill) {
-        is RevealPill.NewCat -> stringResource(Res.string.pill_new_cat, pill.name)
-        RevealPill.FirstMeeting -> stringResource(Res.string.pill_first_meeting)
-        RevealPill.MetAgainToday -> stringResource(Res.string.pill_met_again_today)
-        is RevealPill.MetBefore -> stringResource(Res.string.pill_met_before, ordinalOf(pill.days))
-    }
-    
-    Text(
-        text,
-        style = CampusTheme.type.bodyStrong.copy(fontSize = 14.sp, fontWeight = FontWeight.ExtraBold),
-        color = colors.ink,
-        textAlign = TextAlign.Center,
-        modifier = modifier
-            .background(if (pill.isNew) colors.sunNote else colors.sageTint, RoundedCornerShape(99.dp))
-            .padding(horizontal = 14.dp, vertical = 6.dp),
-    )
-}
-
-@Composable
 private fun TapHint(modifier: Modifier = Modifier) {
     val breathe = if (CampusTheme.reducedMotion) {
         1f
@@ -261,13 +225,6 @@ private fun TapHint(modifier: Modifier = Modifier) {
         color = CampusTheme.colors.soft,
         modifier = modifier.alpha(breathe),
     )
-}
-
-@Composable
-private fun titleOf(reveal: CatReveal): String = when (reveal.tier) {
-    RevealTier.MATCHED -> stringResource(Res.string.reveal_its, reveal.cat.displayName)
-    RevealTier.SUSPECTED -> stringResource(Res.string.reveal_looks_like, reveal.cat.displayName)
-    RevealTier.NEW -> stringResource(Res.string.reveal_new)
 }
 
 @Composable

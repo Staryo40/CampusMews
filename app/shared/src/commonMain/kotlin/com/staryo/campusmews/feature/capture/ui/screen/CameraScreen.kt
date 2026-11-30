@@ -20,6 +20,7 @@ import campusmews.app.shared.generated.resources.Res
 import campusmews.app.shared.generated.resources.waiting_back_held
 import com.staryo.campusmews.common.ui.component.LocalToasts
 import com.staryo.campusmews.feature.account.presentation.SignInViewModel
+import com.staryo.campusmews.feature.capture.SummaryFrom
 import com.staryo.campusmews.feature.capture.data.DemoPhoto
 import com.staryo.campusmews.feature.capture.data.loadDemoPhotos
 import com.staryo.campusmews.feature.capture.presentation.CapturePhase
@@ -37,7 +38,7 @@ import kotlin.uuid.Uuid
 
 @Composable
 fun CameraScreen(
-    onOpenCapture: (Uuid) -> Unit,
+    onOpenCapture: (Uuid, SummaryFrom) -> Unit,
     onOpenMap: () -> Unit,
     onBrowseCats: () -> Unit,
     onFullScreen: (Boolean) -> Unit,
@@ -55,7 +56,7 @@ fun CameraScreen(
     val fullScreen = state.phase != CapturePhase.Ready
     
     LaunchedEffect(viewModel) {
-        viewModel.revealed.collect(onOpenCapture)
+        viewModel.revealed.collect { onOpenCapture(it, SummaryFrom.Reveal) }
     }
     DisposableEffect(fullScreen) {
         onFullScreen(fullScreen)
@@ -110,7 +111,7 @@ fun CameraScreen(
             state = state,
             onOpenMap = onOpenMap,
             onShutter = { picking = true },
-            onOpenLastPhoto = { state.lastShot?.let { onOpenCapture(it.captureId) } },
+            onOpenLastPhoto = { state.lastShot?.let { onOpenCapture(it.captureId, SummaryFrom.Camera) } },
             onCycleFlash = viewModel::cycleFlash,
             onCycleDetectionMode = viewModel::cycleDetectionMode,
         )

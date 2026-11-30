@@ -28,6 +28,7 @@ import com.staryo.campusmews.common.ui.isWide
 import com.staryo.campusmews.feature.account.ui.component.SignInPrompt
 import com.staryo.campusmews.feature.account.ui.screen.ProfileScreen
 import com.staryo.campusmews.feature.capture.CaptureRoute
+import com.staryo.campusmews.feature.capture.SummaryFrom
 import com.staryo.campusmews.feature.capture.canCapture
 import com.staryo.campusmews.feature.capture.ui.screen.CameraScreen
 import com.staryo.campusmews.feature.capture.ui.screen.CameraSignInScreen
@@ -118,7 +119,7 @@ private fun ShellContent(viewModel: ShellViewModel) {
                     // a photo mid-flight keeps the camera even when you're signed out
                     needsSignIn = viewModel.needsSignIn(tab) && !(tab == Tab.Camera && viewModel.barHidden),
                     onOpenCat = { viewModel.open(CatRoute(it)) },
-                    onOpenCapture = { viewModel.open(CaptureRoute(it)) },
+                    onOpenCapture = { id, from -> viewModel.open(CaptureRoute(id, from)) },
                     onSelect = viewModel::select,
                     onFullScreen = { viewModel.barHidden = it },
                 )
@@ -129,6 +130,8 @@ private fun ShellContent(viewModel: ShellViewModel) {
             entry<CaptureRoute> {
                 CaptureSummaryScreen(
                     captureId = it.captureId,
+                    from = it.from,
+                    onBack = { viewModel.backStack.removeLastOrNull() },
                     onBackToCamera = { viewModel.select(Tab.Camera) },
                     onOpenCat = { id -> viewModel.open(CatRoute(id)) },
                     onOpenCollection = { viewModel.select(Tab.Collection) },
@@ -144,7 +147,7 @@ private fun TabContent(
     tab: Tab,
     needsSignIn: Boolean,
     onOpenCat: (Uuid) -> Unit,
-    onOpenCapture: (Uuid) -> Unit,
+    onOpenCapture: (Uuid, SummaryFrom) -> Unit,
     onSelect: (Tab) -> Unit,
     onFullScreen: (Boolean) -> Unit,
 ) {
@@ -165,7 +168,7 @@ private fun TabContent(
             onBrowseCats = { onSelect(Tab.Collection) },
             onFullScreen = onFullScreen,
         )
-        Tab.Collection -> CollectionScreen(onOpenCat, onOpenCapture)
+        Tab.Collection -> CollectionScreen(onOpenCat, onOpenCapture = { onOpenCapture(it, SummaryFrom.History) })
         Tab.Map -> MapScreen(onOpenCat)
         Tab.Profile -> ProfileScreen()
     }

@@ -8,6 +8,8 @@ import kotlin.uuid.Uuid
 data class CaptureSummaryUiState(
     val summary: CaptureSummary? = null,
     val mainCatId: Uuid? = null,
+    // the switcher's first tile: the whole photo instead of one cat
+    val wholePhoto: Boolean = false,
     val loading: Boolean = false,
     val failure: Failure? = null,
 ) {

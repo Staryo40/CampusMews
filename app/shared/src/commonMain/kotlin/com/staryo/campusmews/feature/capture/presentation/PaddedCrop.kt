@@ -10,15 +10,16 @@ import kotlin.math.roundToInt
 
 // room kept round the cat on each side, as a share of its box
 private const val PADDING = 0.3f
-// the polaroid's 3:4
-private const val ASPECT = 3f / 4f
+// the polaroid: 3:4 upright, 4:3 for a landscape photo
+const val PORTRAIT_ASPECT = 3f / 4f
+const val LANDSCAPE_ASPECT = 4f / 3f
 
-// the cat's box with room round it, widened to 3:4 and kept inside the photo
-fun paddedCropOf(box: Box, image: IntSize): IntRect {
+// the cat's box with room round it, widened to the aspect and kept inside the photo
+fun paddedCropOf(box: Box, image: IntSize, aspect: Float = PORTRAIT_ASPECT): IntRect {
     val width = (box.x2 - box.x1) * (1 + 2 * PADDING)
     val height = (box.y2 - box.y1) * (1 + 2 * PADDING)
-    var cropWidth = max(width, height * ASPECT)
-    var cropHeight = cropWidth / ASPECT
+    var cropWidth = max(width, height * aspect)
+    var cropHeight = cropWidth / aspect
     val fit = min(1f, min(image.width / cropWidth, image.height / cropHeight))
     cropWidth *= fit
     cropHeight *= fit
@@ -28,13 +29,15 @@ fun paddedCropOf(box: Box, image: IntSize): IntRect {
     return IntRect(IntOffset(left.roundToInt(), top.roundToInt()), IntSize(cropWidth.roundToInt(), cropHeight.roundToInt()))
 }
 
-// the middle 3:4 of the whole photo, as the waiting polaroid shows it
-fun centreCropOf(image: IntSize): IntRect {
-    val width = min(image.width.toFloat(), image.height * ASPECT)
-    val height = width / ASPECT
+// the middle of the whole photo at the aspect, as the waiting polaroid shows it
+fun centreCropOf(image: IntSize, aspect: Float = PORTRAIT_ASPECT): IntRect {
+    val width = min(image.width.toFloat(), image.height * aspect)
+    val height = width / aspect
     
     return IntRect(
         IntOffset(((image.width - width) / 2).roundToInt(), ((image.height - height) / 2).roundToInt()),
         IntSize(width.roundToInt(), height.roundToInt()),
     )
 }
+
+fun heroAspectOf(image: IntSize): Float = if (image.width > image.height) LANDSCAPE_ASPECT else PORTRAIT_ASPECT

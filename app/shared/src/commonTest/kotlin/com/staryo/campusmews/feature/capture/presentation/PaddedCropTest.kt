@@ -41,4 +41,17 @@ class PaddedCropTest {
     fun centreCropOfALandscapePhotoIsItsMiddle() {
         assertEquals(IntRect(IntOffset(1438, 0), IntSize(1125, 1500)), centreCropOf(IntSize(4000, 1500)))
     }
+
+    @Test
+    fun landscapeAspectGivesAFourByThreeCrop() {
+        val crop = paddedCropOf(Box(1000, 800, 1600, 1200), IntSize(4000, 3000), LANDSCAPE_ASPECT)
+
+        assertEquals(4f / 3f, crop.width.toFloat() / crop.height, 0.01f)
+    }
+
+    @Test
+    fun heroFollowsThePhotosOrientation() {
+        assertEquals(LANDSCAPE_ASPECT, heroAspectOf(IntSize(1280, 720)))
+        assertEquals(PORTRAIT_ASPECT, heroAspectOf(IntSize(720, 1280)))
+    }
 }

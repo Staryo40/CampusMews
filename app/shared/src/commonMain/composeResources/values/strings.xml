@@ -103,4 +103,28 @@
         <item>Nov</item>
         <item>Dec</item>
     </string-array>
+    <string name="summary_photo">Photo</string>
+    <string name="summary_whole_photo">the whole photo</string>
+    <string name="summary_whole_photo_title">The whole photo.</string>
+    <plurals name="summary_whole_photo_line">
+        <item quantity="one">%1$d cat in it; tap it to go back to it.</item>
+        <item quantity="other">%1$d cats in it; tap one to go back to it.</item>
+    </plurals>
+    <string name="summary_caption">%1$s · %2$s</string>
+    <string name="tier_its">it's</string>
+    <string name="tier_looks_like">looks like</string>
+    <string name="tier_new">new cat</string>
+    <string name="tier_turned_out">turned out to be</string>
+    <string name="note_where">where</string>
+    <string name="note_when">when</string>
+    <string name="note_first_met">first met</string>
+    <string name="note_first_guess">first guess</string>
+    <string name="when_today">Today, %1$s</string>
+    <string name="when_yesterday">Yesterday, %1$s</string>
+    <string name="when_date">%1$s, %2$s</string>
+    <string name="spot_another_cat">Spot another cat</string>
+    <string name="cats_page">%1$s's page</string>
+    <string name="back_your_photos">Your photos</string>
+    <string name="summary_error_title">Couldn't load this photo</string>
+    <string name="summary_error_line">Check your connection and try again.</string>
 </resources>

@@ -20,8 +20,10 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class CaptureSummaryViewModelTest {
     @BeforeTest
@@ -63,6 +65,19 @@ class CaptureSummaryViewModelTest {
         viewModel.selectMain(suspectedReveal.cat.id)
 
         assertEquals(suspectedReveal, viewModel.state.value.main)
+    }
+
+    @Test
+    fun wholePhotoIsSelectedUntilACatIsPicked() = runTest {
+        val viewModel = startSummary(RecordingEngine(ApiJson.encodeToString(sampleSummary())))
+        viewModel.state.first { it.summary != null && !it.loading }
+
+        viewModel.selectWholePhoto()
+        val whole = viewModel.state.value.wholePhoto
+        viewModel.selectMain(suspectedReveal.cat.id)
+
+        assertTrue(whole)
+        assertFalse(viewModel.state.value.wholePhoto)
     }
 
     private fun startSummary(engine: RecordingEngine): CaptureSummaryViewModel {

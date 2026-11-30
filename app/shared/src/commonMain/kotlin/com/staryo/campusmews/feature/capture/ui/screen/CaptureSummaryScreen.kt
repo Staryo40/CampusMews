@@ -1,24 +1,70 @@
 package com.staryo.campusmews.feature.capture.ui.screen
 
-import androidx.compose.foundation.clickable
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
+import campusmews.app.shared.generated.resources.Res
+import campusmews.app.shared.generated.resources.back_your_photos
+import campusmews.app.shared.generated.resources.ic_back
+import campusmews.app.shared.generated.resources.summary_error_line
+import campusmews.app.shared.generated.resources.summary_error_title
+import campusmews.app.shared.generated.resources.tab_camera
+import campusmews.app.shared.generated.resources.try_again
+import com.staryo.campusmews.common.ui.component.BlockedPage
+import com.staryo.campusmews.common.ui.component.InkControl
+import com.staryo.campusmews.common.ui.component.PaperBackground
+import com.staryo.campusmews.common.ui.component.Polaroid
+import com.staryo.campusmews.common.ui.component.Skeleton
+import com.staryo.campusmews.common.ui.image.rememberPhoto
+import com.staryo.campusmews.common.ui.modifier.tilt
+import com.staryo.campusmews.common.ui.theme.CampusTheme
+import com.staryo.campusmews.feature.capture.SummaryFrom
+import com.staryo.campusmews.feature.capture.presentation.CaptureSummaryUiState
 import com.staryo.campusmews.feature.capture.presentation.CaptureSummaryViewModel
-import com.staryo.campusmews.feature.capture.ui.component.revealLineOf
+import com.staryo.campusmews.feature.capture.ui.component.SummaryCatDetails
+import com.staryo.campusmews.feature.capture.ui.component.SummaryDock
+import com.staryo.campusmews.feature.capture.ui.component.SummaryHero
+import com.staryo.campusmews.feature.capture.ui.component.SummaryWholePhotoLine
+import com.staryo.campusmews.model.capture.CaptureSummary
+import com.staryo.campusmews.model.capture.CatReveal
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import kotlin.uuid.Uuid
 
+// how far below its place the hero starts when it arrives from the reveal
+private const val HeroRiseDp = 140f
+
 @Composable
 fun CaptureSummaryScreen(
     captureId: Uuid,
+    from: SummaryFrom,
+    onBack: () -> Unit,
     onBackToCamera: () -> Unit,
     onOpenCat: (Uuid) -> Unit,
     onOpenCollection: () -> Unit,
@@ -26,21 +72,141 @@ fun CaptureSummaryScreen(
     viewModel: CaptureSummaryViewModel = koinViewModel { parametersOf(captureId) },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    
+    CaptureSummaryContent(
+        state = state,
+        from = from,
+        onSelectWhole = viewModel::selectWholePhoto,
+        onSelectCat = { viewModel.selectMain(it.cat.id) },
+        onRetry = viewModel::refresh,
+        onBack = onBack,
+        onBackToCamera = onBackToCamera,
+        onOpenCat = onOpenCat,
+        onOpenCollection = onOpenCollection,
+        onOpenMap = onOpenMap,
+    )
+}
 
-    Column(Modifier.verticalScroll(rememberScrollState())) {
-        if (state.loading) Text("Loading")
-        state.failure?.let { Text(it.toString()) }
-        state.main?.let { main ->
-            Text(revealLineOf(main))
-            Text(main.cat.displayName)
-            state.summary?.let { Text(it.locationName) }
-            Button(onClick = { onOpenMap(main.cat.id) }) { Text("Map") }
-            Button(onClick = { onOpenCat(main.cat.id) }) { Text("See profile") }
+@Composable
+fun CaptureSummaryContent(
+    state: CaptureSummaryUiState,
+    from: SummaryFrom,
+    onSelectWhole: () -> Unit = {},
+    onSelectCat: (CatReveal) -> Unit = {},
+    onRetry: () -> Unit = {},
+    onBack: () -> Unit = {},
+    onBackToCamera: () -> Unit = {},
+    onOpenCat: (Uuid) -> Unit = {},
+    onOpenCollection: () -> Unit = {},
+    onOpenMap: (Uuid) -> Unit = {},
+) {
+    val fresh = from == SummaryFrom.Reveal
+    
+    // Back on a fresh summary is Spot another cat
+    NavigationBackHandler(rememberNavigationEventState(NavigationEventInfo.None), isBackEnabled = fresh) { onBackToCamera() }
+    val summary = state.summary
+    when {
+        summary != null -> SummaryContent(
+            summary = summary,
+            main = state.main,
+            wholePhoto = state.wholePhoto,
+            from = from,
+            onSelectWhole = onSelectWhole,
+            onSelectCat = onSelectCat,
+            onBack = onBack,
+            onBackToCamera = onBackToCamera,
+            onOpenCat = onOpenCat,
+            onOpenCollection = onOpenCollection,
+            onOpenMap = onOpenMap,
+        )
+        state.failure != null -> BlockedPage(
+            title = stringResource(Res.string.summary_error_title),
+            line = stringResource(Res.string.summary_error_line),
+            action = stringResource(Res.string.try_again),
+            onAction = onRetry,
+        ) {
+            Polaroid(null, Modifier.width(190.dp).tilt(-3f), caption = "…")
         }
-        state.others.forEach { other ->
-            Text(revealLineOf(other), Modifier.clickable { viewModel.selectMain(other.cat.id) })
+        else -> SummaryLoading()
+    }
+}
+
+@Composable
+private fun SummaryContent(
+    summary: CaptureSummary,
+    main: CatReveal?,
+    wholePhoto: Boolean,
+    from: SummaryFrom,
+    onSelectWhole: () -> Unit,
+    onSelectCat: (CatReveal) -> Unit,
+    onBack: () -> Unit,
+    onBackToCamera: () -> Unit,
+    onOpenCat: (Uuid) -> Unit,
+    onOpenCollection: () -> Unit,
+    onOpenMap: (Uuid) -> Unit,
+) {
+    val photo = rememberPhoto(summary.imageUrl)
+    val selected = if (wholePhoto) null else main
+    val dockCat = main ?: summary.main
+    val rising = from == SummaryFrom.Reveal && !CampusTheme.reducedMotion
+    val lift = remember { Animatable(if (rising) HeroRiseDp else 0f) }
+    val rest = remember { Animatable(if (rising) 0f else 1f) }
+    
+    LaunchedEffect(Unit) {
+        lift.animateTo(0f, tween(520, easing = FastOutSlowInEasing))
+        rest.animateTo(1f, tween(300))
+    }
+    PaperBackground(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize()) {
+            Box(Modifier.weight(1f)) {
+                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                    SummaryHero(
+                        summary,
+                        photo,
+                        selected,
+                        onSelectWhole,
+                        onSelectCat,
+                        heroLift = lift.value.dp,
+                        topInset = if (from == SummaryFrom.Reveal) 0.dp else 44.dp,
+                        modifier = Modifier.statusBarsPadding(),
+                    )
+                    Column(Modifier.alpha(rest.value).padding(top = 18.dp, bottom = 24.dp)) {
+                        if (selected == null) {
+                            SummaryWholePhotoLine(1 + summary.others.size)
+                        } else {
+                            SummaryCatDetails(summary, selected, onOpenMap = { onOpenMap(selected.cat.id) })
+                        }
+                    }
+                }
+                if (from != SummaryFrom.Reveal) {
+                    InkControl(
+                        onClick = onBack,
+                        text = stringResource(if (from == SummaryFrom.Camera) Res.string.tab_camera else Res.string.back_your_photos),
+                        icon = painterResource(Res.drawable.ic_back),
+                        modifier = Modifier.statusBarsPadding().padding(start = 14.dp, top = 10.dp),
+                    )
+                }
+            }
+            SummaryDock(
+                catName = dockCat.cat.displayName,
+                fresh = from == SummaryFrom.Reveal,
+                onSpotAnother = onBackToCamera,
+                onOpenCat = { onOpenCat(dockCat.cat.id) },
+                onOpenCollection = onOpenCollection,
+                modifier = Modifier.alpha(rest.value),
+            )
         }
-        Button(onClick = onBackToCamera) { Text("Back to capturing") }
-        Button(onClick = onOpenCollection) { Text("See collection") }
+    }
+}
+
+// the page's shapes while the capture loads; nothing shows for the first second
+@Composable
+private fun SummaryLoading() {
+    PaperBackground(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxWidth().statusBarsPadding().padding(top = 28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Skeleton(Modifier.size(300.dp, 390.dp))
+            Spacer(Modifier.height(24.dp))
+            Skeleton(Modifier.padding(horizontal = 20.dp).fillMaxWidth().height(140.dp))
+        }
     }
 }

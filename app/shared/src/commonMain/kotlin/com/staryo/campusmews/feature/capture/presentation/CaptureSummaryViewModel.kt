@@ -26,7 +26,11 @@ class CaptureSummaryViewModel(
     }
 
     fun selectMain(catId: Uuid) {
-        _state.update { it.copy(mainCatId = catId) }
+        _state.update { it.copy(mainCatId = catId, wholePhoto = false) }
+    }
+
+    fun selectWholePhoto() {
+        _state.update { it.copy(wholePhoto = true) }
     }
 
     fun refresh() {

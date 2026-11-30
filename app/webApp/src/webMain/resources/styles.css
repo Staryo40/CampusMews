@@ -5,3 +5,21 @@ html, body {
     padding: 0;
     overflow: hidden;
 }
+
+/* graph paper as the app draws it: a 1px line closing every 22px cell */
+body {
+    background-color: #F6F0E4;
+    background-image:
+        linear-gradient(to right, transparent 21px, rgba(80, 107, 144, 0.16) 21px),
+        linear-gradient(to bottom, transparent 21px, rgba(80, 107, 144, 0.16) 21px);
+    background-size: 22px 22px;
+}
+
+.splash-logo {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    width: 330px;
+    height: 198px;
+    transform: translate(-50%, calc(-50% - 30px));
+}

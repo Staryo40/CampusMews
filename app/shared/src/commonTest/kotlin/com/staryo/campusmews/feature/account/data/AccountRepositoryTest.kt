@@ -10,6 +10,7 @@ import com.staryo.campusmews.common.session.TokenStore
 import com.staryo.campusmews.feature.account.api.AccountApi
 import com.staryo.campusmews.feature.account.sampleStats
 import com.staryo.campusmews.feature.collection.api.CollectionApi
+import com.staryo.campusmews.model.player.Me
 import com.staryo.campusmews.model.player.Player
 import com.staryo.campusmews.protocol.ApiJson
 import io.ktor.http.HttpStatusCode
@@ -22,7 +23,7 @@ import kotlin.uuid.Uuid
 
 class AccountRepositoryTest {
     private val player = Player(Uuid.parse("0f8fad5b-d9cb-469f-a165-70867728950e"), "Staryo", null)
-    private val playerJson = ApiJson.encodeToString(player)
+    private val meJson = ApiJson.encodeToString(Me(player, listOf("google")))
     private val storage = InMemoryTokenStorage()
     private lateinit var session: Session
 
@@ -32,7 +33,7 @@ class AccountRepositoryTest {
         val repository = signedInRepository(ApiJson.encodeToString(renamed))
 
         assertEquals(renamed, repository.rename("Kitty"))
-        assertEquals(SessionState.SignedIn(renamed), session.state.value)
+        assertEquals(SessionState.SignedIn(renamed, listOf("google")), session.state.value)
     }
 
     @Test
@@ -41,7 +42,7 @@ class AccountRepositoryTest {
         val repository = signedInRepository(ApiJson.encodeToString(withAvatar))
 
         assertEquals(withAvatar, repository.setAvatar(byteArrayOf(1, 2, 3)))
-        assertEquals(SessionState.SignedIn(withAvatar), session.state.value)
+        assertEquals(SessionState.SignedIn(withAvatar, listOf("google")), session.state.value)
     }
 
     @Test
@@ -50,7 +51,7 @@ class AccountRepositoryTest {
         val repository = signedInRepository(ApiJson.encodeToString(withoutAvatar))
 
         assertEquals(withoutAvatar, repository.clearAvatar())
-        assertEquals(SessionState.SignedIn(withoutAvatar), session.state.value)
+        assertEquals(SessionState.SignedIn(withoutAvatar, listOf("google")), session.state.value)
     }
 
     @Test
@@ -73,7 +74,7 @@ class AccountRepositoryTest {
 
     private suspend fun TestScope.signedInRepository(secondAnswer: String): AccountRepository {
         storage.write("access-1")
-        val engine = RecordingEngine(answers = listOf(HttpStatusCode.OK to playerJson, HttpStatusCode.OK to secondAnswer))
+        val engine = RecordingEngine(answers = listOf(HttpStatusCode.OK to meJson, HttpStatusCode.OK to secondAnswer))
         val tokens = TokenStore(storage)
         val client = createHttpClient(engine.engine, SERVER_URL, tokens, tokens::clear)
         val accountApi = AccountApi(client)

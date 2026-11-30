@@ -48,7 +48,7 @@ class AuthRoutesTest {
         
         val signedIn = assertIs<SignInResponse.SignedIn>(client.signIn("account-1"))
         
-        assertEquals(signedUp.player, signedIn.player)
+        assertEquals(signedUp.me, signedIn.me)
     }
 
     @Test

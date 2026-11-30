@@ -58,7 +58,7 @@ class SampleJournalServiceTest {
         assertEquals(12, history.size)
         assertEquals(11, stats.catsMet)
         assertEquals(2, stats.metMost!!.count)
-        assertNotNull(history.single { it.firstGuessName != null })
+        assertNotNull(history.single { it.firstGuess != null })
         assertEquals(3, history.maxOf { it.catIds.size })
     }
 }

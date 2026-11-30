@@ -10,7 +10,6 @@ import com.staryo.campusmews.common.session.InMemoryTokenStorage
 import com.staryo.campusmews.common.session.Session
 import com.staryo.campusmews.common.session.TokenStore
 import com.staryo.campusmews.feature.account.api.AccountApi
-import com.staryo.campusmews.model.player.Player
 import com.staryo.campusmews.feature.capture.api.CaptureApi
 import com.staryo.campusmews.feature.capture.data.CameraPrefs
 import com.staryo.campusmews.feature.capture.data.CaptureRepository
@@ -20,6 +19,8 @@ import com.staryo.campusmews.feature.capture.sampleSummary
 import com.staryo.campusmews.feature.map.api.MapApi
 import com.staryo.campusmews.model.common.GeoLocation
 import com.staryo.campusmews.model.map.CampusBoundary
+import com.staryo.campusmews.model.player.Me
+import com.staryo.campusmews.model.player.Player
 import com.staryo.campusmews.protocol.ApiJson
 import com.staryo.campusmews.protocol.error.ApiError
 import com.staryo.campusmews.protocol.error.ErrorCode
@@ -382,7 +383,7 @@ class CaptureViewModelTest {
             if (path == "/api/captures") heldCaptures?.await()
             if (path == "/api/captures" && capturesSoFar <= offlineCaptures) error("no network")
             val (status, body) = when {
-                path == "/api/me" -> HttpStatusCode.OK to ApiJson.encodeToString(player)
+                path == "/api/me" -> HttpStatusCode.OK to ApiJson.encodeToString(Me(player, listOf("google")))
                 path == "/api/captures" && capturesSoFar <= failedCaptures -> failedCaptureStatus to "{}"
                 path == "/api/captures" -> captureStatus to captureBody
                 boundariesSoFar <= failedBoundaries -> HttpStatusCode.ServiceUnavailable to "{}"

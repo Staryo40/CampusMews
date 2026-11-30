@@ -11,6 +11,7 @@ import com.staryo.campusmews.feature.account.api.AccountApi
 import com.staryo.campusmews.feature.account.data.AccountRepository
 import com.staryo.campusmews.feature.account.sampleStats
 import com.staryo.campusmews.feature.collection.api.CollectionApi
+import com.staryo.campusmews.model.player.Me
 import com.staryo.campusmews.model.player.Player
 import com.staryo.campusmews.protocol.ApiJson
 import com.staryo.campusmews.protocol.request.SetUsername
@@ -122,7 +123,7 @@ class ProfileViewModelTest {
 
     @Test
     fun statsReloadWhenAnotherPlayerSignsIn() = runTest {
-        val otherSignIn = ApiJson.encodeToString<SignInResponse>(SignInResponse.SignedIn("access-2", otherPlayer))
+        val otherSignIn = ApiJson.encodeToString<SignInResponse>(SignInResponse.SignedIn("access-2", Me(otherPlayer, listOf("google"))))
         val engine = RecordingEngine(
             answers = signedInAnswers() + listOf(
                 HttpStatusCode.OK to otherSignIn,
@@ -140,7 +141,7 @@ class ProfileViewModelTest {
     }
 
     private fun signedInAnswers() = listOf(
-        HttpStatusCode.OK to ApiJson.encodeToString(player),
+        HttpStatusCode.OK to ApiJson.encodeToString(Me(player, listOf("google"))),
         HttpStatusCode.OK to ApiJson.encodeToString(stats),
     )
 

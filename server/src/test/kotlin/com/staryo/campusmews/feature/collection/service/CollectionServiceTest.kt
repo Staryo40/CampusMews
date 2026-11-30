@@ -11,9 +11,15 @@ import com.staryo.campusmews.feature.cat.repository.CatRepository
 import com.staryo.campusmews.feature.cat.service.CatService
 import com.staryo.campusmews.feature.collection.repository.CollectionRepository
 import com.staryo.campusmews.feature.zone.repository.ZoneRepository
+import com.staryo.campusmews.model.capture.FirstGuess
+import com.staryo.campusmews.model.capture.RevealTier
 import com.staryo.campusmews.model.player.CatCount
 import com.staryo.campusmews.model.player.ZoneCount
 import com.staryo.campusmews.storage.LocalImageUrls
+import org.jetbrains.exposed.v1.core.eq
+import org.jetbrains.exposed.v1.jdbc.Database
+import org.jetbrains.exposed.v1.jdbc.transactions.transaction
+import org.jetbrains.exposed.v1.jdbc.update
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -22,10 +28,6 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.uuid.Uuid
-import org.jetbrains.exposed.v1.core.eq
-import org.jetbrains.exposed.v1.jdbc.Database
-import org.jetbrains.exposed.v1.jdbc.transactions.transaction
-import org.jetbrains.exposed.v1.jdbc.update
 
 class CollectionServiceTest {
     private lateinit var database: Database
@@ -154,7 +156,8 @@ class CollectionServiceTest {
         val entry = service.history(me).single()
         assertEquals("Labtek V", entry.locationName)
         assertEquals(listOf(gary, abu), entry.catIds)
-        assertNull(entry.firstGuessName)
+        assertEquals(RevealTier.MATCHED, entry.mainTier)
+        assertNull(entry.firstGuess)
     }
 
     @Test
@@ -174,6 +177,7 @@ class CollectionServiceTest {
         
         val entry = service.history(me).single()
         assertEquals("Bubu", entry.mainCatName)
-        assertEquals("Abu", entry.firstGuessName)
+        assertEquals(RevealTier.MATCHED, entry.mainTier)
+        assertEquals(FirstGuess("Abu", RevealTier.SUSPECTED), entry.firstGuess)
     }
 }

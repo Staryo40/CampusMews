@@ -5,6 +5,7 @@ import com.staryo.campusmews.feature.common.route.assertError
 import com.staryo.campusmews.feature.common.route.photoForm
 import com.staryo.campusmews.feature.common.route.signUp
 import com.staryo.campusmews.feature.common.rule.TestImages
+import com.staryo.campusmews.model.player.Me
 import com.staryo.campusmews.model.player.Player
 import com.staryo.campusmews.module
 import com.staryo.campusmews.plugin.TestServer
@@ -31,13 +32,15 @@ class MeRoutesTest {
     private val photo = TestImages.jpeg(TestImages.redTopLeftQuadrant())
 
     @Test
-    fun meReturnsThePlayer() = testApplication {
+    fun meReturnsThePlayerAndItsLogins() = testApplication {
         application { accountApp() }
         val signedUp = client.signUp("account-1", "Staryo")
         
         val response = client.get("/api/me") { bearerAuth(signedUp.accessToken) }
         
-        assertEquals(signedUp.player, playerOf(response))
+        val me = ApiJson.decodeFromString<Me>(response.bodyAsText())
+        assertEquals(signedUp.me, me)
+        assertEquals(listOf("google"), me.providers)
     }
 
     @Test

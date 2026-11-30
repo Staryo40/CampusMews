@@ -44,6 +44,12 @@ class AccountRepository {
         }
     }
 
+    fun providersOf(userId: Uuid): List<String> = OauthAccounts
+        .selectAll()
+        .where { OauthAccounts.userId eq userId }
+        .map { it[OauthAccounts.provider] }
+        .sorted()
+
     fun rename(userId: Uuid, username: String) {
         Users.update({ Users.id eq userId }) { it[Users.username] = username }
     }

@@ -1,5 +1,6 @@
 package com.staryo.campusmews.protocol.response
 
+import com.staryo.campusmews.model.player.Me
 import com.staryo.campusmews.model.player.Player
 import com.staryo.campusmews.protocol.ApiJson
 import kotlinx.serialization.json.jsonObject
@@ -9,11 +10,11 @@ import kotlin.test.assertEquals
 import kotlin.uuid.Uuid
 
 class SignInResponseTest {
-    private val player = Player(Uuid.random(), "Staryo", null)
+    private val me = Me(Player(Uuid.random(), "Staryo", null), listOf("google"))
 
     @Test
     fun signedInCarriesItsType() {
-        assertEquals("signedIn", typeOf(SignInResponse.SignedIn("access", player)))
+        assertEquals("signedIn", typeOf(SignInResponse.SignedIn("access", me)))
     }
 
     @Test
@@ -23,7 +24,7 @@ class SignInResponseTest {
 
     @Test
     fun signedInRoundTrips() {
-        val response: SignInResponse = SignInResponse.SignedIn("access", player)
+        val response: SignInResponse = SignInResponse.SignedIn("access", me)
         
         assertEquals(response, ApiJson.decodeFromString<SignInResponse>(ApiJson.encodeToString(response)))
     }

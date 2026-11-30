@@ -1,6 +1,6 @@
 package com.staryo.campusmews.protocol.response
 
-import com.staryo.campusmews.model.player.Player
+import com.staryo.campusmews.model.player.Me
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -10,7 +10,7 @@ sealed interface SignInResponse {
     @SerialName("signedIn")
     data class SignedIn(
         val accessToken: String,
-        val player: Player,
+        val me: Me,
     ) : SignInResponse
 
     @Serializable

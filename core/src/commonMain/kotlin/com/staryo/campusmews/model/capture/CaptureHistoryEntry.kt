@@ -11,7 +11,10 @@ data class CaptureHistoryEntry(
     val thumbnailUrl: String,
     val catCount: Int,
     val mainCatName: String,
+    // how sure the app is about the main cat now
+    val mainTier: RevealTier,
     val locationName: String,
     val catIds: List<Uuid>,
-    val firstGuessName: String?,
+    // what the reveal first said, when an admin correction has changed it since
+    val firstGuess: FirstGuess?,
 )

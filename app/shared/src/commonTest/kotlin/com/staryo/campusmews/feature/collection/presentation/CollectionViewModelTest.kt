@@ -16,6 +16,7 @@ import com.staryo.campusmews.feature.map.api.MapApi
 import com.staryo.campusmews.model.common.GeoLocation
 import com.staryo.campusmews.model.map.CampusBoundary
 import com.staryo.campusmews.model.map.Zone
+import com.staryo.campusmews.model.player.Me
 import com.staryo.campusmews.model.player.Player
 import com.staryo.campusmews.protocol.ApiJson
 import com.staryo.campusmews.protocol.response.MapData
@@ -145,7 +146,7 @@ class CollectionViewModelTest {
             val path = request.url.encodedPath
             pathsLock.withLock { paths += path }
             val (status, body) = when (path) {
-                "/api/me" -> HttpStatusCode.OK to ApiJson.encodeToString(player)
+                "/api/me" -> HttpStatusCode.OK to ApiJson.encodeToString(Me(player, listOf("google")))
                 "/api/map" -> HttpStatusCode.OK to ApiJson.encodeToString(MapData(CampusBoundary.Default, listOf(zone)))
                 else -> catsStatus to ApiJson.encodeToString(cats)
             }

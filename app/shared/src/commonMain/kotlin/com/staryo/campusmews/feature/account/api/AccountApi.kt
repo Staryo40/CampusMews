@@ -1,6 +1,7 @@
 package com.staryo.campusmews.feature.account.api
 
 import com.staryo.campusmews.common.network.photoPart
+import com.staryo.campusmews.model.player.Me
 import com.staryo.campusmews.model.player.Player
 import com.staryo.campusmews.protocol.request.CompleteSignup
 import com.staryo.campusmews.protocol.request.SetUsername
@@ -30,7 +31,7 @@ class AccountApi(private val client: HttpClient) {
         setBody(CompleteSignup(signupToken, username))
     }.body()
 
-    suspend fun me(): Player = client.get("api/me").body()
+    suspend fun me(): Me = client.get("api/me").body()
 
     suspend fun rename(username: String): Player = client.put("api/me/username") {
         contentType(ContentType.Application.Json)

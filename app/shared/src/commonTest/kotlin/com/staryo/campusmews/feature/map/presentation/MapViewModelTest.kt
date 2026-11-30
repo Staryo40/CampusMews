@@ -14,6 +14,7 @@ import com.staryo.campusmews.feature.cat.api.sampleCat
 import com.staryo.campusmews.feature.map.api.MapApi
 import com.staryo.campusmews.feature.map.data.MapRepository
 import com.staryo.campusmews.model.common.GeoLocation
+import com.staryo.campusmews.model.player.Me
 import com.staryo.campusmews.model.player.Player
 import com.staryo.campusmews.protocol.ApiJson
 import io.ktor.client.engine.mock.MockEngine
@@ -161,7 +162,7 @@ class MapViewModelTest {
             val path = request.url.encodedPath
             pathsLock.withLock { paths += path }
             val (status, body) = when (path) {
-                "/api/me" -> HttpStatusCode.OK to ApiJson.encodeToString(player)
+                "/api/me" -> HttpStatusCode.OK to ApiJson.encodeToString(Me(player, listOf("google")))
                 "/api/map" -> HttpStatusCode.OK to ApiJson.encodeToString(sampleMap)
                 else -> catsStatus to ApiJson.encodeToString(cats)
             }

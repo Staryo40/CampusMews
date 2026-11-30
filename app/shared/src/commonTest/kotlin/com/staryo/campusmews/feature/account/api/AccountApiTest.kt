@@ -1,13 +1,14 @@
 package com.staryo.campusmews.feature.account.api
 
 import com.staryo.campusmews.common.network.RecordingEngine
+import com.staryo.campusmews.model.player.Me
 import com.staryo.campusmews.model.player.Player
 import com.staryo.campusmews.protocol.response.SignInResponse
 import io.ktor.http.HttpMethod
-import kotlin.test.assertNull
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.uuid.Uuid
 
@@ -18,13 +19,13 @@ class AccountApiTest {
 
     @Test
     fun signInPostsTheCredentialAndReadsSignedIn() = runTest {
-        val recording = RecordingEngine("""{"type":"signedIn","accessToken":"tok","player":$playerJson}""")
+        val recording = RecordingEngine("""{"type":"signedIn","accessToken":"tok","me":{"player":$playerJson,"providers":["google"]}}""")
 
         val response = AccountApi(recording.client()).signIn("google", "cred-1")
 
         assertCall(recording, HttpMethod.Post, "/api/auth/google")
         assertEquals("""{"credential":"cred-1"}""", recording.bodyText())
-        assertEquals(SignInResponse.SignedIn("tok", player), response)
+        assertEquals(SignInResponse.SignedIn("tok", Me(player, listOf("google"))), response)
     }
 
     @Test
@@ -38,7 +39,7 @@ class AccountApiTest {
 
     @Test
     fun completeSignupPostsTokenAndUsername() = runTest {
-        val recording = RecordingEngine("""{"type":"signedIn","accessToken":"tok","player":$playerJson}""")
+        val recording = RecordingEngine("""{"type":"signedIn","accessToken":"tok","me":{"player":$playerJson,"providers":["google"]}}""")
 
         AccountApi(recording.client()).completeSignup("sign-1", "Staryo")
 
@@ -47,13 +48,13 @@ class AccountApiTest {
     }
 
     @Test
-    fun meReadsThePlayer() = runTest {
-        val recording = RecordingEngine(playerJson)
+    fun meReadsThePlayerAndItsLogins() = runTest {
+        val recording = RecordingEngine("""{"player":$playerJson,"providers":["google"]}""")
 
         val result = AccountApi(recording.client()).me()
 
         assertCall(recording, HttpMethod.Get, "/api/me")
-        assertEquals(player, result)
+        assertEquals(Me(player, listOf("google")), result)
     }
 
     @Test

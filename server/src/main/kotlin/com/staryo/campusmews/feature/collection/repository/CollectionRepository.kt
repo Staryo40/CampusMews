@@ -18,7 +18,7 @@ class CollectionRepository {
         Detections.innerJoin(Captures)
             .select(
                 Detections.captureId, Detections.profileId, Detections.identityState, Detections.isRevealed,
-                Captures.takenAt, Detections.revealedProfileId, Detections.revealedName,
+                Captures.takenAt, Detections.revealedProfileId, Detections.revealedName, Detections.revealedState,
             )
             .where { Captures.shooterId eq viewer }
             .map {
@@ -30,6 +30,7 @@ class CollectionRepository {
                     takenAt = it[Captures.takenAt],
                     revealedProfileId = it[Detections.revealedProfileId],
                     revealedName = it[Detections.revealedName],
+                    revealedState = it[Detections.revealedState],
                 )
             }
 

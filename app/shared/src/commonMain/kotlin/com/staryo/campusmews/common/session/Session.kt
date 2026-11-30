@@ -53,7 +53,7 @@ class Session(
         
         _state.value = SessionState.Restoring
         _state.value = try {
-            SessionState.SignedIn(accountApi.me())
+            accountApi.me().let { SessionState.SignedIn(it.player, it.providers) }
         } catch (e: ApiException) {
             when {
                 e.code == ErrorCode.APP_TOO_OLD -> SessionState.TooOld
@@ -75,7 +75,7 @@ class Session(
     }
 
     fun updatePlayer(player: Player) {
-        _state.update { if (it is SessionState.SignedIn) SessionState.SignedIn(player) else it }
+        _state.update { if (it is SessionState.SignedIn) it.copy(player = player) else it }
     }
 
     // Guest first, so clearing the token doesn't read as the server ending the session
@@ -92,7 +92,7 @@ class Session(
         _state.value = when (response) {
             is SignInResponse.SignedIn -> {
                 tokens.save(response.accessToken)
-                SessionState.SignedIn(response.player)
+                SessionState.SignedIn(response.me.player, response.me.providers)
             }
             is SignInResponse.NeedsUsername -> SessionState.NeedsUsername(response.signupToken)
         }

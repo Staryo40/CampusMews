@@ -44,9 +44,9 @@ fun Route.accountRoutes() {
 
     authenticate(PLAYER_AUTH) {
         get("/me") {
-            val player = blocking { accountService.me(playerIdOf(call)) } ?: throw NotFoundException()
+            val me = blocking { accountService.me(playerIdOf(call)) } ?: throw NotFoundException()
 
-            call.respond(player)
+            call.respond(me)
         }
 
         put("/me/username") {
@@ -79,6 +79,6 @@ fun Route.accountRoutes() {
 }
 
 private fun responseOf(result: SignInResult): SignInResponse = when (result) {
-    is SignInResult.SignedIn -> SignInResponse.SignedIn(result.accessToken, result.player)
+    is SignInResult.SignedIn -> SignInResponse.SignedIn(result.accessToken, result.me)
     is SignInResult.NeedsUsername -> SignInResponse.NeedsUsername(result.signupToken)
 }

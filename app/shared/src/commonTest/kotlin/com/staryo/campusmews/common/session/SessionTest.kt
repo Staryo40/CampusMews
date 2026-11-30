@@ -5,6 +5,7 @@ import com.staryo.campusmews.common.network.RecordingEngine
 import com.staryo.campusmews.common.network.RecordingEngine.Companion.SERVER_URL
 import com.staryo.campusmews.common.network.createHttpClient
 import com.staryo.campusmews.feature.account.api.AccountApi
+import com.staryo.campusmews.model.player.Me
 import com.staryo.campusmews.model.player.Player
 import com.staryo.campusmews.protocol.ApiJson
 import com.staryo.campusmews.protocol.error.ApiError
@@ -13,22 +14,22 @@ import com.staryo.campusmews.protocol.response.SignInResponse
 import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.http.HttpStatusCode
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
-import kotlin.test.assertNull
-import kotlin.uuid.Uuid
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertNull
+import kotlin.uuid.Uuid
 
 class SessionTest {
     private val player = Player(Uuid.parse("0f8fad5b-d9cb-469f-a165-70867728950e"), "Staryo", null)
-    private val playerJson = ApiJson.encodeToString(player)
-    private val signedInJson = ApiJson.encodeToString<SignInResponse>(SignInResponse.SignedIn("access-1", player))
+    private val playerJson = ApiJson.encodeToString(Me(player, listOf("google")))
+    private val signedInJson = ApiJson.encodeToString<SignInResponse>(SignInResponse.SignedIn("access-1", Me(player, listOf("google"))))
     private val needsUsernameJson = ApiJson.encodeToString<SignInResponse>(SignInResponse.NeedsUsername("signup-1"))
     private val storage = InMemoryTokenStorage()
     private lateinit var accountApi: AccountApi
@@ -48,7 +49,7 @@ class SessionTest {
 
         session.restore()
 
-        assertEquals(SessionState.SignedIn(player), session.state.value)
+        assertEquals(SessionState.SignedIn(player, listOf("google")), session.state.value)
     }
 
     @Test
@@ -96,7 +97,7 @@ class SessionTest {
 
         session.signIn("google", "mock")
 
-        assertEquals(SessionState.SignedIn(player), session.state.value)
+        assertEquals(SessionState.SignedIn(player, listOf("google")), session.state.value)
         assertEquals("access-1", storage.read())
     }
 
@@ -118,7 +119,7 @@ class SessionTest {
         session.signIn("google", "mock")
         session.completeSignup("Staryo")
 
-        assertEquals(SessionState.SignedIn(player), session.state.value)
+        assertEquals(SessionState.SignedIn(player, listOf("google")), session.state.value)
         assertEquals("access-1", storage.read())
     }
 
@@ -134,14 +135,14 @@ class SessionTest {
     }
 
     @Test
-    fun updatePlayerWhileSignedInReplacesThePlayer() = runTest {
+    fun updatePlayerWhileSignedInReplacesThePlayerAndKeepsTheLogins() = runTest {
         val session = startSession(RecordingEngine(playerJson).engine, storedToken = "access-1")
         session.restore()
         val renamed = player.copy(username = "Kitty")
 
         session.updatePlayer(renamed)
 
-        assertEquals(SessionState.SignedIn(renamed), session.state.value)
+        assertEquals(SessionState.SignedIn(renamed, listOf("google")), session.state.value)
     }
 
     @Test
@@ -214,7 +215,7 @@ class SessionTest {
 
         session.retry()
 
-        assertEquals(SessionState.SignedIn(player), session.state.value)
+        assertEquals(SessionState.SignedIn(player, listOf("google")), session.state.value)
     }
 
     private fun TestScope.endedEvents(session: Session): List<Unit> {

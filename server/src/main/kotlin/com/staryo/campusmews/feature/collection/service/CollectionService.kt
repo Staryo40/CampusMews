@@ -1,5 +1,6 @@
 package com.staryo.campusmews.feature.collection.service
 
+import com.staryo.campusmews.feature.capture.rule.reveal.revealTierOf
 import com.staryo.campusmews.feature.cat.service.CatService
 import com.staryo.campusmews.feature.collection.repository.CollectionRepository
 import com.staryo.campusmews.feature.collection.repository.ViewerDetectionRow
@@ -12,6 +13,7 @@ import com.staryo.campusmews.feature.collection.rule.zoneTalliesOf
 import com.staryo.campusmews.feature.common.rule.isFirstGuessShown
 import com.staryo.campusmews.feature.zone.repository.ZoneRepository
 import com.staryo.campusmews.model.capture.CaptureHistoryEntry
+import com.staryo.campusmews.model.capture.FirstGuess
 import com.staryo.campusmews.model.cat.CatSummary
 import com.staryo.campusmews.model.player.CatCount
 import com.staryo.campusmews.model.player.PlayerStats
@@ -71,16 +73,18 @@ class CollectionService(
                 thumbnailUrl = imageUrls.urlFor(capture.imageKey),
                 catCount = shown.size,
                 mainCatName = names[main.profileId] ?: return@mapNotNull null,
+                mainTier = revealTierOf(main.state),
                 locationName = captureLocationName(capture.location, zones),
                 catIds = listOf(main.profileId) + shown.filter { it != main }.map { it.profileId },
-                firstGuessName = firstGuessNameOf(main, names),
+                firstGuess = firstGuessOf(main, names),
             )
         }
     }
 
-    private fun firstGuessNameOf(detection: ViewerDetectionRow, names: Map<Uuid, String>): String? {
+    private fun firstGuessOf(detection: ViewerDetectionRow, names: Map<Uuid, String>): FirstGuess? {
         if (!isFirstGuessShown(detection.revealedProfileId, detection.revealedName, detection.profileId)) return null
+        val name = detection.revealedName ?: detection.revealedProfileId?.let { names[it] } ?: return null
         
-        return detection.revealedName ?: detection.revealedProfileId?.let { names[it] }
+        return FirstGuess(name, revealTierOf(detection.revealedState))
     }
 }

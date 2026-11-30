@@ -7,6 +7,7 @@ import com.staryo.campusmews.feature.common.rule.image.encodeJpeg
 import com.staryo.campusmews.feature.common.rule.image.fitWithin
 import com.staryo.campusmews.feature.common.rule.image.loadUprightImage
 import com.staryo.campusmews.feature.common.service.CleanupService
+import com.staryo.campusmews.model.player.Me
 import com.staryo.campusmews.model.player.Player
 import com.staryo.campusmews.protocol.error.ErrorCode
 import com.staryo.campusmews.rule.username.normalizeUsername
@@ -46,8 +47,8 @@ class AccountService(
         signedIn(linked ?: createAccount(identity.provider, identity.providerAccountId, checkedUsername(username, null)))
     }
 
-    fun me(userId: Uuid): Player? = transaction(database) {
-        accountRepository.user(userId)?.let { playerOf(it) }
+    fun me(userId: Uuid): Me? = transaction(database) {
+        accountRepository.user(userId)?.let { user -> playerOf(user)?.let { Me(it, accountRepository.providersOf(user.id)) } }
     }
 
     fun rename(userId: Uuid, username: String): Player = transaction(database) {
@@ -73,7 +74,7 @@ class AccountService(
         }
         oldKey?.let { imageStore.delete(it) }
         
-        return me(userId)!!
+        return me(userId)!!.player
     }
 
     fun clearAvatar(userId: Uuid): Player {
@@ -84,7 +85,7 @@ class AccountService(
         }
         oldKey?.let { imageStore.delete(it) }
         
-        return me(userId)!!
+        return me(userId)!!.player
     }
 
     fun deleteAccount(userId: Uuid, withPhotos: Boolean = false) {
@@ -121,7 +122,7 @@ class AccountService(
     private fun signedIn(user: UserRow): SignInResult.SignedIn {
         val player = playerOf(user) ?: throw AccountRejected(ErrorCode.NOT_SIGNED_IN)
         
-        return SignInResult.SignedIn(tokenService.issueAccessToken(user.id), player)
+        return SignInResult.SignedIn(tokenService.issueAccessToken(user.id), Me(player, accountRepository.providersOf(user.id)))
     }
 
     private fun playerOf(user: UserRow): Player? {

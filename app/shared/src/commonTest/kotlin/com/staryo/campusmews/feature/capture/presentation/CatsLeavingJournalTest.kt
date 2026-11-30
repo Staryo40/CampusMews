@@ -1,6 +1,7 @@
 package com.staryo.campusmews.feature.capture.presentation
 
 import com.staryo.campusmews.model.capture.CaptureHistoryEntry
+import com.staryo.campusmews.model.capture.RevealTier
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Instant
@@ -18,7 +19,8 @@ class CatsLeavingJournalTest {
         mainCatName = "Gary",
         locationName = "Labtek V",
         catIds = cats.toList(),
-        firstGuessName = null,
+        mainTier = RevealTier.MATCHED,
+        firstGuess = null,
     )
 
     @Test

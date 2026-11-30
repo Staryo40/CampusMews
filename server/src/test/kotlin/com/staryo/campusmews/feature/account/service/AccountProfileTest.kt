@@ -149,6 +149,6 @@ class AccountProfileTest {
     private fun signUp(credential: String, username: String): Player {
         val needsUsername = assertIs<SignInResult.NeedsUsername>(service.signIn(google, credential))
 
-        return service.completeSignup(needsUsername.signupToken, username).player
+        return service.completeSignup(needsUsername.signupToken, username).me.player
     }
 }

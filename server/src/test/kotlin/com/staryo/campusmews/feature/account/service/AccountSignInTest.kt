@@ -43,9 +43,9 @@ class AccountSignInTest {
         val signedUp = service.completeSignup(signupTokenFor("account-1"), "Staryo")
         val signedIn = assertIs<SignInResult.SignedIn>(service.signIn(google, "account-1"))
 
-        assertEquals("Staryo", signedUp.player.username)
-        assertEquals(signedUp.player.id, signedIn.player.id)
-        assertEquals(signedUp.player.id, tokens.readAccessToken(signedIn.accessToken))
+        assertEquals("Staryo", signedUp.me.player.username)
+        assertEquals(signedUp.me.player.id, signedIn.me.player.id)
+        assertEquals(signedUp.me.player.id, tokens.readAccessToken(signedIn.accessToken))
     }
 
     @Test
@@ -57,7 +57,7 @@ class AccountSignInTest {
 
     @Test
     fun signupNormalisesSpaces() {
-        assertEquals("Mr Cat", service.completeSignup(signupTokenFor("account-1"), "  Mr   Cat ").player.username)
+        assertEquals("Mr Cat", service.completeSignup(signupTokenFor("account-1"), "  Mr   Cat ").me.player.username)
     }
 
     @Test
@@ -89,17 +89,17 @@ class AccountSignInTest {
         val first = service.completeSignup(token, "Staryo")
         val second = service.completeSignup(token, "Someone Else")
 
-        assertEquals(first.player, second.player)
+        assertEquals(first.me.player, second.me.player)
     }
 
     @Test
     fun mockSignInWithANewCredentialGoesThroughSetup() {
         val mock = MockIdentityVerifier()
         val needsName = assertIs<SignInResult.NeedsUsername>(service.signIn(mock, "new-player-1"))
-        val player = service.completeSignup(needsName.signupToken, "Gajah Mada").player
+        val player = service.completeSignup(needsName.signupToken, "Gajah Mada").me.player
         val again = assertIs<SignInResult.SignedIn>(service.signIn(mock, "new-player-1"))
 
-        assertEquals(player, again.player)
+        assertEquals(player, again.me.player)
         assertIs<SignInResult.NeedsUsername>(service.signIn(mock, "new-player-2"))
     }
 
@@ -112,7 +112,7 @@ class AccountSignInTest {
 
     @Test
     fun deletedPlayerSignsInAsNew() {
-        val player = service.completeSignup(signupTokenFor("account-1"), "Staryo").player
+        val player = service.completeSignup(signupTokenFor("account-1"), "Staryo").me.player
         service.deleteAccount(player.id)
 
         assertIs<SignInResult.NeedsUsername>(service.signIn(google, "account-1"))

@@ -4,6 +4,7 @@ import com.staryo.campusmews.common.network.RecordingEngine
 import com.staryo.campusmews.feature.account.sampleStats
 import com.staryo.campusmews.feature.cat.api.sampleCat
 import com.staryo.campusmews.model.capture.CaptureHistoryEntry
+import com.staryo.campusmews.model.capture.RevealTier
 import com.staryo.campusmews.protocol.ApiJson
 import io.ktor.http.HttpMethod
 import kotlinx.coroutines.test.runTest
@@ -45,7 +46,8 @@ class CollectionApiTest {
             mainCatName = "Oyen",
             locationName = "Labtek V",
             catIds = listOf(Uuid.parse("2c5ea4c0-4067-11e9-8bad-9b1deb4d3b7d")),
-            firstGuessName = null,
+            mainTier = RevealTier.MATCHED,
+            firstGuess = null,
         )
         val recording = RecordingEngine(ApiJson.encodeToString(listOf(entry)))
 

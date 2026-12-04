@@ -2,21 +2,28 @@ package com.staryo.campusmews.feature.cat.ui.screen
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -33,12 +40,14 @@ import campusmews.app.shared.generated.resources.tab_collection
 import campusmews.app.shared.generated.resources.tab_map
 import campusmews.app.shared.generated.resources.try_again
 import com.staryo.campusmews.common.network.Failure
+import com.staryo.campusmews.common.ui.WideContentWidth
 import com.staryo.campusmews.common.ui.component.BlockedPage
 import com.staryo.campusmews.common.ui.component.GraphPaperZone
 import com.staryo.campusmews.common.ui.component.InkControl
 import com.staryo.campusmews.common.ui.component.PaperBackground
 import com.staryo.campusmews.common.ui.component.Polaroid
 import com.staryo.campusmews.common.ui.component.Skeleton
+import com.staryo.campusmews.common.ui.isWide
 import com.staryo.campusmews.common.ui.modifier.tilt
 import com.staryo.campusmews.feature.cat.CatFrom
 import com.staryo.campusmews.feature.cat.presentation.CatUiState
@@ -46,7 +55,9 @@ import com.staryo.campusmews.feature.cat.presentation.CatViewModel
 import com.staryo.campusmews.feature.cat.ui.component.CatHero
 import com.staryo.campusmews.feature.cat.ui.component.CatMapCard
 import com.staryo.campusmews.feature.cat.ui.component.CatNote
-import com.staryo.campusmews.feature.cat.ui.component.GALLERY_FIRST
+import com.staryo.campusmews.feature.cat.ui.component.GALLERY_ACROSS
+import com.staryo.campusmews.feature.cat.ui.component.GALLERY_ACROSS_WIDE
+import com.staryo.campusmews.feature.cat.ui.component.GALLERY_FIRST_ROWS
 import com.staryo.campusmews.feature.cat.ui.component.GalleryHeading
 import com.staryo.campusmews.feature.cat.ui.component.GalleryRow
 import com.staryo.campusmews.feature.cat.ui.component.GalleryToggle
@@ -130,26 +141,54 @@ private fun CatPage(detail: CatDetail, onOpenMap: (photoId: Uuid?) -> Unit, onPh
     var viewing by rememberSaveable { mutableStateOf<Int?>(null) }
     val onOpenPhoto = { index: Int -> viewing = index }
     val photos = detail.photos.withIndex().toList()
-    val shown = if (expanded) photos else photos.take(GALLERY_FIRST)
+    val wide = isWide()
+    val across = if (wide) GALLERY_ACROSS_WIDE else GALLERY_ACROSS
+    val first = across * GALLERY_FIRST_ROWS
+    val shown = if (expanded) photos else photos.take(first)
+    
+    val gallery: LazyListScope.() -> Unit = {
+        items(shown.chunked(across)) { row -> GalleryRow(row, onOpenPhoto, Modifier.padding(bottom = 12.dp), across) }
+        if (photos.size > first) {
+            item { GalleryToggle(expanded, photos.size, { expanded = !expanded }, Modifier.padding(top = 4.dp)) }
+        }
+        item { Spacer(Modifier.height(32.dp)) }
+    }
+    val note: @Composable () -> Unit = {
+        CatNote(detail, Modifier.padding(start = 20.dp, end = 20.dp, top = if (detail.cat.confirmed) 0.dp else 18.dp))
+    }
     
     PaperBackground(Modifier.fillMaxSize()) {
-        LazyColumn(Modifier.fillMaxSize()) {
-            item {
-                Box {
-                    GraphPaperZone(Modifier.fillMaxWidth().statusBarsPadding().height(HeroZoneHeight), bottomEdge = true)
-                    Column(Modifier.statusBarsPadding().padding(top = 62.dp)) {
-                        CatHero(detail.cat)
-                    }
+        if (wide) {
+            // hero, label and note on the left; the map and the gallery scroll on the right
+            GraphPaperZone(Modifier.fillMaxWidth().height(HeroZoneHeight + 60.dp), bottomEdge = true)
+            Row(Modifier.align(Alignment.TopCenter).widthIn(max = WideContentWidth).fillMaxSize().padding(top = 62.dp)) {
+                Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+                    CatHero(detail.cat)
+                    note()
                 }
-                CatNote(detail, Modifier.padding(start = 20.dp, end = 20.dp, top = if (detail.cat.confirmed) 0.dp else 18.dp))
-                CatMapCard(detail, { onOpenMap(null) }, Modifier.padding(top = 26.dp))
-                GalleryHeading(detail.cat.displayName, detail.photos.size, Modifier.padding(top = 26.dp, bottom = 12.dp))
+                LazyColumn(Modifier.weight(1f).fillMaxHeight()) {
+                    item {
+                        CatMapCard(detail, { onOpenMap(null) }, mapHeight = 220.dp)
+                        GalleryHeading(detail.cat.displayName, detail.photos.size, Modifier.padding(top = 26.dp, bottom = 12.dp))
+                    }
+                    gallery()
+                }
             }
-            items(shown.chunked(3)) { row -> GalleryRow(row, onOpenPhoto, Modifier.padding(bottom = 12.dp)) }
-            if (photos.size > GALLERY_FIRST) {
-                item { GalleryToggle(expanded, photos.size, { expanded = !expanded }, Modifier.padding(top = 4.dp)) }
+        } else {
+            LazyColumn(Modifier.fillMaxSize()) {
+                item {
+                    Box {
+                        GraphPaperZone(Modifier.fillMaxWidth().statusBarsPadding().height(HeroZoneHeight), bottomEdge = true)
+                        Column(Modifier.statusBarsPadding().padding(top = 62.dp)) {
+                            CatHero(detail.cat)
+                        }
+                    }
+                    note()
+                    CatMapCard(detail, { onOpenMap(null) }, Modifier.padding(top = 26.dp))
+                    GalleryHeading(detail.cat.displayName, detail.photos.size, Modifier.padding(top = 26.dp, bottom = 12.dp))
+                }
+                gallery()
             }
-            item { Spacer(Modifier.height(32.dp)) }
         }
     }
     viewing?.let { index ->

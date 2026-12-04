@@ -13,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import campusmews.app.shared.generated.resources.Res
 import campusmews.app.shared.generated.resources.cat_where_been
@@ -26,7 +27,7 @@ import org.jetbrains.compose.resources.stringResource
 
 // where the cat's been: a paper map with a dot per photo; the map or Show sightings opens the one-cat map
 @Composable
-fun CatMapCard(detail: CatDetail, onOpenMap: () -> Unit, modifier: Modifier = Modifier) {
+fun CatMapCard(detail: CatDetail, onOpenMap: () -> Unit, modifier: Modifier = Modifier, mapHeight: Dp = 170.dp) {
     val shape = CampusTheme.shapes.card
     
     Column(modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
@@ -35,7 +36,7 @@ fun CatMapCard(detail: CatDetail, onOpenMap: () -> Unit, modifier: Modifier = Mo
             Modifier
                 .padding(top = 12.dp)
                 .fillMaxWidth()
-                .height(170.dp)
+                .height(mapHeight)
                 .paperShadow(shape)
                 .clip(shape)
                 .clickable(role = Role.Button, onClick = onOpenMap),

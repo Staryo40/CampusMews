@@ -24,8 +24,10 @@ import com.staryo.campusmews.common.ui.theme.CampusTheme
 import com.staryo.campusmews.model.cat.CatPhoto
 import org.jetbrains.compose.resources.stringResource
 
-const val GALLERY_FIRST = 6
-private const val ACROSS = 3
+// the gallery opens on two rows; See all shows the rest
+const val GALLERY_FIRST_ROWS = 2
+const val GALLERY_ACROSS = 3
+const val GALLERY_ACROSS_WIDE = 4
 
 @Composable
 fun GalleryHeading(name: String, count: Int, modifier: Modifier = Modifier) {
@@ -37,7 +39,7 @@ fun GalleryHeading(name: String, count: Int, modifier: Modifier = Modifier) {
 
 // one row of small polaroids: the date on the strip, the photographer's handle at its end
 @Composable
-fun GalleryRow(photos: List<IndexedValue<CatPhoto>>, onOpenPhoto: (Int) -> Unit, modifier: Modifier = Modifier) {
+fun GalleryRow(photos: List<IndexedValue<CatPhoto>>, onOpenPhoto: (Int) -> Unit, modifier: Modifier = Modifier, across: Int = GALLERY_ACROSS) {
     Row(modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         photos.forEach { (index, photo) ->
             Polaroid(
@@ -49,7 +51,7 @@ fun GalleryRow(photos: List<IndexedValue<CatPhoto>>, onOpenPhoto: (Int) -> Unit,
                 tape = false,
             )
         }
-        repeat(ACROSS - photos.size) { Spacer(Modifier.weight(1f)) }
+        repeat(across - photos.size) { Spacer(Modifier.weight(1f)) }
     }
 }
 

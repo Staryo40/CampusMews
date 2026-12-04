@@ -13,6 +13,7 @@ import com.staryo.campusmews.feature.cat.CatRoute
 import com.staryo.campusmews.model.player.Me
 import com.staryo.campusmews.model.player.Player
 import com.staryo.campusmews.protocol.ApiJson
+import com.staryo.campusmews.protocol.response.SignInResponse
 import com.staryo.campusmews.shell.Route
 import com.staryo.campusmews.shell.Tab
 import io.ktor.http.HttpStatusCode
@@ -29,6 +30,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.uuid.Uuid
 
@@ -36,6 +38,7 @@ class ShellViewModelTest {
     private val player = Player(Uuid.parse("0f8fad5b-d9cb-469f-a165-70867728950e"), "Staryo", null)
     private val playerJson = ApiJson.encodeToString(Me(player, listOf("google")))
     private val storage = InMemoryTokenStorage()
+    private lateinit var session: Session
 
     @BeforeTest
     fun useTestMain() {
@@ -176,11 +179,38 @@ class ShellViewModelTest {
         assertEquals(SessionState.SignedIn(player, listOf("google")), viewModel.state.first { it is SessionState.SignedIn })
     }
 
+    @Test
+    fun theCoverOpensOverTheTabYouAreOn() = runTest {
+        val viewModel = startShell(RecordingEngine())
+        viewModel.select(Tab.Camera)
+
+        viewModel.openCover()
+
+        assertEquals(Tab.Camera, viewModel.cover)
+        viewModel.closeCover()
+        assertNull(viewModel.cover)
+    }
+
+    @Test
+    fun signingInClosesTheCover() = runTest {
+        val signedIn = ApiJson.encodeToString<SignInResponse>(SignInResponse.SignedIn("access-1", Me(player, listOf("google"))))
+        val viewModel = startShell(RecordingEngine(answers = listOf(HttpStatusCode.OK to signedIn)))
+        viewModel.state.first { it == SessionState.Guest }
+        viewModel.openCover()
+
+        session.signIn("google", "mock")
+        runCurrent()
+
+        assertNull(viewModel.cover)
+    }
+
     private fun TestScope.startShell(engine: RecordingEngine, storedToken: String? = null): ShellViewModel {
         storedToken?.let(storage::write)
         val tokens = TokenStore(storage)
         val accountApi = AccountApi(createHttpClient(engine.engine, SERVER_URL, tokens, tokens::clear))
 
-        return ShellViewModel(Session(accountApi, tokens, { true }, backgroundScope))
+        session = Session(accountApi, tokens, { true }, backgroundScope)
+
+        return ShellViewModel(session)
     }
 }

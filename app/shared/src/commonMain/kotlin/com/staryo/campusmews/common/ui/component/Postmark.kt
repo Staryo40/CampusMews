@@ -46,6 +46,8 @@ fun Postmark(
     bottom: String = stringResource(Res.string.postmark_campus),
     size: Dp = 96.dp,
     color: Color = CampusTheme.colors.itb,
+    // shrinks the two middle lines, for longer words
+    middleScale: Float = 1f,
 ) {
     val measurer = rememberTextMeasurer()
     val font = CampusTheme.type.bodyStrong.fontFamily
@@ -66,8 +68,8 @@ fun Postmark(
         drawCircle(color, 2.2f * unit, Offset(104f * unit, 73.4f * unit))
         drawArcText(measurer, top, style(11.5f, FontWeight.Black, 2f), TopArc * unit, unit, onTop = true)
         drawArcText(measurer, bottom, style(9.5f, FontWeight.Black, 1.5f), BottomArc * unit, unit, onTop = false)
-        drawCentred(measurer, line1, style(14f, FontWeight.Black), 58f * unit)
-        drawCentred(measurer, line2, style(10f, FontWeight.Bold), 73f * unit)
+        drawCentred(measurer, line1, style(14f * middleScale, FontWeight.Black), 58f * unit)
+        drawCentred(measurer, line2, style(10f * middleScale, FontWeight.Bold), 73f * unit)
     }
 }
 

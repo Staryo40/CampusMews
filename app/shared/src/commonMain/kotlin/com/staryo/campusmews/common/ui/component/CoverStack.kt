@@ -3,12 +3,15 @@ package com.staryo.campusmews.common.ui.component
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -36,24 +39,25 @@ private val photos = listOf(
     StackPhoto(Res.drawable.cover_c, 60.dp, 80.dp, -2f) { CampusTheme.colors.apricot },
 )
 
-// the sign-in cover's three framed photos, bundled with the app
+// the sign-in cover's three framed photos, bundled with the app; caption: the front cat's name on its frame
 @Composable
-fun CoverStack(modifier: Modifier = Modifier) {
-    Box(modifier.size(260.dp, 250.dp)) {
-        photos.forEach { StackFrame(it) }
+fun CoverStack(modifier: Modifier = Modifier, scale: Float = 1f, caption: String? = null) {
+    Box(modifier.size(260.dp * scale, 250.dp * scale)) {
+        photos.forEachIndexed { index, photo -> StackFrame(photo, scale, caption.takeIf { index == photos.lastIndex }) }
     }
 }
 
 @Composable
-private fun StackFrame(photo: StackPhoto) {
-    Box(
+private fun StackFrame(photo: StackPhoto, scale: Float, caption: String?) {
+    Column(
         Modifier
-            .offset(photo.x, photo.y)
-            .width(140.dp)
+            .offset(photo.x * scale, photo.y * scale)
+            .width(140.dp * scale)
             .tilt(photo.tilt)
             .paperShadow(RectangleShape)
             .background(photo.frame())
-            .padding(start = 7.dp, end = 7.dp, top = 7.dp, bottom = 26.dp),
+            .padding(7.dp * scale)
+            .padding(bottom = if (caption == null) 19.dp * scale else 0.dp),
     ) {
         Image(
             painterResource(photo.photo),
@@ -61,6 +65,7 @@ private fun StackFrame(photo: StackPhoto) {
             contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxWidth().aspectRatio(1f),
         )
+        caption?.let { Text(it, style = CampusTheme.type.hand, color = CampusTheme.colors.ink, maxLines = 1, modifier = Modifier.padding(start = 4.dp).height(19.dp * scale)) }
     }
 }
 

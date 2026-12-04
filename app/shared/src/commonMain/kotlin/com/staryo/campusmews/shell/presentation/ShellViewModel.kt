@@ -27,9 +27,23 @@ class ShellViewModel(private val session: Session) : ViewModel() {
     // a zone the map opens on, once
     var focusZone by mutableStateOf<String?>(null)
         private set
+    // the sign-in cover, open over this tab; null when closed
+    var cover by mutableStateOf<Tab?>(null)
+        private set
 
     init {
         viewModelScope.launch { session.restore() }
+        viewModelScope.launch {
+            session.state.collect { if (it is SessionState.SignedIn || it is SessionState.NeedsUsername) cover = null }
+        }
+    }
+
+    fun openCover() {
+        cover = selectedTab
+    }
+
+    fun closeCover() {
+        cover = null
     }
 
     fun select(tab: Tab) {

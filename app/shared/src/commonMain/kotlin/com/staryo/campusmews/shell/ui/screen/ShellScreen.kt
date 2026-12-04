@@ -34,6 +34,7 @@ import com.staryo.campusmews.common.ui.isWide
 import com.staryo.campusmews.feature.account.ui.component.SignInPrompt
 import com.staryo.campusmews.feature.account.ui.screen.ProfileScreen
 import com.staryo.campusmews.feature.account.ui.screen.SetupScreen
+import com.staryo.campusmews.feature.account.ui.screen.SignInCoverScreen
 import com.staryo.campusmews.feature.capture.CaptureRoute
 import com.staryo.campusmews.feature.capture.SummaryFrom
 import com.staryo.campusmews.feature.capture.canCapture
@@ -62,18 +63,19 @@ fun ShellScreen(viewModel: ShellViewModel) {
     val signedOut = stringResource(Res.string.signed_out)
     val signIn = stringResource(Res.string.sign_in)
 
-    // you stay on the same screen as a guest; Sign in goes to the Profile tab's sign-in
+    // you stay on the same screen as a guest; Sign in opens the cover over it
     LaunchedEffect(viewModel) {
         viewModel.sessionEnded.collect {
             // a photo mid-flight says so itself
             if (viewModel.barHidden) return@collect
-            if (toasts.showSnackbar(signedOut, signIn) == SnackbarResult.ActionPerformed) viewModel.select(Tab.Profile)
+            if (toasts.showSnackbar(signedOut, signIn) == SnackbarResult.ActionPerformed) viewModel.openCover()
         }
     }
 
     CompositionLocalProvider(LocalToasts provides toasts) {
         Box(Modifier.fillMaxSize()) {
             ShellLayout(viewModel, toasts)
+            viewModel.cover?.let { tab -> SignInCoverScreen(fromCamera = tab == Tab.Camera, onClose = viewModel::closeCover) }
             SetupScreen()
         }
     }

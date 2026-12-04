@@ -7,6 +7,7 @@ import com.staryo.campusmews.common.session.SharedPreferencesTokenStorage
 import com.staryo.campusmews.common.session.SignupStore
 import com.staryo.campusmews.common.session.TokenStorage
 import com.staryo.campusmews.di.initKoin
+import com.staryo.campusmews.feature.account.data.LocationAskStore
 import org.koin.dsl.module
 import com.staryo.campusmews.feature.capture.data.CameraPrefs
 import com.staryo.campusmews.feature.capture.data.SharedPreferencesCameraPrefs
@@ -18,6 +19,7 @@ class ItbCatProjectApplication : Application() {
             module {
                 single<TokenStorage> { SharedPreferencesTokenStorage(this@ItbCatProjectApplication) }
                 single { SignupStore(SharedPreferencesTokenStorage(this@ItbCatProjectApplication, "signup")) }
+                single { LocationAskStore(SharedPreferencesTokenStorage(this@ItbCatProjectApplication, "location_ask")) }
                 single<Connectivity> { AndroidConnectivity(this@ItbCatProjectApplication) }
                 single<CameraPrefs> { SharedPreferencesCameraPrefs(this@ItbCatProjectApplication) }
             },

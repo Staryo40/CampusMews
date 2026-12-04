@@ -6,6 +6,7 @@ import com.staryo.campusmews.common.network.ApiException
 import com.staryo.campusmews.common.session.Session
 import com.staryo.campusmews.common.session.SessionState
 import com.staryo.campusmews.feature.account.data.AccountRepository
+import com.staryo.campusmews.feature.account.data.LocationAskStore
 import com.staryo.campusmews.protocol.error.ErrorCode
 import com.staryo.campusmews.rule.username.USERNAME_MAX_LENGTH
 import com.staryo.campusmews.rule.username.UsernameFormatProblem
@@ -26,9 +27,14 @@ enum class SetupNotice { PictureNotKept, NotSaved }
 class SetupViewModel(
     private val session: Session,
     private val account: AccountRepository,
+    // null where the app can't take photos: no location page there
+    private val locationAsk: LocationAskStore? = null,
 ) : ViewModel() {
     private val _state = MutableStateFlow(SetupUiState())
     val state: StateFlow<SetupUiState> = _state.asStateFlow()
+    // the second page, after the journal has started
+    private val _askingLocation = MutableStateFlow(false)
+    val askingLocation: StateFlow<Boolean> = _askingLocation.asStateFlow()
     private val _notices = Channel<SetupNotice>(Channel.BUFFERED)
     val notices: Flow<SetupNotice> = _notices.receiveAsFlow()
 
@@ -66,10 +72,14 @@ class SetupViewModel(
         }
         val name = normalizeUsername(current.username)
         _state.update { it.copy(checking = true) }
+        // raised before signing in, so the first page doesn't close onto the app for a moment
+        _askingLocation.value = locationAsk?.asked() == false
         viewModelScope.launch {
             try {
                 session.completeSignup(name)
+                if (_askingLocation.value) locationAsk?.markAsked()
             } catch (e: ApiException) {
+                _askingLocation.value = false
                 _state.update { it.copy(checking = false) }
                 when {
                     e.code == ErrorCode.USERNAME_TAKEN -> _state.update { it.copy(nameTaken = name) }
@@ -81,6 +91,10 @@ class SetupViewModel(
             }
             current.picture?.let { send(it) }
         }
+    }
+
+    fun leaveLocation() {
+        _askingLocation.value = false
     }
 
     fun cancel() {

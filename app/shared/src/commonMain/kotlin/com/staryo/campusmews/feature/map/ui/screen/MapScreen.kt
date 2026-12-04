@@ -31,6 +31,7 @@ import campusmews.app.shared.generated.resources.Res
 import campusmews.app.shared.generated.resources.map_cluster
 import campusmews.app.shared.generated.resources.map_pin_not_met
 import coil3.compose.rememberAsyncImagePainter
+import com.staryo.campusmews.common.ui.component.PlayerDot
 import com.staryo.campusmews.common.ui.component.ZonesSheet
 import com.staryo.campusmews.common.ui.map.BaseMap
 import com.staryo.campusmews.common.ui.map.MAX_DP_PER_METRE
@@ -57,7 +58,6 @@ import com.staryo.campusmews.feature.map.ui.component.NoMatchCard
 import com.staryo.campusmews.feature.map.ui.component.PinCard
 import com.staryo.campusmews.feature.map.ui.component.PinDotFromTop
 import com.staryo.campusmews.feature.map.ui.component.PinTapLift
-import com.staryo.campusmews.feature.map.ui.component.PlayerDot
 import com.staryo.campusmews.feature.map.ui.component.ZoneCard
 import com.staryo.campusmews.feature.map.ui.component.ZoneLayer
 import com.staryo.campusmews.feature.map.ui.component.fit

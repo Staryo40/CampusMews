@@ -10,6 +10,7 @@ import com.staryo.campusmews.common.session.SignupStore
 import com.staryo.campusmews.common.session.TokenStore
 import com.staryo.campusmews.feature.account.api.AccountApi
 import com.staryo.campusmews.feature.account.data.AccountRepository
+import com.staryo.campusmews.feature.account.data.LocationAskStore
 import com.staryo.campusmews.feature.collection.api.CollectionApi
 import com.staryo.campusmews.model.player.Me
 import com.staryo.campusmews.model.player.Player
@@ -43,6 +44,7 @@ class SetupViewModelTest {
     private val signedIn = HttpStatusCode.OK to ApiJson.encodeToString<SignInResponse>(SignInResponse.SignedIn("access-1", Me(player, listOf("mock"))))
     private val down = HttpStatusCode.ServiceUnavailable to "{}"
     private val drafts = SignupStore(InMemoryTokenStorage())
+    private val locationAsk = LocationAskStore(InMemoryTokenStorage())
     private lateinit var session: Session
 
     @BeforeTest
@@ -173,6 +175,44 @@ class SetupViewModelTest {
         assertEquals("", viewModel.state.first { it.playerId == null }.username)
     }
 
+    @Test
+    fun locationIsAskedOnceAfterTheJournalStarts() = runTest {
+        val viewModel = startSetup(RecordingEngine(answers = listOf(needsUsername, signedIn)))
+
+        viewModel.change("Staryo")
+        viewModel.submit()
+        session.state.first { it is SessionState.SignedIn }
+
+        assertTrue(viewModel.askingLocation.value)
+        assertTrue(locationAsk.asked())
+        viewModel.leaveLocation()
+        assertFalse(viewModel.askingLocation.value)
+    }
+
+    @Test
+    fun aDeviceThatAskedBeforeSkipsTheLocationPage() = runTest {
+        locationAsk.markAsked()
+        val viewModel = startSetup(RecordingEngine(answers = listOf(needsUsername, signedIn)))
+
+        viewModel.change("Staryo")
+        viewModel.submit()
+        session.state.first { it is SessionState.SignedIn }
+
+        assertFalse(viewModel.askingLocation.value)
+    }
+
+    @Test
+    fun aFailedContinueDoesNotAskForLocation() = runTest {
+        val viewModel = startSetup(RecordingEngine(answers = listOf(needsUsername, down)))
+
+        viewModel.change("Staryo")
+        viewModel.submit()
+        viewModel.state.first { !it.checking }
+
+        assertFalse(viewModel.askingLocation.value)
+        assertFalse(locationAsk.asked())
+    }
+
     private suspend fun TestScope.startSetup(engine: RecordingEngine): SetupViewModel {
         val tokens = TokenStore(InMemoryTokenStorage())
         val client = createHttpClient(engine.engine, SERVER_URL, tokens, tokens::clear)
@@ -180,6 +220,6 @@ class SetupViewModelTest {
         session = Session(accountApi, tokens, { true }, backgroundScope, drafts)
         session.signIn("google", "mock")
 
-        return SetupViewModel(session, AccountRepository(accountApi, CollectionApi(client), session)).also { model -> model.state.first { it.playerId != null } }
+        return SetupViewModel(session, AccountRepository(accountApi, CollectionApi(client), session), locationAsk).also { model -> model.state.first { it.playerId != null } }
     }
 }

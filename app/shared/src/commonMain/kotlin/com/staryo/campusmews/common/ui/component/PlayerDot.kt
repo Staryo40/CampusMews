@@ -1,4 +1,4 @@
-package com.staryo.campusmews.feature.map.ui.component
+package com.staryo.campusmews.common.ui.component
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border

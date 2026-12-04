@@ -278,6 +278,10 @@
     <string name="setup_continue">Continue</string>
     <string name="setup_picture_failed">Couldn't upload that picture. Kept the one made for you.</string>
     <string name="setup_not_saved">Couldn't start your journal. Try again.</string>
+    <string name="location_ask_line">So you can start meeting cats on campus.</string>
+    <string name="location_ask_campus">Only to check you're on the Ganesha campus</string>
+    <string name="location_ask_cats">and to mark where you met each cat</string>
+    <string name="not_now">Not now</string>
     <string name="guest_profile_title">Sign in to keep a journal</string>
     <string name="guest_profile_line">Your photos, the cats you've met and the zones you've walked, in one place.</string>
     <string name="account">Account</string>

@@ -31,6 +31,7 @@ import campusmews.app.shared.generated.resources.try_again
 import campusmews.app.shared.generated.resources.when_date
 import campusmews.app.shared.generated.resources.zones_title
 import com.staryo.campusmews.common.ui.component.InkControl
+import com.staryo.campusmews.common.ui.component.PlayerDot
 import com.staryo.campusmews.common.ui.component.ZoneBordersSheet
 import com.staryo.campusmews.common.ui.map.MapCamera
 import com.staryo.campusmews.common.ui.map.MapLevels
@@ -44,7 +45,6 @@ import com.staryo.campusmews.feature.map.presentation.CatMapUiState
 import com.staryo.campusmews.feature.map.presentation.CatMapViewModel
 import com.staryo.campusmews.feature.map.ui.component.CatHeaderChip
 import com.staryo.campusmews.feature.map.ui.component.MapNote
-import com.staryo.campusmews.feature.map.ui.component.PlayerDot
 import com.staryo.campusmews.feature.map.ui.component.SightingCard
 import com.staryo.campusmews.feature.map.ui.component.SightingDot
 import com.staryo.campusmews.feature.map.ui.component.ZoneLayer

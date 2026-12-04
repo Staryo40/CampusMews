@@ -64,10 +64,11 @@ import org.koin.compose.viewmodel.koinViewModel
 import kotlin.time.Clock
 import kotlin.time.Instant
 
-// a new player's page, drawn over the app so what's behind it stays alive; nothing when nobody is signing up
+// a new player's pages, drawn over the app so what's behind it stays alive; nothing when nobody is signing up
 @Composable
 fun SetupScreen(viewModel: SetupViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val askingLocation by viewModel.askingLocation.collectAsStateWithLifecycle()
     val toasts = LocalToasts.current
     val scope = rememberCoroutineScope()
     val context = LocalPlatformContext.current
@@ -80,9 +81,17 @@ fun SetupScreen(viewModel: SetupViewModel = koinViewModel()) {
             toasts.showSnackbar(getString(text))
         }
     }
-    if (state.playerId == null) return
-    NavigationBackHandler(rememberNavigationEventState(NavigationEventInfo.None)) { viewModel.cancel() }
-    SetupContent(state, onPickPicture = pickPicture, onNameChange = viewModel::change, onContinue = viewModel::submit)
+    when {
+        state.playerId != null -> {
+            NavigationBackHandler(rememberNavigationEventState(NavigationEventInfo.None)) { viewModel.cancel() }
+            SetupContent(state, onPickPicture = pickPicture, onNameChange = viewModel::change, onContinue = viewModel::submit)
+        }
+        // TODO: Turn on location asks for the permission
+        askingLocation -> {
+            NavigationBackHandler(rememberNavigationEventState(NavigationEventInfo.None)) { viewModel.leaveLocation() }
+            LocationAskContent(onTurnOn = viewModel::leaveLocation, onNotNow = viewModel::leaveLocation)
+        }
+    }
 }
 
 @Composable

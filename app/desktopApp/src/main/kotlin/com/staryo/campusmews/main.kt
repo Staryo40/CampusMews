@@ -12,6 +12,7 @@ import com.staryo.campusmews.common.session.PreferencesTokenStorage
 import com.staryo.campusmews.common.session.SignupStore
 import com.staryo.campusmews.common.session.TokenStorage
 import com.staryo.campusmews.di.initKoin
+import com.staryo.campusmews.feature.account.data.ProviderRedirects
 import org.jetbrains.skia.Image
 import org.koin.dsl.module
 import com.staryo.campusmews.feature.capture.data.CameraPrefs
@@ -22,6 +23,7 @@ fun main() {
         module {
             single<TokenStorage> { PreferencesTokenStorage() }
             single { SignupStore(PreferencesTokenStorage(key = "signup")) }
+            single { ProviderRedirects(PreferencesTokenStorage(key = "pending_sign_in"), get()) }
             // no cheap offline check on desktop, so a failed connection reads as the server being down
             single { Connectivity { true } }
             single<CameraPrefs> { PreferencesCameraPrefs() }

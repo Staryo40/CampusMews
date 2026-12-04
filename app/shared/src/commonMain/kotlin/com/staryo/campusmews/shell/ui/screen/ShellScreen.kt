@@ -31,6 +31,7 @@ import campusmews.app.shared.generated.resources.signed_out
 import com.staryo.campusmews.common.ui.component.CampusToastHost
 import com.staryo.campusmews.common.ui.component.LocalToasts
 import com.staryo.campusmews.common.ui.isWide
+import com.staryo.campusmews.feature.account.ui.component.RedirectSignIn
 import com.staryo.campusmews.feature.account.ui.component.SignInPrompt
 import com.staryo.campusmews.feature.account.ui.screen.ProfileScreen
 import com.staryo.campusmews.feature.account.ui.screen.SetupScreen
@@ -78,6 +79,7 @@ fun ShellScreen(viewModel: ShellViewModel) {
             viewModel.cover?.let { tab -> SignInCoverScreen(fromCamera = tab == Tab.Camera, onClose = viewModel::closeCover) }
             SetupScreen()
         }
+        RedirectSignIn()
     }
 }
 

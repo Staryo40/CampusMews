@@ -4,6 +4,7 @@ import com.staryo.campusmews.common.network.photoPart
 import com.staryo.campusmews.model.player.Me
 import com.staryo.campusmews.model.player.Player
 import com.staryo.campusmews.protocol.request.CompleteSignup
+import com.staryo.campusmews.protocol.request.CredentialKind
 import com.staryo.campusmews.protocol.request.SetUsername
 import com.staryo.campusmews.protocol.request.SignIn
 import com.staryo.campusmews.protocol.response.AuthOptions
@@ -24,9 +25,9 @@ import io.ktor.http.contentType
 class AccountApi(private val client: HttpClient) {
     suspend fun authOptions(): AuthOptions = client.get("api/auth").body()
 
-    suspend fun signIn(provider: String, credential: String): SignInResponse = client.post("api/auth/$provider") {
+    suspend fun signIn(provider: String, credential: String, kind: CredentialKind = CredentialKind.ID_TOKEN): SignInResponse = client.post("api/auth/$provider") {
         contentType(ContentType.Application.Json)
-        setBody(SignIn(credential))
+        setBody(SignIn(credential, kind))
     }.body()
 
     suspend fun completeSignup(signupToken: String, username: String): SignInResponse = client.post("api/account") {

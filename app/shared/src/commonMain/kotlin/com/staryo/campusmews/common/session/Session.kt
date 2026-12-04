@@ -5,6 +5,7 @@ import com.staryo.campusmews.common.network.Connectivity
 import com.staryo.campusmews.feature.account.api.AccountApi
 import com.staryo.campusmews.model.player.Player
 import com.staryo.campusmews.protocol.error.ErrorCode
+import com.staryo.campusmews.protocol.request.CredentialKind
 import com.staryo.campusmews.protocol.response.SignInResponse
 import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.CoroutineScope
@@ -65,8 +66,8 @@ class Session(
         }
     }
 
-    suspend fun signIn(provider: String, credential: String) {
-        accept(accountApi.signIn(provider, credential))
+    suspend fun signIn(provider: String, credential: String, kind: CredentialKind = CredentialKind.ID_TOKEN) {
+        accept(accountApi.signIn(provider, credential, kind))
     }
 
     suspend fun completeSignup(username: String) {

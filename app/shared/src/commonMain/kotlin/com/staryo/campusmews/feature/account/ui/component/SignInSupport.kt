@@ -16,6 +16,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -40,6 +41,7 @@ import com.staryo.campusmews.common.ui.component.CampusSheet
 import com.staryo.campusmews.common.ui.component.InkSurface
 import com.staryo.campusmews.common.ui.component.LocalToasts
 import com.staryo.campusmews.common.ui.theme.CampusTheme
+import com.staryo.campusmews.feature.account.data.rememberProviderLauncher
 import com.staryo.campusmews.feature.account.presentation.SignInUiState
 import com.staryo.campusmews.feature.account.presentation.SignInViewModel
 import com.staryo.campusmews.model.player.Player
@@ -54,7 +56,12 @@ private val FaceSize = 38.dp
 fun SignInSupport(viewModel: SignInViewModel) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val toasts = LocalToasts.current
+    val launcher = rememberProviderLauncher()
     
+    DisposableEffect(viewModel, launcher) {
+        viewModel.attach(launcher)
+        onDispose { viewModel.detach(launcher) }
+    }
     LaunchedEffect(viewModel) {
         viewModel.failed.collect { provider ->
             val result = toasts.showSnackbar(getString(Res.string.sign_in_failed, provider.name), getString(Res.string.try_again))

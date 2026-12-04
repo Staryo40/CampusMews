@@ -49,6 +49,10 @@ kotlin {
             implementation(libs.compose.uiTooling)
             implementation(libs.ktor.clientOkhttp)
             implementation(libs.androidx.activity.compose)
+            implementation(libs.androidx.browser)
+            implementation(libs.androidx.credentials)
+            implementation(libs.androidx.credentials.playServicesAuth)
+            implementation(libs.googleid)
         }
         commonMain.dependencies {
             api(project(":core"))

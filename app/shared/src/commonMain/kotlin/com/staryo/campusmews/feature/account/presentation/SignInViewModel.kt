@@ -6,6 +6,11 @@ import com.staryo.campusmews.common.network.ApiException
 import com.staryo.campusmews.common.session.Session
 import com.staryo.campusmews.common.session.SignInProvider
 import com.staryo.campusmews.feature.account.api.AccountApi
+import com.staryo.campusmews.feature.account.data.ProviderLauncher
+import com.staryo.campusmews.feature.account.data.ProviderRedirects
+import com.staryo.campusmews.feature.account.data.ProviderRequest
+import com.staryo.campusmews.feature.account.data.ProviderResult
+import com.staryo.campusmews.protocol.response.AuthOptions
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,6 +26,7 @@ private const val SAMPLE_CREDENTIAL = "sample"
 class SignInViewModel(
     private val session: Session,
     private val accountApi: AccountApi,
+    private val redirects: ProviderRedirects? = null,
 ) : ViewModel() {
     private val _state = MutableStateFlow(SignInUiState())
     val state: StateFlow<SignInUiState> = _state.asStateFlow()
@@ -30,6 +36,8 @@ class SignInViewModel(
     private var provider = SignInProvider.Google
     // what the last try sent, so trying again doesn't ask who to be again
     private var credential: String? = null
+    // the screen's way to ask Google or GitHub; only while it's shown
+    private var launcher: ProviderLauncher? = null
 
     fun signIn(provider: SignInProvider) {
         if (_state.value.busy != null) return
@@ -37,10 +45,20 @@ class SignInViewModel(
         credential = null
         attempt {
             val options = accountApi.authOptions()
-            // TODO: ask Google or GitHub for a credential
-            if (!options.mock) _failed.trySend(provider)
-            _state.update { it.copy(choosing = options.mock, samplePlayer = options.samplePlayer) }
+            if (options.mock) {
+                _state.update { it.copy(choosing = true, samplePlayer = options.samplePlayer) }
+            } else {
+                askProvider(options)
+            }
         }
+    }
+
+    fun attach(launcher: ProviderLauncher) {
+        this.launcher = launcher
+    }
+
+    fun detach(launcher: ProviderLauncher) {
+        if (this.launcher === launcher) this.launcher = null
     }
 
     fun beSamplePlayer() {
@@ -64,6 +82,23 @@ class SignInViewModel(
         this.credential = credential
         _state.update { it.copy(choosing = false) }
         attempt { session.signIn(provider.id, credential) }
+    }
+
+    private suspend fun askProvider(options: AuthOptions) {
+        val launcher = launcher
+        val clientId = if (provider == SignInProvider.Google) options.googleClientId else options.githubClientId
+        val publicUrl = options.publicUrl
+        if (launcher == null || redirects == null || clientId == null || publicUrl == null) {
+            _failed.trySend(provider)
+            return
+        }
+        val state = redirects.expect(provider, launcher.target)
+        val request = ProviderRequest(provider, clientId, "$publicUrl/auth/${provider.id}/callback", state)
+        when (val result = launcher.begin(request)) {
+            is ProviderResult.Credential -> session.signIn(provider.id, result.value, result.kind)
+            ProviderResult.Failed -> _failed.trySend(provider)
+            ProviderResult.Redirecting, ProviderResult.Cancelled -> Unit
+        }
     }
 
     private fun attempt(action: suspend () -> Unit) {

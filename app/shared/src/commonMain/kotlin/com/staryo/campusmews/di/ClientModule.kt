@@ -49,7 +49,7 @@ val clientModule = module {
     single<LocationSource> { FixedLocationSource(LocationFix.At(GeoLocation(-6.8905, 107.6105))) }
     viewModel { ShellViewModel(get()) }
     single { AccountRepository(get(), get(), get()) }
-    viewModel { SignInViewModel(get(), get()) }
+    viewModel { SignInViewModel(get(), get(), getOrNull()) }
     viewModel { SetupViewModel(get(), get(), getOrNull()) }
     viewModel { ProfileViewModel(get(), get(), get()) }
     single { CollectionRepository(get(), get()) }

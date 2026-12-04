@@ -13,11 +13,14 @@ import kotlinx.coroutines.withContext
 
 private const val MAX_SIDE = 1024
 
+// camera photos keep more detail for recognition, about what the Android camera takes
+const val PHOTO_MAX_SIDE = 2048
+
 // a smaller upright JPEG for uploading, or null when it isn't a picture we can read
-suspend fun shrinkPicture(bytes: ByteArray, context: PlatformContext): ByteArray? {
+suspend fun shrinkPicture(bytes: ByteArray, context: PlatformContext, maxSide: Int = MAX_SIDE): ByteArray? {
     val request = ImageRequest.Builder(context)
         .data(bytes)
-        .size(MAX_SIDE, MAX_SIDE)
+        .size(maxSide, maxSide)
         .precision(Precision.INEXACT)
         .memoryCachePolicy(CachePolicy.DISABLED)
         .readablePixels()

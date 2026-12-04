@@ -11,6 +11,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import campusmews.app.shared.generated.resources.Res
 import campusmews.app.shared.generated.resources.camera_web_hint
+import coil3.PlatformContext
+import coil3.compose.LocalPlatformContext
+import com.staryo.campusmews.common.image.PHOTO_MAX_SIDE
+import com.staryo.campusmews.common.image.shrinkPicture
 import com.staryo.campusmews.common.ui.theme.CampusTheme
 import kotlinx.coroutines.suspendCancellableCoroutine
 import org.jetbrains.compose.resources.stringResource
@@ -19,17 +23,23 @@ import kotlin.io.encoding.Base64
 
 // phone browsers hand the shutter to the camera app; desktop browsers keep the demo photos
 @Composable
-actual fun rememberLiveCamera(active: Boolean): LiveCamera? = remember { if (hasTouchScreen()) BrowserCamera() else null }
+actual fun rememberLiveCamera(active: Boolean): LiveCamera? {
+    val context = LocalPlatformContext.current
 
-private class BrowserCamera : LiveCamera {
+    return remember(context) { if (hasTouchScreen()) BrowserCamera(context) else null }
+}
+
+private class BrowserCamera(private val context: PlatformContext) : LiveCamera {
     override val access: CameraAccess = CameraAccess.Ready
 
     override fun askAgain() = Unit
 
     override suspend fun takePhoto(): ByteArray? {
         val dataUrl = suspendCancellableCoroutine { done -> openCamera { if (done.isActive) done.resume(it) } }
+        val photo = dataUrl.substringAfter(',', "").takeIf { it.isNotEmpty() }?.let { Base64.decode(it) } ?: return null
 
-        return dataUrl.substringAfter(',', "").takeIf { it.isNotEmpty() }?.let { Base64.decode(it) }
+        // the camera app's full-size photo, turned upright; one we can't read goes as it is and the server decides
+        return shrinkPicture(photo, context, PHOTO_MAX_SIDE) ?: photo
     }
 
     @Composable

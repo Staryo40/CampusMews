@@ -9,4 +9,9 @@ data class AuthOptions(
     val mock: Boolean,
     // the seeded player you can be; null when it isn't there
     val samplePlayer: Player?,
+    // public OAuth client ids; null when that provider isn't set up
+    val googleClientId: String? = null,
+    val githubClientId: String? = null,
+    // where the providers send the browser back: <publicUrl>/auth/<provider>/callback
+    val publicUrl: String? = null,
 )

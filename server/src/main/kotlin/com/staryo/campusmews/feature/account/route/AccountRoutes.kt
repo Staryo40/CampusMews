@@ -1,5 +1,6 @@
 package com.staryo.campusmews.feature.account.route
 
+import com.staryo.campusmews.config.AuthConfig
 import com.staryo.campusmews.feature.account.service.AccountService
 import com.staryo.campusmews.feature.account.service.IdentityVerifier
 import com.staryo.campusmews.feature.account.service.MOCK_PROVIDER
@@ -28,17 +29,29 @@ import org.koin.ktor.ext.inject
 fun Route.accountRoutes() {
     val accountService by inject<AccountService>()
     val verifiers by inject<Map<String, IdentityVerifier>>()
+    val config by inject<AuthConfig>()
 
     get("/auth") {
         val mock = verifiers.values.any { it.provider == MOCK_PROVIDER }
+        val options = if (mock) {
+            AuthOptions(mock = true, samplePlayer = blocking { accountService.samplePlayer() })
+        } else {
+            AuthOptions(
+                mock = false,
+                samplePlayer = null,
+                googleClientId = config.googleWeb?.id.takeIf { "google" in verifiers },
+                githubClientId = config.github?.id.takeIf { "github" in verifiers },
+                publicUrl = config.publicUrl,
+            )
+        }
 
-        call.respond(AuthOptions(mock, if (mock) blocking { accountService.samplePlayer() } else null))
+        call.respond(options)
     }
 
     post("/auth/{provider}") {
         val verifier = verifiers[call.parameters["provider"]] ?: throw NotFoundException()
         val request = call.receive<SignIn>()
-        val result = blocking { accountService.signIn(verifier, request.credential) }
+        val result = blocking { accountService.signIn(verifier, request.credential, request.kind) }
 
         call.respond(responseOf(result))
     }

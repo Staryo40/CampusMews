@@ -10,6 +10,7 @@ import com.staryo.campusmews.feature.common.service.CleanupService
 import com.staryo.campusmews.model.player.Me
 import com.staryo.campusmews.model.player.Player
 import com.staryo.campusmews.protocol.error.ErrorCode
+import com.staryo.campusmews.protocol.request.CredentialKind
 import com.staryo.campusmews.rule.username.normalizeUsername
 import com.staryo.campusmews.rule.username.usernameFormatProblemOf
 import com.staryo.campusmews.rule.username.usernameKey
@@ -30,15 +31,19 @@ class AccountService(
     private val captureRepository: CaptureRepository,
     private val cleanupService: CleanupService,
 ) {
-    fun signIn(verifier: IdentityVerifier, credential: String): SignInResult = transaction(database) {
-        val accountId = verifier.accountIdOf(credential) ?: throw AccountRejected(ErrorCode.NOT_SIGNED_IN)
-        val linked = accountRepository.userByOauth(verifier.provider, accountId)
-        
-        when {
-            linked != null -> signedIn(linked)
-            else -> {
-                val identity = SignupIdentity(verifier.provider, accountId, Uuid.random())
-                SignInResult.NeedsUsername(tokenService.issueSignupToken(identity), identity.playerId)
+    // the provider is asked before the transaction: a code exchange is a network call
+    fun signIn(verifier: IdentityVerifier, credential: String, kind: CredentialKind = CredentialKind.ID_TOKEN): SignInResult {
+        val accountId = verifier.accountIdOf(credential, kind) ?: throw AccountRejected(ErrorCode.NOT_SIGNED_IN)
+
+        return transaction(database) {
+            val linked = accountRepository.userByOauth(verifier.provider, accountId)
+            
+            when {
+                linked != null -> signedIn(linked)
+                else -> {
+                    val identity = SignupIdentity(verifier.provider, accountId, Uuid.random())
+                    SignInResult.NeedsUsername(tokenService.issueSignupToken(identity), identity.playerId)
+                }
             }
         }
     }

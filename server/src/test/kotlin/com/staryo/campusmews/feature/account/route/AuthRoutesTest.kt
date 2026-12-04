@@ -21,9 +21,11 @@ import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
 import io.ktor.server.application.Application
+import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -62,7 +64,7 @@ class AuthRoutesTest {
     fun realSignInOffersNoSamplePlayer() = testApplication {
         application { accountApp() }
 
-        assertEquals(AuthOptions(mock = false, samplePlayer = null), client.authOptions())
+        assertEquals(AuthOptions(mock = false, samplePlayer = null, googleClientId = "web-id", publicUrl = "http://localhost:8080"), client.authOptions())
     }
 
     @Test
@@ -126,6 +128,51 @@ class AuthRoutesTest {
         
         assertError(HttpStatusCode.BadRequest, ErrorCode.INVALID_REQUEST, response)
     }
+
+    @Test
+    fun aCodeSignsInLikeAnIdToken() = testApplication {
+        application { accountApp() }
+        client.signUp("account-1", "Staryo")
+
+        val response = client.postJson("/api/auth/google", """{"credential": "code-1", "kind": "CODE"}""")
+
+        assertIs<SignInResponse.SignedIn>(ApiJson.decodeFromString<SignInResponse>(response.bodyAsText()))
+    }
+
+    @Test
+    fun theCallbackForwardsTheCodeToTheAndroidApp() = testApplication {
+        application { accountApp() }
+
+        val response = noRedirects().get("/auth/google/callback?code=abc&state=android.xyz")
+
+        assertEquals(HttpStatusCode.Found, response.status)
+        assertEquals("campusmews://auth/google?provider=google&state=android.xyz&code=abc", response.headers[HttpHeaders.Location])
+    }
+
+    @Test
+    fun theCallbackForwardsACancelToTheWebApp() = testApplication {
+        application { accountApp() }
+
+        val response = noRedirects().get("/auth/google/callback?error=access_denied&state=web.xyz")
+
+        assertEquals("http://localhost:8081/?provider=google&state=web.xyz&error=access_denied", response.headers[HttpHeaders.Location])
+    }
+
+    @Test
+    fun theCallbackRefusesAnUnknownTarget() = testApplication {
+        application { accountApp() }
+
+        assertError(HttpStatusCode.BadRequest, ErrorCode.INVALID_REQUEST, noRedirects().get("/auth/google/callback?code=abc&state=evil.xyz"))
+    }
+
+    @Test
+    fun theCallbackOfAnUnknownProviderIsNotFound() = testApplication {
+        application { accountApp() }
+
+        assertError(HttpStatusCode.NotFound, ErrorCode.NOT_FOUND, noRedirects().get("/auth/banana/callback?code=abc&state=web.xyz"))
+    }
+
+    private fun ApplicationTestBuilder.noRedirects(): HttpClient = createClient { followRedirects = false }
 
     private suspend fun HttpClient.authOptions(): AuthOptions = ApiJson.decodeFromString(get("/api/auth").bodyAsText())
 

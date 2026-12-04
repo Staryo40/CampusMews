@@ -1,6 +1,7 @@
 package com.staryo.campusmews.plugin
 
 import com.staryo.campusmews.feature.account.route.accountRoutes
+import com.staryo.campusmews.feature.account.route.authCallbackRoutes
 import com.staryo.campusmews.feature.admin.route.adminRoutes
 import com.staryo.campusmews.feature.capture.route.captureRoutes
 import com.staryo.campusmews.feature.cat.route.catRoutes
@@ -19,6 +20,7 @@ fun Application.configureRouting() {
             call.respond(HttpStatusCode.OK)
         }
         localImages()
+        authCallbackRoutes()
         route("/api") {
             accountRoutes()
             catRoutes()

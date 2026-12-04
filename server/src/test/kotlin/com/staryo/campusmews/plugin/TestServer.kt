@@ -2,6 +2,7 @@ package com.staryo.campusmews.plugin
 
 import com.staryo.campusmews.config.AdminConfig
 import com.staryo.campusmews.config.AuthConfig
+import com.staryo.campusmews.config.OAuthClient
 import com.staryo.campusmews.config.CaptureConfig
 import com.staryo.campusmews.config.IdentifierKind
 import com.staryo.campusmews.config.ImageStoreKind
@@ -55,6 +56,7 @@ internal object TestServer {
         module {
             single { database }
             single { tokens }
+            single { AuthConfig(jwtSecret = "test-secret", googleClientIds = emptyList(), mockAuth = false, googleWeb = OAuthClient("web-id", "web-secret")) }
             single { AccountRepository() }
             single<ImageStore> { images }
             single<ImageUrls> { LocalImageUrls("http://test") }

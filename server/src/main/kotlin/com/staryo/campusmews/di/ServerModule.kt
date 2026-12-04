@@ -11,6 +11,7 @@ import com.staryo.campusmews.config.StorageConfig
 import com.staryo.campusmews.db.connectDatabase
 import com.staryo.campusmews.feature.account.repository.AccountRepository
 import com.staryo.campusmews.feature.account.service.AccountService
+import com.staryo.campusmews.feature.account.service.GitHubIdentityVerifier
 import com.staryo.campusmews.feature.account.service.GoogleIdentityVerifier
 import com.staryo.campusmews.feature.account.service.IdentityVerifier
 import com.staryo.campusmews.feature.account.service.MockIdentityVerifier
@@ -116,7 +117,10 @@ val serverModule = module {
             LoggerFactory.getLogger("AuthConfig").warn("MOCK_AUTH is on: sign-in is mocked; credential \"sample\" is the sample player, any other value a new player")
             MockIdentityVerifier().let { mapOf("google" to it, "github" to it) }
         } else {
-            mapOf("google" to GoogleIdentityVerifier(config.googleClientIds))
+            buildMap {
+                put("google", GoogleIdentityVerifier(config.googleClientIds, config.googleWeb, config.callbackUrl("google")))
+                config.github?.let { put("github", GitHubIdentityVerifier(it, config.callbackUrl("github"))) }
+            }
         }
     }
     single { CaptureRepository() }

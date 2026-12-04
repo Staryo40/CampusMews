@@ -10,7 +10,9 @@ import com.staryo.campusmews.common.session.TokenStorage
 import com.staryo.campusmews.di.initKoin
 import com.staryo.campusmews.feature.account.data.LocationAskStore
 import com.staryo.campusmews.feature.account.data.ProviderRedirects
+import com.staryo.campusmews.feature.account.data.takeProviderAnswer
 import org.koin.dsl.module
+import org.koin.mp.KoinPlatform
 import com.staryo.campusmews.feature.capture.data.CameraPrefs
 import com.staryo.campusmews.feature.capture.data.LocalStorageCameraPrefs
 
@@ -26,6 +28,7 @@ fun main() {
             single<CameraPrefs> { LocalStorageCameraPrefs() }
         },
     )
+    takeProviderAnswer(KoinPlatform.getKoin().get())
     ComposeViewport {
         App()
     }

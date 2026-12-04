@@ -52,6 +52,11 @@
     <string name="slice_this_way">you're\nthis way</string>
     <string name="status_point_at_cat">Point the camera at a cat</string>
     <string name="status_outside">You're outside ITB</string>
+    <string name="camera_permission_title">Let CampusMews use the camera</string>
+    <string name="camera_permission_line">Camera access is off for CampusMews. Turn it on in your phone's settings, then come back.</string>
+    <string name="open_settings">Open settings</string>
+    <string name="no_camera_title">No camera found</string>
+    <string name="no_camera_line">This device has no camera. You can still browse every cat.</string>
     <string name="status_fuzzy">Your location is fuzzy. Step outside a bit.</string>
     <string name="chip_locating">Locating…</string>
     <string name="chip_outside">Outside ITB</string>

@@ -19,15 +19,22 @@ import campusmews.app.shared.generated.resources.blocked_near_line
 import campusmews.app.shared.generated.resources.blocked_near_title
 import campusmews.app.shared.generated.resources.browse_the_cats
 import campusmews.app.shared.generated.resources.camera_opens_by_itself
+import campusmews.app.shared.generated.resources.camera_permission_line
+import campusmews.app.shared.generated.resources.camera_permission_title
+import campusmews.app.shared.generated.resources.draw_camera_off
 import campusmews.app.shared.generated.resources.finding_location_line
 import campusmews.app.shared.generated.resources.finding_location_title
 import campusmews.app.shared.generated.resources.ic_journal
 import campusmews.app.shared.generated.resources.ic_locate
 import campusmews.app.shared.generated.resources.ic_map
+import campusmews.app.shared.generated.resources.no_camera_line
+import campusmews.app.shared.generated.resources.no_camera_title
 import campusmews.app.shared.generated.resources.no_location_line
 import campusmews.app.shared.generated.resources.no_location_title
+import campusmews.app.shared.generated.resources.open_settings
 import campusmews.app.shared.generated.resources.open_the_map
 import campusmews.app.shared.generated.resources.turn_on_location
+import com.staryo.campusmews.common.ui.component.BlockedDrawing
 import com.staryo.campusmews.common.ui.component.BlockedPage
 import com.staryo.campusmews.common.ui.theme.CampusTheme
 import com.staryo.campusmews.feature.capture.presentation.ShutterBlock
@@ -131,5 +138,30 @@ private fun withBold(line: String, part: String): AnnotatedString {
             withStyle(SpanStyle(color = ink, fontWeight = FontWeight.Bold)) { append(part) }
             append(line.substring(start + part.length))
         }
+    }
+}
+
+// Android refused the camera: the fix is in the phone's settings
+@Composable
+fun CameraPermissionPage(onOpenSettings: () -> Unit, modifier: Modifier = Modifier) {
+    BlockedPage(
+        title = stringResource(Res.string.camera_permission_title),
+        line = stringResource(Res.string.camera_permission_line),
+        modifier = modifier,
+        action = stringResource(Res.string.open_settings),
+        onAction = onOpenSettings,
+    ) {
+        BlockedDrawing(painterResource(Res.drawable.draw_camera_off))
+    }
+}
+
+@Composable
+fun NoCameraPage(modifier: Modifier = Modifier) {
+    BlockedPage(
+        title = stringResource(Res.string.no_camera_title),
+        line = stringResource(Res.string.no_camera_line),
+        modifier = modifier,
+    ) {
+        BlockedDrawing(painterResource(Res.drawable.draw_camera_off))
     }
 }

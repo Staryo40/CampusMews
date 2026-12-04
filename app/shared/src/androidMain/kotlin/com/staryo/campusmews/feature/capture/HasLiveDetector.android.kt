@@ -1,3 +1,4 @@
 package com.staryo.campusmews.feature.capture
 
-actual val hasLiveDetector: Boolean = true
+// TODO: true once the detector runs on the phone
+actual val hasLiveDetector: Boolean = false

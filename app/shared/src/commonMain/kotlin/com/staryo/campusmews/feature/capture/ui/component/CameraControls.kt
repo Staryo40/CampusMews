@@ -5,6 +5,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -96,6 +97,8 @@ fun Shutter(
     enabled: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    // a long press offers the demo photos, for trying the app away from campus cats
+    onLongClick: (() -> Unit)? = null,
 ) {
     val colors = CampusTheme.colors
     val description = stringResource(Res.string.shutter_description)
@@ -106,7 +109,7 @@ fun Shutter(
             .then(if (enabled) Modifier.hardShadow(CircleShape, colors.ink, 3.dp) else Modifier)
             .background(if (enabled) colors.card else colors.paperShade, CircleShape)
             .border(2.dp, if (enabled) colors.ink else colors.shutterOffRing, CircleShape)
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .combinedClickable(enabled = enabled, role = Role.Button, onLongClick = onLongClick, onClick = onClick)
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {

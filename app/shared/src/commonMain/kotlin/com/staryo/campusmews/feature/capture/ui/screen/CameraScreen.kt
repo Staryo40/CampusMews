@@ -24,12 +24,16 @@ import com.staryo.campusmews.feature.capture.data.DemoPhoto
 import com.staryo.campusmews.feature.capture.data.loadDemoPhotos
 import com.staryo.campusmews.feature.capture.presentation.CapturePhase
 import com.staryo.campusmews.feature.capture.presentation.CaptureViewModel
+import com.staryo.campusmews.feature.capture.ui.component.CameraAccess
 import com.staryo.campusmews.feature.capture.ui.component.CameraBlockedPage
 import com.staryo.campusmews.feature.capture.ui.component.CameraOverlay
+import com.staryo.campusmews.feature.capture.ui.component.CameraPermissionPage
 import com.staryo.campusmews.feature.capture.ui.component.DemoPickerSheet
+import com.staryo.campusmews.feature.capture.ui.component.NoCameraPage
 import com.staryo.campusmews.feature.capture.ui.component.NotProcessedPage
-import com.staryo.campusmews.feature.capture.ui.component.WaitingPage
 import com.staryo.campusmews.feature.capture.ui.component.RevealPage
+import com.staryo.campusmews.feature.capture.ui.component.WaitingPage
+import com.staryo.campusmews.feature.capture.ui.component.rememberLiveCamera
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -54,6 +58,9 @@ fun CameraScreen(
     val turnOnLocation = rememberTurnOnLocation()
     // waiting, couldn't send, couldn't process and the reveal take the whole screen
     val fullScreen = state.phase != CapturePhase.Ready
+    val block = state.block
+    val camera = rememberLiveCamera(active = state.phase == CapturePhase.Ready && !(state.showsBlockedPage && block != null))
+    var shooting by remember { mutableStateOf(false) }
     
     LaunchedEffect(viewModel) {
         viewModel.revealed.collect { onOpenCapture(it, SummaryFrom.Reveal) }
@@ -63,7 +70,12 @@ fun CameraScreen(
         onDispose { onFullScreen(false) }
     }
 
-    val block = state.block
+    // the device comes before the location: nothing fixes a missing camera
+    if (camera?.access == CameraAccess.NoCamera) {
+        NoCameraPage()
+
+        return
+    }
     if (state.showsBlockedPage && block != null) {
         CameraBlockedPage(block, onOpenMap, onBrowseCats, onTurnOnLocation = turnOnLocation)
 
@@ -104,14 +116,32 @@ fun CameraScreen(
 
         return
     }
-    // TODO: the shutter takes a real photo once the camera exists; until then it offers the demo photos
+    if (camera?.access == CameraAccess.NotAllowed) {
+        CameraPermissionPage(camera::askAgain)
+
+        return
+    }
+    // without a live camera the shutter offers the demo photos; with one, a long press does
     CameraOverlay(
         state = state,
         onOpenMap = onOpenMap,
-        onShutter = { picking = true },
+        onShutter = {
+            if (camera == null) {
+                picking = true
+            } else if (!shooting) {
+                shooting = true
+                scope.launch {
+                    camera.takePhoto()?.let(viewModel::shoot)
+                    shooting = false
+                }
+            }
+        },
         onOpenLastPhoto = { state.lastShot?.let { onOpenCapture(it.captureId, SummaryFrom.Camera) } },
         onCycleFlash = viewModel::cycleFlash,
         onCycleDetectionMode = viewModel::cycleDetectionMode,
+        preview = camera?.let { live -> { modifier -> live.Preview(modifier) } },
+        starting = camera?.access == CameraAccess.Starting,
+        onShutterLong = camera?.let { { picking = true } },
     )
     DemoPickerSheet(
         visible = picking,

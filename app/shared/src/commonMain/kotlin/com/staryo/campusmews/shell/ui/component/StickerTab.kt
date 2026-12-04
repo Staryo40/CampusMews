@@ -72,6 +72,7 @@ private fun Tab.tint(colors: CampusColors): Color = when (this) {
     Tab.Profile -> colors.sunSticker
 }
 
+// labelled = false: the thin landscape rail, icon only
 // active, or hovered on desktop: ink outline, the tab's tilt and a hard shadow; off: faded with "phone only", still tappable
 @Composable
 fun StickerTab(
@@ -80,6 +81,7 @@ fun StickerTab(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     off: Boolean = false,
+    labelled: Boolean = true,
 ) {
     val colors = CampusTheme.colors
     val shapes = CampusTheme.shapes
@@ -95,7 +97,7 @@ fun StickerTab(
 
     Column(
         modifier
-            .width(78.dp)
+            .width(if (labelled) 78.dp else 56.dp)
             .then(if (off) Modifier.alpha(OffAlpha) else Modifier)
             .hoverable(interaction)
             .selectable(selected, interaction, indication = null, role = Role.Tab, onClick = onClick),
@@ -114,8 +116,14 @@ fun StickerTab(
                 .inkOutline(shapes.control, colors.ink.copy(alpha = lift), shapes.outline),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(painterResource(look.icon), contentDescription = null, tint = colors.ink, modifier = Modifier.size(22.dp))
+            Icon(
+                painterResource(look.icon),
+                contentDescription = if (labelled) null else stringResource(look.label),
+                tint = colors.ink,
+                modifier = Modifier.size(22.dp),
+            )
         }
+        if (!labelled) return@Column
         Text(
             stringResource(look.label),
             style = CampusTheme.type.tab.copy(fontWeight = if (selected) FontWeight.Black else FontWeight.Bold),

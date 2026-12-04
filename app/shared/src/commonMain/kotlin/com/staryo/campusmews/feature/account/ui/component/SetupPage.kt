@@ -41,7 +41,7 @@ fun SetupPage(
     // taps stay on this page
     PaperBackground(modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { } }) {
         GraphPaperZone(Modifier.fillMaxSize()) {
-            Column(Modifier.align(Alignment.TopCenter).fillMaxSize().widthIn(max = 480.dp).statusBarsPadding().navigationBarsPadding().imePadding()) {
+            Column(Modifier.align(Alignment.TopCenter).widthIn(max = 480.dp).fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
                 Box(Modifier.weight(1f)) {
                     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp)) {
                         Text(

@@ -71,8 +71,8 @@ fun BlockedPage(
         Column(
             Modifier
                 .align(Alignment.TopCenter)
-                .fillMaxSize()
                 .widthIn(max = 480.dp)
+                .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 28.dp),
         ) {

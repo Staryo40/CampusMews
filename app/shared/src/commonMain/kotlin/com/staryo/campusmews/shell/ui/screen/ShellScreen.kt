@@ -30,7 +30,8 @@ import campusmews.app.shared.generated.resources.sign_in
 import campusmews.app.shared.generated.resources.signed_out
 import com.staryo.campusmews.common.ui.component.CampusToastHost
 import com.staryo.campusmews.common.ui.component.LocalToasts
-import com.staryo.campusmews.common.ui.isWide
+import com.staryo.campusmews.common.ui.WindowLayout
+import com.staryo.campusmews.common.ui.windowLayout
 import com.staryo.campusmews.feature.account.ui.component.RedirectSignIn
 import com.staryo.campusmews.feature.account.ui.component.SignInPrompt
 import com.staryo.campusmews.feature.account.ui.screen.ProfileScreen
@@ -85,13 +86,16 @@ fun ShellScreen(viewModel: ShellViewModel) {
 
 @Composable
 private fun ShellLayout(viewModel: ShellViewModel, toasts: SnackbarHostState) {
-    if (isWide()) {
+    val layout = windowLayout()
+
+    if (layout != WindowLayout.Phone) {
         Row(Modifier.fillMaxSize()) {
             if (!viewModel.barHidden) {
                 SideRail(
                     selected = viewModel.selectedTab,
                     onSelect = viewModel::select,
                     isOff = { !isAvailable(it) },
+                    thin = layout == WindowLayout.Landscape,
                 )
             }
             Box(Modifier.weight(1f).fillMaxHeight()) {

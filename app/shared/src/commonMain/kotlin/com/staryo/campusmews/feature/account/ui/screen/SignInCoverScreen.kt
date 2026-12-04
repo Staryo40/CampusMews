@@ -95,7 +95,7 @@ fun SignInCoverContent(
     // taps stay on this page
     PaperBackground(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { } }) {
         GraphPaperZone(Modifier.fillMaxSize()) {
-            Box(Modifier.align(Alignment.TopCenter).fillMaxSize().widthIn(max = 480.dp).statusBarsPadding().navigationBarsPadding()) {
+            Box(Modifier.align(Alignment.TopCenter).widthIn(max = 480.dp).fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
                     if (fromCamera) CameraNote()
                     NameCard(Modifier.padding(top = if (fromCamera) 14.dp else 60.dp))

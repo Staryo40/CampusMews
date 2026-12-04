@@ -29,13 +29,14 @@ import com.staryo.campusmews.common.ui.theme.CampusTheme
 import com.staryo.campusmews.shell.Tab
 import org.jetbrains.compose.resources.stringResource
 
-// wide windows: the bar's sticker tabs stacked down a card strip, with the name on top
+// wide windows: the bar's sticker tabs stacked down a card strip, with the name on top; thin: phone landscape, icons only, centred
 @Composable
 fun SideRail(
     selected: Tab,
     onSelect: (Tab) -> Unit,
     modifier: Modifier = Modifier,
     isOff: (Tab) -> Boolean = { false },
+    thin: Boolean = false,
 ) {
     val colors = CampusTheme.colors
     val outline = CampusTheme.shapes.outline
@@ -43,27 +44,29 @@ fun SideRail(
     Column(
         modifier
             .fillMaxHeight()
-            .width(96.dp)
+            .width(if (thin) 72.dp else 96.dp)
             .background(colors.card)
             .drawBehind {
                 val x = size.width - outline.toPx() / 2
                 drawLine(colors.ink, Offset(x, 0f), Offset(x, size.height), outline.toPx())
             }
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Start + WindowInsetsSides.Vertical))
-            .padding(top = 18.dp)
+            .padding(top = if (thin) 0.dp else 18.dp)
             .selectableGroup(),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = if (thin) Arrangement.spacedBy(14.dp, Alignment.CenterVertically) else Arrangement.spacedBy(16.dp),
     ) {
-        Text(
-            stringResource(Res.string.rail_name),
-            style = CampusTheme.type.subheading,
-            color = colors.ink,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(bottom = 8.dp),
-        )
+        if (!thin) {
+            Text(
+                stringResource(Res.string.rail_name),
+                style = CampusTheme.type.subheading,
+                color = colors.ink,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(bottom = 8.dp),
+            )
+        }
         Tab.entries.forEach { tab ->
-            StickerTab(tab, selected = tab == selected, onClick = { onSelect(tab) }, off = isOff(tab))
+            StickerTab(tab, selected = tab == selected, onClick = { onSelect(tab) }, off = isOff(tab), labelled = !thin)
         }
     }
 }

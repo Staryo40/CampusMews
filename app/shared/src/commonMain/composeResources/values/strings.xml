@@ -293,6 +293,8 @@
     <string name="cover_stamp_top">ITB · GANESHA</string>
     <string name="cover_stamp_bottom">BANDUNG</string>
     <string name="cover_stamp_since">since 2026</string>
+    <string name="desktop_signed_in">You're back in CampusMews. You can close this tab.</string>
+    <string name="desktop_not_signed_in">Sign-in was cancelled. You can close this tab.</string>
     <string name="guest_profile_title">Sign in to keep a journal</string>
     <string name="guest_profile_line">Your photos, the cats you've met and the zones you've walked, in one place.</string>
     <string name="account">Account</string>

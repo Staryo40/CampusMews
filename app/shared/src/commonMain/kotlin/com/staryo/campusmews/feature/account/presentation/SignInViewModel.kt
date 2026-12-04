@@ -86,7 +86,7 @@ class SignInViewModel(
 
     private suspend fun askProvider(options: AuthOptions) {
         val launcher = launcher
-        val clientId = if (provider == SignInProvider.Google) options.googleClientId else options.githubClientId
+        val clientId = launcher?.clientIdOf(provider, options)
         val publicUrl = options.publicUrl
         if (launcher == null || redirects == null || clientId == null || publicUrl == null) {
             _failed.trySend(provider)
@@ -95,7 +95,7 @@ class SignInViewModel(
         val state = redirects.expect(provider, launcher.target)
         val request = ProviderRequest(provider, clientId, "$publicUrl/auth/${provider.id}/callback", state)
         when (val result = launcher.begin(request)) {
-            is ProviderResult.Credential -> session.signIn(provider.id, result.value, result.kind)
+            is ProviderResult.Credential -> session.signIn(provider.id, result.value, result.kind, result.redirectUri, result.codeVerifier)
             ProviderResult.Failed -> _failed.trySend(provider)
             ProviderResult.Redirecting, ProviderResult.Cancelled -> Unit
         }

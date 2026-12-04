@@ -12,6 +12,8 @@ data class AuthOptions(
     // public OAuth client ids; null when that provider isn't set up
     val googleClientId: String? = null,
     val githubClientId: String? = null,
+    // the desktop app asks Google as its own client
+    val googleDesktopClientId: String? = null,
     // where the providers send the browser back: <publicUrl>/auth/<provider>/callback
     val publicUrl: String? = null,
 )

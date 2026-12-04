@@ -3,6 +3,7 @@ package com.staryo.campusmews.feature.account.route
 import com.staryo.campusmews.config.AuthConfig
 import com.staryo.campusmews.feature.account.service.AccountService
 import com.staryo.campusmews.feature.account.service.IdentityVerifier
+import com.staryo.campusmews.feature.account.service.Loopback
 import com.staryo.campusmews.feature.account.service.MOCK_PROVIDER
 import com.staryo.campusmews.feature.account.service.SignInResult
 import com.staryo.campusmews.feature.common.route.receivePhotoForm
@@ -41,6 +42,7 @@ fun Route.accountRoutes() {
                 samplePlayer = null,
                 googleClientId = config.googleWeb?.id.takeIf { "google" in verifiers },
                 githubClientId = config.github?.id.takeIf { "github" in verifiers },
+                googleDesktopClientId = config.googleDesktop?.id.takeIf { "google" in verifiers },
                 publicUrl = config.publicUrl,
             )
         }
@@ -51,7 +53,9 @@ fun Route.accountRoutes() {
     post("/auth/{provider}") {
         val verifier = verifiers[call.parameters["provider"]] ?: throw NotFoundException()
         val request = call.receive<SignIn>()
-        val result = blocking { accountService.signIn(verifier, request.credential, request.kind) }
+        // a redirect address other than this computer's own is refused
+        val loopback = request.redirectUri?.let { Loopback.of(it, request.codeVerifier) ?: throw BadRequestException("Not a loopback address") }
+        val result = blocking { accountService.signIn(verifier, request.credential, request.kind, loopback) }
 
         call.respond(responseOf(result))
     }

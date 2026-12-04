@@ -13,6 +13,7 @@ data class AuthConfig(
     val accessTokenLifetime: Duration = 30.days,
     val signupTokenLifetime: Duration = 7.days,
     val googleWeb: OAuthClient? = null,
+    val googleDesktop: OAuthClient? = null,
     val github: OAuthClient? = null,
     // this server as the providers' callbacks see it
     val publicUrl: String = "http://localhost:8080",
@@ -27,6 +28,7 @@ data class AuthConfig(
                 .mapNotNull { System.getenv(it)?.takeIf { id -> id.isNotBlank() } },
             mockAuth = System.getenv("MOCK_AUTH") == "on",
             googleWeb = clientOf("GOOGLE_OAUTH_WEB_CLIENT_ID", "GOOGLE_OAUTH_WEB_CLIENT_SECRET"),
+            googleDesktop = clientOf("GOOGLE_OAUTH_DESKTOP_CLIENT_ID", "GOOGLE_OAUTH_DESKTOP_CLIENT_SECRET"),
             github = clientOf("GITHUB_OAUTH_CLIENT_ID", "GITHUB_OAUTH_CLIENT_SECRET"),
             publicUrl = System.getenv("PUBLIC_BASE_URL")?.takeIf { it.isNotBlank() }?.trimEnd('/') ?: "http://localhost:8080",
             webAppUrl = System.getenv("WEB_APP_URL")?.takeIf { it.isNotBlank() }?.trimEnd('/') ?: "http://localhost:8081",

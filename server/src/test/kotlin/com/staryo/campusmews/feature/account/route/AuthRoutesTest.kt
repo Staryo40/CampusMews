@@ -140,6 +140,15 @@ class AuthRoutesTest {
     }
 
     @Test
+    fun aRedirectAddressThatIsNotThisComputerIsRefused() = testApplication {
+        application { accountApp() }
+
+        val response = client.postJson("/api/auth/google", """{"credential": "code-1", "kind": "CODE", "redirectUri": "https://evil.example/"}""")
+
+        assertError(HttpStatusCode.BadRequest, ErrorCode.INVALID_REQUEST, response)
+    }
+
+    @Test
     fun theCallbackForwardsTheCodeToTheAndroidApp() = testApplication {
         application { accountApp() }
 

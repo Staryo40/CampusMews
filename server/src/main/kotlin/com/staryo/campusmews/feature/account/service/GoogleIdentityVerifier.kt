@@ -9,10 +9,11 @@ import kotlinx.serialization.json.JsonPrimitive
 import java.io.IOException
 import java.security.GeneralSecurityException
 
-// an ID token from the app, or a code from the web's redirect, exchanged for one with the web client
+// an ID token from the app, or a code exchanged for one: the web's with the web client, the desktop's with the desktop client
 class GoogleIdentityVerifier(
     clientIds: List<String>,
     private val web: OAuthClient? = null,
+    private val desktop: OAuthClient? = null,
     private val redirectUri: String = "",
     private val http: OAuthHttp = OAuthHttp(),
     private val tokenUrl: String = "https://oauth2.googleapis.com/token",
@@ -23,23 +24,21 @@ class GoogleIdentityVerifier(
         .setAudience(clientIds)
         .build()
 
-    override fun accountIdOf(credential: String, kind: CredentialKind): String? = when (kind) {
+    override fun accountIdOf(credential: String, kind: CredentialKind, loopback: Loopback?): String? = when (kind) {
         CredentialKind.ID_TOKEN -> subjectOf(credential)
-        CredentialKind.CODE -> idTokenFor(credential)?.let { subjectOf(it) }
+        CredentialKind.CODE -> idTokenFor(credential, loopback)?.let { subjectOf(it) }
     }
 
-    private fun idTokenFor(code: String): String? {
-        val client = web ?: return null
-        val answer = http.postForm(
-            tokenUrl,
-            mapOf(
-                "code" to code,
-                "client_id" to client.id,
-                "client_secret" to client.secret,
-                "redirect_uri" to redirectUri,
-                "grant_type" to "authorization_code",
-            ),
-        )
+    private fun idTokenFor(code: String, loopback: Loopback?): String? {
+        val client = (if (loopback == null) web else desktop) ?: return null
+        val fields = mapOf(
+            "code" to code,
+            "client_id" to client.id,
+            "client_secret" to client.secret,
+            "redirect_uri" to (loopback?.redirectUri ?: redirectUri),
+            "grant_type" to "authorization_code",
+        ) + listOfNotNull(loopback?.codeVerifier?.let { "code_verifier" to it })
+        val answer = http.postForm(tokenUrl, fields)
 
         return (answer?.get("id_token") as? JsonPrimitive)?.content
     }

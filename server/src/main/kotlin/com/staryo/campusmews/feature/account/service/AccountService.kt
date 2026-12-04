@@ -32,8 +32,8 @@ class AccountService(
     private val cleanupService: CleanupService,
 ) {
     // the provider is asked before the transaction: a code exchange is a network call
-    fun signIn(verifier: IdentityVerifier, credential: String, kind: CredentialKind = CredentialKind.ID_TOKEN): SignInResult {
-        val accountId = verifier.accountIdOf(credential, kind) ?: throw AccountRejected(ErrorCode.NOT_SIGNED_IN)
+    fun signIn(verifier: IdentityVerifier, credential: String, kind: CredentialKind = CredentialKind.ID_TOKEN, loopback: Loopback? = null): SignInResult {
+        val accountId = verifier.accountIdOf(credential, kind, loopback) ?: throw AccountRejected(ErrorCode.NOT_SIGNED_IN)
 
         return transaction(database) {
             val linked = accountRepository.userByOauth(verifier.provider, accountId)

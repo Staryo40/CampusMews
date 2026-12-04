@@ -25,9 +25,15 @@ import io.ktor.http.contentType
 class AccountApi(private val client: HttpClient) {
     suspend fun authOptions(): AuthOptions = client.get("api/auth").body()
 
-    suspend fun signIn(provider: String, credential: String, kind: CredentialKind = CredentialKind.ID_TOKEN): SignInResponse = client.post("api/auth/$provider") {
+    suspend fun signIn(
+        provider: String,
+        credential: String,
+        kind: CredentialKind = CredentialKind.ID_TOKEN,
+        redirectUri: String? = null,
+        codeVerifier: String? = null,
+    ): SignInResponse = client.post("api/auth/$provider") {
         contentType(ContentType.Application.Json)
-        setBody(SignIn(credential, kind))
+        setBody(SignIn(credential, kind, redirectUri, codeVerifier))
     }.body()
 
     suspend fun completeSignup(signupToken: String, username: String): SignInResponse = client.post("api/account") {

@@ -118,7 +118,7 @@ val serverModule = module {
             MockIdentityVerifier().let { mapOf("google" to it, "github" to it) }
         } else {
             buildMap {
-                put("google", GoogleIdentityVerifier(config.googleClientIds, config.googleWeb, config.callbackUrl("google")))
+                put("google", GoogleIdentityVerifier(config.googleClientIds, config.googleWeb, config.googleDesktop, config.callbackUrl("google")))
                 config.github?.let { put("github", GitHubIdentityVerifier(it, config.callbackUrl("github"))) }
             }
         }

@@ -8,6 +8,7 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 // the providers' token and user endpoints, played by a local server
 class CodeExchangeTest {
@@ -60,10 +61,37 @@ class CodeExchangeTest {
 
     @Test
     fun aGoogleCodeWhoseTokenDoesNotVerifyIsNoAccount() {
-        val verifier = GoogleIdentityVerifier(listOf("client-id"), client, "unused", tokenUrl = "$base/token")
+        val verifier = GoogleIdentityVerifier(listOf("client-id"), web = client, redirectUri = "unused", tokenUrl = "$base/token")
 
         assertNull(verifier.accountIdOf("good", CredentialKind.CODE))
         assertEquals(1, forms.size)
+    }
+
+    @Test
+    fun aDesktopGoogleCodeIsExchangedWithTheDesktopClientAndItsVerifier() {
+        val desktop = OAuthClient("desktop-id", "desktop-secret")
+        val verifier = GoogleIdentityVerifier(listOf("desktop-id"), web = client, desktop = desktop, redirectUri = "unused", tokenUrl = "$base/token")
+
+        verifier.accountIdOf("good", CredentialKind.CODE, Loopback("http://127.0.0.1:5123/", "pkce-verifier"))
+
+        val form = forms.single()
+        assertTrue("client_id=desktop-id" in form && "client_secret=desktop-secret" in form)
+        assertTrue("code_verifier=pkce-verifier" in form && "redirect_uri=http%3A%2F%2F127.0.0.1%3A5123%2F" in form)
+    }
+
+    @Test
+    fun aDesktopGitHubCodeGoesBackToItsOwnAddress() {
+        val verifier = GitHubIdentityVerifier(client, "http://localhost:8080/auth/github/callback", tokenUrl = "$base/token", userUrl = "$base/user")
+
+        assertEquals("583231", verifier.accountIdOf("good", CredentialKind.CODE, Loopback("http://127.0.0.1:5123/", "pkce-verifier")))
+        assertTrue("redirect_uri=http%3A%2F%2F127.0.0.1%3A5123%2F" in forms.single())
+    }
+
+    @Test
+    fun onlyThisComputersAddressIsALoopback() {
+        assertEquals(Loopback("http://127.0.0.1:5123/", null), Loopback.of("http://127.0.0.1:5123/", null))
+        assertNull(Loopback.of("https://evil.example/", null))
+        assertNull(Loopback.of("http://127.0.0.1/", null))
     }
 
     @Test

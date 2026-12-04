@@ -66,8 +66,14 @@ class Session(
         }
     }
 
-    suspend fun signIn(provider: String, credential: String, kind: CredentialKind = CredentialKind.ID_TOKEN) {
-        accept(accountApi.signIn(provider, credential, kind))
+    suspend fun signIn(
+        provider: String,
+        credential: String,
+        kind: CredentialKind = CredentialKind.ID_TOKEN,
+        redirectUri: String? = null,
+        codeVerifier: String? = null,
+    ) {
+        accept(accountApi.signIn(provider, credential, kind, redirectUri, codeVerifier))
     }
 
     suspend fun completeSignup(username: String) {

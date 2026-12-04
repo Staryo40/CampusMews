@@ -30,6 +30,8 @@ compose.desktop {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
             packageName = "com.staryo.campusmews"
             packageVersion = "1.0.0"
+            // the desktop sign-in waits for the browser on its own small server
+            modules("jdk.httpserver")
 
             linux {
                 iconFile.set(project.file("src/main/resources/icon.png"))

@@ -59,7 +59,7 @@ import com.staryo.campusmews.model.capture.CatReveal
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
-private val HeroWidth = 300.dp
+val HeroWidth = 300.dp
 private val ThumbShape = RoundedCornerShape(4.dp)
 
 // the graph-paper hero: the reveal's polaroid and postmark, then the switcher (the whole photo first, then each cat)
@@ -73,13 +73,20 @@ fun SummaryHero(
     modifier: Modifier = Modifier,
     heroLift: Dp = 0.dp,
     topInset: Dp = 0.dp,
+    // false when the page already lays graph paper behind it
+    paper: Boolean = true,
+    width: Dp = HeroWidth,
 ) {
     val reveals = listOf(summary.main) + summary.others
     val size = photo?.intrinsicSize?.let { IntSize(it.width.roundToInt(), it.height.roundToInt()) }
     val aspect = size?.let(::heroAspectOf) ?: (3f / 4f)
     val date = dayMonthOf(summary.takenAt)
     
-    GraphPaperZone(modifier.fillMaxWidth(), bottomEdge = true) {
+    val zone: @Composable (@Composable () -> Unit) -> Unit = { body ->
+        if (paper) GraphPaperZone(modifier.fillMaxWidth(), bottomEdge = true) { body() } else Box(modifier.fillMaxWidth()) { body() }
+    }
+    
+    zone {
         Column(
             Modifier.fillMaxWidth().padding(top = topInset + 28.dp, bottom = 14.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -87,7 +94,7 @@ fun SummaryHero(
             Box(Modifier.offset(y = heroLift)) {
                 Polaroid(
                     cropOf(photo, size, selected, aspect),
-                    Modifier.width(HeroWidth).tilt(-2f),
+                    Modifier.width(width).tilt(-2f),
                     caption = if (selected == null) {
                         stringResource(Res.string.summary_whole_photo)
                     } else {

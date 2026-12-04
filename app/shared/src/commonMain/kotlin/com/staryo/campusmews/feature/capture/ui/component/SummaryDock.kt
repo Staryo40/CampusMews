@@ -4,12 +4,15 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -38,6 +41,7 @@ import org.jetbrains.compose.resources.stringResource
 private val DockShape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp)
 
 // the summary's light dock: fresh from the reveal, Spot another cat and two links; as a recap, the cat's page and Collection
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SummaryDock(
     catName: String,
@@ -46,18 +50,38 @@ fun SummaryDock(
     onOpenCat: () -> Unit,
     onOpenCollection: () -> Unit,
     modifier: Modifier = Modifier,
+    // two-column pages: no card of its own, the links beside the button
+    inline: Boolean = false,
 ) {
     val colors = CampusTheme.colors
     val catsPage = stringResource(Res.string.cats_page, catName)
     val collection = stringResource(Res.string.tab_collection)
     
-    Column(
-        modifier
-            .fillMaxWidth()
+    if (inline && fresh) {
+        // the links drop under the button when the half is too narrow for both
+        FlowRow(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+            CampusButton(stringResource(Res.string.spot_another_cat), onSpotAnother, Modifier.widthIn(min = 220.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                DockLink(catsPage, onOpenCat)
+                DockLink(collection, onOpenCollection)
+            }
+        }
+        return
+    }
+    val frame = if (inline) {
+        Modifier
+    } else {
+        Modifier
             .background(colors.card, DockShape)
             .openTopOutline(colors.ink, CampusTheme.shapes.outline, 22.dp)
             .windowInsetsPadding(WindowInsets.navigationBars)
-            .padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = if (fresh) 8.dp else 20.dp),
+            .padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = if (fresh) 8.dp else 20.dp)
+    }
+    
+    Column(
+        modifier
+            .fillMaxWidth()
+            .then(frame),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         if (fresh) {

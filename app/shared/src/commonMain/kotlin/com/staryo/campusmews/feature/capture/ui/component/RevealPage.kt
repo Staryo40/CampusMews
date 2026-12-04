@@ -49,6 +49,7 @@ import campusmews.app.shared.generated.resources.reveal_tap
 import coil3.compose.AsyncImage
 import com.staryo.campusmews.common.image.centreCropOf
 import com.staryo.campusmews.common.image.paddedCropOf
+import com.staryo.campusmews.common.ui.WindowLayout
 import com.staryo.campusmews.common.ui.component.GraphPaperZone
 import com.staryo.campusmews.common.ui.component.Polaroid
 import com.staryo.campusmews.common.ui.component.Postmark
@@ -58,6 +59,7 @@ import com.staryo.campusmews.common.ui.modifier.tilt
 import com.staryo.campusmews.common.ui.text.dayMonthOf
 import com.staryo.campusmews.common.ui.text.hourMinuteOf
 import com.staryo.campusmews.common.ui.theme.CampusTheme
+import com.staryo.campusmews.common.ui.windowLayout
 import com.staryo.campusmews.feature.capture.presentation.revealPillOf
 import com.staryo.campusmews.model.capture.CaptureSummary
 import com.staryo.campusmews.model.capture.CatReveal
@@ -96,13 +98,16 @@ fun RevealPage(
                 if (intro) intro = false else onContinue()
             },
     ) {
-        if (intro) SeveralIntro(summary, image) else MainReveal(summary, image)
-        TapHint(Modifier.align(Alignment.BottomCenter).padding(bottom = 40.dp))
+        val sideways = windowLayout() == WindowLayout.Landscape
+        
+        if (intro) SeveralIntro(summary, image, sideways) else MainReveal(summary, image, sideways)
+        // sideways, the hint sits under the words instead
+        if (!sideways || intro) TapHint(Modifier.align(Alignment.BottomCenter).padding(bottom = if (sideways) 16.dp else 40.dp))
     }
 }
 
 @Composable
-private fun MainReveal(summary: CaptureSummary, image: ImageBitmap) {
+private fun MainReveal(summary: CaptureSummary, image: ImageBitmap, sideways: Boolean) {
     val colors = CampusTheme.colors
     val reveal = summary.main
     val size = IntSize(image.width, image.height)
@@ -117,15 +122,13 @@ private fun MainReveal(summary: CaptureSummary, image: ImageBitmap) {
         launch { words.animateTo(1f, tween(400)) }
         stamp.animateTo(1f, tween(StampMillis, easing = FastOutSlowInEasing))
     }
-    Column(
-        Modifier.fillMaxSize().padding(start = 16.dp, end = 16.dp, bottom = 40.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
+    // sideways the polaroid shrinks to fit the short screen
+    val width = if (sideways) 210.dp else PolaroidWidth
+    val picture: @Composable () -> Unit = {
         Box {
             Polaroid(
                 ZoomPainter(image, centreCropOf(size), paddedCropOf(reveal.box, size), zoom.value),
-                Modifier.width(PolaroidWidth).tilt(-2.5f),
+                Modifier.width(width).tilt(-2.5f),
                 caption = captionOf(reveal, date),
             )
             Postmark(
@@ -143,35 +146,49 @@ private fun MainReveal(summary: CaptureSummary, image: ImageBitmap) {
                         alpha = 0.92f * stamp.value
                     },
             )
-            Sparkles(Modifier.size(PolaroidWidth))
-        }
-        Column(Modifier.alpha(words.value), horizontalAlignment = Alignment.CenterHorizontally) {
+            Sparkles(Modifier.size(width))
+    }
+    }
+    val text: @Composable () -> Unit = {
+        Column(Modifier.alpha(words.value), horizontalAlignment = if (sideways) Alignment.Start else Alignment.CenterHorizontally) {
             Text(
                 revealTitleOf(reveal.tier, reveal.cat.displayName),
                 style = CampusTheme.type.display.copy(fontSize = 40.sp),
                 color = colors.ink,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(top = 28.dp).drawnUnderline(colors.ink),
+                textAlign = if (sideways) TextAlign.Start else TextAlign.Center,
+                modifier = Modifier.padding(top = if (sideways) 0.dp else 28.dp).drawnUnderline(colors.ink),
             )
             if (reveal.tier == RevealTier.SUSPECTED) CoverNote(reveal)
             RevealPillTag(revealPillOf(reveal), Modifier.padding(top = 20.dp), large = true)
+            if (sideways) TapHint(Modifier.padding(top = 36.dp))
+    }
+    }
+    
+    if (sideways) {
+        Row(Modifier.fillMaxSize().padding(horizontal = 24.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { picture() }
+            Box(Modifier.weight(1f)) { text() }
+        }
+    } else {
+        Column(
+            Modifier.fillMaxSize().padding(start = 16.dp, end = 16.dp, bottom = 40.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            picture()
+            text()
         }
     }
 }
 
 // a photo with several cats gets a first beat: the cats fanned out, then the one in front
 @Composable
-private fun SeveralIntro(summary: CaptureSummary, image: ImageBitmap) {
+private fun SeveralIntro(summary: CaptureSummary, image: ImageBitmap, sideways: Boolean) {
     val colors = CampusTheme.colors
     val size = IntSize(image.width, image.height)
     val fanned = (summary.others.take(2) + summary.main)
     val spots = listOf(Triple(0.dp, 30.dp, -7f), Triple(150.dp, 0.dp, 6f), Triple(75.dp, 60.dp, -1.5f))
-    
-    Column(
-        Modifier.fillMaxSize().padding(start = 16.dp, end = 16.dp, bottom = 40.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
+    val fan: @Composable () -> Unit = {
         Box(Modifier.size(300.dp, 290.dp)) {
             fanned.zip(spots.takeLast(fanned.size)).forEach { (reveal, spot) ->
                 Polaroid(
@@ -180,19 +197,39 @@ private fun SeveralIntro(summary: CaptureSummary, image: ImageBitmap) {
                 )
             }
         }
-        Text(
-            stringResource(Res.string.reveal_several, 1 + summary.others.size),
-            style = CampusTheme.type.display.copy(fontSize = 40.sp),
-            color = colors.ink,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = 20.dp).drawnUnderline(colors.ink),
-        )
-        Text(
-            stringResource(Res.string.reveal_several_aside),
-            style = CampusTheme.type.handLarge,
-            color = colors.soft,
-            modifier = Modifier.padding(top = 14.dp).tilt(-1.5f),
-        )
+    }
+    val text: @Composable () -> Unit = {
+        Column(horizontalAlignment = if (sideways) Alignment.Start else Alignment.CenterHorizontally) {
+            Text(
+                stringResource(Res.string.reveal_several, 1 + summary.others.size),
+                style = CampusTheme.type.display.copy(fontSize = 40.sp),
+                color = colors.ink,
+                textAlign = if (sideways) TextAlign.Start else TextAlign.Center,
+                modifier = Modifier.padding(top = if (sideways) 0.dp else 20.dp).drawnUnderline(colors.ink),
+            )
+            Text(
+                stringResource(Res.string.reveal_several_aside),
+                style = CampusTheme.type.handLarge,
+                color = colors.soft,
+                modifier = Modifier.padding(top = 14.dp).tilt(-1.5f),
+            )
+        }
+    }
+    
+    if (sideways) {
+        Row(Modifier.fillMaxSize().padding(horizontal = 24.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { fan() }
+            Box(Modifier.weight(1f)) { text() }
+        }
+    } else {
+        Column(
+            Modifier.fillMaxSize().padding(start = 16.dp, end = 16.dp, bottom = 40.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            fan()
+            text()
+        }
     }
 }
 

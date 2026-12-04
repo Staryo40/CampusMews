@@ -6,10 +6,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
@@ -25,14 +28,18 @@ import campusmews.app.shared.generated.resources.flash_on
 import campusmews.app.shared.generated.resources.ic_pin
 import campusmews.app.shared.generated.resources.status_outside
 import campusmews.app.shared.generated.resources.status_point_at_cat
+import com.staryo.campusmews.common.ui.WindowLayout
 import com.staryo.campusmews.common.ui.component.InkControl
 import com.staryo.campusmews.common.ui.theme.CampusTheme
+import com.staryo.campusmews.common.ui.windowLayout
 import com.staryo.campusmews.feature.capture.hasLiveDetector
 import com.staryo.campusmews.feature.capture.presentation.CaptureUiState
 import com.staryo.campusmews.feature.capture.presentation.FlashMode
 import com.staryo.campusmews.feature.capture.presentation.ShutterBlock
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+
+private val SideColumnWidth = 96.dp
 
 // the camera: the preview full bleed, the zone chip and flash on top, the status tag and the shutter row below
 // TODO: the live preview and the detector's boxes come with the real camera
@@ -49,42 +56,78 @@ fun CameraOverlay(
     val colors = CampusTheme.colors
     val walkedOut = state.block is ShutterBlock.OutsideCampus
     
+    val sideways = windowLayout() == WindowLayout.Landscape
+    val place: @Composable () -> Unit = {
+        InkControl(
+            onClick = onOpenMap,
+            text = if (walkedOut) stringResource(Res.string.chip_outside) else state.placeName ?: stringResource(Res.string.chip_campus),
+            icon = painterResource(Res.drawable.ic_pin),
+            iconTint = colors.blue,
+        )
+    }
+    val flash: @Composable () -> Unit = { if (hasLiveDetector) InkControl(onClick = onCycleFlash, text = flashLabel(state.flash)) }
+    val lastPhoto: @Composable () -> Unit = { LastPhotoThumb(state.lastShot?.photo, onOpenLastPhoto) }
+    val mode: @Composable () -> Unit = {
+        if (hasLiveDetector) DetectionModeControl(state.detectionMode, onCycleDetectionMode) else Spacer(Modifier.size(62.dp))
+    }
+    
     Box(modifier.fillMaxSize().background(colors.cameraDark)) {
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .statusBarsPadding()
-                .padding(start = 14.dp, end = 14.dp, top = 10.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            InkControl(
-                onClick = onOpenMap,
-                text = if (walkedOut) stringResource(Res.string.chip_outside) else state.placeName ?: stringResource(Res.string.chip_campus),
-                icon = painterResource(Res.drawable.ic_pin),
-                iconTint = colors.blue,
-            )
-            if (hasLiveDetector) InkControl(onClick = onCycleFlash, text = flashLabel(state.flash))
-        }
-        Column(
-            Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(bottom = 22.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            when {
-                // TODO: "Starting…" while the real camera opens
-                walkedOut -> StatusTag(stringResource(Res.string.status_outside), StatusTone.Blocked)
-                else -> StatusTag(stringResource(Res.string.status_point_at_cat), StatusTone.Fine)
-            }
-            Spacer(Modifier.height(20.dp))
+        if (sideways) {
+            // phone on its side: chips on top, the last photo, shutter and mode down the right edge
             Row(
-                Modifier.fillMaxWidth().padding(horizontal = 30.dp),
+                Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp + SideColumnWidth, top = 10.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
             ) {
-                LastPhotoThumb(state.lastShot?.photo, onOpenLastPhoto)
+                place()
+                flash()
+            }
+            CameraStatus(walkedOut, Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp))
+            Column(
+                Modifier.align(Alignment.CenterEnd).fillMaxHeight().width(SideColumnWidth).navigationBarsPadding().padding(vertical = 14.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.SpaceBetween,
+            ) {
+                lastPhoto()
                 Shutter(state.canShoot, onShutter)
-                if (hasLiveDetector) DetectionModeControl(state.detectionMode, onCycleDetectionMode) else Spacer(Modifier.width(62.dp))
+                mode()
+            }
+        } else {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .statusBarsPadding()
+                    .padding(start = 14.dp, end = 14.dp, top = 10.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                place()
+                flash()
+            }
+            Column(
+                Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(bottom = 22.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                CameraStatus(walkedOut)
+                Spacer(Modifier.height(20.dp))
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 30.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    lastPhoto()
+                    Shutter(state.canShoot, onShutter)
+                    mode()
+                }
             }
         }
+    }
+}
+
+@Composable
+private fun CameraStatus(walkedOut: Boolean, modifier: Modifier = Modifier) {
+    when {
+        // TODO: "Starting…" while the real camera opens
+        walkedOut -> StatusTag(stringResource(Res.string.status_outside), StatusTone.Blocked, modifier)
+        else -> StatusTag(stringResource(Res.string.status_point_at_cat), StatusTone.Fine, modifier)
     }
 }
 

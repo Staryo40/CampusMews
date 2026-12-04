@@ -4,8 +4,11 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -13,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -37,7 +41,9 @@ import campusmews.app.shared.generated.resources.summary_error_line
 import campusmews.app.shared.generated.resources.summary_error_title
 import campusmews.app.shared.generated.resources.tab_camera
 import campusmews.app.shared.generated.resources.try_again
+import com.staryo.campusmews.common.ui.WindowLayout
 import com.staryo.campusmews.common.ui.component.BlockedPage
+import com.staryo.campusmews.common.ui.component.GraphPaperZone
 import com.staryo.campusmews.common.ui.component.InkControl
 import com.staryo.campusmews.common.ui.component.PaperBackground
 import com.staryo.campusmews.common.ui.component.Polaroid
@@ -45,15 +51,18 @@ import com.staryo.campusmews.common.ui.component.Skeleton
 import com.staryo.campusmews.common.ui.image.rememberPhoto
 import com.staryo.campusmews.common.ui.modifier.tilt
 import com.staryo.campusmews.common.ui.theme.CampusTheme
+import com.staryo.campusmews.common.ui.windowLayout
 import com.staryo.campusmews.feature.capture.SummaryFrom
 import com.staryo.campusmews.feature.capture.presentation.CaptureSummaryUiState
 import com.staryo.campusmews.feature.capture.presentation.CaptureSummaryViewModel
 import com.staryo.campusmews.feature.capture.presentation.DeletePhotoViewModel
 import com.staryo.campusmews.feature.capture.ui.component.DeletePhotoSheet
+import com.staryo.campusmews.feature.capture.ui.component.HeroWidth
 import com.staryo.campusmews.feature.capture.ui.component.PhotoMenu
 import com.staryo.campusmews.feature.capture.ui.component.SummaryCatDetails
 import com.staryo.campusmews.feature.capture.ui.component.SummaryDock
 import com.staryo.campusmews.feature.capture.ui.component.SummaryHero
+import com.staryo.campusmews.feature.capture.ui.component.SummaryMap
 import com.staryo.campusmews.feature.capture.ui.component.SummaryWholePhotoLine
 import com.staryo.campusmews.model.capture.CaptureSummary
 import com.staryo.campusmews.model.capture.CatReveal
@@ -185,48 +194,88 @@ private fun SummaryContent(
         lift.animateTo(0f, tween(520, easing = FastOutSlowInEasing))
         rest.animateTo(1f, tween(300))
     }
-    PaperBackground(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize()) {
-            Box(Modifier.weight(1f)) {
-                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-                    SummaryHero(
-                        summary,
-                        photo,
-                        selected,
-                        onSelectWhole,
-                        onSelectCat,
-                        heroLift = lift.value.dp,
-                        topInset = if (from == SummaryFrom.Reveal) 0.dp else 44.dp,
-                        modifier = Modifier.statusBarsPadding(),
-                    )
-                    Column(Modifier.alpha(rest.value).padding(top = 18.dp, bottom = 24.dp)) {
-                        if (selected == null) {
-                            SummaryWholePhotoLine(1 + summary.others.size)
-                        } else {
-                            SummaryCatDetails(summary, selected, onOpenMap = { onOpenMap(selected.cat.id) })
-                        }
-                    }
-                }
-                if (from != SummaryFrom.Reveal) {
-                    InkControl(
-                        onClick = onBack,
-                        text = stringResource(if (from == SummaryFrom.Camera) Res.string.tab_camera else Res.string.back_your_photos),
-                        icon = painterResource(Res.drawable.ic_back),
-                        modifier = Modifier.statusBarsPadding().padding(start = 14.dp, top = 10.dp),
-                    )
-                }
-                onDelete?.let { PhotoMenu(it, Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(end = 14.dp, top = 10.dp)) }
+    val layout = windowLayout()
+    val hero: @Composable (Boolean) -> Unit = { paper ->
+        SummaryHero(
+            summary,
+            photo,
+            selected,
+            onSelectWhole,
+            onSelectCat,
+            heroLift = lift.value.dp,
+            topInset = if (from == SummaryFrom.Reveal) 0.dp else 44.dp,
+            modifier = Modifier.statusBarsPadding(),
+            paper = paper,
+            // a phone on its side has room for a smaller polaroid only
+            width = if (layout == WindowLayout.Landscape) 150.dp else HeroWidth,
+        )
+    }
+    val details: @Composable (Modifier) -> Unit = { modifier ->
+        Column(modifier.alpha(rest.value)) {
+            if (selected == null) {
+                SummaryWholePhotoLine(1 + summary.others.size)
+            } else {
+                SummaryCatDetails(summary, selected, onOpenMap = { onOpenMap(selected.cat.id) })
+                if (layout == WindowLayout.Wide) SummaryMap(summary, selected, { onOpenMap(selected.cat.id) }, Modifier.padding(top = 26.dp))
             }
-            SummaryDock(
-                catName = dockCat.cat.displayName,
-                fresh = from == SummaryFrom.Reveal,
-                onSpotAnother = onBackToCamera,
-                onOpenCat = { onOpenCat(dockCat.cat.id) },
-                onOpenCollection = onOpenCollection,
-                modifier = Modifier.alpha(rest.value),
-            )
         }
     }
+    val dock: @Composable (Modifier, Boolean) -> Unit = { modifier, inline ->
+        SummaryDock(
+            catName = dockCat.cat.displayName,
+            fresh = from == SummaryFrom.Reveal,
+            onSpotAnother = onBackToCamera,
+            onOpenCat = { onOpenCat(dockCat.cat.id) },
+            onOpenCollection = onOpenCollection,
+            modifier = modifier.alpha(rest.value),
+            inline = inline,
+        )
+    }
+    
+    PaperBackground(Modifier.fillMaxSize()) {
+        if (layout == WindowLayout.Phone) {
+            Column(Modifier.fillMaxSize()) {
+                Box(Modifier.weight(1f)) {
+                    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                        hero(true)
+                        details(Modifier.padding(top = 18.dp, bottom = 24.dp))
+                    }
+                    SummaryTopControls(from, onBack, onDelete)
+                }
+                dock(Modifier, false)
+            }
+        } else {
+            // two halves: the hero and switcher on graph paper, then the words, map and buttons, each scrolling on its own
+            Row(Modifier.fillMaxSize()) {
+                GraphPaperZone(Modifier.weight(1f).fillMaxHeight()) {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Box(Modifier.verticalScroll(rememberScrollState())) { hero(false) }
+                    }
+                }
+                Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.CenterStart) {
+                    Column(Modifier.widthIn(max = 560.dp).verticalScroll(rememberScrollState()).padding(vertical = 24.dp)) {
+                        details(Modifier)
+                        dock(Modifier.padding(start = 20.dp, end = 20.dp, top = 24.dp), true)
+                    }
+                }
+            }
+            SummaryTopControls(from, onBack, onDelete)
+        }
+    }
+}
+
+// Back (unless it's fresh from the reveal) and the photo's menu, over the top corners
+@Composable
+private fun BoxScope.SummaryTopControls(from: SummaryFrom, onBack: () -> Unit, onDelete: (() -> Unit)?) {
+    if (from != SummaryFrom.Reveal) {
+        InkControl(
+            onClick = onBack,
+            text = stringResource(if (from == SummaryFrom.Camera) Res.string.tab_camera else Res.string.back_your_photos),
+            icon = painterResource(Res.drawable.ic_back),
+            modifier = Modifier.statusBarsPadding().padding(start = 14.dp, top = 10.dp),
+        )
+    }
+    onDelete?.let { PhotoMenu(it, Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(end = 14.dp, top = 10.dp)) }
 }
 
 // the page's shapes while the capture loads; nothing shows for the first second

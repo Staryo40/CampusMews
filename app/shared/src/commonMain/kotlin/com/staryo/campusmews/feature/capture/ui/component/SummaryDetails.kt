@@ -1,14 +1,18 @@
 package com.staryo.campusmews.feature.capture.ui.component
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -16,6 +20,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import campusmews.app.shared.generated.resources.Res
+import campusmews.app.shared.generated.resources.cat_where_been
 import campusmews.app.shared.generated.resources.ic_pin
 import campusmews.app.shared.generated.resources.note_first_guess
 import campusmews.app.shared.generated.resources.note_first_met
@@ -31,9 +36,11 @@ import campusmews.app.shared.generated.resources.when_date
 import campusmews.app.shared.generated.resources.when_today
 import campusmews.app.shared.generated.resources.when_yesterday
 import com.staryo.campusmews.common.time.campusDaysBetween
+import com.staryo.campusmews.common.ui.component.AreaMap
 import com.staryo.campusmews.common.ui.component.FieldNote
 import com.staryo.campusmews.common.ui.component.FieldNoteRow
 import com.staryo.campusmews.common.ui.modifier.drawnUnderline
+import com.staryo.campusmews.common.ui.modifier.paperShadow
 import com.staryo.campusmews.common.ui.text.dayMonthOf
 import com.staryo.campusmews.common.ui.text.hourMinuteOf
 import com.staryo.campusmews.common.ui.theme.CampusTheme
@@ -82,6 +89,26 @@ fun SummaryCatDetails(
 }
 
 // the whole photo is selected: how many cats it holds
+// wide recap: where this photo was taken; a tap opens the cat's sightings
+@Composable
+fun SummaryMap(summary: CaptureSummary, reveal: CatReveal, onOpenMap: () -> Unit, modifier: Modifier = Modifier) {
+    val shape = CampusTheme.shapes.card
+    
+    Column(modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
+        Text(stringResource(Res.string.cat_where_been, reveal.cat.displayName), style = CampusTheme.type.subheading, color = CampusTheme.colors.ink)
+        AreaMap(
+            listOf(summary.location),
+            Modifier
+                .padding(top = 12.dp)
+                .fillMaxWidth()
+                .height(200.dp)
+                .paperShadow(shape)
+                .clip(shape)
+                .clickable(role = Role.Button, onClick = onOpenMap),
+        )
+    }
+}
+
 @Composable
 fun SummaryWholePhotoLine(catCount: Int, modifier: Modifier = Modifier) {
     val colors = CampusTheme.colors

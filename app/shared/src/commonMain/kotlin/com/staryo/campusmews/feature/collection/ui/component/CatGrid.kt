@@ -51,10 +51,10 @@ fun CollectionSticker(cat: CatSummary, onOpen: (Uuid) -> Unit, modifier: Modifie
 
 // a row of the 3-across grid
 @Composable
-fun StickerRow(cats: List<CatSummary>, onOpen: (Uuid) -> Unit, modifier: Modifier = Modifier) {
+fun StickerRow(cats: List<CatSummary>, onOpen: (Uuid) -> Unit, modifier: Modifier = Modifier, across: Int = ACROSS) {
     Row(modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         cats.forEach { CollectionSticker(it, onOpen, Modifier.weight(1f)) }
-        repeat(ACROSS - cats.size) { Spacer(Modifier.weight(1f)) }
+        repeat(across - cats.size) { Spacer(Modifier.weight(1f)) }
     }
 }
 

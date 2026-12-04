@@ -7,6 +7,9 @@ import androidx.compose.ui.unit.dp
 private val WideFrom = 840.dp
 private val LandscapeBelow = 480.dp
 
+// wide layouts stop growing here and stay centred
+val WideContentWidth = 1040.dp
+
 // a phone on its side is wide enough for the wide layouts but too short, so height is checked first
 enum class WindowLayout { Phone, Landscape, Wide }
 

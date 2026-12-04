@@ -9,12 +9,15 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -59,10 +62,12 @@ import campusmews.app.shared.generated.resources.hunt_showing
 import campusmews.app.shared.generated.resources.ic_pin
 import campusmews.app.shared.generated.resources.view_by_place
 import campusmews.app.shared.generated.resources.view_grid
+import com.staryo.campusmews.common.ui.WideContentWidth
 import com.staryo.campusmews.common.ui.component.CampusChip
 import com.staryo.campusmews.common.ui.component.GraphPaperZone
 import com.staryo.campusmews.common.ui.component.InlineNote
 import com.staryo.campusmews.common.ui.component.SegmentSwitch
+import com.staryo.campusmews.common.ui.isWide
 import com.staryo.campusmews.common.ui.modifier.drawnUnderline
 import com.staryo.campusmews.common.ui.theme.CampusTheme
 import com.staryo.campusmews.feature.collection.presentation.CollectionMode
@@ -88,8 +93,27 @@ fun CollectionHeader(
     val colors = CampusTheme.colors
     val mine = state.mode == CollectionMode.Mine
     
+    val wide = isWide()
+    val switch: @Composable (Modifier) -> Unit = {
+        SegmentSwitch(
+            listOf(stringResource(Res.string.collection_mine), stringResource(Res.string.collection_all)),
+            selected = if (mine) 0 else 1,
+            onSelect = { onSelectMode(if (it == 0) CollectionMode.Mine else CollectionMode.All) },
+            tint = colors.sageTint,
+            modifier = it,
+        )
+    }
+    val hunts = !mine && state.signedIn && state.cats.isNotEmpty()
+    
     GraphPaperZone(modifier.fillMaxWidth(), bottomEdge = true) {
-        Column(Modifier.fillMaxWidth().statusBarsPadding().padding(start = 20.dp, end = 20.dp, top = 24.dp, bottom = 12.dp)) {
+        Column(
+            Modifier
+                .align(Alignment.TopCenter)
+                .widthIn(max = WideContentWidth)
+                .fillMaxWidth()
+                .statusBarsPadding()
+                .padding(start = 20.dp, end = 20.dp, top = if (wide) 40.dp else 24.dp, bottom = 12.dp),
+        ) {
             Text(
                 stringResource(if (mine) Res.string.collection_title_mine else Res.string.collection_title_all),
                 style = CampusTheme.type.title,
@@ -97,15 +121,21 @@ fun CollectionHeader(
                 modifier = Modifier.drawnUnderline(colors.ink),
             )
             if (!state.loading || state.cats.isNotEmpty()) CountLine(state, Modifier.padding(top = 14.dp))
-            SegmentSwitch(
-                listOf(stringResource(Res.string.collection_mine), stringResource(Res.string.collection_all)),
-                selected = if (mine) 0 else 1,
-                onSelect = { onSelectMode(if (it == 0) CollectionMode.Mine else CollectionMode.All) },
-                tint = colors.sageTint,
-                modifier = Modifier.fillMaxWidth().padding(top = 14.dp),
-            )
-            if (!mine && state.signedIn && state.cats.isNotEmpty()) HuntNote(state, onToggleOnlyNotMet, Modifier.padding(top = 12.dp))
-            QuietRow(state, onOpenZones, onRemoveZone, onSelectView, Modifier.padding(top = 10.dp))
+            if (wide) {
+                // one row: switch, hunt note (only as wide as its words), zones, then the view on the far right
+                Row(Modifier.fillMaxWidth().padding(top = 18.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                        switch(Modifier.width(240.dp))
+                        if (hunts) HuntNote(state, onToggleOnlyNotMet, Modifier.weight(1f, fill = false).width(IntrinsicSize.Max))
+                        ZonesPart(state, onOpenZones, onRemoveZone, Modifier.widthIn(max = 320.dp))
+                    }
+                    ViewToggle(state.view, onSelectView)
+                }
+            } else {
+                switch(Modifier.fillMaxWidth().padding(top = 14.dp))
+                if (hunts) HuntNote(state, onToggleOnlyNotMet, Modifier.padding(top = 12.dp).fillMaxWidth())
+                QuietRow(state, onOpenZones, onRemoveZone, onSelectView, Modifier.padding(top = 10.dp))
+            }
         }
     }
 }
@@ -149,7 +179,7 @@ private fun HuntNote(state: CollectionUiState, onToggle: () -> Unit, modifier: M
     
     if (notMet == 0) {
         val text = stringResource(if (state.ticked.isEmpty()) Res.string.hunt_all_met else Res.string.hunt_all_met_zones)
-        InlineNote(buildAnnotatedString { append(text) }, modifier.fillMaxWidth(), tint = colors.sageTint)
+        InlineNote(buildAnnotatedString { append(text) }, modifier, tint = colors.sageTint)
         return
     }
     val line = if (state.onlyNotMet) {
@@ -170,15 +200,14 @@ private fun HuntNote(state: CollectionUiState, onToggle: () -> Unit, modifier: M
                 append(line.substring(at + count.length))
             }
         },
-        modifier.fillMaxWidth(),
+        modifier,
         action = stringResource(if (state.onlyNotMet) Res.string.hunt_show_all else Res.string.hunt_show_only),
         onAction = onToggle,
         actionActive = state.onlyNotMet,
     )
 }
 
-// quiet controls: the zones (a link, or a chip per ticked zone) on the left, the view on the right
-@OptIn(ExperimentalLayoutApi::class)
+// quiet controls: the zones on the left, the view on the right
 @Composable
 private fun QuietRow(
     state: CollectionUiState,
@@ -188,16 +217,23 @@ private fun QuietRow(
     modifier: Modifier = Modifier,
 ) {
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.weight(1f)) {
-            if (state.ticked.isEmpty()) {
-                ZonesLink(onOpenZones)
-            } else {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    state.ticked.forEach { CampusChip(it, { onRemoveZone(it) }) }
-                }
+        ZonesPart(state, onOpenZones, onRemoveZone, Modifier.weight(1f))
+        ViewToggle(state.view, onSelectView)
+    }
+}
+
+// the zones link, or a chip per ticked zone
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ZonesPart(state: CollectionUiState, onOpenZones: () -> Unit, onRemoveZone: (String) -> Unit, modifier: Modifier = Modifier) {
+    Box(modifier) {
+        if (state.ticked.isEmpty()) {
+            ZonesLink(onOpenZones)
+        } else {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                state.ticked.forEach { CampusChip(it, { onRemoveZone(it) }) }
             }
         }
-        ViewToggle(state.view, onSelectView)
     }
 }
 

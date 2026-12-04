@@ -1,9 +1,11 @@
 package com.staryo.campusmews.feature.collection.ui.screen
 
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
@@ -12,12 +14,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.staryo.campusmews.common.session.SignInProvider
+import com.staryo.campusmews.common.ui.WideContentWidth
 import com.staryo.campusmews.common.ui.component.PaperBackground
 import com.staryo.campusmews.common.ui.component.ZonesSheet
+import com.staryo.campusmews.common.ui.isWide
 import com.staryo.campusmews.common.zone.zoneGroupsOf
 import com.staryo.campusmews.feature.account.presentation.SignInViewModel
 import com.staryo.campusmews.feature.account.ui.component.SignInSupport
@@ -85,23 +91,31 @@ fun CollectionContent(
     var zonesOpen by remember { mutableStateOf(false) }
     val shown = staleLast(state.shown, Clock.System.now())
     
+    val wide = isWide()
+    
     PaperBackground(Modifier.fillMaxSize()) {
-        LazyColumn(Modifier.fillMaxSize()) {
-            item {
-                CollectionHeader(state, onSelectMode, onToggleOnlyNotMet, { zonesOpen = true }, onRemoveZone, onSelectView)
-                Spacer(Modifier.height(16.dp))
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            val across = acrossFor(wide, maxWidth)
+            // the header's graph paper runs edge to edge; everything under it stays in the centred column
+            val column = Modifier.widthIn(max = WideContentWidth)
+        
+            LazyColumn(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+                item {
+                    CollectionHeader(state, onSelectMode, onToggleOnlyNotMet, { zonesOpen = true }, onRemoveZone, onSelectView)
+                    Spacer(Modifier.height(16.dp))
+                }
+                val mine = state.mode == CollectionMode.Mine
+                when {
+                    state.cats.isEmpty() && state.loading -> items(3) { SkeletonRow(column.padding(bottom = 14.dp)) }
+                    state.cats.isEmpty() && state.failure != null -> item { LoadFailedNote(onRetry, column) }
+                    mine && !state.signedIn -> item { GuestNote(onSignIn, column, busy = signingIn) }
+                    mine && state.met.isEmpty() -> item { EmptyMineNote(canCapture, onOpenCamera, column) }
+                    shown.isEmpty() && state.ticked.isNotEmpty() -> item { NoMatchNote({ onApplyZones(emptySet()) }, column) }
+                    state.view == CollectionView.Grid -> items(shown.chunked(across)) { row -> StickerRow(row, onOpenCat, column.padding(bottom = 16.dp), across) }
+                    else -> items(placesOf(state, shown)) { (zone, cats) -> PlaceRow(zone, cats, state.signedIn, onOpenCat, column) }
+                }
+                item { Spacer(Modifier.height(24.dp)) }
             }
-            val mine = state.mode == CollectionMode.Mine
-            when {
-                state.cats.isEmpty() && state.loading -> items(3) { SkeletonRow(Modifier.padding(bottom = 14.dp)) }
-                state.cats.isEmpty() && state.failure != null -> item { LoadFailedNote(onRetry) }
-                mine && !state.signedIn -> item { GuestNote(onSignIn, busy = signingIn) }
-                mine && state.met.isEmpty() -> item { EmptyMineNote(canCapture, onOpenCamera) }
-                shown.isEmpty() && state.ticked.isNotEmpty() -> item { NoMatchNote({ onApplyZones(emptySet()) }) }
-                state.view == CollectionView.Grid -> items(shown.chunked(3)) { row -> StickerRow(row, onOpenCat, Modifier.padding(bottom = 16.dp)) }
-                else -> items(placesOf(state, shown)) { (zone, cats) -> PlaceRow(zone, cats, state.signedIn, onOpenCat) }
-            }
-            item { Spacer(Modifier.height(24.dp)) }
         }
     }
     ZonesSheet(
@@ -116,6 +130,13 @@ fun CollectionContent(
         onDismiss = { zonesOpen = false },
         yourZone = state.yourZone,
     )
+}
+
+// 3 on a phone; wide: 6, or 4 when the window is only tablet-wide
+private fun acrossFor(wide: Boolean, width: Dp) = when {
+    !wide -> 3
+    width >= 1100.dp -> 6
+    else -> 4
 }
 
 // by place: the ticked zones, or every zone with a cat shown, south to north

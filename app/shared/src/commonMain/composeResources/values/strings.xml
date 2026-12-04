@@ -57,6 +57,7 @@
     <string name="open_settings">Open settings</string>
     <string name="no_camera_title">No camera found</string>
     <string name="no_camera_line">This device has no camera. You can still browse every cat.</string>
+    <string name="camera_web_hint">Tap the shutter to open your camera</string>
     <string name="status_fuzzy">Your location is fuzzy. Step outside a bit.</string>
     <string name="chip_locating">Locating…</string>
     <string name="chip_outside">Outside ITB</string>

@@ -42,6 +42,7 @@ import campusmews.app.shared.generated.resources.map_zones_more
 import campusmews.app.shared.generated.resources.zones_title
 import com.staryo.campusmews.common.ui.component.InkControl
 import com.staryo.campusmews.common.ui.component.SegmentSwitch
+import com.staryo.campusmews.common.ui.isWide
 import com.staryo.campusmews.common.ui.theme.CampusTheme
 import com.staryo.campusmews.feature.map.presentation.MapMode
 import com.staryo.campusmews.feature.map.presentation.MapUiState
@@ -86,7 +87,8 @@ fun MapControls(
             } else {
                 SegmentSwitch(listOf(stringResource(Res.string.collection_all)), 0, {}, colors.blueTint, Modifier.width(84.dp), compact = true)
             }
-            Spacer(Modifier.weight(1f))
+            // wide windows keep it beside the filters, clear of the side panel
+            if (!isWide()) Spacer(Modifier.weight(1f))
             InkControl(
                 onOpenZones,
                 text = stringResource(Res.string.zones_title),

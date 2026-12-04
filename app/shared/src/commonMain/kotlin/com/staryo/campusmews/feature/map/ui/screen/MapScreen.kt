@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -32,7 +33,9 @@ import campusmews.app.shared.generated.resources.map_cluster
 import campusmews.app.shared.generated.resources.map_pin_not_met
 import coil3.compose.rememberAsyncImagePainter
 import com.staryo.campusmews.common.ui.component.PlayerDot
+import com.staryo.campusmews.common.ui.component.SidePanelWidth
 import com.staryo.campusmews.common.ui.component.ZonesSheet
+import com.staryo.campusmews.common.ui.isWide
 import com.staryo.campusmews.common.ui.map.BaseMap
 import com.staryo.campusmews.common.ui.map.MAX_DP_PER_METRE
 import com.staryo.campusmews.common.ui.map.MapCamera
@@ -57,6 +60,7 @@ import com.staryo.campusmews.feature.map.ui.component.MapControls
 import com.staryo.campusmews.feature.map.ui.component.NoMatchCard
 import com.staryo.campusmews.feature.map.ui.component.PinCard
 import com.staryo.campusmews.feature.map.ui.component.PinDotFromTop
+import com.staryo.campusmews.feature.map.ui.component.PinPanel
 import com.staryo.campusmews.feature.map.ui.component.PinTapLift
 import com.staryo.campusmews.feature.map.ui.component.ZoneCard
 import com.staryo.campusmews.feature.map.ui.component.ZoneLayer
@@ -65,6 +69,7 @@ import com.staryo.campusmews.feature.map.ui.component.placeAt
 import com.staryo.campusmews.model.cat.CatSummary
 import com.staryo.campusmews.model.common.GeoLocation
 import com.staryo.campusmews.model.map.CampusBoundary
+import com.staryo.campusmews.model.map.Zone
 import com.staryo.campusmews.rule.geo.captureZone
 import com.staryo.campusmews.rule.geo.isPointInsidePolygon
 import com.staryo.campusmews.rule.map.PinMark
@@ -132,6 +137,7 @@ fun MapContent(
     camera: MapCamera = rememberMapCamera(CampusMiddle, StartScale),
 ) {
     val scope = rememberCoroutineScope()
+    val wide = isWide()
     var zonesOpen by remember { mutableStateOf(false) }
     var cluster by remember { mutableStateOf<List<CatSummary>?>(null) }
     var lastCluster by remember { mutableStateOf(emptyList<CatSummary>()) }
@@ -228,25 +234,38 @@ fun MapContent(
                 Modifier.align(Alignment.Center).padding(horizontal = 24.dp),
             )
         }
-        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp)) {
+        val zoneCardOf: @Composable (Zone) -> Unit = { zone ->
+            ZoneCard(
+                zone.name,
+                state.catsAround(zone.name),
+                state.signedIn,
+                onOpenCat = onOpenCatMap,
+                onShowOnly = {
+                    onApplyZones(setOf(zone.name))
+                    zoneCard = null
+                }.takeIf { state.ticked != setOf(zone.name) },
+            )
+        }
+        val cardOpen = pickedCat != null || liftedZone != null
+        // wide windows: the cards stand in a panel down the right edge, and the locate button moves clear of it
+        val panelRoom = if (wide && cardOpen) SidePanelWidth + 16.dp else 0.dp
+        
+        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(start = 12.dp, end = 12.dp + panelRoom, top = 12.dp, bottom = 12.dp)) {
             LocateButton(
                 enabled = state.player != null,
                 onClick = { state.player?.let { scope.launch { camera.animateTo(it) } } },
-                modifier = Modifier.align(Alignment.End).padding(end = 2.dp, bottom = if (pickedCat == null && liftedZone == null) 18.dp else 12.dp),
+                modifier = Modifier.align(Alignment.End).padding(end = 2.dp, bottom = if (!cardOpen || wide) 18.dp else 12.dp),
             )
-            liftedZone?.let { zone ->
-                ZoneCard(
-                    zone.name,
-                    state.catsAround(zone.name),
-                    state.signedIn,
-                    onOpenCat = onOpenCatMap,
-                    onShowOnly = {
-                        onApplyZones(setOf(zone.name))
-                        zoneCard = null
-                    }.takeIf { state.ticked != setOf(zone.name) },
-                )
+            if (!wide) {
+                liftedZone?.let { zoneCardOf(it) }
+                pickedCat?.let { cat -> PinCard(cat, onShowSightings = { onOpenCatMap(cat.id) }, onOpenCat = { onOpenCat(cat.id) }) }
             }
-            pickedCat?.let { cat -> PinCard(cat, onShowSightings = { onOpenCatMap(cat.id) }, onOpenCat = { onOpenCat(cat.id) }) }
+        }
+        if (wide && cardOpen) {
+            Column(Modifier.align(Alignment.TopEnd).padding(16.dp).width(SidePanelWidth)) {
+                liftedZone?.let { zoneCardOf(it) }
+                pickedCat?.let { cat -> PinPanel(cat, onShowSightings = { onOpenCatMap(cat.id) }, onOpenCat = { onOpenCat(cat.id) }) }
+            }
         }
     }
     ZonesSheet(
@@ -262,6 +281,7 @@ fun MapContent(
         yourZone = state.yourZone,
         showBorders = state.showBorders,
         onToggleBorders = onToggleBorders,
+        sidePanel = true,
     )
     ClusterSheet(
         visible = cluster != null,

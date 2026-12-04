@@ -51,6 +51,7 @@ import com.staryo.campusmews.common.ui.theme.CampusTheme
 private val SheetRadius = 24.dp
 private val CentredShape = RoundedCornerShape(SheetRadius)
 private val CentredWidth = 480.dp
+val SidePanelWidth = 340.dp
 private const val FadeMillis = 150
 
 // a bottom sheet on phones, a centred card over the same dim on wide windows; turning visible off animates it out
@@ -62,10 +63,12 @@ fun CampusSheet(
     modifier: Modifier = Modifier,
     // a small handwritten label above the title
     tag: String? = null,
+    // wide windows: a panel down the right edge instead of a centred card, so what it filters stays in view
+    sidePanel: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     if (isWide()) {
-        CentredSheet(visible, onDismiss, title, tag, modifier, content)
+        if (sidePanel) SidePanelSheet(visible, onDismiss, title, modifier, content) else CentredSheet(visible, onDismiss, title, tag, modifier, content)
     } else {
         BottomSheet(visible, onDismiss, title, tag, modifier, content)
     }
@@ -143,6 +146,30 @@ private fun CentredSheet(
                     ) {
                         SheetBody(title, centred = true, modifier, tag, content)
                     }
+                }
+            }
+        }
+    }
+}
+
+// no dim: a tap outside closes it
+@Composable
+private fun SidePanelSheet(
+    visible: Boolean,
+    onDismiss: () -> Unit,
+    title: String,
+    modifier: Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val transition = remember { MutableTransitionState(false) }
+    val fade = if (CampusTheme.reducedMotion) snap() else tween<Float>(FadeMillis)
+    transition.targetState = visible
+
+    if (transition.currentState || transition.targetState) {
+        Popup(alignment = Alignment.TopEnd, onDismissRequest = onDismiss, properties = PopupProperties(focusable = true)) {
+            AnimatedVisibility(transition, enter = fadeIn(fade), exit = fadeOut(fade)) {
+                Box(Modifier.padding(16.dp).width(SidePanelWidth)) {
+                    SheetBody(title, centred = true, modifier, content = content)
                 }
             }
         }

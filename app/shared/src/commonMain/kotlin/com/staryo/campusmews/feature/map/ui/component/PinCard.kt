@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -27,6 +28,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import campusmews.app.shared.generated.resources.Res
@@ -72,32 +74,10 @@ fun PinCard(cat: CatSummary, onShowSightings: () -> Unit, onOpenCat: () -> Unit,
             .padding(12.dp),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                Modifier
-                    .size(66.dp)
-                    .paperShadow(StickerShape)
-                    .background(catColorOf(cat.id, colors.catTints), StickerShape)
-                    .padding(5.dp),
-            ) {
-                Image(
-                    rememberAsyncImagePainter(cat.coverUrl),
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize().clip(PhotoShape),
-                )
-            }
+            CoverSticker(cat, Modifier.size(66.dp))
             Column(Modifier.weight(1f)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Box(Modifier.weight(1f)) {
-                        Text(
-                            cat.displayName,
-                            style = CampusTheme.type.heading.copy(fontSize = 24.sp),
-                            color = colors.ink,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.drawnUnderline(colors.ink),
-                        )
-                    }
+                    Box(Modifier.weight(1f)) { CatName(cat, 24.sp) }
                     MetPill(cat)
                 }
                 SeenLine(cat, Modifier.padding(top = 8.dp))
@@ -108,6 +88,66 @@ fun PinCard(cat: CatSummary, onShowSightings: () -> Unit, onOpenCat: () -> Unit,
             CampusButton(stringResource(Res.string.cats_page, cat.displayName), onOpenCat, Modifier.weight(1f), style = ButtonStyle.Secondary)
         }
     }
+}
+
+// wide windows: the same card standing up in the side panel, the cover on top and the buttons stacked
+@Composable
+fun PinPanel(cat: CatSummary, onShowSightings: () -> Unit, onOpenCat: () -> Unit, modifier: Modifier = Modifier) {
+    val colors = CampusTheme.colors
+    
+    Column(
+        modifier
+            .fillMaxWidth()
+            .keepTaps()
+            .paperShadow(CardShape)
+            .background(colors.card, CardShape)
+            .padding(16.dp),
+    ) {
+        CoverSticker(cat, Modifier.fillMaxWidth().aspectRatio(4f / 3f))
+        Box(Modifier.padding(top = 18.dp)) { CatName(cat, 34.sp) }
+        SeenLine(cat, Modifier.padding(top = 10.dp))
+        Box(Modifier.padding(top = 12.dp)) { MetPill(cat) }
+        CampusButton(stringResource(Res.string.show_sightings), onShowSightings, Modifier.fillMaxWidth().padding(top = 20.dp))
+        CampusButton(
+            stringResource(Res.string.cats_page, cat.displayName),
+            onOpenCat,
+            Modifier.fillMaxWidth().padding(top = 12.dp),
+            style = ButtonStyle.Secondary,
+        )
+    }
+}
+
+@Composable
+private fun CoverSticker(cat: CatSummary, modifier: Modifier) {
+    val colors = CampusTheme.colors
+    
+    Box(
+        modifier
+            .paperShadow(StickerShape)
+            .background(catColorOf(cat.id, colors.catTints), StickerShape)
+            .padding(5.dp),
+    ) {
+        Image(
+            rememberAsyncImagePainter(cat.coverUrl),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize().clip(PhotoShape),
+        )
+    }
+}
+
+@Composable
+private fun CatName(cat: CatSummary, size: TextUnit) {
+    val colors = CampusTheme.colors
+    
+    Text(
+        cat.displayName,
+        style = CampusTheme.type.heading.copy(fontSize = size),
+        color = colors.ink,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.drawnUnderline(colors.ink),
+    )
 }
 
 // sage once met, dashed before; guests have no met state

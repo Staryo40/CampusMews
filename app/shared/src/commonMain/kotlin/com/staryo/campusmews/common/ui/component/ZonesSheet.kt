@@ -94,13 +94,14 @@ fun ZonesSheet(
     yourZone: String? = null,
     showBorders: Boolean? = null,
     onToggleBorders: () -> Unit = {},
+    sidePanel: Boolean = false,
 ) {
     var draft by remember(visible) { mutableStateOf(ticked) }
     var search by remember(visible) { mutableStateOf("") }
     val groups = zoneGroupsOf(zones, cats, search)
     val toggle = { name: String -> draft = if (name in draft) draft - name else draft + name }
     
-    CampusSheet(visible, onDismiss, stringResource(Res.string.zones_title)) {
+    CampusSheet(visible, onDismiss, stringResource(Res.string.zones_title), sidePanel = sidePanel) {
         showBorders?.let { BordersSwitch(it, onToggleBorders, Modifier.padding(top = 10.dp, bottom = 12.dp)) }
         Text(stringResource(Res.string.zones_note), style = CampusTheme.type.handSmall, color = CampusTheme.colors.soft)
         SearchField(search, { search = it }, stringResource(Res.string.zones_search, zones.size), Modifier.padding(top = 10.dp))

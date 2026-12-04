@@ -54,7 +54,7 @@ class CaptureViewModel(
                 val place = (location as? LocationFix.At)?.let { captureZone(it.location, zones)?.name }
                 blockAt(location) to place
             }.collect { (block, place) ->
-                _state.update { it.copy(block = block, placeName = place, cameraOpen = it.cameraOpen || block == null) }
+                _state.update { it.copy(block = block, placeName = place, cameraOpen = it.cameraOpen || opensCamera(block)) }
             }
         }
         // a photo held back by a sign-out goes on its way once you're signed in again
@@ -152,7 +152,7 @@ class CaptureViewModel(
     private fun openingState(): CaptureUiState {
         val block = blockAt(locationSource.location.value)
 
-        return CaptureUiState(block = block, cameraOpen = block == null, detectionMode = storedDetectionMode())
+        return CaptureUiState(block = block, cameraOpen = opensCamera(block), detectionMode = storedDetectionMode())
     }
 
     private fun storedDetectionMode(): DetectionMode =

@@ -1,8 +1,5 @@
 package com.staryo.campusmews.di
 
-import com.staryo.campusmews.common.location.FixedLocationSource
-import com.staryo.campusmews.common.location.LocationFix
-import com.staryo.campusmews.common.location.LocationSource
 import com.staryo.campusmews.common.network.TokenSource
 import com.staryo.campusmews.common.network.createHttpClient
 import com.staryo.campusmews.common.network.defaultServerUrl
@@ -29,7 +26,6 @@ import com.staryo.campusmews.feature.map.api.MapApi
 import com.staryo.campusmews.feature.map.data.MapRepository
 import com.staryo.campusmews.feature.map.presentation.CatMapViewModel
 import com.staryo.campusmews.feature.map.presentation.MapViewModel
-import com.staryo.campusmews.model.common.GeoLocation
 import com.staryo.campusmews.shell.presentation.ShellViewModel
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.bind
@@ -45,8 +41,6 @@ val clientModule = module {
     single { MapApi(get()) }
     single { CaptureApi(get()) }
     single { Session(get(), get(), get(), signups = get()) }
-    // TODO: replace with each platform's real location once location permission exists
-    single<LocationSource> { FixedLocationSource(LocationFix.At(GeoLocation(-6.8905, 107.6105))) }
     viewModel { ShellViewModel(get()) }
     single { AccountRepository(get(), get(), get()) }
     viewModel { SignInViewModel(get(), get(), getOrNull()) }

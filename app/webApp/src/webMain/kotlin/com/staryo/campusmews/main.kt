@@ -2,6 +2,11 @@ package com.staryo.campusmews
 
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.window.ComposeViewport
+import com.staryo.campusmews.common.location.BrowserLocationSource
+import com.staryo.campusmews.common.location.FIXED_SPOT
+import com.staryo.campusmews.common.location.FixedLocationSource
+import com.staryo.campusmews.common.location.LocationFix
+import com.staryo.campusmews.common.location.LocationSource
 import com.staryo.campusmews.common.network.BrowserConnectivity
 import com.staryo.campusmews.common.network.Connectivity
 import com.staryo.campusmews.common.session.LocalStorageTokenStorage
@@ -26,6 +31,7 @@ fun main() {
             single { ProviderRedirects(LocalStorageTokenStorage("itbcatproject.pending_sign_in"), get()) }
             single<Connectivity> { BrowserConnectivity() }
             single<CameraPrefs> { LocalStorageCameraPrefs() }
+            single<LocationSource> { if (fixedLocationAsked()) FixedLocationSource(LocationFix.At(FIXED_SPOT)) else BrowserLocationSource() }
         },
     )
     takeProviderAnswer(KoinPlatform.getKoin().get())
@@ -33,3 +39,7 @@ fun main() {
         App()
     }
 }
+
+// ?fixedLocation stands you beside Labtek V, only on a page served from this computer
+private fun fixedLocationAsked(): Boolean =
+    js("location.hostname === 'localhost' && new URLSearchParams(location.search).has('fixedLocation')")

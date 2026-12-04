@@ -21,6 +21,11 @@ class ShutterBlockOfTest {
     }
 
     @Test
+    fun aFuzzyFixBlocksTheShutterBeforeTheCampusEdge() {
+        assertEquals(ShutterBlock.FuzzyLocation, shutterBlockOf(LocationFix.Fuzzy(GeoLocation(-6.8860, 107.6103)), CampusBoundary.Default))
+    }
+
+    @Test
     fun locationOutsideCampusBlocksTheShutterWithItsTier() {
         val outside = GeoLocation(-6.8860, 107.6103)
         val block = assertIs<ShutterBlock.OutsideCampus>(shutterBlockOf(LocationFix.At(outside), CampusBoundary.Default))

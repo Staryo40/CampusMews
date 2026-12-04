@@ -71,6 +71,8 @@ fun CameraBlockedPage(
             InsideSlice(finding = true)
         }
         is ShutterBlock.OutsideCampus -> OutsidePage(block, onOpenMap, onBrowseCats, modifier)
+        // shown on the camera itself
+        ShutterBlock.FuzzyLocation -> Unit
     }
 }
 

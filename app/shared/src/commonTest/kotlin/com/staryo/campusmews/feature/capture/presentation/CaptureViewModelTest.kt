@@ -133,6 +133,17 @@ class CaptureViewModelTest {
     }
 
     @Test
+    fun aFuzzyFixKeepsTheCameraOpenWithTheShutterOff() = runTest {
+        val viewModel = startCapture(LocationFix.Fuzzy(GeoLocation(-6.8905, 107.6105)))
+
+        val loaded = viewModel.state.first { it.block != null }
+
+        assertEquals(ShutterBlock.FuzzyLocation, loaded.block)
+        assertFalse(loaded.canShoot)
+        assertFalse(loaded.showsBlockedPage)
+    }
+
+    @Test
     fun blockedShotSendsNothing() = runTest {
         val viewModel = startCapture(offCampus)
         viewModel.state.first { it.block != null }

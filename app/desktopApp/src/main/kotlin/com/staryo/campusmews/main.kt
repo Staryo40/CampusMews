@@ -7,6 +7,9 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
+import com.staryo.campusmews.common.location.FixedLocationSource
+import com.staryo.campusmews.common.location.LocationFix
+import com.staryo.campusmews.common.location.LocationSource
 import com.staryo.campusmews.common.network.Connectivity
 import com.staryo.campusmews.common.session.PreferencesTokenStorage
 import com.staryo.campusmews.common.session.SignupStore
@@ -27,6 +30,8 @@ fun main() {
             // no cheap offline check on desktop, so a failed connection reads as the server being down
             single { Connectivity { true } }
             single<CameraPrefs> { PreferencesCameraPrefs() }
+            // a desktop never knows where it is
+            single<LocationSource> { FixedLocationSource(LocationFix.Off) }
         },
     )
     application {

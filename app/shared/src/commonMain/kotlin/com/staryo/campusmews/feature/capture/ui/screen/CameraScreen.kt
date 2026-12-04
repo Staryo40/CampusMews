@@ -15,6 +15,7 @@ import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import campusmews.app.shared.generated.resources.Res
 import campusmews.app.shared.generated.resources.waiting_back_held
+import com.staryo.campusmews.common.location.rememberTurnOnLocation
 import com.staryo.campusmews.common.ui.component.LocalToasts
 import com.staryo.campusmews.feature.account.presentation.SignInViewModel
 import com.staryo.campusmews.feature.account.ui.component.SignInSupport
@@ -50,6 +51,7 @@ fun CameraScreen(
     val backHeld = stringResource(Res.string.waiting_back_held)
     val demoPhotos by produceState(emptyList<DemoPhoto>()) { value = loadDemoPhotos() }
     var picking by remember { mutableStateOf(false) }
+    val turnOnLocation = rememberTurnOnLocation()
     // waiting, couldn't send, couldn't process and the reveal take the whole screen
     val fullScreen = state.phase != CapturePhase.Ready
     
@@ -63,8 +65,7 @@ fun CameraScreen(
 
     val block = state.block
     if (state.showsBlockedPage && block != null) {
-        // TODO: ask for location once real location exists
-        CameraBlockedPage(block, onOpenMap, onBrowseCats, onTurnOnLocation = {})
+        CameraBlockedPage(block, onOpenMap, onBrowseCats, onTurnOnLocation = turnOnLocation)
 
         return
     }

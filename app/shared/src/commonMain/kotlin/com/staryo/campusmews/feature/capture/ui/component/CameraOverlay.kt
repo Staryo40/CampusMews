@@ -21,11 +21,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import campusmews.app.shared.generated.resources.Res
 import campusmews.app.shared.generated.resources.chip_campus
+import campusmews.app.shared.generated.resources.chip_locating
 import campusmews.app.shared.generated.resources.chip_outside
 import campusmews.app.shared.generated.resources.flash_auto
 import campusmews.app.shared.generated.resources.flash_off
 import campusmews.app.shared.generated.resources.flash_on
 import campusmews.app.shared.generated.resources.ic_pin
+import campusmews.app.shared.generated.resources.status_fuzzy
 import campusmews.app.shared.generated.resources.status_outside
 import campusmews.app.shared.generated.resources.status_point_at_cat
 import com.staryo.campusmews.common.ui.WindowLayout
@@ -55,12 +57,17 @@ fun CameraOverlay(
 ) {
     val colors = CampusTheme.colors
     val walkedOut = state.block is ShutterBlock.OutsideCampus
+    val fuzzy = state.block == ShutterBlock.FuzzyLocation
     
     val sideways = windowLayout() == WindowLayout.Landscape
     val place: @Composable () -> Unit = {
         InkControl(
             onClick = onOpenMap,
-            text = if (walkedOut) stringResource(Res.string.chip_outside) else state.placeName ?: stringResource(Res.string.chip_campus),
+            text = when {
+                walkedOut -> stringResource(Res.string.chip_outside)
+                fuzzy -> stringResource(Res.string.chip_locating)
+                else -> state.placeName ?: stringResource(Res.string.chip_campus)
+            },
             icon = painterResource(Res.drawable.ic_pin),
             iconTint = colors.blue,
         )
@@ -81,7 +88,7 @@ fun CameraOverlay(
                 place()
                 flash()
             }
-            CameraStatus(walkedOut, Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp))
+            CameraStatus(walkedOut, fuzzy, Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp))
             Column(
                 Modifier.align(Alignment.CenterEnd).fillMaxHeight().width(SideColumnWidth).navigationBarsPadding().padding(vertical = 14.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -106,7 +113,7 @@ fun CameraOverlay(
                 Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(bottom = 22.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                CameraStatus(walkedOut)
+                CameraStatus(walkedOut, fuzzy)
                 Spacer(Modifier.height(20.dp))
                 Row(
                     Modifier.fillMaxWidth().padding(horizontal = 30.dp),
@@ -123,10 +130,11 @@ fun CameraOverlay(
 }
 
 @Composable
-private fun CameraStatus(walkedOut: Boolean, modifier: Modifier = Modifier) {
+private fun CameraStatus(walkedOut: Boolean, fuzzy: Boolean, modifier: Modifier = Modifier) {
     when {
         // TODO: "Starting…" while the real camera opens
         walkedOut -> StatusTag(stringResource(Res.string.status_outside), StatusTone.Blocked, modifier)
+        fuzzy -> StatusTag(stringResource(Res.string.status_fuzzy), StatusTone.Waiting, modifier)
         else -> StatusTag(stringResource(Res.string.status_point_at_cat), StatusTone.Fine, modifier)
     }
 }

@@ -1,6 +1,11 @@
 package com.staryo.campusmews
 
 import android.app.Application
+import com.staryo.campusmews.common.location.AndroidLocationSource
+import com.staryo.campusmews.common.location.FIXED_SPOT
+import com.staryo.campusmews.common.location.FixedLocationSource
+import com.staryo.campusmews.common.location.LocationFix
+import com.staryo.campusmews.common.location.LocationSource
 import com.staryo.campusmews.common.network.AndroidConnectivity
 import com.staryo.campusmews.common.network.Connectivity
 import com.staryo.campusmews.common.session.SharedPreferencesTokenStorage
@@ -24,6 +29,9 @@ class ItbCatProjectApplication : Application() {
                 single { ProviderRedirects(SharedPreferencesTokenStorage(this@ItbCatProjectApplication, "pending_sign_in"), get()) }
                 single<Connectivity> { AndroidConnectivity(this@ItbCatProjectApplication) }
                 single<CameraPrefs> { SharedPreferencesCameraPrefs(this@ItbCatProjectApplication) }
+                single<LocationSource> {
+                    if (BuildConfig.FIXED_LOCATION) FixedLocationSource(LocationFix.At(FIXED_SPOT)) else AndroidLocationSource(this@ItbCatProjectApplication)
+                }
             },
         )
     }

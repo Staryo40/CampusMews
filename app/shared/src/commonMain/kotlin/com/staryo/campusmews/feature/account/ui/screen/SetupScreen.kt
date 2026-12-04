@@ -40,6 +40,7 @@ import campusmews.app.shared.generated.resources.setup_title
 import coil3.compose.LocalPlatformContext
 import com.staryo.campusmews.common.image.rememberPicturePicker
 import com.staryo.campusmews.common.image.shrinkPicture
+import com.staryo.campusmews.common.location.rememberTurnOnLocation
 import com.staryo.campusmews.common.ui.component.Avatar
 import com.staryo.campusmews.common.ui.component.CampusButton
 import com.staryo.campusmews.common.ui.component.InkControl
@@ -73,6 +74,7 @@ fun SetupScreen(viewModel: SetupViewModel = koinViewModel()) {
     val scope = rememberCoroutineScope()
     val context = LocalPlatformContext.current
     val pickPicture = rememberPicturePicker { bytes -> scope.launch { viewModel.setPicture(shrinkPicture(bytes, context)) } }
+    val turnOnLocation = rememberTurnOnLocation()
     
     // the picture is sent after the page has gone, so its toast can show on the next one
     LaunchedEffect(viewModel) {
@@ -89,7 +91,13 @@ fun SetupScreen(viewModel: SetupViewModel = koinViewModel()) {
         // TODO: Turn on location asks for the permission
         askingLocation -> {
             NavigationBackHandler(rememberNavigationEventState(NavigationEventInfo.None)) { viewModel.leaveLocation() }
-            LocationAskContent(onTurnOn = viewModel::leaveLocation, onNotNow = viewModel::leaveLocation)
+            LocationAskContent(
+                onTurnOn = {
+                    turnOnLocation()
+                    viewModel.leaveLocation()
+                },
+                onNotNow = viewModel::leaveLocation,
+            )
         }
     }
 }

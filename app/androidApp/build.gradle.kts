@@ -1,3 +1,4 @@
+import java.util.Properties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -19,6 +20,11 @@ dependencies {
     debugImplementation(libs.compose.uiTooling)
 }
 
+// developer-only switches, read from the untracked local.properties
+val localProperties = Properties().apply {
+    rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
+}
+
 android {
     namespace = "com.staryo.campusmews"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
@@ -36,7 +42,12 @@ android {
         }
     }
     buildTypes {
+        debug {
+            // campusmews.fixedLocation=true: stand beside Labtek V wherever you are
+            buildConfigField("boolean", "FIXED_LOCATION", localProperties.getProperty("campusmews.fixedLocation", "false"))
+        }
         release {
+            buildConfigField("boolean", "FIXED_LOCATION", "false")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -50,5 +61,6 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }

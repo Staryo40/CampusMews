@@ -14,5 +14,8 @@ data class CaptureUiState(
     val canShoot: Boolean get() = block == null && phase == CapturePhase.Ready
 
     val showsBlockedPage: Boolean
-        get() = phase == CapturePhase.Ready && block != null && !(cameraOpen && block is ShutterBlock.OutsideCampus)
+        get() = phase == CapturePhase.Ready && block != null && !opensCamera(block) && !(cameraOpen && block is ShutterBlock.OutsideCampus)
 }
+
+// a fuzzy fix shows the camera with its own status line
+fun opensCamera(block: ShutterBlock?): Boolean = block == null || block == ShutterBlock.FuzzyLocation

@@ -52,6 +52,8 @@
     <string name="slice_this_way">you're\nthis way</string>
     <string name="status_point_at_cat">Point the camera at a cat</string>
     <string name="status_outside">You're outside ITB</string>
+    <string name="status_fuzzy">Your location is fuzzy. Step outside a bit.</string>
+    <string name="chip_locating">Locating…</string>
     <string name="chip_outside">Outside ITB</string>
     <string name="flash_auto">Flash · auto</string>
     <string name="flash_on">Flash · on</string>

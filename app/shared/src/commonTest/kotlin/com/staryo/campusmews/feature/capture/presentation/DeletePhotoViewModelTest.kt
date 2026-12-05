@@ -142,7 +142,7 @@ class DeletePhotoViewModelTest {
         val session = Session(accountApi, tokens, { true }, backgroundScope)
 
         return DeletePhotoViewModel(
-            CaptureRepository(CaptureApi(client), MapApi(client)),
+            CaptureRepository(CaptureApi(client), MapApi(client), accountApi),
             AccountRepository(accountApi, CollectionApi(client), session),
             session,
         )

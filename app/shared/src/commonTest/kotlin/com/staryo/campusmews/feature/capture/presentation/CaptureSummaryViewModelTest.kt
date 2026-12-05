@@ -2,6 +2,7 @@ package com.staryo.campusmews.feature.capture.presentation
 
 import com.staryo.campusmews.common.network.Failure
 import com.staryo.campusmews.common.network.RecordingEngine
+import com.staryo.campusmews.feature.account.api.AccountApi
 import com.staryo.campusmews.feature.capture.api.CaptureApi
 import com.staryo.campusmews.feature.capture.data.CaptureRepository
 import com.staryo.campusmews.feature.capture.sampleCaptureId
@@ -83,6 +84,6 @@ class CaptureSummaryViewModelTest {
     private fun startSummary(engine: RecordingEngine): CaptureSummaryViewModel {
         val client = engine.client()
 
-        return CaptureSummaryViewModel(sampleCaptureId, CaptureRepository(CaptureApi(client), MapApi(client)))
+        return CaptureSummaryViewModel(sampleCaptureId, CaptureRepository(CaptureApi(client), MapApi(client), AccountApi(client)))
     }
 }

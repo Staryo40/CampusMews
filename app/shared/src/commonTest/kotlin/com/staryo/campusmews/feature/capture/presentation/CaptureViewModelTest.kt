@@ -23,6 +23,7 @@ import com.staryo.campusmews.model.player.Player
 import com.staryo.campusmews.protocol.ApiJson
 import com.staryo.campusmews.protocol.error.ApiError
 import com.staryo.campusmews.protocol.error.ErrorCode
+import com.staryo.campusmews.protocol.response.AuthOptions
 import com.staryo.campusmews.protocol.response.MapData
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
@@ -339,6 +340,20 @@ class CaptureViewModelTest {
     }
 
     @Test
+    fun demoPhotosAreOnWithAMockServer() = runTest {
+        val viewModel = startCapture(onCampus)
+
+        assertEquals(true, viewModel.state.first { it.demoPhotos != null }.demoPhotos)
+    }
+
+    @Test
+    fun demoPhotosAreOffWithARealServer() = runTest {
+        val viewModel = startCapture(onCampus, mockServer = false)
+
+        assertEquals(false, viewModel.state.first { it.demoPhotos != null }.demoPhotos)
+    }
+
+    @Test
     fun quickAnswerStillWaitsBeforeTheReveal() = runTest {
         val viewModel = startCapture(onCampus)
         viewModel.state.first { it.canShoot }
@@ -434,6 +449,7 @@ class CaptureViewModelTest {
         offlineCaptures: Int = 0,
         online: Boolean = true,
         heldCaptures: CompletableDeferred<Unit>? = null,
+        mockServer: Boolean = true,
     ): CaptureViewModel {
         val engine = MockEngine { request ->
             val path = request.url.encodedPath
@@ -450,6 +466,7 @@ class CaptureViewModelTest {
             if (path == "/api/captures" && capturesSoFar <= offlineCaptures) error("no network")
             val (status, body) = when {
                 path == "/api/me" -> HttpStatusCode.OK to ApiJson.encodeToString(Me(player, listOf("google")))
+                path == "/api/auth" -> HttpStatusCode.OK to ApiJson.encodeToString(AuthOptions(mock = mockServer, samplePlayer = null))
                 path == "/api/captures" && capturesSoFar <= failedCaptures -> failedCaptureStatus to "{}"
                 path == "/api/captures" -> captureStatus to captureBody
                 mapsSoFar <= failedZones -> HttpStatusCode.ServiceUnavailable to "{}"
@@ -461,7 +478,7 @@ class CaptureViewModelTest {
         session = Session(AccountApi(client), tokens, { online }, backgroundScope)
 
         return CaptureViewModel(
-            CaptureRepository(CaptureApi(client), MapApi(client)),
+            CaptureRepository(CaptureApi(client), MapApi(client), AccountApi(client)),
             locationSource ?: FixedLocationSource(location),
             prefs,
             session,

@@ -28,6 +28,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shadow
@@ -44,6 +45,8 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import campusmews.app.shared.generated.resources.Res
+import campusmews.app.shared.generated.resources.demo_photos
+import campusmews.app.shared.generated.resources.ic_photos
 import campusmews.app.shared.generated.resources.last_photo_description
 import campusmews.app.shared.generated.resources.mode_boxes
 import campusmews.app.shared.generated.resources.mode_boxes_score
@@ -55,6 +58,7 @@ import com.staryo.campusmews.common.ui.modifier.tilt
 import com.staryo.campusmews.common.ui.theme.CampusTheme
 import com.staryo.campusmews.feature.capture.presentation.DetectionMode
 import org.jetbrains.compose.resources.decodeToImageBitmap
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 private val StatusShape = RoundedCornerShape(10.dp)
@@ -186,6 +190,43 @@ fun DetectionModeControl(
             contentAlignment = Alignment.Center,
         ) {
             ModeIcon(mode, colors.ink)
+        }
+        Text(
+            label,
+            style = CampusTheme.type.label.copy(
+                fontSize = 11.sp,
+                fontWeight = FontWeight.ExtraBold,
+                shadow = Shadow(Color(0xB3000000), Offset(0f, 1f), blurRadius = 3f),
+            ),
+            color = colors.card,
+            maxLines = 1,
+        )
+    }
+}
+
+@Composable
+fun DemoPhotosControl(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val colors = CampusTheme.colors
+    val label = stringResource(Res.string.demo_photos)
+
+    Column(
+        modifier
+            .width(62.dp)
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = label },
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Box(
+            Modifier
+                .size(52.dp)
+                .tilt(3f)
+                .hardShadow(ModeShape, colors.ink, 2.dp)
+                .background(colors.apricot, ModeShape)
+                .border(1.8.dp, colors.ink, ModeShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Image(painterResource(Res.drawable.ic_photos), contentDescription = null, modifier = Modifier.size(24.dp), colorFilter = ColorFilter.tint(colors.ink))
         }
         Text(
             label,

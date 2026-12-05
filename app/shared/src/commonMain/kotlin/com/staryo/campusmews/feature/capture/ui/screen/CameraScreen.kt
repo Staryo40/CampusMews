@@ -124,13 +124,14 @@ fun CameraScreen(
 
         return
     }
+    val pickDemo: (() -> Unit)? = if (state.demoPhotos == true) { { picking = true } } else null
     // without a live camera the shutter offers the demo photos; with one, a long press does
     CameraOverlay(
         state = state,
         onOpenMap = onOpenMap,
         onShutter = {
             if (camera == null) {
-                picking = true
+                pickDemo?.invoke()
             } else if (!shooting) {
                 shooting = true
                 scope.launch {
@@ -144,7 +145,9 @@ fun CameraScreen(
         onCycleDetectionMode = viewModel::cycleDetectionMode,
         preview = camera?.let { live -> { modifier -> live.Preview(modifier) } },
         starting = camera?.access == CameraAccess.Starting,
-        onShutterLong = camera?.let { { picking = true } },
+        onShutterLong = pickDemo.takeIf { camera != null },
+        onDemoPhotos = pickDemo.takeIf { camera != null },
+        phoneOnly = camera == null && state.demoPhotos == false,
     )
     DemoPickerSheet(
         visible = picking,

@@ -67,6 +67,7 @@ class CaptureViewModel(
             }
         }
         loadZones()
+        loadDemoPhotos()
     }
 
     fun shoot(photo: ByteArray) {
@@ -148,6 +149,16 @@ class CaptureViewModel(
     }
 
     // only names the place, so without them the camera still works
+    private fun loadDemoPhotos() {
+        viewModelScope.launch {
+            try {
+                val on = repository.demoPhotosOn()
+                _state.update { it.copy(demoPhotos = on) }
+            } catch (_: ApiException) {
+            }
+        }
+    }
+
     private fun loadZones() {
         viewModelScope.launch {
             try {

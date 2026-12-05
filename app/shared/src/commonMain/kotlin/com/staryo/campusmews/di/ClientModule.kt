@@ -54,7 +54,7 @@ val clientModule = module {
     single { MapRepository(get(), get()) }
     viewModel { MapViewModel(get(), get(), get()) }
     viewModel { (id: Uuid, photo: Uuid?) -> CatMapViewModel(id, photo, get(), get()) }
-    single { CaptureRepository(get(), get()) }
+    single { CaptureRepository(get(), get(), get()) }
     viewModel { CaptureViewModel(get(), get(), get(), get(), get()) }
     viewModel { (id: Uuid) -> CaptureSummaryViewModel(id, get()) }
     viewModel { DeletePhotoViewModel(get(), get(), get()) }

@@ -29,6 +29,7 @@ import campusmews.app.shared.generated.resources.flash_on
 import campusmews.app.shared.generated.resources.ic_pin
 import campusmews.app.shared.generated.resources.status_fuzzy
 import campusmews.app.shared.generated.resources.status_outside
+import campusmews.app.shared.generated.resources.status_phone_only
 import campusmews.app.shared.generated.resources.status_point_at_cat
 import campusmews.app.shared.generated.resources.status_starting
 import com.staryo.campusmews.common.ui.WindowLayout
@@ -59,6 +60,8 @@ fun CameraOverlay(
     preview: (@Composable (Modifier) -> Unit)? = null,
     starting: Boolean = false,
     onShutterLong: (() -> Unit)? = null,
+    onDemoPhotos: (() -> Unit)? = null,
+    phoneOnly: Boolean = false,
 ) {
     val colors = CampusTheme.colors
     val walkedOut = state.block is ShutterBlock.OutsideCampus
@@ -80,10 +83,17 @@ fun CameraOverlay(
     val flash: @Composable () -> Unit = { if (hasLiveDetector) InkControl(onClick = onCycleFlash, text = flashLabel(state.flash)) }
     val lastPhoto: @Composable () -> Unit = { LastPhotoThumb(state.lastShot?.photo, onOpenLastPhoto) }
     val mode: @Composable () -> Unit = {
-        if (hasLiveDetector) DetectionModeControl(state.detectionMode, onCycleDetectionMode) else Spacer(Modifier.size(62.dp))
+        if (onDemoPhotos == null && !hasLiveDetector) {
+            Spacer(Modifier.size(62.dp))
+        } else {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                onDemoPhotos?.let { DemoPhotosControl(it) }
+                if (hasLiveDetector) DetectionModeControl(state.detectionMode, onCycleDetectionMode)
+            }
+        }
     }
     
-    val canShoot = state.canShoot && !starting
+    val canShoot = state.canShoot && !starting && !phoneOnly
     
     Box(modifier.fillMaxSize().background(colors.cameraDark)) {
         preview?.invoke(Modifier.fillMaxSize())
@@ -96,7 +106,7 @@ fun CameraOverlay(
                 place()
                 flash()
             }
-            CameraStatus(walkedOut, fuzzy, starting, Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp))
+            CameraStatus(walkedOut, fuzzy, starting, phoneOnly, Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp))
             Column(
                 Modifier.align(Alignment.CenterEnd).fillMaxHeight().width(SideColumnWidth).navigationBarsPadding().padding(vertical = 14.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -121,7 +131,7 @@ fun CameraOverlay(
                 Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(bottom = 22.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                CameraStatus(walkedOut, fuzzy, starting)
+                CameraStatus(walkedOut, fuzzy, starting, phoneOnly)
                 Spacer(Modifier.height(20.dp))
                 Row(
                     Modifier.fillMaxWidth().padding(horizontal = 30.dp),
@@ -138,8 +148,9 @@ fun CameraOverlay(
 }
 
 @Composable
-private fun CameraStatus(walkedOut: Boolean, fuzzy: Boolean, starting: Boolean, modifier: Modifier = Modifier) {
+private fun CameraStatus(walkedOut: Boolean, fuzzy: Boolean, starting: Boolean, phoneOnly: Boolean, modifier: Modifier = Modifier) {
     when {
+        phoneOnly -> StatusTag(stringResource(Res.string.status_phone_only), StatusTone.Blocked, modifier)
         walkedOut -> StatusTag(stringResource(Res.string.status_outside), StatusTone.Blocked, modifier)
         fuzzy -> StatusTag(stringResource(Res.string.status_fuzzy), StatusTone.Waiting, modifier)
         starting -> StatusTag(stringResource(Res.string.status_starting), StatusTone.Waiting, modifier)

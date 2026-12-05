@@ -10,6 +10,7 @@ data class CaptureUiState(
     val detectionMode: DetectionMode = DetectionMode.Boxes,
     val flash: FlashMode = FlashMode.Auto,
     val lastShot: LastShot? = null,
+    val demoPhotos: Boolean? = null,
 ) {
     val canShoot: Boolean get() = block == null && phase == CapturePhase.Ready
 

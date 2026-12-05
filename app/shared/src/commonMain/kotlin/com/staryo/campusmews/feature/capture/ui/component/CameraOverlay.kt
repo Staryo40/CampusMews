@@ -42,6 +42,7 @@ import com.staryo.campusmews.common.ui.theme.CampusTheme
 import com.staryo.campusmews.common.ui.windowLayout
 import com.staryo.campusmews.feature.capture.hasLiveDetector
 import com.staryo.campusmews.feature.capture.presentation.CaptureUiState
+import com.staryo.campusmews.feature.capture.presentation.DetectionMode
 import com.staryo.campusmews.feature.capture.presentation.FlashMode
 import com.staryo.campusmews.feature.capture.presentation.ShutterBlock
 import org.jetbrains.compose.resources.painterResource
@@ -66,6 +67,7 @@ fun CameraOverlay(
     onShutterLong: (() -> Unit)? = null,
     onDemoPhotos: (() -> Unit)? = null,
     phoneOnly: Boolean = false,
+    seen: SeenCats? = null,
 ) {
     val colors = CampusTheme.colors
     val walkedOut = state.block is ShutterBlock.OutsideCampus
@@ -97,10 +99,13 @@ fun CameraOverlay(
         }
     }
     
-    val canShoot = state.canShoot && !starting && !phoneOnly
+    val canShoot = state.canShoot && !starting && !phoneOnly && (seen == null || seen.cats.isNotEmpty())
     
     Box(modifier.fillMaxSize().background(colors.cameraDark)) {
         preview?.invoke(Modifier.fillMaxSize())
+        if (seen != null && state.detectionMode != DetectionMode.NoBoxes) {
+            LiveBoxes(seen, withScore = state.detectionMode == DetectionMode.BoxesAndScore, Modifier.fillMaxSize())
+        }
         if (sideways) {
             // phone on its side: chips on top, the last photo, shutter and mode down the right edge
             Row(

@@ -2,12 +2,20 @@ package com.staryo.campusmews.feature.capture.ui.component
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.staryo.campusmews.feature.capture.presentation.FlashMode
+import com.staryo.campusmews.model.detection.Detection
 
 enum class CameraAccess { Starting, Ready, NotAllowed, NoCamera }
+
+data class SeenCats(val cats: List<Detection>, val frameWidth: Int, val frameHeight: Int)
 
 // the phone's own camera behind the overlay
 interface LiveCamera {
     val access: CameraAccess
+
+    val seen: SeenCats? get() = null
+
+    fun useFlash(mode: FlashMode) {}
 
     // the system dialog while it can still come up, the app's settings after
     fun askAgain()

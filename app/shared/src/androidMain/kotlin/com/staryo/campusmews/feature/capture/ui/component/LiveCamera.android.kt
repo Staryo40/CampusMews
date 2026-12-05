@@ -10,14 +10,17 @@ import android.graphics.Bitmap
 import android.graphics.Matrix
 import android.net.Uri
 import android.provider.Settings
+import android.util.Log
 import android.util.Size
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.CameraSelector
+import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCaptureException
 import androidx.camera.core.ImageProxy
 import androidx.camera.core.Preview
+import androidx.camera.core.resolutionselector.AspectRatioStrategy
 import androidx.camera.core.resolutionselector.ResolutionSelector
 import androidx.camera.core.resolutionselector.ResolutionStrategy
 import androidx.camera.lifecycle.ProcessCameraProvider
@@ -36,16 +39,21 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.staryo.campusmews.feature.capture.data.CatDetector
+import com.staryo.campusmews.feature.capture.presentation.FlashMode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
+import java.util.concurrent.Executors
 import kotlin.coroutines.resume
 
 // about 3 MP: plenty for the 640 px models, far under the server's 15 MB cap
 private val PHOTO_SIZE = Size(2048, 1536)
+private val FRAME_SIZE = Size(640, 480)
 private const val JPEG_QUALITY = 88
 private const val ASKED_KEY = "asked"
+private val Looking = Executors.newSingleThreadExecutor()
 
 @Composable
 actual fun rememberLiveCamera(active: Boolean): LiveCamera? {
@@ -82,6 +90,19 @@ private class AndroidLiveCamera(private val context: Context) : LiveCamera {
                 .build(),
         )
         .build()
+    private val analysis = ImageAnalysis.Builder()
+        .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+        .setOutputImageFormat(ImageAnalysis.OUTPUT_IMAGE_FORMAT_RGBA_8888)
+        .setResolutionSelector(
+            ResolutionSelector.Builder()
+                .setAspectRatioStrategy(AspectRatioStrategy.RATIO_4_3_FALLBACK_AUTO_STRATEGY)
+                .setResolutionStrategy(ResolutionStrategy(FRAME_SIZE, ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER))
+                .build(),
+        )
+        .build()
+    private val detector by lazy {
+        runCatching { CatDetector.of(context) }.onFailure { Log.w("CatDetector", "couldn't load the detector", it) }.getOrNull()
+    }
     private var provider: ProcessCameraProvider? = null
     private var streaming by mutableStateOf(false)
     var allowed by mutableStateOf(isAllowed())
@@ -90,6 +111,12 @@ private class AndroidLiveCamera(private val context: Context) : LiveCamera {
         private set
     var ask: () -> Unit = {}
     val hasCamera = context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)
+    override var seen by mutableStateOf<SeenCats?>(null)
+        private set
+
+    init {
+        analysis.setAnalyzer(Looking) { image -> image.use { seen = look(it) } }
+    }
 
     override val access: CameraAccess
         get() = when {
@@ -122,13 +149,30 @@ private class AndroidLiveCamera(private val context: Context) : LiveCamera {
             val cameras = future.get().also { provider = it }
             val selector = if (cameras.hasCamera(CameraSelector.DEFAULT_BACK_CAMERA)) CameraSelector.DEFAULT_BACK_CAMERA else CameraSelector.DEFAULT_FRONT_CAMERA
             cameras.unbindAll()
-            cameras.bindToLifecycle(owner, selector, preview, capture)
+            cameras.bindToLifecycle(owner, selector, preview, capture, analysis)
         }, ContextCompat.getMainExecutor(context))
     }
 
     fun close() {
         provider?.unbindAll()
         streaming = false
+        seen = null
+    }
+
+    override fun useFlash(mode: FlashMode) {
+        capture.flashMode = when (mode) {
+            FlashMode.Auto -> ImageCapture.FLASH_MODE_AUTO
+            FlashMode.On -> ImageCapture.FLASH_MODE_ON
+            FlashMode.Off -> ImageCapture.FLASH_MODE_OFF
+        }
+    }
+
+    private fun look(image: ImageProxy): SeenCats? {
+        val found = detector ?: return null
+        val frame = upright(image)
+        val cats = runCatching { found.detect(frame) }.onFailure { Log.w("CatDetector", "couldn't look at a frame", it) }.getOrNull() ?: return null
+
+        return SeenCats(cats, frame.width, frame.height)
     }
 
     override suspend fun takePhoto(): ByteArray? {
@@ -169,19 +213,17 @@ private class AndroidLiveCamera(private val context: Context) : LiveCamera {
 }
 
 // the waiting and reveal pages draw the bytes as they are, so the photo is turned upright here instead of by EXIF
-private fun uprightJpeg(image: ImageProxy): ByteArray {
+private fun uprightJpeg(image: ImageProxy): ByteArray = ByteArrayOutputStream().use {
+    upright(image).compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, it)
+    it.toByteArray()
+}
+
+private fun upright(image: ImageProxy): Bitmap {
     val bitmap = image.toBitmap()
     val turn = image.imageInfo.rotationDegrees
-    val upright = if (turn == 0) {
-        bitmap
-    } else {
-        Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, Matrix().apply { postRotate(turn.toFloat()) }, true)
-    }
+    if (turn == 0) return bitmap
 
-    return ByteArrayOutputStream().use {
-        upright.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, it)
-        it.toByteArray()
-    }
+    return Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, Matrix().apply { postRotate(turn.toFloat()) }, true)
 }
 
 private fun Context.findActivity(): Activity? = when (this) {

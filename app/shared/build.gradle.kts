@@ -56,6 +56,7 @@ kotlin {
             implementation(libs.androidx.credentials)
             implementation(libs.androidx.credentials.playServicesAuth)
             implementation(libs.googleid)
+            implementation(libs.onnxruntime.android)
         }
         commonMain.dependencies {
             api(project(":core"))

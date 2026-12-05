@@ -61,7 +61,8 @@ fun CameraScreen(
     val block = state.block
     val camera = rememberLiveCamera(active = state.phase == CapturePhase.Ready && !(state.showsBlockedPage && block != null))
     var shooting by remember { mutableStateOf(false) }
-    
+
+    LaunchedEffect(camera, state.flash) { camera?.useFlash(state.flash) }
     LaunchedEffect(viewModel) {
         viewModel.revealed.collect { onOpenCapture(it, SummaryFrom.Reveal) }
     }
@@ -148,6 +149,7 @@ fun CameraScreen(
         onShutterLong = pickDemo.takeIf { camera != null },
         onDemoPhotos = pickDemo.takeIf { camera != null },
         phoneOnly = camera == null && state.demoPhotos == false,
+        seen = camera?.seen,
     )
     DemoPickerSheet(
         visible = picking,

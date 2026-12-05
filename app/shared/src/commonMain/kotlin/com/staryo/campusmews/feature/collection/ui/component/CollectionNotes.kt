@@ -10,12 +10,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.clipRect
-import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -26,6 +20,7 @@ import campusmews.app.shared.generated.resources.empty_note_caption
 import campusmews.app.shared.generated.resources.empty_note_line
 import campusmews.app.shared.generated.resources.empty_note_line_desktop
 import campusmews.app.shared.generated.resources.empty_note_title
+import campusmews.app.shared.generated.resources.guest_cat
 import campusmews.app.shared.generated.resources.guest_note_caption
 import campusmews.app.shared.generated.resources.guest_note_line
 import campusmews.app.shared.generated.resources.guest_note_title
@@ -40,11 +35,12 @@ import com.staryo.campusmews.common.ui.component.Polaroid
 import com.staryo.campusmews.common.ui.component.ProviderButtons
 import com.staryo.campusmews.common.ui.modifier.tilt
 import com.staryo.campusmews.common.ui.theme.CampusTheme
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 private val NoteShape = RoundedCornerShape(18.dp)
 
-// Mine for a guest: what CampusMews is, a blank polaroid and both sign-in buttons
+// Mine for a guest: what CampusMews is, a polaroid of a campus cat and both sign-in buttons
 @Composable
 fun GuestNote(onSignIn: (SignInProvider) -> Unit, modifier: Modifier = Modifier, busy: SignInProvider? = null) {
     BigNote(
@@ -105,26 +101,9 @@ private fun BigNote(caption: String, title: String, line: String, modifier: Modi
             .padding(horizontal = 16.dp, vertical = 18.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Polaroid(StripesPainter(colors.line, colors.paperShade), Modifier.width(126.dp).tilt(-4f), caption = caption, tape = false)
+        Polaroid(painterResource(Res.drawable.guest_cat), Modifier.width(126.dp).tilt(-4f), caption = caption, tape = false)
         Text(title, style = CampusTheme.type.heading, color = colors.ink, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 18.dp))
         Text(line, style = CampusTheme.type.bodySmall, color = colors.soft, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 6.dp))
         content()
-    }
-}
-
-// the blank polaroid's empty photo: soft diagonal stripes
-private class StripesPainter(private val stripe: Color, private val ground: Color) : Painter() {
-    override val intrinsicSize: Size = Size.Unspecified
-
-    override fun DrawScope.onDraw() {
-        drawRect(ground)
-        val step = 9.dp.toPx()
-        clipRect {
-            var x = -size.height
-            while (x < size.width) {
-                drawLine(stripe, Offset(x, size.height), Offset(x + size.height, 0f), 3.dp.toPx())
-                x += step
-            }
-        }
     }
 }

@@ -281,11 +281,31 @@ private fun BoxScope.SummaryTopControls(from: SummaryFrom, onBack: () -> Unit, o
 // the page's shapes while the capture loads; nothing shows for the first second
 @Composable
 private fun SummaryLoading() {
+    val layout = windowLayout()
+
     PaperBackground(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxWidth().statusBarsPadding().padding(top = 28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Skeleton(Modifier.size(300.dp, 390.dp))
-            Spacer(Modifier.height(24.dp))
-            Skeleton(Modifier.padding(horizontal = 20.dp).fillMaxWidth().height(140.dp))
+        if (layout == WindowLayout.Phone) {
+            Column(Modifier.fillMaxWidth().statusBarsPadding().padding(top = 28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Skeleton(Modifier.size(300.dp, 390.dp))
+                Spacer(Modifier.height(24.dp))
+                Skeleton(Modifier.padding(horizontal = 20.dp).fillMaxWidth().height(140.dp))
+            }
+        } else {
+            val heroWidth = if (layout == WindowLayout.Landscape) 150.dp else HeroWidth
+            Row(Modifier.fillMaxSize()) {
+                GraphPaperZone(Modifier.weight(1f).fillMaxHeight()) {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Skeleton(Modifier.size(heroWidth, heroWidth * 1.3f))
+                    }
+                }
+                Box(Modifier.weight(1f).fillMaxHeight().padding(horizontal = 20.dp), contentAlignment = Alignment.CenterStart) {
+                    Column(Modifier.widthIn(max = 560.dp)) {
+                        Skeleton(Modifier.size(220.dp, 40.dp), shape = CampusTheme.shapes.control)
+                        Spacer(Modifier.height(16.dp))
+                        Skeleton(Modifier.fillMaxWidth().height(140.dp))
+                    }
+                }
+            }
         }
     }
 }

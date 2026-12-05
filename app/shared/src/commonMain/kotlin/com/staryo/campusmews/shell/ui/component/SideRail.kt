@@ -29,7 +29,7 @@ import com.staryo.campusmews.common.ui.theme.CampusTheme
 import com.staryo.campusmews.shell.Tab
 import org.jetbrains.compose.resources.stringResource
 
-// wide windows: the bar's sticker tabs stacked down a card strip, with the name on top; thin: phone landscape, icons only, centred
+// wide windows: the bar's sticker tabs stacked down a card strip, with the name on top; thin: phone landscape, no name, centred
 @Composable
 fun SideRail(
     selected: Tab,
@@ -44,17 +44,17 @@ fun SideRail(
     Column(
         modifier
             .fillMaxHeight()
-            .width(if (thin) 72.dp else 96.dp)
             .background(colors.card)
             .drawBehind {
                 val x = size.width - outline.toPx() / 2
                 drawLine(colors.ink, Offset(x, 0f), Offset(x, size.height), outline.toPx())
             }
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Start + WindowInsetsSides.Vertical))
+            .width(96.dp)
             .padding(top = if (thin) 0.dp else 18.dp)
             .selectableGroup(),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = if (thin) Arrangement.spacedBy(14.dp, Alignment.CenterVertically) else Arrangement.spacedBy(16.dp),
+        verticalArrangement = if (thin) Arrangement.spacedBy(10.dp, Alignment.CenterVertically) else Arrangement.spacedBy(16.dp),
     ) {
         if (!thin) {
             Text(
@@ -66,7 +66,7 @@ fun SideRail(
             )
         }
         Tab.entries.forEach { tab ->
-            StickerTab(tab, selected = tab == selected, onClick = { onSelect(tab) }, off = isOff(tab), labelled = !thin)
+            StickerTab(tab, selected = tab == selected, onClick = { onSelect(tab) }, off = isOff(tab))
         }
     }
 }

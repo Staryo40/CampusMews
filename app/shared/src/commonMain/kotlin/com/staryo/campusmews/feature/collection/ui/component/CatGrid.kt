@@ -3,6 +3,8 @@ package com.staryo.campusmews.feature.collection.ui.component
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -58,7 +60,8 @@ fun StickerRow(cats: List<CatSummary>, onOpen: (Uuid) -> Unit, modifier: Modifie
     }
 }
 
-// by place: a zone's name and counts, its cats in a sideways row, closed by a faint line
+// by place: a zone's name and counts, its cats in a sideways row (wrapped on wide windows), closed by a faint line
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PlaceRow(
     zone: String,
@@ -66,6 +69,7 @@ fun PlaceRow(
     signedIn: Boolean,
     onOpen: (Uuid) -> Unit,
     modifier: Modifier = Modifier,
+    wrap: Boolean = false,
 ) {
     val colors = CampusTheme.colors
     val met = cats.count { it.caughtByMe == true }
@@ -82,11 +86,21 @@ fun PlaceRow(
             Text(zone, style = CampusTheme.type.subheading, color = colors.ink, modifier = Modifier.padding(start = 6.dp).weight(1f))
             Text(counts, style = CampusTheme.type.handSmall, color = colors.soft)
         }
-        Row(
-            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, top = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            cats.forEach { CollectionSticker(it, onOpen, Modifier.width(100.dp)) }
+        if (wrap) {
+            FlowRow(
+                Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                cats.forEach { CollectionSticker(it, onOpen, Modifier.width(100.dp)) }
+            }
+        } else {
+            Row(
+                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, top = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                cats.forEach { CollectionSticker(it, onOpen, Modifier.width(100.dp)) }
+            }
         }
         HorizontalDivider(Modifier.padding(start = 20.dp, end = 20.dp, top = 14.dp), thickness = 1.5.dp, color = colors.line)
     }

@@ -112,7 +112,7 @@ fun CollectionContent(
                     mine && state.met.isEmpty() -> item { EmptyMineNote(canCapture, onOpenCamera, column) }
                     shown.isEmpty() && state.ticked.isNotEmpty() -> item { NoMatchNote({ onApplyZones(emptySet()) }, column) }
                     state.view == CollectionView.Grid -> items(shown.chunked(across)) { row -> StickerRow(row, onOpenCat, column.padding(bottom = 16.dp), across) }
-                    else -> items(placesOf(state, shown)) { (zone, cats) -> PlaceRow(zone, cats, state.signedIn, onOpenCat, column) }
+                    else -> items(placesOf(state, shown)) { (zone, cats) -> PlaceRow(zone, cats, state.signedIn, onOpenCat, column, wrap = wide) }
                 }
                 item { Spacer(Modifier.height(24.dp)) }
             }

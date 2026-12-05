@@ -68,7 +68,7 @@
     <string name="mode_boxes">Boxes</string>
     <string name="mode_boxes_score">Boxes + %</string>
     <string name="box_cat">cat</string>
-    <string name="box_cat_score">cat %1$d%%</string>
+    <string name="box_cat_score">cat %1$d%</string>
     <string name="shutter_description">Snap a photo</string>
     <string name="last_photo_description">Your last photo</string>
     <string name="demo_sheet_title">Snap a demo photo</string>
@@ -225,6 +225,8 @@
     <string name="photo_by">by %1$s</string>
     <string name="zone_link">%1$s →</string>
     <string name="close">Close</string>
+    <string name="photo_previous">Previous photo</string>
+    <string name="photo_next">Next photo</string>
     <string name="map_attribution">© OpenStreetMap contributors</string>
     <string name="zones_borders">Show zone borders</string>
     <string name="map_not_met_only">Not met only</string>

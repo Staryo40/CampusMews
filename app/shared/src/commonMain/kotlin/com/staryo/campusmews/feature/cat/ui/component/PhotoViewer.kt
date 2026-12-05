@@ -19,6 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -36,10 +37,14 @@ import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import campusmews.app.shared.generated.resources.Res
 import campusmews.app.shared.generated.resources.close
+import campusmews.app.shared.generated.resources.ic_back
 import campusmews.app.shared.generated.resources.ic_close
+import campusmews.app.shared.generated.resources.ic_forward
 import campusmews.app.shared.generated.resources.ic_pin
 import campusmews.app.shared.generated.resources.photo_by
 import campusmews.app.shared.generated.resources.photo_by_you
+import campusmews.app.shared.generated.resources.photo_next
+import campusmews.app.shared.generated.resources.photo_previous
 import campusmews.app.shared.generated.resources.photo_position
 import campusmews.app.shared.generated.resources.when_date
 import campusmews.app.shared.generated.resources.zone_link
@@ -47,12 +52,14 @@ import coil3.compose.AsyncImage
 import coil3.compose.rememberAsyncImagePainter
 import com.staryo.campusmews.common.ui.component.Avatar
 import com.staryo.campusmews.common.ui.component.InkControl
+import com.staryo.campusmews.common.ui.isWide
 import com.staryo.campusmews.common.ui.text.dayMonthOf
 import com.staryo.campusmews.common.ui.text.hourMinuteOf
 import com.staryo.campusmews.common.ui.theme.CampusTheme
 import com.staryo.campusmews.feature.capture.presentation.DeletePhotoViewModel
 import com.staryo.campusmews.feature.capture.ui.component.DeletePhotoSheet
 import com.staryo.campusmews.feature.capture.ui.component.PhotoMenu
+import kotlinx.coroutines.launch
 import com.staryo.campusmews.model.cat.CatPhoto
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -77,6 +84,9 @@ fun PhotoViewer(
     val deleteState by deletion.state.collectAsStateWithLifecycle()
     val own = deleteState.me != null && photo.takenBy?.id == deleteState.me
     var confirming by rememberSaveable { mutableStateOf(false) }
+    val wide = isWide()
+    val scope = rememberCoroutineScope()
+    val goTo = { page: Int -> scope.launch { pager.animateScrollToPage(page) }; Unit }
     
     NavigationBackHandler(rememberNavigationEventState(NavigationEventInfo.None)) { onClose() }
     Popup(onDismissRequest = onClose, properties = PopupProperties(focusable = true)) {
@@ -105,8 +115,26 @@ fun PhotoViewer(
                     )
                 }
             }
-            HorizontalPager(pager, Modifier.weight(1f).fillMaxWidth().padding(vertical = 16.dp)) { page ->
-                AsyncImage(photos[page].imageUrl, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
+            Box(Modifier.weight(1f).fillMaxWidth().padding(vertical = 16.dp)) {
+                HorizontalPager(pager, Modifier.fillMaxSize()) { page ->
+                    AsyncImage(photos[page].imageUrl, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
+                }
+                if (wide && pager.currentPage > 0) {
+                    InkControl(
+                        { goTo(pager.currentPage - 1) },
+                        Modifier.align(Alignment.CenterStart).padding(start = 16.dp),
+                        icon = painterResource(Res.drawable.ic_back),
+                        contentDescription = stringResource(Res.string.photo_previous),
+                    )
+                }
+                if (wide && pager.currentPage < photos.lastIndex) {
+                    InkControl(
+                        { goTo(pager.currentPage + 1) },
+                        Modifier.align(Alignment.CenterEnd).padding(end = 16.dp),
+                        icon = painterResource(Res.drawable.ic_forward),
+                        contentDescription = stringResource(Res.string.photo_next),
+                    )
+                }
             }
             Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 32.dp)) {
                 PhotoFacts(photo, own, onOpenZone)

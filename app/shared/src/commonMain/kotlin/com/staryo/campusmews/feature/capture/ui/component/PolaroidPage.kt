@@ -17,7 +17,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.BitmapPainter
+import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -46,7 +48,7 @@ fun PolaroidPage(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = CampusTheme.colors
-    val painter = remember(photo) { BitmapPainter(photo.decodeToImageBitmap()) }
+    val painter = remember(photo) { runCatching { BitmapPainter(photo.decodeToImageBitmap()) }.getOrElse { ColorPainter(Color.Transparent) } }
     
     GraphPaperZone(modifier.fillMaxSize()) {
         if (windowLayout() == WindowLayout.Landscape) {

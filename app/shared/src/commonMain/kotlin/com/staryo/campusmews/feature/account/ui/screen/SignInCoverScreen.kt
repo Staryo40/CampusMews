@@ -193,9 +193,14 @@ private fun Sticker(icon: DrawableResource, tint: Color, modifier: Modifier = Mo
 @Composable
 private fun coverLine() = buildAnnotatedString {
     val mark = stringResource(Res.string.cover_line_mark)
-    val (before, after) = stringResource(Res.string.cover_line, "\u0000").split("\u0000")
+    val parts = stringResource(Res.string.cover_line, "\u0000").split("\u0000")
     val colors = CampusTheme.colors
 
+    if (parts.size < 2) {
+        append(parts.first())
+        return@buildAnnotatedString
+    }
+    val (before, after) = parts
     append(before)
     withStyle(SpanStyle(background = colors.sageTint, fontWeight = FontWeight.Bold)) { append(" $mark ") }
     append(after)

@@ -186,15 +186,16 @@ private fun SummaryContent(
     val photo = rememberPhoto(summary.imageUrl)
     val selected = if (wholePhoto) null else main
     val dockCat = main ?: summary.main
+    val layout = windowLayout()
     val rising = from == SummaryFrom.Reveal && !CampusTheme.reducedMotion
-    val lift = remember { Animatable(if (rising) HeroRiseDp else 0f) }
+    val slides = rising && layout == WindowLayout.Phone
+    val lift = remember { Animatable(if (slides) HeroRiseDp else 0f) }
     val rest = remember { Animatable(if (rising) 0f else 1f) }
     
     LaunchedEffect(Unit) {
-        lift.animateTo(0f, tween(520, easing = FastOutSlowInEasing))
+        if (slides) lift.animateTo(0f, tween(520, easing = FastOutSlowInEasing))
         rest.animateTo(1f, tween(300))
     }
-    val layout = windowLayout()
     val hero: @Composable (Boolean) -> Unit = { paper ->
         SummaryHero(
             summary,
@@ -204,7 +205,7 @@ private fun SummaryContent(
             onSelectCat,
             heroLift = lift.value.dp,
             topInset = if (from == SummaryFrom.Reveal) 0.dp else 44.dp,
-            modifier = Modifier.statusBarsPadding(),
+            modifier = Modifier.statusBarsPadding().alpha(if (rising && !slides) rest.value else 1f),
             paper = paper,
             // a phone on its side has room for a smaller polaroid only
             width = if (layout == WindowLayout.Landscape) 150.dp else HeroWidth,

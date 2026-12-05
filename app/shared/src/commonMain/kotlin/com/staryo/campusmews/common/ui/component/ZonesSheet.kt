@@ -4,6 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -21,6 +23,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -98,6 +101,7 @@ fun ZonesSheet(
 ) {
     var draft by remember(visible) { mutableStateOf(ticked) }
     var search by remember(visible) { mutableStateOf("") }
+    var reveal by remember(visible) { mutableStateOf<String?>(null) }
     val groups = zoneGroupsOf(zones, cats, search)
     val toggle = { name: String -> draft = if (name in draft) draft - name else draft + name }
     
@@ -105,10 +109,10 @@ fun ZonesSheet(
         showBorders?.let { BordersSwitch(it, onToggleBorders, Modifier.padding(top = 10.dp, bottom = 12.dp)) }
         Text(stringResource(Res.string.zones_note), style = CampusTheme.type.handSmall, color = CampusTheme.colors.soft)
         SearchField(search, { search = it }, stringResource(Res.string.zones_search, zones.size), Modifier.padding(top = 10.dp))
-        yourZone?.let { YourZone(it, onTick = { draft = draft + it }, Modifier.padding(top = 10.dp)) }
+        yourZone?.let { YourZone(it, onTick = { draft = draft + it; reveal = it }, Modifier.padding(top = 10.dp)) }
         Column(Modifier.weight(1f, fill = false).heightIn(min = 120.dp).verticalScroll(rememberScrollState()).padding(bottom = 12.dp)) {
             groups.forEach { group ->
-                Group(group, draft, toggle, onTickAll = { draft = draft + group.zones.map { it.name } })
+                Group(group, draft, reveal, toggle, onTickAll = { draft = draft + group.zones.map { it.name } })
             }
         }
         Footer(
@@ -224,7 +228,7 @@ private fun YourZone(name: String, onTick: () -> Unit, modifier: Modifier = Modi
 }
 
 @Composable
-private fun Group(group: ZoneGroup, ticked: Set<String>, onToggle: (String) -> Unit, onTickAll: () -> Unit) {
+private fun Group(group: ZoneGroup, ticked: Set<String>, reveal: String?, onToggle: (String) -> Unit, onTickAll: () -> Unit) {
     val colors = CampusTheme.colors
     val header = CampusTheme.type.label.copy(fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 0.5.sp)
     
@@ -241,18 +245,21 @@ private fun Group(group: ZoneGroup, ticked: Set<String>, onToggle: (String) -> U
     Column(Modifier.padding(top = 6.dp).fillMaxWidth().background(colors.card, FieldShape).padding(horizontal = 12.dp)) {
         group.zones.forEachIndexed { index, zone ->
             if (index > 0) HorizontalDivider(thickness = 1.5.dp, color = colors.line)
-            ZoneLine(zone, zone.name in ticked) { onToggle(zone.name) }
+            ZoneLine(zone, zone.name in ticked, revealed = zone.name == reveal) { onToggle(zone.name) }
         }
     }
 }
 
 @Composable
-private fun ZoneLine(zone: ZoneRow, checked: Boolean, onToggle: () -> Unit) {
+private fun ZoneLine(zone: ZoneRow, checked: Boolean, revealed: Boolean, onToggle: () -> Unit) {
     val colors = CampusTheme.colors
     val empty = zone.cats == 0
+    val requester = remember { BringIntoViewRequester() }
+
+    LaunchedEffect(revealed) { if (revealed) requester.bringIntoView() }
     
     Row(
-        Modifier.fillMaxWidth().clickable(role = Role.Checkbox, onClick = onToggle).heightIn(min = 44.dp),
+        Modifier.bringIntoViewRequester(requester).fillMaxWidth().clickable(role = Role.Checkbox, onClick = onToggle).heightIn(min = 44.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

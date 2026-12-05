@@ -32,7 +32,10 @@ class ShellViewModel(private val session: Session) : ViewModel() {
         private set
 
     init {
-        viewModelScope.launch { session.restore() }
+        viewModelScope.launch {
+            session.restore()
+            if (session.state.value is SessionState.Guest) openCover()
+        }
         viewModelScope.launch {
             session.state.collect { if (it is SessionState.SignedIn || it is SessionState.NeedsUsername) cover = null }
         }

@@ -180,6 +180,23 @@ class ShellViewModelTest {
     }
 
     @Test
+    fun aGuestOpensTheAppOnTheCover() = runTest {
+        val viewModel = startShell(RecordingEngine())
+        runCurrent()
+
+        assertEquals(Tab.Collection, viewModel.cover)
+    }
+
+    @Test
+    fun aSignedInPlayerOpensTheAppWithoutTheCover() = runTest {
+        val viewModel = startShell(RecordingEngine(playerJson), storedToken = "access-1")
+        viewModel.state.first { it is SessionState.SignedIn }
+        runCurrent()
+
+        assertNull(viewModel.cover)
+    }
+
+    @Test
     fun theCoverOpensOverTheTabYouAreOn() = runTest {
         val viewModel = startShell(RecordingEngine())
         viewModel.select(Tab.Camera)

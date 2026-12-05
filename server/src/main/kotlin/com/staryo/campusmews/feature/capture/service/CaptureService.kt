@@ -7,8 +7,7 @@ import com.staryo.campusmews.feature.capture.repository.CaptureRepository
 import com.staryo.campusmews.feature.capture.rule.identify.IdentifiedCat
 import com.staryo.campusmews.feature.capture.rule.identify.Identifier
 import com.staryo.campusmews.feature.capture.rule.match.MatchSettings
-import com.staryo.campusmews.feature.capture.rule.match.decide.decide
-import com.staryo.campusmews.feature.capture.rule.match.rank.GalleryEntry
+import com.staryo.campusmews.feature.capture.rule.match.decide.decideEach
 import com.staryo.campusmews.feature.capture.rule.match.rank.rankProfiles
 import com.staryo.campusmews.feature.capture.rule.match.score.ScoreFormula
 import com.staryo.campusmews.feature.capture.rule.reveal.DetectionOutcome
@@ -105,7 +104,8 @@ class CaptureService(
 
     private fun storeCapture(shooterId: Uuid, imageKey: String, location: GeoLocation, cats: List<IdentifiedCat>, uploadId: Uuid?): Uuid {
         val gallery = captureRepository.gallery(cats.first().embeddingVersion)
-        val outcomes = cats.map { outcomeOf(it, location, gallery) }
+        val rankings = cats.map { rankProfiles(it.embedding, location, gallery, matchSettings, formula) }
+        val outcomes = cats.zip(decideEach(rankings, matchSettings)) { cat, decision -> DetectionOutcome(cat.box, cat.detectorScore, decision) }
         val main = planReveal(outcomes)!!.main
         val captureId = captureRepository.insertCapture(shooterId, imageKey, location, uploadId)
         val stored = mutableListOf<Pair<Uuid, Uuid>>()
@@ -128,12 +128,6 @@ class CaptureService(
         }
         
         return captureId
-    }
-
-    private fun outcomeOf(cat: IdentifiedCat, location: GeoLocation, gallery: List<GalleryEntry>): DetectionOutcome {
-        val ranking = rankProfiles(cat.embedding, location, gallery, matchSettings, formula)
-        
-        return DetectionOutcome(cat.box, cat.detectorScore, decide(ranking, matchSettings))
     }
 
     private fun summaryOf(captureId: Uuid, viewerId: Uuid): CaptureSummary? {

@@ -11,7 +11,8 @@ application {
     applicationDefaultJvmArgs = listOf("-Duser.timezone=UTC")
 }
 
-tasks.named<JavaExec>("run") {
+// the server and its tools read the same .env from the repo root
+fun JavaExec.useDotEnv() {
     workingDir = rootProject.projectDir
     val envFile = rootProject.file(".env")
     if (envFile.exists()) {
@@ -23,6 +24,19 @@ tasks.named<JavaExec>("run") {
                 environment(key.trim(), value.trim())
             }
     }
+}
+
+tasks.named<JavaExec>("run") {
+    useDotEnv()
+}
+
+tasks.register<JavaExec>("seedCatalog") {
+    group = "application"
+    description = "Loads the profiled cats from a seed.json export."
+    mainClass = "com.staryo.campusmews.SeedCatalogKt"
+    classpath = sourceSets["main"].runtimeClasspath
+    jvmArgs("-Duser.timezone=UTC")
+    useDotEnv()
 }
 
 dependencies {

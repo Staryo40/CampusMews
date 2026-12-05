@@ -23,4 +23,16 @@ class CropBoxTest {
         val box = cropBox(detection(0f, 0f, 1f, 1f), imageWidth = 100, imageHeight = 100, margin = 0.1f)
         assertEquals(Box(0, 0, 100, 100), box)
     }
+
+    @Test
+    fun pointDetectionKeepsAPixel() {
+        val box = cropBox(detection(0.5f, 0.5f, 0.5f, 0.5f), imageWidth = 100, imageHeight = 100, margin = 0f)
+        assertEquals(Box(50, 50, 51, 51), box)
+    }
+
+    @Test
+    fun detectionPastTheEdgeStaysInside() {
+        val box = cropBox(detection(1.2f, 1.2f, 1.5f, 1.5f), imageWidth = 100, imageHeight = 100, margin = 0f)
+        assertEquals(Box(99, 99, 100, 100), box)
+    }
 }

@@ -23,10 +23,11 @@ fun paddedCropOf(box: Box, image: IntSize, aspect: Float = PORTRAIT_ASPECT): Int
     val fit = min(1f, min(image.width / cropWidth, image.height / cropHeight))
     cropWidth *= fit
     cropHeight *= fit
-    val left = ((box.x1 + box.x2) / 2f - cropWidth / 2).coerceIn(0f, image.width - cropWidth)
-    val top = ((box.y1 + box.y2) / 2f - cropHeight / 2).coerceIn(0f, image.height - cropHeight)
     
-    return IntRect(IntOffset(left.roundToInt(), top.roundToInt()), IntSize(cropWidth.roundToInt(), cropHeight.roundToInt()))
+    val left = ((box.x1 + box.x2) / 2f - cropWidth / 2).coerceIn(0f, max(0f, image.width - cropWidth))
+    val top = ((box.y1 + box.y2) / 2f - cropHeight / 2).coerceIn(0f, max(0f, image.height - cropHeight))
+    
+    return IntRect(IntOffset(left.roundToInt(), top.roundToInt()), IntSize(cropWidth.roundToInt(), cropHeight.roundToInt())).keptIn(image)
 }
 
 // the middle of the whole photo at the aspect, as the waiting polaroid shows it
@@ -37,6 +38,16 @@ fun centreCropOf(image: IntSize, aspect: Float = PORTRAIT_ASPECT): IntRect {
     return IntRect(
         IntOffset(((image.width - width) / 2).roundToInt(), ((image.height - height) / 2).roundToInt()),
         IntSize(width.roundToInt(), height.roundToInt()),
+    ).keptIn(image)
+}
+
+fun IntRect.keptIn(image: IntSize): IntRect {
+    val keptWidth = width.coerceIn(1, max(1, image.width))
+    val keptHeight = height.coerceIn(1, max(1, image.height))
+
+    return IntRect(
+        IntOffset(left.coerceIn(0, max(0, image.width - keptWidth)), top.coerceIn(0, max(0, image.height - keptHeight))),
+        IntSize(keptWidth, keptHeight),
     )
 }
 

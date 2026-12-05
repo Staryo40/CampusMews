@@ -7,6 +7,7 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
+import com.staryo.campusmews.common.image.keptIn
 import com.staryo.campusmews.common.ui.component.MilkyFilter
 import kotlin.math.roundToInt
 
@@ -19,8 +20,8 @@ class ZoomPainter(
 ) : Painter() {
     private val crop: IntRect = IntRect(
         IntOffset(lerp(from.left, to.left, progress), lerp(from.top, to.top, progress)),
-        IntSize(lerp(from.width, to.width, progress).coerceAtLeast(1), lerp(from.height, to.height, progress).coerceAtLeast(1)),
-    )
+        IntSize(lerp(from.width, to.width, progress), lerp(from.height, to.height, progress)),
+    ).keptIn(IntSize(image.width, image.height))
 
     override val intrinsicSize: Size = Size(crop.width.toFloat(), crop.height.toFloat())
 

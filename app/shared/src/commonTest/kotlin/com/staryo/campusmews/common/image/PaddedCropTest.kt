@@ -38,6 +38,30 @@ class PaddedCropTest {
     }
 
     @Test
+    fun cropFittedToThePhotoSurvivesRounding() {
+        val narrow = IntSize(632, 720)
+        val crop = paddedCropOf(Box(0, 0, 632, 720), narrow)
+
+        assertTrue(crop.left >= 0 && crop.top >= 0)
+        assertTrue(crop.right <= narrow.width && crop.bottom <= narrow.height)
+    }
+
+    @Test
+    fun cropRunningPastTheEdgeIsShiftedBackInside() {
+        val kept = IntRect(IntOffset(165, 0), IntSize(1116, 720)).keptIn(IntSize(1280, 720))
+
+        assertEquals(IntRect(IntOffset(164, 0), IntSize(1116, 720)), kept)
+    }
+
+    @Test
+    fun zeroSizeBoxStillGivesAPixel() {
+        val crop = paddedCropOf(Box(10, 10, 10, 10), photo)
+
+        assertTrue(crop.width >= 1 && crop.height >= 1)
+        assertTrue(crop.right <= photo.width && crop.bottom <= photo.height)
+    }
+
+    @Test
     fun centreCropOfALandscapePhotoIsItsMiddle() {
         assertEquals(IntRect(IntOffset(1438, 0), IntSize(1125, 1500)), centreCropOf(IntSize(4000, 1500)))
     }

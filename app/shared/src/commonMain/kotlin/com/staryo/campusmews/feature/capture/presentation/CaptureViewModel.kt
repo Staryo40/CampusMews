@@ -33,6 +33,7 @@ import kotlin.uuid.Uuid
 
 // the waiting words change after this long
 private const val SLOW_AFTER_MILLIS = 8_000L
+private const val REVEAL_AFTER_MILLIS = 1_500L
 
 class CaptureViewModel(
     private val repository: CaptureRepository,
@@ -127,6 +128,7 @@ class CaptureViewModel(
             }
         }
         viewModelScope.launch {
+            val pause = launch { delay(REVEAL_AFTER_MILLIS) }
             val phase = try {
                 val summary = repository.upload(upload.photo, upload.location, upload.uploadId)
                 _state.update { it.copy(lastShot = LastShot(upload.photo, summary.captureId)) }
@@ -139,6 +141,7 @@ class CaptureViewModel(
                     else -> CapturePhase.Failed(upload, place, SendFailure.Rejected)
                 }
             }
+            if (phase is CapturePhase.Revealing) pause.join() else pause.cancel()
             slowTimer?.cancel()
             _state.update { it.copy(phase = phase) }
         }

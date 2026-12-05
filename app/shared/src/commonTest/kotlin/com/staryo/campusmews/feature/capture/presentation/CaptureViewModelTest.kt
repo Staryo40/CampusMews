@@ -339,6 +339,33 @@ class CaptureViewModelTest {
     }
 
     @Test
+    fun quickAnswerStillWaitsBeforeTheReveal() = runTest {
+        val viewModel = startCapture(onCampus)
+        viewModel.state.first { it.canShoot }
+        val shotAt = testScheduler.currentTime
+        viewModel.shoot(photo)
+
+        advanceTimeBy(1_400)
+        runCurrent()
+        assertIs<CapturePhase.Uploading>(viewModel.state.value.phase)
+        viewModel.state.first { it.phase is CapturePhase.Revealing }
+
+        assertTrue(testScheduler.currentTime - shotAt >= 1_500)
+    }
+
+    @Test
+    fun failureShowsWithoutTheRevealWait() = runTest {
+        val viewModel = startCapture(onCampus, captureStatus = HttpStatusCode.UnprocessableEntity)
+        viewModel.state.first { it.canShoot }
+        val shotAt = testScheduler.currentTime
+        viewModel.shoot(photo)
+
+        viewModel.state.first { it.phase is CapturePhase.Failed }
+
+        assertTrue(testScheduler.currentTime - shotAt < 1_500)
+    }
+
+    @Test
     fun waitingTurnsSlowAfterEightSeconds() = runTest {
         val server = CompletableDeferred<Unit>()
         val viewModel = startCapture(onCampus, heldCaptures = server)

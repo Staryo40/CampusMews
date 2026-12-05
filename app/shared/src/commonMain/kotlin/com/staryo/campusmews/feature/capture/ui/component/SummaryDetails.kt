@@ -3,7 +3,7 @@ package com.staryo.campusmews.feature.capture.ui.component
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -72,8 +72,13 @@ fun SummaryCatDetails(
     }
     
     Column(modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
-            Column(Modifier.weight(1f, fill = false).padding(end = 12.dp)) {
+        FlowRow(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            itemVerticalAlignment = Alignment.Top,
+        ) {
+            Column(Modifier.padding(end = 12.dp)) {
                 Text(tierWordOf(reveal), style = CampusTheme.type.hand.copy(fontSize = 17.sp), color = colors.soft)
                 Text(
                     reveal.cat.displayName,

@@ -65,6 +65,9 @@ fun CameraScreen(
     LaunchedEffect(viewModel) {
         viewModel.revealed.collect { onOpenCapture(it, SummaryFrom.Reveal) }
     }
+    DisposableEffect(viewModel) {
+        onDispose { viewModel.leaveReveal() }
+    }
     DisposableEffect(fullScreen) {
         onFullScreen(fullScreen)
         onDispose { onFullScreen(false) }

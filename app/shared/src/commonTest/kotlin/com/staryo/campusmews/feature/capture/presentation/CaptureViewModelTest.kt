@@ -194,7 +194,7 @@ class CaptureViewModelTest {
     }
 
     @Test
-    fun finishRevealSendsTheCaptureAndReturnsToReady() = runTest {
+    fun finishRevealSendsTheCaptureAndKeepsTheReveal() = runTest {
         val viewModel = startCapture(onCampus)
         viewModel.state.first { it.canShoot }
         viewModel.shoot(photo)
@@ -202,8 +202,33 @@ class CaptureViewModelTest {
 
         viewModel.finishReveal()
 
-        assertEquals(CapturePhase.Ready, viewModel.state.value.phase)
+        assertTrue(viewModel.state.value.phase is CapturePhase.Revealing)
         assertEquals(sampleCaptureId, viewModel.revealed.first())
+    }
+
+    @Test
+    fun leavingAfterTheRevealReturnsToReady() = runTest {
+        val viewModel = startCapture(onCampus)
+        viewModel.state.first { it.canShoot }
+        viewModel.shoot(photo)
+        viewModel.state.first { it.phase is CapturePhase.Revealing }
+        viewModel.finishReveal()
+
+        viewModel.leaveReveal()
+
+        assertEquals(CapturePhase.Ready, viewModel.state.value.phase)
+    }
+
+    @Test
+    fun leavingMidRevealKeepsTheReveal() = runTest {
+        val viewModel = startCapture(onCampus)
+        viewModel.state.first { it.canShoot }
+        viewModel.shoot(photo)
+        viewModel.state.first { it.phase is CapturePhase.Revealing }
+
+        viewModel.leaveReveal()
+
+        assertTrue(viewModel.state.value.phase is CapturePhase.Revealing)
     }
 
     @Test
@@ -239,6 +264,7 @@ class CaptureViewModelTest {
         viewModel.shoot(photo)
         viewModel.state.first { it.phase is CapturePhase.Revealing }
         viewModel.finishReveal()
+        viewModel.leaveReveal()
         viewModel.shoot(photo)
         viewModel.state.first { it.phase is CapturePhase.Revealing }
 

@@ -46,6 +46,7 @@ class CaptureViewModel(
     private val zones = MutableStateFlow<List<Zone>>(emptyList())
     private val _revealed = Channel<Uuid>(Channel.BUFFERED)
     private var slowTimer: Job? = null
+    private var revealHandedOver = false
     val revealed: Flow<Uuid> = _revealed.receiveAsFlow()
 
     init {
@@ -99,8 +100,15 @@ class CaptureViewModel(
 
     fun finishReveal() {
         val phase = _state.value.phase as? CapturePhase.Revealing ?: return
-        _state.update { it.copy(phase = CapturePhase.Ready) }
+        if (revealHandedOver) return
+        revealHandedOver = true
         _revealed.trySend(phase.summary.captureId)
+    }
+
+    fun leaveReveal() {
+        if (!revealHandedOver) return
+        revealHandedOver = false
+        _state.update { it.copy(phase = CapturePhase.Ready) }
     }
 
     fun backToCamera() {

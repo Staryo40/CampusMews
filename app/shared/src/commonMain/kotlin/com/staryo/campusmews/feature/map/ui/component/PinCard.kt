@@ -128,7 +128,7 @@ private fun CoverSticker(cat: CatSummary, modifier: Modifier) {
             .padding(5.dp),
     ) {
         Image(
-            rememberAsyncImagePainter(cat.coverUrl),
+            rememberAsyncImagePainter(cat.coverThumbUrl ?: cat.coverUrl),
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize().clip(PhotoShape),

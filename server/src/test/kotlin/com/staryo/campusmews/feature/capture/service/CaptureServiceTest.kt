@@ -102,7 +102,7 @@ class CaptureServiceTest {
         val summary = service().upload(me, photo, onCampus)
         assertEquals(RevealTier.NEW, summary.main.tier)
         assertTrue(summary.others.isEmpty())
-        assertEquals(1, images.saved.size)
+        assertEquals(1, images.photos.size)
     }
 
     @Test
@@ -174,7 +174,7 @@ class CaptureServiceTest {
     fun failedDatabaseStepDeletesTheSavedImage() {
         identifier.cats = listOf(cat(vector(1f)))
         assertFailsWith<Exception> { service().upload(Uuid.random(), photo, onCampus) }
-        assertEquals(1, images.deleted.size)
+        assertEquals(1, images.deletedPhotos.size)
         assertTrue(images.saved.isEmpty())
     }
 
@@ -216,7 +216,7 @@ class CaptureServiceTest {
         val retry = service().upload(me, photo, onCampus, uploadId)
         assertEquals(first.captureId, retry.captureId)
         assertEquals(1, captureCount())
-        assertEquals(1, images.saved.size)
+        assertEquals(1, images.photos.size)
     }
 
     @Test
@@ -286,11 +286,11 @@ class CaptureServiceTest {
     fun deletingYourPhotoRemovesItAndItsImage() {
         identifier.cats = listOf(cat(vector(1f)))
         val upload = service().upload(me, photo, onCampus)
-        val imageKey = images.saved.keys.single()
+        val imageKey = images.photos.single()
         
         assertTrue(service().delete(upload.captureId, me))
         assertEquals(0, captureCount())
-        assertEquals(listOf(imageKey), images.deleted)
+        assertEquals(listOf(imageKey), images.deletedPhotos)
     }
 
     @Test

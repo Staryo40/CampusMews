@@ -39,6 +39,14 @@ tasks.register<JavaExec>("seedCatalog") {
     useDotEnv()
 }
 
+tasks.register<JavaExec>("backfillThumbs") {
+    group = "application"
+    description = "Makes the missing thumbnails of stored photos."
+    mainClass = "com.staryo.campusmews.BackfillThumbsKt"
+    classpath = sourceSets["main"].runtimeClasspath
+    useDotEnv()
+}
+
 dependencies {
     api(project(":core"))
     implementation(libs.logback)

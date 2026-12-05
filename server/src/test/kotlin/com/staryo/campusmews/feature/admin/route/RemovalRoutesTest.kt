@@ -56,7 +56,7 @@ class RemovalRoutesTest {
         assertEquals(HttpStatusCode.NoContent, response.status)
         assertNull(transaction(database) { captures.capture(photo.captureId) })
         assertNull(transaction(database) { cats.profile(cat) })
-        assertEquals(listOf(imageKey), images.deleted)
+        assertEquals(listOf(imageKey), images.deletedPhotos)
     }
 
     @Test

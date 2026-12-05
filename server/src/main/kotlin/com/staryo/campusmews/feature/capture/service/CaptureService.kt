@@ -2,14 +2,10 @@ package com.staryo.campusmews.feature.capture.service
 
 import com.staryo.campusmews.config.CaptureConfig
 import com.staryo.campusmews.enums.DetectionIdentityState
-import com.staryo.campusmews.feature.cat.repository.CatRepository
-import com.staryo.campusmews.feature.cat.service.CatService
 import com.staryo.campusmews.feature.capture.repository.CaptureDetectionRow
 import com.staryo.campusmews.feature.capture.repository.CaptureRepository
 import com.staryo.campusmews.feature.capture.rule.identify.IdentifiedCat
 import com.staryo.campusmews.feature.capture.rule.identify.Identifier
-import com.staryo.campusmews.feature.common.rule.image.encodeJpeg
-import com.staryo.campusmews.feature.common.rule.image.loadUprightImage
 import com.staryo.campusmews.feature.capture.rule.match.MatchSettings
 import com.staryo.campusmews.feature.capture.rule.match.decide.decide
 import com.staryo.campusmews.feature.capture.rule.match.rank.GalleryEntry
@@ -18,7 +14,11 @@ import com.staryo.campusmews.feature.capture.rule.match.score.ScoreFormula
 import com.staryo.campusmews.feature.capture.rule.reveal.DetectionOutcome
 import com.staryo.campusmews.feature.capture.rule.reveal.planReveal
 import com.staryo.campusmews.feature.capture.rule.reveal.revealTierOf
+import com.staryo.campusmews.feature.cat.repository.CatRepository
+import com.staryo.campusmews.feature.cat.service.CatService
 import com.staryo.campusmews.feature.collection.rule.isCollected
+import com.staryo.campusmews.feature.common.rule.image.encodeJpeg
+import com.staryo.campusmews.feature.common.rule.image.loadUprightImage
 import com.staryo.campusmews.feature.common.rule.isFirstGuessShown
 import com.staryo.campusmews.feature.common.rule.timesMetOf
 import com.staryo.campusmews.feature.common.service.CleanupService
@@ -33,11 +33,13 @@ import com.staryo.campusmews.rule.geo.captureLocationName
 import com.staryo.campusmews.rule.geo.isPointInsidePolygon
 import com.staryo.campusmews.storage.ImageStore
 import com.staryo.campusmews.storage.ImageUrls
+import com.staryo.campusmews.storage.deletePhoto
+import com.staryo.campusmews.storage.savePhoto
+import java.sql.SQLException
 import kotlin.time.Instant
+import kotlin.uuid.Uuid
 import org.jetbrains.exposed.v1.jdbc.Database
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
-import java.sql.SQLException
-import kotlin.uuid.Uuid
 
 private const val UNIQUE_VIOLATION = "23505"
 
@@ -65,7 +67,8 @@ class CaptureService(
         if (cats.isEmpty()) throw CaptureRejected(ErrorCode.CAPTURE_NOT_PROCESSED)
         
         val imageKey = "captures/${Uuid.random()}.jpg"
-        imageStore.save(imageKey, encodeJpeg(loadUprightImage(imageBytes)))
+        val upright = loadUprightImage(imageBytes)
+        imageStore.savePhoto(imageKey, encodeJpeg(upright), upright)
         
         return try {
             transaction(database) {
@@ -74,7 +77,7 @@ class CaptureService(
                 summaryOf(captureId, shooterId)!!
             }
         } catch (e: Exception) {
-            imageStore.delete(imageKey)
+            imageStore.deletePhoto(imageKey)
             if (uploadId != null && isUniqueViolation(e)) storedSummary(shooterId, uploadId)?.let { return it }
             throw e
         }
@@ -91,7 +94,7 @@ class CaptureService(
             
             cleanupService.deleteCapture(captureId)
         }
-        imageKey?.let { imageStore.delete(it) }
+        imageKey?.let { imageStore.deletePhoto(it) }
         
         return imageKey != null
     }

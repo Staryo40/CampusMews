@@ -145,6 +145,13 @@ class CatServiceTest {
     }
 
     @Test
+    fun coverThumbIsTheCoversThumbnail() {
+        val cat = profile()
+        detect(capture("solo.jpg"), cat)
+        assertEquals("http://test/images/thumbs/solo.jpg", service.summary(cat, null)!!.coverThumbUrl)
+    }
+
+    @Test
     fun coverBoxIsTheCatsOwnBoxInTheCover() {
         val cat = profile()
         val other = profile()

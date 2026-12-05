@@ -340,7 +340,7 @@ private fun PinLayer(
                 key(cat.id) {
                     CatPin(
                         cat.displayName,
-                        rememberAsyncImagePainter(cat.coverUrl),
+                        rememberAsyncImagePainter(cat.coverThumbUrl ?: cat.coverUrl),
                         catColorOf(cat.id, colors.catTints),
                         met,
                         Modifier

@@ -16,9 +16,10 @@ import com.staryo.campusmews.rule.username.usernameFormatProblemOf
 import com.staryo.campusmews.rule.username.usernameKey
 import com.staryo.campusmews.storage.ImageStore
 import com.staryo.campusmews.storage.ImageUrls
+import com.staryo.campusmews.storage.deletePhoto
+import kotlin.uuid.Uuid
 import org.jetbrains.exposed.v1.jdbc.Database
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
-import kotlin.uuid.Uuid
 
 private const val AVATAR_MAX_SIDE = 512
 
@@ -106,9 +107,10 @@ class AccountService(
             val user = activeUser(userId)
             val photoKeys = if (withPhotos) captureRepository.captureIdsOf(userId).mapNotNull { cleanupService.deleteCapture(it) } else emptyList()
             accountRepository.anonymise(userId)
-            photoKeys + listOfNotNull(user.avatarKey)
+            photoKeys to user.avatarKey
         }
-        imageKeys.forEach { imageStore.delete(it) }
+        imageKeys.first.forEach { imageStore.deletePhoto(it) }
+        imageKeys.second?.let { imageStore.delete(it) }
     }
 
     private fun activeUser(userId: Uuid): UserRow {

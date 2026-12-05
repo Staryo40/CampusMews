@@ -18,6 +18,7 @@ import com.staryo.campusmews.rule.geo.captureLocationName
 import com.staryo.campusmews.rule.geo.catLocationTags
 import com.staryo.campusmews.rule.geo.catPlaceholderZone
 import com.staryo.campusmews.storage.ImageUrls
+import com.staryo.campusmews.storage.thumbKeyOf
 import kotlin.time.Instant
 import org.jetbrains.exposed.v1.jdbc.Database
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
@@ -110,6 +111,7 @@ class CatService(
                 catPlaceholderZone(catSightings, context.zones),
             ),
             coverUrl = imageUrls.urlFor(cover.imageKey),
+            coverThumbUrl = imageUrls.urlFor(thumbKeyOf(cover.imageKey)),
             coverBox = cover.box,
             zoneNames = catLocationTags(catSightings, context.zones),
             lastSeenAt = sightings.maxOf { it.takenAt },

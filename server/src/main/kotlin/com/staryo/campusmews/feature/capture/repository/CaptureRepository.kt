@@ -19,6 +19,8 @@ import org.jetbrains.exposed.v1.jdbc.update
 import kotlin.uuid.Uuid
 
 class CaptureRepository {
+    fun imageKeys(): List<String> = Captures.select(Captures.imageKey).map { it[Captures.imageKey] }
+
     fun insertCapture(shooterId: Uuid, imageKey: String, location: GeoLocation, clientUploadId: Uuid? = null): Uuid = Captures
         .insertReturning(listOf(Captures.id)) {
             it[Captures.shooterId] = shooterId

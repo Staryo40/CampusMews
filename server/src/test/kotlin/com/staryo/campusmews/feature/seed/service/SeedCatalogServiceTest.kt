@@ -80,7 +80,7 @@ class SeedCatalogServiceTest {
         assertIs<SeedResult.Seeded>(result)
         assertEquals(1, result.photos)
         assertEquals(listOf("none.jpg" to "no cat found", "two.jpg" to "2 cats found"), result.skipped.map { it.path to it.reason })
-        assertEquals(1, images.saved.size)
+        assertEquals(1, images.photos.size)
         val detection = transaction(database) { Detections.selectAll().single() }
         assertEquals(DetectionIdentityState.CONFIRMED, detection[Detections.identityState])
         assertTrue(detection[Detections.isRevealed])

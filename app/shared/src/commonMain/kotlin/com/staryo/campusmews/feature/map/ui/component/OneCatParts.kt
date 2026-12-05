@@ -88,7 +88,7 @@ fun CatHeaderChip(cat: CatSummary, sightings: Int, onOpenCat: () -> Unit, onClos
         ) {
             Box(Modifier.size(38.dp).background(catColorOf(cat.id, colors.catTints), StickerShape).padding(3.dp)) {
                 Image(
-                    rememberAsyncImagePainter(cat.coverUrl),
+                    rememberAsyncImagePainter(cat.coverThumbUrl ?: cat.coverUrl),
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize().clip(StickerPhotoShape),

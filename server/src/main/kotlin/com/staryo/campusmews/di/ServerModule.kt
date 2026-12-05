@@ -42,6 +42,7 @@ import com.staryo.campusmews.feature.sample.service.SAMPLE_EMBEDDING_DIM
 import com.staryo.campusmews.feature.sample.service.SampleJournalService
 import com.staryo.campusmews.feature.seed.repository.SeedRepository
 import com.staryo.campusmews.feature.seed.service.SeedCatalogService
+import com.staryo.campusmews.feature.seed.service.ThumbBackfillService
 import com.staryo.campusmews.feature.zone.repository.ZoneRepository
 import com.staryo.campusmews.feature.zone.service.MapService
 import com.staryo.campusmews.storage.ImageStore
@@ -132,6 +133,7 @@ val serverModule = module {
     single { SampleJournalService(get(), get(), get(), get(), get(), get()) }
     single { SeedRepository() }
     single { SeedCatalogService(get(), get(), get(), get(), get(), get(), get(), get()) }
+    single { ThumbBackfillService(get(), get(), get()) }
     single { CatRepository() }
     single { CollectionRepository() }
     single { CatService(get(), get(), get(), get(), get()) }

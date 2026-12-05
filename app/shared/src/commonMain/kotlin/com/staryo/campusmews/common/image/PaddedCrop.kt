@@ -8,9 +8,8 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
-// room kept round the cat on each side, as a share of its box
+// room kept round the cat on each side
 private const val PADDING = 0.3f
-// the polaroid: 3:4 upright, 4:3 for a landscape photo
 const val PORTRAIT_ASPECT = 3f / 4f
 const val LANDSCAPE_ASPECT = 4f / 3f
 

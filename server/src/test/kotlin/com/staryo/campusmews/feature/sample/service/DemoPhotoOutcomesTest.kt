@@ -14,6 +14,7 @@ import com.staryo.campusmews.feature.capture.service.FakeImageStore
 import com.staryo.campusmews.feature.cat.repository.CatRepository
 import com.staryo.campusmews.feature.cat.service.CatService
 import com.staryo.campusmews.feature.collection.repository.CollectionRepository
+import com.staryo.campusmews.feature.common.rule.image.encodeJpeg
 import com.staryo.campusmews.feature.common.service.CleanupService
 import com.staryo.campusmews.feature.sample.repository.SampleRepository
 import com.staryo.campusmews.feature.sample.rule.demoPhotosOf
@@ -30,6 +31,7 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.jetbrains.exposed.v1.jdbc.Database
+import java.awt.image.BufferedImage
 import java.io.File
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -53,7 +55,7 @@ class DemoPhotoOutcomesTest {
         val images = FakeImageStore()
         val journal = sampleJournalOf(javaClass.classLoader.getResource("sample/journal.json")!!.readText())
         SampleJournalService(database, AccountRepository(), CatRepository(), CaptureRepository(), SampleRepository(), images)
-            .seedIfMissing(journal, { byteArrayOf(1, 2, 3) })
+            .seedIfMissing(journal, { encodeJpeg(BufferedImage(8, 8, BufferedImage.TYPE_INT_RGB)) })
         val demoPhotos = demoPhotosOf(javaClass.classLoader.getResource("sample/demo.json")!!.readText())
         val settings = MatchSettings.parse(javaClass.getResource("/identifier-settings.json")!!.readText())
         val imageUrls = LocalImageUrls("http://test")

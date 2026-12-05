@@ -77,7 +77,7 @@ class RemovalServiceTest {
 
         service.removeDetection(only)
         assertFalse(captureExists(photo))
-        assertEquals(listOf("captures/one.jpg"), images.deleted)
+        assertEquals(listOf("captures/one.jpg"), images.deletedPhotos)
     }
 
     @Test

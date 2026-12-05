@@ -18,10 +18,12 @@ import com.staryo.campusmews.feature.seed.rule.SeedPhoto
 import com.staryo.campusmews.feature.seed.rule.coverOf
 import com.staryo.campusmews.model.common.GeoLocation
 import com.staryo.campusmews.storage.ImageStore
-import org.jetbrains.exposed.v1.jdbc.Database
-import org.jetbrains.exposed.v1.jdbc.transactions.transaction
+import com.staryo.campusmews.storage.deletePhoto
+import com.staryo.campusmews.storage.savePhoto
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
+import org.jetbrains.exposed.v1.jdbc.Database
+import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 
 const val SEED_USERNAME = "campusmews"
 const val SEED_MAX_SIDE = 2048
@@ -52,7 +54,7 @@ class SeedCatalogService(
         try {
             transaction(database) { store(catalog, prepared) }
         } catch (e: Exception) {
-            prepared.forEach { imageStore.delete(it.imageKey) }
+            prepared.forEach { imageStore.deletePhoto(it.imageKey) }
             throw e
         }
 
@@ -66,7 +68,7 @@ class SeedCatalogService(
         val cats = identifier.identify(jpeg)
         require(cats.size == 1) { if (cats.isEmpty()) "no cat found" else "${cats.size} cats found" }
         val imageKey = "seed/${Uuid.random()}.jpg"
-        imageStore.save(imageKey, jpeg)
+        imageStore.savePhoto(imageKey, jpeg, image)
         PreparedPhoto(photo, Instant.parse(photo.takenAt), cats.single(), imageKey, image.width, image.height)
     }
 

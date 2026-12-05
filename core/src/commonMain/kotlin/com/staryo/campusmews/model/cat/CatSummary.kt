@@ -20,4 +20,5 @@ data class CatSummary(
     val timesMet: Int?,
     // false for a new cat only you have seen so far (no name label yet)
     val confirmed: Boolean,
+    val coverThumbUrl: String? = null,
 )

@@ -41,7 +41,7 @@ private const val ACROSS = 3
 fun CollectionSticker(cat: CatSummary, onOpen: (Uuid) -> Unit, modifier: Modifier = Modifier) {
     CatSticker(
         cat.displayName,
-        rememberAsyncImagePainter(cat.coverUrl),
+        rememberAsyncImagePainter(cat.coverThumbUrl ?: cat.coverUrl),
         catColorOf(cat.id, CampusTheme.colors.catTints),
         modifier,
         met = cat.caughtByMe != false,

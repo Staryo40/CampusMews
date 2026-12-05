@@ -8,12 +8,14 @@ import com.staryo.campusmews.feature.cat.repository.CatRepository
 import com.staryo.campusmews.feature.cat.service.CatService
 import com.staryo.campusmews.feature.collection.repository.CollectionRepository
 import com.staryo.campusmews.feature.collection.service.CollectionService
+import com.staryo.campusmews.feature.common.rule.image.encodeJpeg
 import com.staryo.campusmews.feature.sample.repository.SampleRepository
 import com.staryo.campusmews.feature.sample.rule.sampleJournalOf
 import com.staryo.campusmews.feature.zone.repository.ZoneRepository
 import com.staryo.campusmews.storage.LocalImageUrls
 import org.jetbrains.exposed.v1.jdbc.Database
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
+import java.awt.image.BufferedImage
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -34,7 +36,7 @@ class SampleJournalServiceTest {
         service = SampleJournalService(database, AccountRepository(), CatRepository(), CaptureRepository(), SampleRepository(), images)
     }
 
-    private fun seed() = service.seedIfMissing(journal, { byteArrayOf(1, 2, 3) })
+    private fun seed() = service.seedIfMissing(journal, { encodeJpeg(BufferedImage(8, 8, BufferedImage.TYPE_INT_RGB)) })
 
     private fun sampleId() = transaction(database) { AccountRepository().userByOauth(SAMPLE_PROVIDER, "sample")!!.id }
 
@@ -42,7 +44,7 @@ class SampleJournalServiceTest {
     fun seedsOnceThenLeavesItAlone() {
         assertTrue(seed())
         assertFalse(seed())
-        assertEquals(18, images.saved.size)
+        assertEquals(18, images.photos.size)
     }
 
     @Test

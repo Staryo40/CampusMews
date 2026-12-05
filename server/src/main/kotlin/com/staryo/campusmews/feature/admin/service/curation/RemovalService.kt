@@ -3,9 +3,10 @@ package com.staryo.campusmews.feature.admin.service.curation
 import com.staryo.campusmews.feature.capture.repository.CaptureRepository
 import com.staryo.campusmews.feature.common.service.CleanupService
 import com.staryo.campusmews.storage.ImageStore
+import com.staryo.campusmews.storage.deletePhoto
+import kotlin.uuid.Uuid
 import org.jetbrains.exposed.v1.jdbc.Database
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
-import kotlin.uuid.Uuid
 
 class RemovalService(
     private val database: Database, 
@@ -23,7 +24,7 @@ class RemovalService(
             cleanupService.cleanUpProfile(owner.profileId)
             true
         }
-        removedImageKey?.let { imageStore.delete(it) }
+        removedImageKey?.let { imageStore.deletePhoto(it) }
         
         return found
     }

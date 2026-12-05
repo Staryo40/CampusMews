@@ -5,18 +5,20 @@ import com.staryo.campusmews.feature.account.repository.AccountRepository
 import com.staryo.campusmews.feature.account.service.MOCK_PROVIDER
 import com.staryo.campusmews.feature.capture.repository.CaptureRepository
 import com.staryo.campusmews.feature.cat.repository.CatRepository
+import com.staryo.campusmews.feature.common.rule.image.loadUprightImage
 import com.staryo.campusmews.feature.sample.repository.SampleRepository
 import com.staryo.campusmews.feature.sample.rule.SampleJournal
 import com.staryo.campusmews.feature.sample.rule.sampleCatVector
 import com.staryo.campusmews.model.common.Box
 import com.staryo.campusmews.model.common.GeoLocation
 import com.staryo.campusmews.storage.ImageStore
-import org.jetbrains.exposed.v1.jdbc.Database
-import org.jetbrains.exposed.v1.jdbc.transactions.transaction
+import com.staryo.campusmews.storage.savePhoto
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
+import org.jetbrains.exposed.v1.jdbc.Database
+import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 
 const val SAMPLE_PROVIDER = MOCK_PROVIDER
 const val SAMPLE_EMBEDDING_VERSION = "mock"
@@ -50,7 +52,8 @@ class SampleJournalService(
         
         for ((index, photo) in photos.withIndex()) {
             val imageKey = "sample/${photo.file}"
-            imageStore.save(imageKey, photoBytes(photo.file))
+            val bytes = photoBytes(photo.file)
+            imageStore.savePhoto(imageKey, bytes, loadUprightImage(bytes))
             val captureId = captureRepository.insertCapture(players.getValue(photo.player), imageKey, GeoLocation(photo.lat, photo.lon))
             sampleRepository.setTakenAt(captureId, now - photo.daysAgo.days - ((photos.size - index) * MINUTES_BETWEEN_PHOTOS).minutes)
             

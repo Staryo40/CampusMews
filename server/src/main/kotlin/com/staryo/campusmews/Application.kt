@@ -7,6 +7,7 @@ import com.staryo.campusmews.feature.sample.rule.sampleJournalOf
 import com.staryo.campusmews.feature.sample.service.SampleJournalService
 import com.staryo.campusmews.feature.zone.service.MapService
 import com.staryo.campusmews.plugin.configureAppVersionCheck
+import com.staryo.campusmews.plugin.configureCors
 import com.staryo.campusmews.plugin.configureErrorResponses
 import com.staryo.campusmews.plugin.configureRouting
 import com.staryo.campusmews.plugin.configureSecurity
@@ -42,6 +43,7 @@ fun Application.module(
         slf4jLogger()
         modules(koinModules)
     }
+    configureCors()
     configureSerialization()
     configureErrorResponses()
     configureAppVersionCheck(minAppVersion)

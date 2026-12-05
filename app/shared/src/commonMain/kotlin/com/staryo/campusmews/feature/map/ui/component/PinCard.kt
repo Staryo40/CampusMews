@@ -32,7 +32,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import campusmews.app.shared.generated.resources.Res
-import campusmews.app.shared.generated.resources.cats_page
+import campusmews.app.shared.generated.resources.cat_page
 import campusmews.app.shared.generated.resources.not_met_yet
 import campusmews.app.shared.generated.resources.pin_met_once
 import campusmews.app.shared.generated.resources.pin_met_times
@@ -85,7 +85,7 @@ fun PinCard(cat: CatSummary, onShowSightings: () -> Unit, onOpenCat: () -> Unit,
         }
         Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             CampusButton(stringResource(Res.string.show_sightings), onShowSightings, Modifier.weight(1f))
-            CampusButton(stringResource(Res.string.cats_page, cat.displayName), onOpenCat, Modifier.weight(1f), style = ButtonStyle.Secondary)
+            CampusButton(stringResource(Res.string.cat_page), onOpenCat, Modifier.weight(1f), style = ButtonStyle.Secondary)
         }
     }
 }
@@ -109,7 +109,7 @@ fun PinPanel(cat: CatSummary, onShowSightings: () -> Unit, onOpenCat: () -> Unit
         Box(Modifier.padding(top = 12.dp)) { MetPill(cat) }
         CampusButton(stringResource(Res.string.show_sightings), onShowSightings, Modifier.fillMaxWidth().padding(top = 20.dp))
         CampusButton(
-            stringResource(Res.string.cats_page, cat.displayName),
+            stringResource(Res.string.cat_page),
             onOpenCat,
             Modifier.fillMaxWidth().padding(top = 12.dp),
             style = ButtonStyle.Secondary,

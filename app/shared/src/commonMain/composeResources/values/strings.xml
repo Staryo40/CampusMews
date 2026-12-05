@@ -134,6 +134,7 @@
     <string name="when_date">%1$s, %2$s</string>
     <string name="spot_another_cat">Spot another cat</string>
     <string name="cats_page">%1$s's page</string>
+    <string name="cat_page">Cat page</string>
     <string name="back_your_photos">Your photos</string>
     <string name="summary_error_title">Couldn't load this photo</string>
     <string name="summary_error_line">Check your connection and try again.</string>

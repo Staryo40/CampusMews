@@ -5,16 +5,20 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -100,21 +104,27 @@ fun CameraOverlay(
         if (sideways) {
             // phone on its side: chips on top, the last photo, shutter and mode down the right edge
             Row(
-                Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp + SideColumnWidth, top = 10.dp),
+                Modifier
+                    .fillMaxWidth()
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.End))
+                    .padding(start = 14.dp, end = 14.dp + SideColumnWidth, top = 10.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 place()
                 flash()
             }
             CameraStatus(walkedOut, fuzzy, starting, phoneOnly, Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp))
-            Column(
-                Modifier.align(Alignment.CenterEnd).fillMaxHeight().width(SideColumnWidth).navigationBarsPadding().padding(vertical = 14.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.SpaceBetween,
+            Box(
+                Modifier
+                    .align(Alignment.CenterEnd)
+                    .fillMaxHeight()
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.End + WindowInsetsSides.Vertical))
+                    .width(SideColumnWidth)
+                    .padding(vertical = 14.dp),
             ) {
-                lastPhoto()
-                Shutter(canShoot, onShutter, onLongClick = onShutterLong)
-                mode()
+                Box(Modifier.align(Alignment.TopCenter)) { lastPhoto() }
+                Box(Modifier.align(Alignment.Center)) { Shutter(canShoot, onShutter, onLongClick = onShutterLong) }
+                Box(Modifier.align(Alignment.BottomCenter)) { mode() }
             }
         } else {
             Row(

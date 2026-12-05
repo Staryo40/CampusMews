@@ -1,8 +1,11 @@
 package com.staryo.campusmews.feature.capture.ui.component
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -20,14 +23,17 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import campusmews.app.shared.generated.resources.Res
 import campusmews.app.shared.generated.resources.photo_place_just_now
+import com.staryo.campusmews.common.ui.WindowLayout
 import com.staryo.campusmews.common.ui.component.GraphPaperZone
 import com.staryo.campusmews.common.ui.component.Polaroid
 import com.staryo.campusmews.common.ui.modifier.tilt
 import com.staryo.campusmews.common.ui.theme.CampusTheme
+import com.staryo.campusmews.common.ui.windowLayout
 import org.jetbrains.compose.resources.decodeToImageBitmap
 import org.jetbrains.compose.resources.stringResource
 
 private val PolaroidWidth = 272.dp
+private val SidewaysPolaroidWidth = 210.dp
 
 // the photo you just took, milky, on full graph paper with its place: waiting and couldn't process
 @Composable
@@ -43,6 +49,26 @@ fun PolaroidPage(
     val painter = remember(photo) { BitmapPainter(photo.decodeToImageBitmap()) }
     
     GraphPaperZone(modifier.fillMaxSize()) {
+        if (windowLayout() == WindowLayout.Landscape) {
+            Row(Modifier.fillMaxSize().padding(horizontal = 24.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                    Polaroid(painter, Modifier.width(SidewaysPolaroidWidth).tilt(tilt), caption = caption, milky = true)
+                }
+                Column(
+                    Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(vertical = 24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    Text(
+                        stringResource(Res.string.photo_place_just_now, placeName),
+                        style = CampusTheme.type.label.copy(fontSize = 13.sp, fontWeight = FontWeight.Bold),
+                        color = colors.soft,
+                    )
+                    content()
+                }
+            }
+            return@GraphPaperZone
+        }
         Column(
             Modifier
                 .align(Alignment.TopCenter)

@@ -71,7 +71,7 @@
     <string name="last_photo_description">Your last photo</string>
     <string name="demo_sheet_title">Snap a demo photo</string>
     <string name="demo_photo_description">Demo photo %1$d</string>
-    <string name="demo_photos">Demo photos</string>
+    <string name="demo_photos">Demo</string>
     <string name="status_phone_only">Capture works on your phone</string>
     <string name="status_starting">Starting…</string>
     <string name="chip_campus">ITB Campus</string>

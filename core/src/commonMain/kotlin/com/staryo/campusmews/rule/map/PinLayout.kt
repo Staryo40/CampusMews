@@ -29,8 +29,8 @@ private class PinGroup(val members: List<PinPoint>) {
 }
 
 fun layoutPins(points: List<PinPoint>, atMaxZoom: Boolean, gap: Double = PIN_GAP_DP): List<PinMark> {
-    val groups = mergeCloseGroups(points.sortedBy { it.catId.toString() }.map { PinGroup(listOf(it)) }, gap)
-    val rings = if (atMaxZoom) fittingRings(groups, gap) else emptyMap()
+    val close = mergeCloseGroups(points.sortedBy { it.catId.toString() }.map { PinGroup(listOf(it)) }, gap)
+    val (groups, rings) = if (atMaxZoom) fittingRings(close, gap) else close to emptyMap()
 
     return groups.flatMap { group ->
         val ring = rings[group]
@@ -61,21 +61,43 @@ private fun mergeCloseGroups(start: List<PinGroup>, gap: Double): List<PinGroup>
     }
 }
 
-// smaller piles first, each ring kept only if it stays clear of every other mark
-private fun fittingRings(groups: List<PinGroup>, gap: Double): Map<PinGroup, List<PinMark.Single>> {
+// smaller piles first; a ring that would touch another mark takes that mark in and spreads again; past the spread limit the pile stays as it was
+private fun fittingRings(start: List<PinGroup>, gap: Double): Pair<List<PinGroup>, Map<PinGroup, List<PinMark.Single>>> {
+    val groups = start.toMutableList()
     val rings = mutableMapOf<PinGroup, List<PinMark.Single>>()
     val candidates = groups
         .filter { it.members.size in 2..MAX_SPREAD }
         .sortedWith(compareBy<PinGroup> { it.members.size }.thenBy { it.firstId })
 
-    for (group in candidates) {
-        val ring = ringOf(group, gap)
-        val others = groups.filter { it !== group }.flatMap { other ->
-            rings[other]?.map { it.spot } ?: listOf(other.centre)
+    for (candidate in candidates) {
+        if (candidate !in groups) continue
+        val keptGroups = groups.toList()
+        val keptRings = rings.toMap()
+        var group = candidate
+        while (true) {
+            val ring = ringOf(group, gap)
+            val touched = groups.filter { other ->
+                other !== group && (rings[other]?.map { it.spot } ?: listOf(other.centre)).any { spot -> ring.any { distance(it.spot, spot) < gap } }
+            }
+            if (touched.isEmpty()) {
+                rings[group] = ring
+                break
+            }
+            val grown = PinGroup(group.members + touched.flatMap { it.members })
+            if (grown.members.size > MAX_SPREAD) {
+                groups.clear()
+                groups += keptGroups
+                rings.clear()
+                rings += keptRings
+                break
+            }
+            groups[groups.indexOf(group)] = grown
+            groups.removeAll(touched)
+            touched.forEach { rings.remove(it) }
+            group = grown
         }
-        if (ring.all { pin -> others.all { distance(pin.spot, it) >= gap } }) rings[group] = ring
     }
-    return rings
+    return groups to rings
 }
 
 private fun ringOf(group: PinGroup, gap: Double): List<PinMark.Single> {

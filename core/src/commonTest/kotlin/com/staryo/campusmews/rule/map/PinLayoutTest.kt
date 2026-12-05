@@ -62,13 +62,25 @@ class PinLayoutTest {
     }
 
     @Test
-    fun aRingThatWouldTouchANeighbourStaysACluster() {
-        val pile = (1..4).map { pin(it, 0.0, 0.0) }
-        val neighbour = pin(9, 60.0, 0.0)
+    fun aRingThatWouldTouchANeighbourTakesItIn() {
+        val pile = (1..3).map { pin(it, 0.0, 0.0) }
+        val neighbour = pin(9, 0.0, -55.0)
 
         val marks = layoutPins(pile + neighbour, atMaxZoom = true)
 
-        assertEquals(4, marks.filterIsInstance<PinMark.Cluster>().single().catIds.size)
+        assertEquals(4, marks.size)
+        assertEquals(Spot(0.0, -55.0), marks.filterIsInstance<PinMark.Single>().single { it.catId == id(9) }.trueSpot)
+        assertMarksApart(marks)
+    }
+
+    @Test
+    fun aRingThatWouldGrowPastTheSpreadLimitStaysACluster() {
+        val pile = (1..MAX_SPREAD).map { pin(it, 0.0, 0.0) }
+        val neighbour = pin(99, 60.0, 0.0)
+
+        val marks = layoutPins(pile + neighbour, atMaxZoom = true)
+
+        assertEquals(MAX_SPREAD, marks.filterIsInstance<PinMark.Cluster>().single().catIds.size)
         assertMarksApart(marks)
     }
 

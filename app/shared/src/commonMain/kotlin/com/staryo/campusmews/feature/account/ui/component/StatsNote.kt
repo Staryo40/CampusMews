@@ -77,7 +77,7 @@ fun WalkedLine(zones: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val colors = CampusTheme.colors
     val line = pluralStringResource(Res.plurals.walked_zones, zones, zones)
     val number = zones.toString()
-    val at = line.indexOf(number).coerceAtLeast(0)
+    val at = line.indexOf(number)
     
     Row(modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onClick), verticalAlignment = Alignment.CenterVertically) {
         Row(
@@ -85,14 +85,18 @@ fun WalkedLine(zones: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(line.substring(0, at).trim(), style = CampusTheme.type.handLarge, color = colors.ink)
-            Text(
-                number,
-                style = CampusTheme.type.bodyStrong,
-                color = colors.ink,
-                modifier = Modifier.background(colors.blueSticker, PillShape).padding(horizontal = 6.dp),
-            )
-            Text(line.substring(at + number.length).trim(), style = CampusTheme.type.handLarge, color = colors.ink)
+            if (at < 0) {
+                Text(line, style = CampusTheme.type.handLarge, color = colors.ink)
+            } else {
+                Text(line.substring(0, at).trim(), style = CampusTheme.type.handLarge, color = colors.ink)
+                Text(
+                    number,
+                    style = CampusTheme.type.bodyStrong,
+                    color = colors.ink,
+                    modifier = Modifier.background(colors.blueSticker, PillShape).padding(horizontal = 6.dp),
+                )
+                Text(line.substring(at + number.length).trim(), style = CampusTheme.type.handLarge, color = colors.ink)
+            }
         }
     }
 }

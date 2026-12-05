@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.ImageBitmap
 import campusmews.app.shared.generated.resources.Res
+import org.jetbrains.compose.resources.MissingResourceException
 import org.jetbrains.compose.resources.decodeToImageBitmap
 
 const val TILE_PIXELS = 512
@@ -54,7 +55,12 @@ class TileCache {
 
     suspend fun load(keys: List<TileKey>) {
         keys.filter { it !in tiles }.forEach { key ->
-            tiles[key] = Res.readBytes(key.path).decodeToImageBitmap()
+            val tile = try {
+                Res.readBytes(key.path).decodeToImageBitmap()
+            } catch (_: MissingResourceException) {
+                return@forEach
+            }
+            tiles[key] = tile
             order.addLast(key)
         }
         while (order.size > CACHE_TILES) {

@@ -207,12 +207,16 @@ private fun consequenceOf(state: DeletePhotoUiState): AnnotatedString {
         1 -> stringResource(Res.string.delete_photo_stays, state.staying.first())
         else -> stringResource(Res.string.delete_photo_stays_many, state.staying.joinToString(", "))
     }
-    val at = line.indexOf(leaving).coerceAtLeast(0)
+    val at = line.indexOf(leaving)
     
     return buildAnnotatedString {
-        append(line.substring(0, at))
-        withStyle(SpanStyle(fontWeight = FontWeight.Black)) { append(leaving) }
-        append(line.substring(at + leaving.length))
+        if (at < 0) {
+            append(line)
+        } else {
+            append(line.substring(0, at))
+            withStyle(SpanStyle(fontWeight = FontWeight.Black)) { append(leaving) }
+            append(line.substring(at + leaving.length))
+        }
         stays?.let { append(" $it") }
     }
 }

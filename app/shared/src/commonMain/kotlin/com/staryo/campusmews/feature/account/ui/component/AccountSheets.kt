@@ -253,13 +253,17 @@ private fun ConsequenceRow(label: String, what: String, color: Color) {
 private fun TypeLine(name: String, modifier: Modifier) {
     val line = stringResource(Res.string.delete_type, name)
     val strong = CampusTheme.type.bodyStrong
-    val at = line.indexOf(name).coerceAtLeast(0)
+    val at = line.indexOf(name)
     
     Text(
         buildAnnotatedString {
-            append(line.substring(0, at))
-            withStyle(SpanStyle(fontFamily = strong.fontFamily, fontWeight = strong.fontWeight, fontSize = 14.sp, color = CampusTheme.colors.ink)) { append(name) }
-            append(line.substring(at + name.length))
+            if (at < 0) {
+                append(line)
+            } else {
+                append(line.substring(0, at))
+                withStyle(SpanStyle(fontFamily = strong.fontFamily, fontWeight = strong.fontWeight, fontSize = 14.sp, color = CampusTheme.colors.ink)) { append(name) }
+                append(line.substring(at + name.length))
+            }
         },
         style = CampusTheme.type.hand,
         color = CampusTheme.colors.soft,

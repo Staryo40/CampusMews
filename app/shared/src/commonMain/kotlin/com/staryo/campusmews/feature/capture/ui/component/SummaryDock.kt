@@ -26,7 +26,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import campusmews.app.shared.generated.resources.Res
-import campusmews.app.shared.generated.resources.cats_page
+import campusmews.app.shared.generated.resources.cat_page
 import campusmews.app.shared.generated.resources.ic_journal
 import campusmews.app.shared.generated.resources.ic_paw
 import campusmews.app.shared.generated.resources.spot_another_cat
@@ -44,7 +44,6 @@ private val DockShape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp)
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SummaryDock(
-    catName: String,
     fresh: Boolean,
     onSpotAnother: () -> Unit,
     onOpenCat: () -> Unit,
@@ -54,7 +53,7 @@ fun SummaryDock(
     inline: Boolean = false,
 ) {
     val colors = CampusTheme.colors
-    val catsPage = stringResource(Res.string.cats_page, catName)
+    val catsPage = stringResource(Res.string.cat_page)
     val collection = stringResource(Res.string.tab_collection)
     
     if (inline && fresh) {

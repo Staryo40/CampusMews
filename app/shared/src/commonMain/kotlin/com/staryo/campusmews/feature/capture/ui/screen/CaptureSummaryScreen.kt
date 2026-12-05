@@ -223,7 +223,6 @@ private fun SummaryContent(
     }
     val dock: @Composable (Modifier, Boolean) -> Unit = { modifier, inline ->
         SummaryDock(
-            catName = dockCat.cat.displayName,
             fresh = from == SummaryFrom.Reveal,
             onSpotAnother = onBackToCamera,
             onOpenCat = { onOpenCat(dockCat.cat.id) },

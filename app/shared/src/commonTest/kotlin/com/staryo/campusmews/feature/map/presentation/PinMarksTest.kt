@@ -7,6 +7,7 @@ import com.staryo.campusmews.model.common.GeoLocation
 import com.staryo.campusmews.rule.map.PinMark
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -63,5 +64,24 @@ class PinMarksTest {
 
         assertNull(splitScaleOf(cluster, cats, from = 0.5f))
         assertEquals(2, pinMarksAt(cats, MAX_DP_PER_METRE, atMaxZoom = true).filterIsInstance<PinMark.Single>().size)
+    }
+
+    @Test
+    fun aPileTooBigToSpreadStaysPiledAtMaxZoom() {
+        val pile = (10L..18L).map { sampleCat().copy(id = Uuid.fromLongs(0, it), pin = here.pin) }
+        val cluster = pinMarksAt(pile, 0.5f, atMaxZoom = false).single() as PinMark.Cluster
+
+        assertTrue(stillPiledAtMaxZoom(cluster, pile))
+    }
+
+    @Test
+    fun aPileThatSpreadsOrSplitsIsNotStillPiled() {
+        val small = listOf(here, sameSpot)
+        val spread = pinMarksAt(small, 0.5f, atMaxZoom = false).single() as PinMark.Cluster
+        val apart = listOf(here, north)
+        val splits = pinMarksAt(apart, 0.5f, atMaxZoom = false).single() as PinMark.Cluster
+
+        assertFalse(stillPiledAtMaxZoom(spread, small))
+        assertFalse(stillPiledAtMaxZoom(splits, apart))
     }
 }

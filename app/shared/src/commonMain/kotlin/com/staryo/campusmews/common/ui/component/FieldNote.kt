@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -90,10 +91,10 @@ private fun NoteRow(row: FieldNoteRow) {
             }
         }
         Text(row.key, style = CampusTheme.type.hand, color = colors.soft, modifier = Modifier.alignByBaseline())
-        Row(
+        FlowRow(
             Modifier.weight(1f).alignByBaseline(),
             horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End),
-            verticalAlignment = Alignment.CenterVertically,
+            itemVerticalAlignment = Alignment.CenterVertically,
         ) {
             row.valueIcon?.let { Icon(it, contentDescription = null, tint = colors.ink, modifier = Modifier.size(16.dp)) }
             Text(

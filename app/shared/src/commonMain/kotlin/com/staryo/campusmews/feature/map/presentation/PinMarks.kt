@@ -48,3 +48,8 @@ fun splitScaleOf(cluster: PinMark.Cluster, cats: List<CatSummary>, from: Float):
 
 // a scale that is a step itself (after Float rounding) counts as that step
 private fun stepOf(scale: Float): Int = floor(ln(scale.toDouble()) / ln(ZOOM_STEP) + 1e-4).toInt()
+
+fun stillPiledAtMaxZoom(cluster: PinMark.Cluster, cats: List<CatSummary>): Boolean =
+    pinMarksAt(cats, MAX_DP_PER_METRE, atMaxZoom = true).any { mark ->
+        mark is PinMark.Cluster && mark.catIds.containsAll(cluster.catIds)
+    }

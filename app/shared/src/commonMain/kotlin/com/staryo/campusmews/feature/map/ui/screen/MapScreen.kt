@@ -51,6 +51,7 @@ import com.staryo.campusmews.feature.map.presentation.MapViewModel
 import com.staryo.campusmews.feature.map.presentation.layoutScaleOf
 import com.staryo.campusmews.feature.map.presentation.pinMarksAt
 import com.staryo.campusmews.feature.map.presentation.splitScaleOf
+import com.staryo.campusmews.feature.map.presentation.stillPiledAtMaxZoom
 import com.staryo.campusmews.feature.map.ui.component.CatPin
 import com.staryo.campusmews.feature.map.ui.component.ClusterBadge
 import com.staryo.campusmews.feature.map.ui.component.ClusterSheet
@@ -166,7 +167,7 @@ fun MapContent(
     }
 
     val openCluster: (PinMark.Cluster) -> Unit = { mark ->
-        if (atMaxZoom) {
+        if (atMaxZoom || stillPiledAtMaxZoom(mark, state.pins)) {
             clusterPlace = captureZone(BaseMap.locationOf(mark.spot.toOffset()), state.zones)?.name
             cluster = mark.catIds.mapNotNull { catsById[it] }.also { lastCluster = it }
         } else {

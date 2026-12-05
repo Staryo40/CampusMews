@@ -1,5 +1,6 @@
 package com.staryo.campusmews.di
 
+import com.staryo.campusmews.common.network.ServerAddress
 import com.staryo.campusmews.common.network.TokenSource
 import com.staryo.campusmews.common.network.createHttpClient
 import com.staryo.campusmews.common.network.defaultServerUrl
@@ -34,7 +35,7 @@ import kotlin.uuid.Uuid
 
 val clientModule = module {
     single { TokenStore(get()) } bind TokenSource::class
-    single { createHttpClient(httpEngine(), defaultServerUrl(), get(), get<TokenStore>()::clear) }
+    single { createHttpClient(httpEngine(), getOrNull<ServerAddress>()?.url ?: defaultServerUrl(), get(), get<TokenStore>()::clear) }
     single { AccountApi(get()) }
     single { CatApi(get()) }
     single { CollectionApi(get()) }

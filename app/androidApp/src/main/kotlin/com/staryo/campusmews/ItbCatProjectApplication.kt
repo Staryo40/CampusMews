@@ -8,6 +8,7 @@ import com.staryo.campusmews.common.location.LocationFix
 import com.staryo.campusmews.common.location.LocationSource
 import com.staryo.campusmews.common.network.AndroidConnectivity
 import com.staryo.campusmews.common.network.Connectivity
+import com.staryo.campusmews.common.network.ServerAddress
 import com.staryo.campusmews.common.session.SharedPreferencesTokenStorage
 import com.staryo.campusmews.common.session.SignupStore
 import com.staryo.campusmews.common.session.TokenStorage
@@ -23,6 +24,7 @@ class ItbCatProjectApplication : Application() {
         super.onCreate()
         initKoin(
             module {
+                single { ServerAddress(BuildConfig.SERVER_URL) }
                 single<TokenStorage> { SharedPreferencesTokenStorage(this@ItbCatProjectApplication) }
                 single { SignupStore(SharedPreferencesTokenStorage(this@ItbCatProjectApplication, "signup")) }
                 single { LocationAskStore(SharedPreferencesTokenStorage(this@ItbCatProjectApplication, "location_ask")) }

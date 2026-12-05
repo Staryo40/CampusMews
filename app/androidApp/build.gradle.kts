@@ -35,6 +35,8 @@ android {
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = 1
         versionName = "1.0"
+        // campusmews.serverUrl=http://<laptop ip>:8080 reaches a laptop on the same hotspot; the emulator's default otherwise
+        buildConfigField("String", "SERVER_URL", "\"${localProperties.getProperty("campusmews.serverUrl", "http://10.0.2.2:8080")}\"")
     }
     packaging {
         resources {

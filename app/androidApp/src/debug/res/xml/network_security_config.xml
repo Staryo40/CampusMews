@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- debug builds only: plain http to any address, so a phone can reach a laptop's server on a hotspot -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

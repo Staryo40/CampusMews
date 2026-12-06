@@ -32,7 +32,7 @@ private const val CROP_PIXELS = 160
 private const val CROPS_KEPT = 100
 
 private data class CropKey(
-    val url: String,
+    val image: String,
     val box: Box,
 )
 
@@ -49,11 +49,11 @@ fun rememberCatCrop(
     box: Box,
 ): Painter? {
     val context = LocalPlatformContext.current
-    val key = remember(url, box) { CropKey(url, box) }
+    val key = remember(url, box) { CropKey(imageCacheKey(url), box) }
     var crop by remember(key) { mutableStateOf(crops[key]) }
 
     LaunchedEffect(key) {
-        if (crop == null) crop = decoding.withPermit { crops[key] ?: cropOf(key, context) }
+        if (crop == null) crop = decoding.withPermit { crops[key] ?: cropOf(key, url, context) }
     }
 
     return crop?.let { remember(it) { BitmapPainter(it) } }
@@ -61,12 +61,13 @@ fun rememberCatCrop(
 
 private suspend fun cropOf(
     key: CropKey,
+    url: String,
     context: PlatformContext,
 ): ImageBitmap? {
     val request =
         ImageRequest
             .Builder(context)
-            .data(key.url)
+            .data(url)
             .size(coil3.size.Size.ORIGINAL)
             .memoryCachePolicy(CachePolicy.DISABLED)
             .readablePixels()

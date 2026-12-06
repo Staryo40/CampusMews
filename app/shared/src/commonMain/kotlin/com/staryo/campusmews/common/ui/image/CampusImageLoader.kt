@@ -10,5 +10,7 @@ import io.ktor.client.HttpClient
 fun campusImageLoader(context: PlatformContext): ImageLoader =
     ImageLoader
         .Builder(context)
-        .components { add(KtorNetworkFetcherFactory(httpClient = { HttpClient(httpEngine()) })) }
-        .build()
+        .components {
+            add(StableCacheKeys)
+            add(KtorNetworkFetcherFactory(httpClient = { HttpClient(httpEngine()) }))
+        }.build()

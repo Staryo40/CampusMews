@@ -20,6 +20,7 @@ fun Application.configureRouting() {
             call.respond(HttpStatusCode.OK)
         }
         localImages()
+        webApp()
         authCallbackRoutes()
         route("/api") {
             accountRoutes()

@@ -22,3 +22,5 @@ node_modules/
 bin/
 artifact/
 images/
+
+deploy/env.prod.yaml

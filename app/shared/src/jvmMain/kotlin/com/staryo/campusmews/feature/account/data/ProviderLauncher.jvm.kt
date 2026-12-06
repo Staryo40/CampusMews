@@ -40,7 +40,7 @@ private object DesktopProviderLauncher : ProviderLauncher {
     }
 
     override suspend fun begin(request: ProviderRequest): ProviderResult {
-        if (!Desktop.isDesktopSupported() || !Desktop.getDesktop().isSupported(Desktop.Action.BROWSE)) return ProviderResult.Failed
+        if (!canOpenBrowser()) return ProviderResult.Failed
         val signedInPage = getString(Res.string.desktop_signed_in)
         val cancelledPage = getString(Res.string.desktop_not_signed_in)
         val answer = CompletableDeferred<Map<String, String>>()
@@ -63,7 +63,7 @@ private object DesktopProviderLauncher : ProviderLauncher {
             val redirectUri = "http://127.0.0.1:${server.address.port}/"
             val verifier = codeVerifier()
             val url = authorizeUrl(request.copy(callbackUrl = redirectUri), codeChallengeOf(verifier))
-            withContext(Dispatchers.IO) { Desktop.getDesktop().browse(URI(url)) }
+            withContext(Dispatchers.IO) { openBrowser(url) }
             val query = withTimeoutOrNull(BrowserWait) { answer.await() } ?: return ProviderResult.Cancelled
             if (query["state"] != request.state) return ProviderResult.Failed
             val code = query["code"] ?: return ProviderResult.Cancelled
@@ -74,6 +74,20 @@ private object DesktopProviderLauncher : ProviderLauncher {
         } finally {
             server.stop(0)
         }
+    }
+}
+
+private fun javaCanBrowse(): Boolean = Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.BROWSE)
+
+private fun isLinux(): Boolean = System.getProperty("os.name").orEmpty().startsWith("Linux")
+
+private fun canOpenBrowser(): Boolean = javaCanBrowse() || isLinux()
+
+private fun openBrowser(url: String) {
+    if (javaCanBrowse()) {
+        Desktop.getDesktop().browse(URI(url))
+    } else {
+        ProcessBuilder("xdg-open", url).start()
     }
 }
 

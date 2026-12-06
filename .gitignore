@@ -24,3 +24,5 @@ artifact/
 images/
 
 deploy/env.prod.yaml
+*.jks
+*.keystore

@@ -49,8 +49,14 @@ android {
                 .toInt()
         versionCode = 1
         versionName = "1.0"
-        // campusmews.serverUrl=http://<laptop ip>:8080 reaches a laptop on the same hotspot; the emulator's default otherwise
-        buildConfigField("String", "SERVER_URL", "\"${localProperties.getProperty("campusmews.serverUrl", "http://10.0.2.2:8080")}\"")
+    }
+    localProperties.getProperty("campusmews.release.storeFile")?.let { path ->
+        signingConfigs.create("release") {
+            storeFile = file(path)
+            storePassword = localProperties.getProperty("campusmews.release.storePassword")
+            keyAlias = localProperties.getProperty("campusmews.release.keyAlias")
+            keyPassword = localProperties.getProperty("campusmews.release.keyPassword")
+        }
     }
     packaging {
         resources {
@@ -59,11 +65,15 @@ android {
     }
     buildTypes {
         debug {
+            // campusmews.serverUrl=http://<laptop ip>:8080 reaches a laptop on the same hotspot; the emulator's default otherwise
+            buildConfigField("String", "SERVER_URL", "\"${localProperties.getProperty("campusmews.serverUrl", "http://10.0.2.2:8080")}\"")
             // campusmews.fixedLocation=true: stand beside Labtek V wherever you are
             buildConfigField("boolean", "FIXED_LOCATION", localProperties.getProperty("campusmews.fixedLocation", "false"))
         }
         release {
+            buildConfigField("String", "SERVER_URL", "\"https://campusmews.aryowisanggeni.com\"")
             buildConfigField("boolean", "FIXED_LOCATION", "false")
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),

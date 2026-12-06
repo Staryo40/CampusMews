@@ -82,14 +82,15 @@ class CollectionViewModel(
     private fun load() {
         loadJob?.cancel()
         _state.update { it.copy(loading = true, failure = null) }
-        loadJob = viewModelScope.launch {
-            try {
-                val cats = repository.cats()
-                _state.update { it.copy(cats = cats, loading = false) }
-            } catch (e: ApiException) {
-                _state.update { it.copy(loading = false, failure = failureOf(e)) }
+        loadJob =
+            viewModelScope.launch {
+                try {
+                    val cats = repository.cats()
+                    _state.update { it.copy(cats = cats, loading = false) }
+                } catch (e: ApiException) {
+                    _state.update { it.copy(loading = false, failure = failureOf(e)) }
+                }
             }
-        }
     }
 
     // the zones only feed the Zones sheet, so a failure leaves it empty rather than blocking the cats

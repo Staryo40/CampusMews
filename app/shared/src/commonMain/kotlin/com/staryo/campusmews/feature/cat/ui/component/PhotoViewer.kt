@@ -44,8 +44,8 @@ import campusmews.app.shared.generated.resources.ic_pin
 import campusmews.app.shared.generated.resources.photo_by
 import campusmews.app.shared.generated.resources.photo_by_you
 import campusmews.app.shared.generated.resources.photo_next
-import campusmews.app.shared.generated.resources.photo_previous
 import campusmews.app.shared.generated.resources.photo_position
+import campusmews.app.shared.generated.resources.photo_previous
 import campusmews.app.shared.generated.resources.when_date
 import campusmews.app.shared.generated.resources.zone_link
 import coil3.compose.AsyncImage
@@ -59,8 +59,8 @@ import com.staryo.campusmews.common.ui.theme.CampusTheme
 import com.staryo.campusmews.feature.capture.presentation.DeletePhotoViewModel
 import com.staryo.campusmews.feature.capture.ui.component.DeletePhotoSheet
 import com.staryo.campusmews.feature.capture.ui.component.PhotoMenu
-import kotlinx.coroutines.launch
 import com.staryo.campusmews.model.cat.CatPhoto
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -86,8 +86,11 @@ fun PhotoViewer(
     var confirming by rememberSaveable { mutableStateOf(false) }
     val wide = isWide()
     val scope = rememberCoroutineScope()
-    val goTo = { page: Int -> scope.launch { pager.animateScrollToPage(page) }; Unit }
-    
+    val goTo = { page: Int ->
+        scope.launch { pager.animateScrollToPage(page) }
+        Unit
+    }
+
     NavigationBackHandler(rememberNavigationEventState(NavigationEventInfo.None)) { onClose() }
     Popup(onDismissRequest = onClose, properties = PopupProperties(focusable = true)) {
         // the photo keeps its own band between the top row and the bottom row, so nothing floats over it
@@ -117,7 +120,12 @@ fun PhotoViewer(
             }
             Box(Modifier.weight(1f).fillMaxWidth().padding(vertical = 16.dp)) {
                 HorizontalPager(pager, Modifier.fillMaxSize()) { page ->
-                    AsyncImage(photos[page].imageUrl, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
+                    AsyncImage(
+                        photos[page].imageUrl,
+                        contentDescription = null,
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier.fillMaxSize(),
+                    )
                 }
                 if (wide && pager.currentPage > 0) {
                     InkControl(
@@ -156,11 +164,19 @@ fun PhotoViewer(
 
 // one row: the zone as an ink control (→ the map) on the left; when and who on the right
 @Composable
-private fun PhotoFacts(photo: CatPhoto, own: Boolean, onOpenZone: (CatPhoto) -> Unit) {
+private fun PhotoFacts(
+    photo: CatPhoto,
+    own: Boolean,
+    onOpenZone: (CatPhoto) -> Unit,
+) {
     val colors = CampusTheme.colors
     val taker = photo.takenBy
-    
-    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         InkControl(
             { onOpenZone(photo) },
             text = stringResource(Res.string.zone_link, photo.locationName),
@@ -173,17 +189,27 @@ private fun PhotoFacts(photo: CatPhoto, own: Boolean, onOpenZone: (CatPhoto) -> 
                 style = CampusTheme.type.bodyStrong.copy(fontSize = 13.5.sp),
                 color = colors.card,
             )
-            taker?.let { Text(if (own) stringResource(Res.string.photo_by_you) else stringResource(Res.string.photo_by, it.username), style = CampusTheme.type.bodySmall.copy(fontSize = 12.5.sp), color = colors.line) }
+            taker?.let {
+                Text(
+                    if (own) stringResource(Res.string.photo_by_you) else stringResource(Res.string.photo_by, it.username),
+                    style = CampusTheme.type.bodySmall.copy(fontSize = 12.5.sp),
+                    color = colors.line,
+                )
+            }
         }
         taker?.let { Avatar(it.avatarUrl?.let { url -> rememberAsyncImagePainter(url) }, it.id, size = 30.dp) }
     }
 }
 
 @Composable
-private fun PageDots(count: Int, current: Int, modifier: Modifier = Modifier) {
+private fun PageDots(
+    count: Int,
+    current: Int,
+    modifier: Modifier = Modifier,
+) {
     val colors = CampusTheme.colors
     val first = (current - DOTS / 2).coerceIn(0, (count - DOTS).coerceAtLeast(0))
-    
+
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
         (first until minOf(count, first + DOTS)).forEach { index ->
             val on = index == current

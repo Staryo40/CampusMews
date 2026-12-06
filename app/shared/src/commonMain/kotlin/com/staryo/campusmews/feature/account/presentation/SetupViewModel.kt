@@ -32,6 +32,7 @@ class SetupViewModel(
 ) : ViewModel() {
     private val _state = MutableStateFlow(SetupUiState())
     val state: StateFlow<SetupUiState> = _state.asStateFlow()
+
     // the second page, after the journal has started
     private val _askingLocation = MutableStateFlow(false)
     val askingLocation: StateFlow<Boolean> = _askingLocation.asStateFlow()
@@ -43,7 +44,13 @@ class SetupViewModel(
             session.state.collect { sessionState ->
                 val signup = sessionState as? SessionState.NeedsUsername
                 if (signup?.signupToken != _state.value.signupToken) {
-                    _state.value = SetupUiState(signup?.signupToken, signup?.playerId, signup?.username.orEmpty(), problem = typedProblemOf(signup?.username.orEmpty()))
+                    _state.value =
+                        SetupUiState(
+                            signup?.signupToken,
+                            signup?.playerId,
+                            signup?.username.orEmpty(),
+                            problem = typedProblemOf(signup?.username.orEmpty()),
+                        )
                 }
             }
         }
@@ -83,8 +90,10 @@ class SetupViewModel(
                 _state.update { it.copy(checking = false) }
                 when {
                     e.code == ErrorCode.USERNAME_TAKEN -> _state.update { it.copy(nameTaken = name) }
+
                     // the session has already said so
                     e.status == HttpStatusCode.Unauthorized.value -> Unit
+
                     else -> _notices.trySend(SetupNotice.NotSaved)
                 }
                 return@launch

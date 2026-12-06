@@ -105,13 +105,17 @@ fun ComponentGallery(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun rememberDemoPhotos(): Map<String, Painter> = produceState(emptyMap()) {
-    value = DemoPhotos.associateWith { BitmapPainter(Res.readBytes("files/demo/$it.jpg").decodeToImageBitmap()) }
-}.value
+private fun rememberDemoPhotos(): Map<String, Painter> =
+    produceState(emptyMap()) {
+        value = DemoPhotos.associateWith { BitmapPainter(Res.readBytes("files/demo/$it.jpg").decodeToImageBitmap()) }
+    }.value
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Section(title: String, content: @Composable FlowRowScope.() -> Unit) {
+private fun Section(
+    title: String,
+    content: @Composable FlowRowScope.() -> Unit,
+) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(title, style = CampusTheme.type.heading, color = CampusTheme.colors.ink)
         FlowRow(
@@ -123,7 +127,10 @@ private fun Section(title: String, content: @Composable FlowRowScope.() -> Unit)
 }
 
 @Composable
-private fun Labelled(label: String, content: @Composable ColumnScope.() -> Unit) {
+private fun Labelled(
+    label: String,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(label, style = CampusTheme.type.caption, color = CampusTheme.colors.soft)
         content()
@@ -275,8 +282,12 @@ private fun Overlays(toasts: SnackbarHostState) {
         Labelled("sheet") { CampusButton("Open sheet", { sheet = true }, Modifier.width(180.dp), style = ButtonStyle.Secondary) }
         Labelled("toast") {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                CampusButton("Toast", { scope.launch { toasts.showSnackbar("Saved to your journal") } }, Modifier.width(140.dp), style = ButtonStyle.Secondary)
-                CampusButton("With action", { scope.launch { toasts.showSnackbar("Photo deleted", "Undo") } }, Modifier.width(160.dp), style = ButtonStyle.Secondary)
+                CampusButton("Toast", {
+                    scope.launch { toasts.showSnackbar("Saved to your journal") }
+                }, Modifier.width(140.dp), style = ButtonStyle.Secondary)
+                CampusButton("With action", {
+                    scope.launch { toasts.showSnackbar("Photo deleted", "Undo") }
+                }, Modifier.width(160.dp), style = ButtonStyle.Secondary)
             }
         }
     }

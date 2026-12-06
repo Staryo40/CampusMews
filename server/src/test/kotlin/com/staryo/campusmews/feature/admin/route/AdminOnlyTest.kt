@@ -41,32 +41,35 @@ class AdminOnlyTest {
     }
 
     @Test
-    fun adminReachesTheRoute() = testApplication {
-        application { adminApp() }
-        
-        val response = client.get("/admin") { bearerAuth(TestServer.tokens.issueAccessToken(admin)) }
-        
-        assertEquals(HttpStatusCode.OK, response.status)
-    }
+    fun adminReachesTheRoute() =
+        testApplication {
+            application { adminApp() }
+
+            val response = client.get("/admin") { bearerAuth(TestServer.tokens.issueAccessToken(admin)) }
+
+            assertEquals(HttpStatusCode.OK, response.status)
+        }
 
     @Test
-    fun playerIsRefusedBeforeTheRouteRuns() = testApplication {
-        application { adminApp() }
-        
-        val response = client.get("/admin") { bearerAuth(TestServer.tokens.issueAccessToken(player)) }
-        
-        assertEquals(HttpStatusCode.Forbidden, response.status)
-        assertEquals(ApiError(ErrorCode.ADMIN_ONLY), ApiJson.decodeFromString<ApiError>(response.bodyAsText()))
-        assertFalse(routeRan)
-    }
+    fun playerIsRefusedBeforeTheRouteRuns() =
+        testApplication {
+            application { adminApp() }
+
+            val response = client.get("/admin") { bearerAuth(TestServer.tokens.issueAccessToken(player)) }
+
+            assertEquals(HttpStatusCode.Forbidden, response.status)
+            assertEquals(ApiError(ErrorCode.ADMIN_ONLY), ApiJson.decodeFromString<ApiError>(response.bodyAsText()))
+            assertFalse(routeRan)
+        }
 
     @Test
-    fun guestIsNotSignedIn() = testApplication {
-        application { adminApp() }
-        
-        assertEquals(HttpStatusCode.Unauthorized, client.get("/admin").status)
-        assertFalse(routeRan)
-    }
+    fun guestIsNotSignedIn() =
+        testApplication {
+            application { adminApp() }
+
+            assertEquals(HttpStatusCode.Unauthorized, client.get("/admin").status)
+            assertFalse(routeRan)
+        }
 
     private fun Application.adminApp() {
         module(TestServer.modules(database, admins = setOf(admin)))

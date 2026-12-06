@@ -4,6 +4,6 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class CatDetail(
-    val cat: CatSummary, 
+    val cat: CatSummary,
     val photos: List<CatPhoto>,
 )

@@ -45,7 +45,7 @@ fun SegmentSwitch(
     val colors = CampusTheme.colors
     val shapes = CampusTheme.shapes
     val outer = if (compact) CompactShape else OuterShape
-    
+
     Row(
         modifier
             .hardShadow(outer, colors.ink, shapes.hardShadow)
@@ -65,7 +65,11 @@ fun SegmentSwitch(
                     .selectable(isSelected, interactionSource = null, indication = null, role = Role.Tab) { onSelect(index) },
                 contentAlignment = Alignment.Center,
             ) {
-                Text(option, style = if (compact) CampusTheme.type.control else CampusTheme.type.button, color = if (isSelected) colors.ink else colors.soft)
+                Text(
+                    option,
+                    style = if (compact) CampusTheme.type.control else CampusTheme.type.button,
+                    color = if (isSelected) colors.ink else colors.soft,
+                )
             }
         }
     }

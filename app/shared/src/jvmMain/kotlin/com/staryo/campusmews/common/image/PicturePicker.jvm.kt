@@ -11,7 +11,7 @@ private val PictureEndings = listOf(".jpg", ".jpeg", ".png", ".webp")
 @Composable
 actual fun rememberPicturePicker(onPick: (ByteArray) -> Unit): () -> Unit {
     val latest by rememberUpdatedState(onPick)
-    
+
     return {
         val dialog = FileDialog(null as Frame?, "", FileDialog.LOAD)
         dialog.setFilenameFilter { _, name -> PictureEndings.any { name.endsWith(it, ignoreCase = true) } }

@@ -13,6 +13,8 @@ import com.staryo.campusmews.feature.common.service.CleanupService
 import com.staryo.campusmews.model.player.Player
 import com.staryo.campusmews.protocol.error.ErrorCode
 import com.staryo.campusmews.storage.LocalImageUrls
+import org.jetbrains.exposed.v1.jdbc.Database
+import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import java.io.ByteArrayInputStream
 import javax.imageio.ImageIO
 import kotlin.test.BeforeTest
@@ -22,8 +24,6 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import org.jetbrains.exposed.v1.jdbc.Database
-import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 
 class AccountProfileTest {
     private val google = FakeIdentityVerifier()
@@ -40,10 +40,16 @@ class AccountProfileTest {
         images = FakeImageStore()
         database = TestDatabase.fresh()
         rows = TestRows(database)
-        service = AccountService(
-            database, AccountRepository(), tokens, images, LocalImageUrls("http://test"),
-            CaptureRepository(), CleanupService(CaptureRepository(), CatRepository()),
-        )
+        service =
+            AccountService(
+                database,
+                AccountRepository(),
+                tokens,
+                images,
+                LocalImageUrls("http://test"),
+                CaptureRepository(),
+                CleanupService(CaptureRepository(), CatRepository()),
+            )
         staryo = signUp("account-1", "Staryo")
     }
 
@@ -146,7 +152,10 @@ class AccountProfileTest {
         assertEquals(ErrorCode.NOT_SIGNED_IN, error.code)
     }
 
-    private fun signUp(credential: String, username: String): Player {
+    private fun signUp(
+        credential: String,
+        username: String,
+    ): Player {
         val needsUsername = assertIs<SignInResult.NeedsUsername>(service.signIn(google, credential))
 
         return service.completeSignup(needsUsername.signupToken, username).me.player

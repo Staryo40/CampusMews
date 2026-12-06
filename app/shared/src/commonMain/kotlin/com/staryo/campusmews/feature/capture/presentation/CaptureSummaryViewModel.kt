@@ -40,13 +40,14 @@ class CaptureSummaryViewModel(
     private fun load() {
         loadJob?.cancel()
         _state.update { it.copy(loading = true, failure = null) }
-        loadJob = viewModelScope.launch {
-            try {
-                val summary = repository.summary(captureId)
-                _state.update { it.copy(summary = summary, loading = false) }
-            } catch (e: ApiException) {
-                _state.update { it.copy(loading = false, failure = failureOf(e)) }
+        loadJob =
+            viewModelScope.launch {
+                try {
+                    val summary = repository.summary(captureId)
+                    _state.update { it.copy(summary = summary, loading = false) }
+                } catch (e: ApiException) {
+                    _state.update { it.copy(loading = false, failure = failureOf(e)) }
+                }
             }
-        }
     }
 }

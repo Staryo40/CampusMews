@@ -6,11 +6,17 @@ import ai.onnxruntime.OrtSession
 import java.nio.FloatBuffer
 import java.nio.file.Path
 
-class OnnxModel(modelFile: Path) : AutoCloseable {
+class OnnxModel(
+    modelFile: Path,
+) : AutoCloseable {
     private val environment = OrtEnvironment.getEnvironment()
     private val session = environment.createSession(modelFile.toString(), OrtSession.SessionOptions())
 
-    fun run(inputName: String, input: FloatArray, shape: LongArray): Map<String, FloatArray> {
+    fun run(
+        inputName: String,
+        input: FloatArray,
+        shape: LongArray,
+    ): Map<String, FloatArray> {
         OnnxTensor.createTensor(environment, FloatBuffer.wrap(input), shape).use { tensor ->
             session.run(mapOf(inputName to tensor)).use { result ->
                 return result.associate { (name, value) -> name to toFloatArray(value as OnnxTensor) }

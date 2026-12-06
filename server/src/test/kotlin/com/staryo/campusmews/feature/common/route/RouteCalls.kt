@@ -18,22 +18,33 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
 import kotlin.test.assertEquals
 
-internal suspend fun HttpClient.postJson(path: String, json: String): HttpResponse = post(path) {
-    contentType(ContentType.Application.Json)
-    setBody(json)
-}
+internal suspend fun HttpClient.postJson(
+    path: String,
+    json: String,
+): HttpResponse =
+    post(path) {
+        contentType(ContentType.Application.Json)
+        setBody(json)
+    }
 
 internal suspend fun HttpClient.signIn(credential: String): SignInResponse =
     ApiJson.decodeFromString<SignInResponse>(postJson("/api/auth/google", """{"credential": "$credential"}""").bodyAsText())
 
-internal suspend fun HttpClient.signUp(credential: String, username: String): SignInResponse.SignedIn {
+internal suspend fun HttpClient.signUp(
+    credential: String,
+    username: String,
+): SignInResponse.SignedIn {
     val signupToken = (signIn(credential) as SignInResponse.NeedsUsername).signupToken
     val response = postJson("/api/account", """{"signupToken": "$signupToken", "username": "$username"}""")
-    
+
     return ApiJson.decodeFromString<SignInResponse>(response.bodyAsText()) as SignInResponse.SignedIn
 }
 
-internal fun photoForm(partName: String, bytes: ByteArray, fields: Map<String, String> = emptyMap()) = MultiPartFormDataContent(
+internal fun photoForm(
+    partName: String,
+    bytes: ByteArray,
+    fields: Map<String, String> = emptyMap(),
+) = MultiPartFormDataContent(
     formData {
         fields.forEach { (name, value) -> append(name, value) }
         append(
@@ -47,7 +58,11 @@ internal fun photoForm(partName: String, bytes: ByteArray, fields: Map<String, S
     },
 )
 
-internal suspend fun assertError(status: HttpStatusCode, code: ErrorCode, response: HttpResponse) {
+internal suspend fun assertError(
+    status: HttpStatusCode,
+    code: ErrorCode,
+    response: HttpResponse,
+) {
     assertEquals(status, response.status)
     assertEquals(ApiError(code), ApiJson.decodeFromString<ApiError>(response.bodyAsText()))
 }

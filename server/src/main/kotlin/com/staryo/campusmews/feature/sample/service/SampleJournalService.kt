@@ -13,12 +13,12 @@ import com.staryo.campusmews.model.common.Box
 import com.staryo.campusmews.model.common.GeoLocation
 import com.staryo.campusmews.storage.ImageStore
 import com.staryo.campusmews.storage.savePhoto
+import org.jetbrains.exposed.v1.jdbc.Database
+import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
-import org.jetbrains.exposed.v1.jdbc.Database
-import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 
 const val SAMPLE_PROVIDER = MOCK_PROVIDER
 const val SAMPLE_EMBEDDING_VERSION = "mock"
@@ -34,44 +34,56 @@ class SampleJournalService(
     private val sampleRepository: SampleRepository,
     private val imageStore: ImageStore,
 ) {
-    fun seedIfMissing(journal: SampleJournal, photoBytes: (String) -> ByteArray, now: Instant = Clock.System.now()): Boolean = transaction(database) {
-        if (accountRepository.userByOauth(SAMPLE_PROVIDER, journal.players.first().account) != null) return@transaction false
-        
-        val players = journal.players.associate { player ->
-            val userId = accountRepository.createUser(player.username)
-            accountRepository.linkOauth(userId, SAMPLE_PROVIDER, player.account)
-            sampleRepository.setJoinedAt(userId, now - JOINED_DAYS_AGO.days)
-            player.key to userId
-        }
-        val cats = journal.cats.associate { cat ->
-            val profileId = catRepository.createProfile()
-            cat.name?.let { sampleRepository.nameCat(profileId, it) }
-            cat.key to profileId
-        }
-        val photos = journal.photos.sortedByDescending { it.daysAgo }
-        
-        for ((index, photo) in photos.withIndex()) {
-            val imageKey = "sample/${photo.file}"
-            val bytes = photoBytes(photo.file)
-            imageStore.savePhoto(imageKey, bytes, loadUprightImage(bytes))
-            val captureId = captureRepository.insertCapture(players.getValue(photo.player), imageKey, GeoLocation(photo.lat, photo.lon))
-            sampleRepository.setTakenAt(captureId, now - photo.daysAgo.days - ((photos.size - index) * MINUTES_BETWEEN_PHOTOS).minutes)
-            
-            for ((position, detection) in photo.cats.withIndex()) {
-                val (x1, y1, x2, y2) = detection.box
-                val detectionId = captureRepository.insertDetection(
-                    captureId = captureId,
-                    box = Box(x1, y1, x2, y2),
-                    profileId = cats.getValue(detection.cat),
-                    state = stateOf(detection.state),
-                    isRevealed = position == 0,
-                )
-                captureRepository.insertEmbedding(detectionId, SAMPLE_EMBEDDING_VERSION, sampleCatVector(detection.cat, SAMPLE_EMBEDDING_DIM))
-                detection.firstGuess?.let { sampleRepository.setFirstGuess(detectionId, cats.getValue(it.cat), stateOf(it.state)) }
+    fun seedIfMissing(
+        journal: SampleJournal,
+        photoBytes: (String) -> ByteArray,
+        now: Instant = Clock.System.now(),
+    ): Boolean =
+        transaction(database) {
+            if (accountRepository.userByOauth(SAMPLE_PROVIDER, journal.players.first().account) != null) return@transaction false
+
+            val players =
+                journal.players.associate { player ->
+                    val userId = accountRepository.createUser(player.username)
+                    accountRepository.linkOauth(userId, SAMPLE_PROVIDER, player.account)
+                    sampleRepository.setJoinedAt(userId, now - JOINED_DAYS_AGO.days)
+                    player.key to userId
+                }
+            val cats =
+                journal.cats.associate { cat ->
+                    val profileId = catRepository.createProfile()
+                    cat.name?.let { sampleRepository.nameCat(profileId, it) }
+                    cat.key to profileId
+                }
+            val photos = journal.photos.sortedByDescending { it.daysAgo }
+
+            for ((index, photo) in photos.withIndex()) {
+                val imageKey = "sample/${photo.file}"
+                val bytes = photoBytes(photo.file)
+                imageStore.savePhoto(imageKey, bytes, loadUprightImage(bytes))
+                val captureId = captureRepository.insertCapture(players.getValue(photo.player), imageKey, GeoLocation(photo.lat, photo.lon))
+                sampleRepository.setTakenAt(captureId, now - photo.daysAgo.days - ((photos.size - index) * MINUTES_BETWEEN_PHOTOS).minutes)
+
+                for ((position, detection) in photo.cats.withIndex()) {
+                    val (x1, y1, x2, y2) = detection.box
+                    val detectionId =
+                        captureRepository.insertDetection(
+                            captureId = captureId,
+                            box = Box(x1, y1, x2, y2),
+                            profileId = cats.getValue(detection.cat),
+                            state = stateOf(detection.state),
+                            isRevealed = position == 0,
+                        )
+                    captureRepository.insertEmbedding(
+                        detectionId,
+                        SAMPLE_EMBEDDING_VERSION,
+                        sampleCatVector(detection.cat, SAMPLE_EMBEDDING_DIM),
+                    )
+                    detection.firstGuess?.let { sampleRepository.setFirstGuess(detectionId, cats.getValue(it.cat), stateOf(it.state)) }
+                }
             }
+            true
         }
-        true
-    }
 }
 
 private fun stateOf(name: String): DetectionIdentityState = DetectionIdentityState.valueOf(name.uppercase())

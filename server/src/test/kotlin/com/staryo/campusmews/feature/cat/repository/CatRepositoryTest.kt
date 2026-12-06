@@ -18,7 +18,7 @@ class CatRepositoryTest {
     @Test
     fun createdProfileHasNoNameAndNoCover() {
         val database = TestDatabase.fresh()
-        
+
         transaction(database) {
             val profile = repository.profile(repository.createProfile())!!
             assertNull(profile.name)
@@ -29,15 +29,17 @@ class CatRepositoryTest {
     @Test
     fun publicSightingsAreOnlyMatchedAndConfirmed() {
         val database = TestDatabase.fresh()
-        
+
         transaction(database) {
             val shooter = Users.insertReturning(listOf(Users.id)) { it[username] = "someamusingcat" }.single()[Users.id]
-            val capture = Captures.insertReturning(listOf(Captures.id)) {
-                it[shooterId] = shooter
-                it[imageKey] = "a.jpg"
-                it[lat] = -6.8915
-                it[lon] = 107.6107
-            }.single()[Captures.id]
+            val capture =
+                Captures
+                    .insertReturning(listOf(Captures.id)) {
+                        it[shooterId] = shooter
+                        it[imageKey] = "a.jpg"
+                        it[lat] = -6.8915
+                        it[lon] = 107.6107
+                    }.single()[Captures.id]
             val profile = repository.createProfile()
             for (state in DetectionIdentityState.entries) {
                 Detections.insert {

@@ -78,7 +78,7 @@ private fun MapSlice(
     content: @Composable BoxScope.() -> Unit,
 ) {
     val colors = CampusTheme.colors
-    
+
     Box(
         modifier
             .size(SliceSize)
@@ -97,7 +97,12 @@ fun InsideSlice(
     modifier: Modifier = Modifier,
 ) {
     MapSlice(modifier) {
-        Image(painterResource(Res.drawable.map_inside), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+        Image(
+            painterResource(Res.drawable.map_inside),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize(),
+        )
         if (finding) PulsingDot(Modifier.align(Alignment.Center)) else UnknownSpot(Modifier.align(Alignment.Center))
     }
 }
@@ -109,9 +114,14 @@ fun TownSlice(
     modifier: Modifier = Modifier,
 ) {
     val colors = CampusTheme.colors
-    
+
     MapSlice(modifier) {
-        Image(painterResource(Res.drawable.map_town), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+        Image(
+            painterResource(Res.drawable.map_town),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize(),
+        )
         bearingDegrees?.let { bearing ->
             val angle = bearing * PI / 180
             val dot = Offset(SLICE_HALF + RIM_RADIUS * sin(angle).toFloat(), SLICE_HALF - RIM_RADIUS * cos(angle).toFloat())
@@ -140,7 +150,7 @@ fun NearSlice(
     val shift = Offset(SLICE_HALF, SLICE_HALF) - centre * scale
     val youDot = youAt * scale + shift
     val gate = gateAt * scale + shift
-    
+
     MapSlice(modifier) {
         Canvas(Modifier.fillMaxSize()) {
             translate(shift.x.dp.toPx(), shift.y.dp.toPx()) {
@@ -167,11 +177,21 @@ fun NearSlice(
 
 fun roundedMetres(distanceM: Double): Int = (distanceM / 10).roundToInt() * 10
 
-private fun nearPoint(location: GeoLocation): Offset = BaseMap.fractionOf(location).let { Offset(it.x * BaseMap.NEAR_WIDTH_DP, it.y * BaseMap.NEAR_HEIGHT_DP) }
+private fun nearPoint(location: GeoLocation): Offset =
+    BaseMap.fractionOf(location).let {
+        Offset(
+            it.x * BaseMap.NEAR_WIDTH_DP,
+            it.y * BaseMap.NEAR_HEIGHT_DP,
+        )
+    }
 
 private fun Offset.toPx(scope: DrawScope): Offset = with(scope) { Offset(x.dp.toPx(), y.dp.toPx()) }
 
-private fun DrawScope.drawGate(at: Offset, fill: Color, ink: Color) {
+private fun DrawScope.drawGate(
+    at: Offset,
+    fill: Color,
+    ink: Color,
+) {
     val side = 14.dp.toPx()
     val corner = CornerRadius(4.dp.toPx())
     rotate(45f, pivot = at) {
@@ -182,30 +202,47 @@ private fun DrawScope.drawGate(at: Offset, fill: Color, ink: Color) {
 }
 
 // a short dashed way from the campus toward your dot
-private fun DrawScope.drawWayOut(angle: Double, color: Color) {
-    fun at(radius: Float, sideways: Float = 0f) = Offset(
+private fun DrawScope.drawWayOut(
+    angle: Double,
+    color: Color,
+) {
+    fun at(
+        radius: Float,
+        sideways: Float = 0f,
+    ) = Offset(
         (SLICE_HALF + radius * sin(angle) + sideways * cos(angle)).toFloat(),
         (SLICE_HALF - radius * cos(angle) + sideways * sin(angle)).toFloat(),
     ).toPx(this)
     val start = at(66f)
     val bend = at(86f, 4f)
     val end = at(102f)
-    val path = Path().apply {
-        moveTo(start.x, start.y)
-        quadraticTo(bend.x, bend.y, end.x, end.y)
-    }
-    
+    val path =
+        Path().apply {
+            moveTo(start.x, start.y)
+            quadraticTo(bend.x, bend.y, end.x, end.y)
+        }
+
     drawPath(
         path,
         color,
-        style = Stroke(3.5.dp.toPx(), cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(7.dp.toPx(), 6.dp.toPx()))),
+        style =
+            Stroke(
+                3.5.dp.toPx(),
+                cap = StrokeCap.Round,
+                pathEffect = PathEffect.dashPathEffect(floatArrayOf(7.dp.toPx(), 6.dp.toPx())),
+            ),
     )
 }
 
 @Composable
-private fun YouDot(at: Offset, haloAlpha: Float, haloRadius: Dp, dotRadius: Dp) {
+private fun YouDot(
+    at: Offset,
+    haloAlpha: Float,
+    haloRadius: Dp,
+    dotRadius: Dp,
+) {
     val blue = CampusTheme.colors.blue
-    
+
     Canvas(Modifier.fillMaxSize()) {
         val centre = at.toPx(this)
         drawCircle(blue.copy(alpha = haloAlpha), haloRadius.toPx(), centre)
@@ -217,14 +254,19 @@ private fun YouDot(at: Offset, haloAlpha: Float, haloRadius: Dp, dotRadius: Dp) 
 @Composable
 private fun PulsingDot(modifier: Modifier = Modifier) {
     val blue = CampusTheme.colors.blue
-    val breathe = if (CampusTheme.reducedMotion) {
-        1f
-    } else {
-        val transition = rememberInfiniteTransition()
-        val value by transition.animateFloat(0.8f, 1f, infiniteRepeatable(tween(1600, easing = FastOutSlowInEasing), RepeatMode.Reverse))
-        value
-    }
-    
+    val breathe =
+        if (CampusTheme.reducedMotion) {
+            1f
+        } else {
+            val transition = rememberInfiniteTransition()
+            val value by transition.animateFloat(
+                0.8f,
+                1f,
+                infiniteRepeatable(tween(1600, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+            )
+            value
+        }
+
     Canvas(modifier.size(80.dp)) {
         drawCircle(blue.copy(alpha = 0.08f), 40.dp.toPx() * breathe)
         drawCircle(blue.copy(alpha = 0.18f), 22.dp.toPx() * breathe)
@@ -236,7 +278,7 @@ private fun PulsingDot(modifier: Modifier = Modifier) {
 @Composable
 private fun UnknownSpot(modifier: Modifier = Modifier) {
     val blue = CampusTheme.colors.blue
-    
+
     Box(modifier.size(50.dp), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val stroke = 2.5.dp.toPx()
@@ -259,36 +301,42 @@ private fun MapTag(
 ) {
     val colors = CampusTheme.colors
     val shape = RoundedCornerShape(if (campus) 8.dp else 6.dp)
-    val style = if (campus) {
-        CampusTheme.type.headLabel.copy(fontSize = 15.sp)
-    } else {
-        CampusTheme.type.label.copy(fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold)
-    }
-    
+    val style =
+        if (campus) {
+            CampusTheme.type.headLabel.copy(fontSize = 15.sp)
+        } else {
+            CampusTheme.type.label.copy(fontSize = 11.5.sp, fontWeight = FontWeight.ExtraBold)
+        }
+
     Text(
         text,
         style = style,
         color = colors.ink,
         maxLines = 1,
-        modifier = modifier
-            .background(colors.card.copy(alpha = if (campus) 0.92f else 0.9f), shape)
-            .then(if (campus) Modifier.border(1.6.dp, colors.ink, shape) else Modifier)
-            .padding(horizontal = if (campus) 8.dp else 6.dp, vertical = 1.dp),
+        modifier =
+            modifier
+                .background(colors.card.copy(alpha = if (campus) 0.92f else 0.9f), shape)
+                .then(if (campus) Modifier.border(1.6.dp, colors.ink, shape) else Modifier)
+                .padding(horizontal = if (campus) 8.dp else 6.dp, vertical = 1.dp),
     )
 }
 
 @Composable
-private fun DistanceNote(text: String, at: Offset) {
+private fun DistanceNote(
+    text: String,
+    at: Offset,
+) {
     val colors = CampusTheme.colors
-    
+
     Placed(at, alignEnd = false, gap = 0.dp, centred = true) {
         Text(
             text,
             style = CampusTheme.type.handSmall,
             color = colors.blue,
-            modifier = Modifier
-                .background(colors.card.copy(alpha = 0.9f), RoundedCornerShape(6.dp))
-                .padding(horizontal = 6.dp, vertical = 1.dp),
+            modifier =
+                Modifier
+                    .background(colors.card.copy(alpha = 0.9f), RoundedCornerShape(6.dp))
+                    .padding(horizontal = 6.dp, vertical = 1.dp),
         )
     }
 }
@@ -296,7 +344,7 @@ private fun DistanceNote(text: String, at: Offset) {
 @Composable
 private fun ThisWayNote(dot: Offset) {
     val left = dot.x > SLICE_HALF
-    
+
     Placed(Offset(dot.x, dot.y - 8), alignEnd = left, gap = 20.dp) {
         Text(
             stringResource(Res.string.slice_this_way),
@@ -320,11 +368,12 @@ private fun Placed(
         val placeable = measurables.first().measure(constraints.copy(minWidth = 0, minHeight = 0))
         val x = at.x.dp.roundToPx()
         val y = at.y.dp.roundToPx() - placeable.height / 2
-        val left = when {
-            centred -> x - placeable.width / 2
-            alignEnd -> x - gap.roundToPx() - placeable.width
-            else -> x + gap.roundToPx()
-        }
+        val left =
+            when {
+                centred -> x - placeable.width / 2
+                alignEnd -> x - gap.roundToPx() - placeable.width
+                else -> x + gap.roundToPx()
+            }
         layout(constraints.maxWidth, constraints.maxHeight) { placeable.place(IntOffset(left, y)) }
     }
 }

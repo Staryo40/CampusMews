@@ -85,7 +85,14 @@ fun MapControls(
                     )
                 }
             } else {
-                SegmentSwitch(listOf(stringResource(Res.string.collection_all)), 0, {}, colors.blueTint, Modifier.width(84.dp), compact = true)
+                SegmentSwitch(
+                    listOf(stringResource(Res.string.collection_all)),
+                    0,
+                    {},
+                    colors.blueTint,
+                    Modifier.width(84.dp),
+                    compact = true,
+                )
             }
             // wide windows keep it beside the filters, clear of the side panel
             if (!isWide()) Spacer(Modifier.weight(1f))
@@ -103,11 +110,12 @@ fun MapControls(
 
 @Composable
 private fun chipText(state: MapUiState): String {
-    val zones = when (state.ticked.size) {
-        0 -> null
-        1 -> state.ticked.first()
-        else -> stringResource(Res.string.map_zones_more, state.ticked.first(), state.ticked.size - 1)
-    }
+    val zones =
+        when (state.ticked.size) {
+            0 -> null
+            1 -> state.ticked.first()
+            else -> stringResource(Res.string.map_zones_more, state.ticked.first(), state.ticked.size - 1)
+        }
     return when {
         state.notMetOnly && zones == null -> stringResource(Res.string.map_chip_not_met_count, state.pins.size)
         state.notMetOnly -> stringResource(Res.string.map_chip_not_met_zones, zones!!)
@@ -117,11 +125,16 @@ private fun chipText(state: MapUiState): String {
 
 // the dark chip: tap it to edit the filters, its ✕ clears them all; the pill is drawn inside 48 dp targets
 @Composable
-private fun FilterChip(text: String, onEdit: () -> Unit, onClear: () -> Unit, modifier: Modifier = Modifier) {
+private fun FilterChip(
+    text: String,
+    onEdit: () -> Unit,
+    onClear: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val colors = CampusTheme.colors
     val edit = stringResource(Res.string.map_chip_edit)
     val clear = stringResource(Res.string.map_chip_clear)
-    
+
     Row(
         modifier
             .height(48.dp)

@@ -80,7 +80,13 @@ class PinLayoutTest {
 
         val marks = layoutPins(pile + neighbour, atMaxZoom = true)
 
-        assertEquals(MAX_SPREAD, marks.filterIsInstance<PinMark.Cluster>().single().catIds.size)
+        assertEquals(
+            MAX_SPREAD,
+            marks
+                .filterIsInstance<PinMark.Cluster>()
+                .single()
+                .catIds.size,
+        )
         assertMarksApart(marks)
     }
 
@@ -116,27 +122,40 @@ class PinLayoutTest {
         assertMarksApart(marks)
     }
 
-    private fun assertEveryCatOnce(points: List<PinPoint>, marks: List<PinMark>) {
-        val ids = marks.flatMap { mark ->
-            when (mark) {
-                is PinMark.Single -> listOf(mark.catId)
-                is PinMark.Cluster -> mark.catIds
+    private fun assertEveryCatOnce(
+        points: List<PinPoint>,
+        marks: List<PinMark>,
+    ) {
+        val ids =
+            marks.flatMap { mark ->
+                when (mark) {
+                    is PinMark.Single -> listOf(mark.catId)
+                    is PinMark.Cluster -> mark.catIds
+                }
             }
-        }
         assertEquals(points.map { it.catId }.sortedBy { it.toString() }, ids.sortedBy { it.toString() })
     }
 
     private fun assertMarksApart(marks: List<PinMark>) {
-        for (i in marks.indices) for (j in i + 1 until marks.size) {
-            val d = distance(marks[i].spot, marks[j].spot)
-            assertTrue(d >= PIN_GAP_DP - 1e-6, "marks $i and $j are $d dp apart")
+        for (i in marks.indices) {
+            for (j in i + 1 until marks.size) {
+                val d = distance(marks[i].spot, marks[j].spot)
+                assertTrue(d >= PIN_GAP_DP - 1e-6, "marks $i and $j are $d dp apart")
+            }
         }
     }
 
-    private fun randomPoints(random: Random, count: Int, size: Double): List<PinPoint> =
-        (0 until count).map { pin(it, random.nextDouble(size), random.nextDouble(size)) }
+    private fun randomPoints(
+        random: Random,
+        count: Int,
+        size: Double,
+    ): List<PinPoint> = (0 until count).map { pin(it, random.nextDouble(size), random.nextDouble(size)) }
 
-    private fun pin(n: Int, x: Double, y: Double) = PinPoint(id(n), Spot(x, y))
+    private fun pin(
+        n: Int,
+        x: Double,
+        y: Double,
+    ) = PinPoint(id(n), Spot(x, y))
 
     private fun id(n: Int) = Uuid.fromLongs(0, n.toLong())
 }

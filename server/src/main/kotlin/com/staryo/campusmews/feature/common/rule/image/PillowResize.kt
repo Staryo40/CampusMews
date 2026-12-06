@@ -6,29 +6,46 @@ import kotlin.math.ceil
 // Pillow uses 8-bit pixels with fixed-point weights
 private const val PRECISION_BITS = 22
 
-fun resize(image: BufferedImage, width: Int, height: Int, filter: ResampleFilter): BufferedImage {
+fun resize(
+    image: BufferedImage,
+    width: Int,
+    height: Int,
+    filter: ResampleFilter,
+): BufferedImage {
     val source = image.getRGB(0, 0, image.width, image.height, null, 0, image.width)
-    val horizontal = if (width != image.width) {
-        resampleRows(source, image.width, image.height, width, filter)
-    } else {
-        source
-    }
-    
-    val vertical = if (height != image.height) {
-        resampleColumns(horizontal, width, image.height, height, filter)
-    } else {
-        horizontal
-    }
-    
+    val horizontal =
+        if (width != image.width) {
+            resampleRows(source, image.width, image.height, width, filter)
+        } else {
+            source
+        }
+
+    val vertical =
+        if (height != image.height) {
+            resampleColumns(horizontal, width, image.height, height, filter)
+        } else {
+            horizontal
+        }
+
     val out = BufferedImage(width, height, BufferedImage.TYPE_INT_RGB)
     out.setRGB(0, 0, width, height, vertical, 0, width)
-    
+
     return out
 }
 
-private class Coefficients(val bounds: IntArray, val weights: IntArray, val kernelSize: Int)
+private class Coefficients(
+    val bounds: IntArray,
+    val weights: IntArray,
+    val kernelSize: Int,
+)
 
-private fun resampleRows(pixels: IntArray, inWidth: Int, height: Int, outWidth: Int, filter: ResampleFilter): IntArray {
+private fun resampleRows(
+    pixels: IntArray,
+    inWidth: Int,
+    height: Int,
+    outWidth: Int,
+    filter: ResampleFilter,
+): IntArray {
     val c = coefficients(inWidth, outWidth, filter)
     val out = IntArray(outWidth * height)
     for (y in 0 until height) {
@@ -41,7 +58,13 @@ private fun resampleRows(pixels: IntArray, inWidth: Int, height: Int, outWidth: 
     return out
 }
 
-private fun resampleColumns(pixels: IntArray, width: Int, inHeight: Int, outHeight: Int, filter: ResampleFilter): IntArray {
+private fun resampleColumns(
+    pixels: IntArray,
+    width: Int,
+    inHeight: Int,
+    outHeight: Int,
+    filter: ResampleFilter,
+): IntArray {
     val c = coefficients(inHeight, outHeight, filter)
     val out = IntArray(width * outHeight)
     for (y in 0 until outHeight) {
@@ -54,7 +77,10 @@ private fun resampleColumns(pixels: IntArray, width: Int, inHeight: Int, outHeig
     return out
 }
 
-private inline fun weightedPixel(count: Int, sample: (Int) -> Pair<Int, Int>): Int {
+private inline fun weightedPixel(
+    count: Int,
+    sample: (Int) -> Pair<Int, Int>,
+): Int {
     var r = 1 shl (PRECISION_BITS - 1)
     var g = r
     var b = r
@@ -69,7 +95,11 @@ private inline fun weightedPixel(count: Int, sample: (Int) -> Pair<Int, Int>): I
 
 private fun clip8(value: Int): Int = (value shr PRECISION_BITS).coerceIn(0, 255)
 
-private fun coefficients(inSize: Int, outSize: Int, filter: ResampleFilter): Coefficients {
+private fun coefficients(
+    inSize: Int,
+    outSize: Int,
+    filter: ResampleFilter,
+): Coefficients {
     val scale = inSize.toDouble() / outSize
     val filterScale = maxOf(scale, 1.0)
     val support = filter.support * filterScale
@@ -92,7 +122,10 @@ private fun coefficients(inSize: Int, outSize: Int, filter: ResampleFilter): Coe
     return Coefficients(bounds, weights, kernelSize)
 }
 
-private fun kernel(filter: ResampleFilter, value: Double): Double {
+private fun kernel(
+    filter: ResampleFilter,
+    value: Double,
+): Double {
     val x = if (value < 0) -value else value
     return when (filter) {
         ResampleFilter.BILINEAR -> if (x < 1.0) 1.0 - x else 0.0

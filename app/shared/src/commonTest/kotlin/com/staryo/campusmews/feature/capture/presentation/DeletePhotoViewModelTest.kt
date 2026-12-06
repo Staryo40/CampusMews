@@ -58,66 +58,71 @@ class DeletePhotoViewModelTest {
     }
 
     @Test
-    fun askingNamesTheCatsThatLeaveAndStay() = runTest {
-        val viewModel = startDelete()
+    fun askingNamesTheCatsThatLeaveAndStay() =
+        runTest {
+            val viewModel = startDelete()
 
-        viewModel.ask(photo.captureId)
+            viewModel.ask(photo.captureId)
 
-        val asked = viewModel.state.first { it.captureId != null && !it.checking }
-        assertEquals(listOf("Belang"), asked.leaving)
-        assertEquals(listOf("Abu"), asked.staying)
-    }
-
-    @Test
-    fun aFailedCheckStillLetsThePhotoGo() = runTest {
-        historyStatus = HttpStatusCode.ServiceUnavailable
-        val viewModel = startDelete()
-
-        viewModel.ask(photo.captureId)
-        viewModel.state.first { it.captureId != null && !it.checking }
-
-        assertTrue(viewModel.deleted())
-    }
+            val asked = viewModel.state.first { it.captureId != null && !it.checking }
+            assertEquals(listOf("Belang"), asked.leaving)
+            assertEquals(listOf("Abu"), asked.staying)
+        }
 
     @Test
-    fun aPhotoAlreadyGoneCountsAsDeleted() = runTest {
-        deleteAnswer = HttpStatusCode.NotFound to ApiJson.encodeToString(ApiError(ErrorCode.NOT_FOUND))
-        val viewModel = startDelete()
+    fun aFailedCheckStillLetsThePhotoGo() =
+        runTest {
+            historyStatus = HttpStatusCode.ServiceUnavailable
+            val viewModel = startDelete()
 
-        viewModel.ask(photo.captureId)
-        viewModel.state.first { it.captureId != null && !it.checking }
+            viewModel.ask(photo.captureId)
+            viewModel.state.first { it.captureId != null && !it.checking }
 
-        assertTrue(viewModel.deleted())
-    }
-
-    @Test
-    fun failedDeleteSaysSoAndTryingAgainWorks() = runTest {
-        deleteAnswer = HttpStatusCode.ServiceUnavailable to "{}"
-        val viewModel = startDelete()
-        viewModel.ask(photo.captureId)
-        viewModel.state.first { it.captureId != null && !it.checking }
-
-        viewModel.delete()
-        val failed = viewModel.state.first { it.failed }
-        assertFalse(failed.deleting)
-        deleteAnswer = HttpStatusCode.NoContent to ""
-
-        assertTrue(viewModel.deleted())
-    }
+            assertTrue(viewModel.deleted())
+        }
 
     @Test
-    fun askingAgainClearsTheEarlierFailure() = runTest {
-        deleteAnswer = HttpStatusCode.ServiceUnavailable to "{}"
-        val viewModel = startDelete()
-        viewModel.ask(photo.captureId)
-        viewModel.state.first { it.captureId != null && !it.checking }
-        viewModel.delete()
-        viewModel.state.first { it.failed }
+    fun aPhotoAlreadyGoneCountsAsDeleted() =
+        runTest {
+            deleteAnswer = HttpStatusCode.NotFound to ApiJson.encodeToString(ApiError(ErrorCode.NOT_FOUND))
+            val viewModel = startDelete()
 
-        viewModel.ask(photo.captureId)
+            viewModel.ask(photo.captureId)
+            viewModel.state.first { it.captureId != null && !it.checking }
 
-        assertFalse(viewModel.state.value.failed)
-    }
+            assertTrue(viewModel.deleted())
+        }
+
+    @Test
+    fun failedDeleteSaysSoAndTryingAgainWorks() =
+        runTest {
+            deleteAnswer = HttpStatusCode.ServiceUnavailable to "{}"
+            val viewModel = startDelete()
+            viewModel.ask(photo.captureId)
+            viewModel.state.first { it.captureId != null && !it.checking }
+
+            viewModel.delete()
+            val failed = viewModel.state.first { it.failed }
+            assertFalse(failed.deleting)
+            deleteAnswer = HttpStatusCode.NoContent to ""
+
+            assertTrue(viewModel.deleted())
+        }
+
+    @Test
+    fun askingAgainClearsTheEarlierFailure() =
+        runTest {
+            deleteAnswer = HttpStatusCode.ServiceUnavailable to "{}"
+            val viewModel = startDelete()
+            viewModel.ask(photo.captureId)
+            viewModel.state.first { it.captureId != null && !it.checking }
+            viewModel.delete()
+            viewModel.state.first { it.failed }
+
+            viewModel.ask(photo.captureId)
+
+            assertFalse(viewModel.state.value.failed)
+        }
 
     private suspend fun DeletePhotoViewModel.deleted(): Boolean {
         val done = CompletableDeferred<Boolean>()
@@ -127,15 +132,17 @@ class DeletePhotoViewModelTest {
     }
 
     private fun TestScope.startDelete(): DeletePhotoViewModel {
-        val engine = MockEngine { request ->
-            val (status, body) = when {
-                request.method == HttpMethod.Delete -> deleteAnswer
-                request.url.encodedPath == "/api/me/captures" -> historyStatus to ApiJson.encodeToString(history)
-                request.url.encodedPath == "/api/me/collection" -> HttpStatusCode.OK to ApiJson.encodeToString(listOf(belang, abu))
-                else -> HttpStatusCode.NotFound to "{}"
+        val engine =
+            MockEngine { request ->
+                val (status, body) =
+                    when {
+                        request.method == HttpMethod.Delete -> deleteAnswer
+                        request.url.encodedPath == "/api/me/captures" -> historyStatus to ApiJson.encodeToString(history)
+                        request.url.encodedPath == "/api/me/collection" -> HttpStatusCode.OK to ApiJson.encodeToString(listOf(belang, abu))
+                        else -> HttpStatusCode.NotFound to "{}"
+                    }
+                respond(body, status, headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()))
             }
-            respond(body, status, headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()))
-        }
         val tokens = TokenStore(InMemoryTokenStorage())
         val client = createHttpClient(engine, SERVER_URL, tokens)
         val accountApi = AccountApi(client)

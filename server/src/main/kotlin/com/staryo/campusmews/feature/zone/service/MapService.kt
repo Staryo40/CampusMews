@@ -11,11 +11,13 @@ class MapService(
     private val database: Database,
     private val zoneRepository: ZoneRepository,
 ) {
-    fun map(): MapData = transaction(database) {
-        MapData(CampusBoundary.Default, zoneRepository.all())
-    }
+    fun map(): MapData =
+        transaction(database) {
+            MapData(CampusBoundary.Default, zoneRepository.all())
+        }
 
-    fun loadZones(geoJson: String) = transaction(database) {
-        zoneRepository.replaceAll(zonesFromGeoJson(geoJson))
-    }
+    fun loadZones(geoJson: String) =
+        transaction(database) {
+            zoneRepository.replaceAll(zonesFromGeoJson(geoJson))
+        }
 }

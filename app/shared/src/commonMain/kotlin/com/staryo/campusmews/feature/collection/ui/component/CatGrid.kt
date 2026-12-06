@@ -40,7 +40,11 @@ private const val ACROSS = 3
 
 // one cat as a sticker on its own colour; dashed and greyed when you're signed in and haven't met it
 @Composable
-fun CollectionSticker(cat: CatSummary, onOpen: (Uuid) -> Unit, modifier: Modifier = Modifier) {
+fun CollectionSticker(
+    cat: CatSummary,
+    onOpen: (Uuid) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     CatSticker(
         cat.displayName,
         rememberAsyncImagePainter(cat.coverThumbUrl ?: cat.coverUrl),
@@ -53,7 +57,12 @@ fun CollectionSticker(cat: CatSummary, onOpen: (Uuid) -> Unit, modifier: Modifie
 
 // a row of the 3-across grid
 @Composable
-fun StickerRow(cats: List<CatSummary>, onOpen: (Uuid) -> Unit, modifier: Modifier = Modifier, across: Int = ACROSS) {
+fun StickerRow(
+    cats: List<CatSummary>,
+    onOpen: (Uuid) -> Unit,
+    modifier: Modifier = Modifier,
+    across: Int = ACROSS,
+) {
     Row(modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         cats.forEach { CollectionSticker(it, onOpen, Modifier.weight(1f)) }
         repeat(across - cats.size) { Spacer(Modifier.weight(1f)) }
@@ -74,12 +83,13 @@ fun PlaceRow(
     val colors = CampusTheme.colors
     val met = cats.count { it.caughtByMe == true }
     val toMeet = cats.count { it.caughtByMe == false }
-    val counts = when {
-        !signedIn -> pluralStringResource(Res.plurals.zones_cats, cats.size, cats.size)
-        toMeet == 0 -> stringResource(Res.string.place_met, met)
-        else -> stringResource(Res.string.place_met_to_meet, met, toMeet)
-    }
-    
+    val counts =
+        when {
+            !signedIn -> pluralStringResource(Res.plurals.zones_cats, cats.size, cats.size)
+            toMeet == 0 -> stringResource(Res.string.place_met, met)
+            else -> stringResource(Res.string.place_met_to_meet, met, toMeet)
+        }
+
     Column(modifier.fillMaxWidth().padding(top = 16.dp)) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(painterResource(Res.drawable.ic_pin), contentDescription = null, tint = colors.soft, modifier = Modifier.size(14.dp))

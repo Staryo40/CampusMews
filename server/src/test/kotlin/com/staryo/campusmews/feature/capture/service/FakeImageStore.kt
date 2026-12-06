@@ -8,7 +8,10 @@ internal class FakeImageStore : ImageStore {
     val photos: List<String> get() = saved.keys.filterNot { it.startsWith("thumbs/") }
     val deletedPhotos: List<String> get() = deleted.filterNot { it.startsWith("thumbs/") }
 
-    override fun save(imageKey: String, bytes: ByteArray) {
+    override fun save(
+        imageKey: String,
+        bytes: ByteArray,
+    ) {
         saved[imageKey] = bytes
     }
 

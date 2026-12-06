@@ -13,7 +13,10 @@ const val NEIGHBOUR_TOLERANCE_M = 1.5
 private const val METRES_PER_DEGREE = 111_320.0
 
 // greedy colouring in smallest-last order; neighbours get different colours while the palette allows
-fun zoneColours(zones: List<Zone>, colours: Int): Map<Uuid, Int> {
+fun zoneColours(
+    zones: List<Zone>,
+    colours: Int,
+): Map<Uuid, Int> {
     val neighbours = neighboursOf(zones)
     val remaining = zones.indices.toMutableSet()
     val removal = mutableListOf<Int>()
@@ -32,7 +35,11 @@ fun zoneColours(zones: List<Zone>, colours: Int): Map<Uuid, Int> {
     return zones.indices.associate { zones[it].id to colourOf.getValue(it) }
 }
 
-internal fun areNeighbours(a: List<GeoLocation>, b: List<GeoLocation>, toleranceM: Double = NEIGHBOUR_TOLERANCE_M): Boolean {
+internal fun areNeighbours(
+    a: List<GeoLocation>,
+    b: List<GeoLocation>,
+    toleranceM: Double = NEIGHBOUR_TOLERANCE_M,
+): Boolean {
     if (a.isEmpty() || b.isEmpty()) return false
     val lat0 = a.first().lat
     val pa = a.map { metres(it, lat0) }
@@ -47,26 +54,40 @@ internal fun areNeighbours(a: List<GeoLocation>, b: List<GeoLocation>, tolerance
 
 private fun neighboursOf(zones: List<Zone>): List<Set<Int>> {
     val neighbours = List(zones.size) { mutableSetOf<Int>() }
-    for (i in zones.indices) for (j in i + 1 until zones.size) {
-        if (areNeighbours(zones[i].shape, zones[j].shape)) {
-            neighbours[i] += j
-            neighbours[j] += i
+    for (i in zones.indices) {
+        for (j in i + 1 until zones.size) {
+            if (areNeighbours(zones[i].shape, zones[j].shape)) {
+                neighbours[i] += j
+                neighbours[j] += i
+            }
         }
     }
     return neighbours
 }
 
-private fun metres(location: GeoLocation, lat0: Double): Spot =
-    Spot(location.lon * METRES_PER_DEGREE * cos(radians(lat0)), location.lat * METRES_PER_DEGREE)
+private fun metres(
+    location: GeoLocation,
+    lat0: Double,
+): Spot = Spot(location.lon * METRES_PER_DEGREE * cos(radians(lat0)), location.lat * METRES_PER_DEGREE)
 
-private fun boxesTouch(a: List<Spot>, b: List<Spot>, margin: Double): Boolean =
+private fun boxesTouch(
+    a: List<Spot>,
+    b: List<Spot>,
+    margin: Double,
+): Boolean =
     a.minOf { it.x } - margin <= b.maxOf { it.x } && b.minOf { it.x } - margin <= a.maxOf { it.x } &&
         a.minOf { it.y } - margin <= b.maxOf { it.y } && b.minOf { it.y } - margin <= a.maxOf { it.y }
 
-private fun distanceToRing(point: Spot, ring: List<Spot>): Double =
-    ring.indices.minOf { distanceToSegment(point, ring[it], ring[(it + 1) % ring.size]) }
+private fun distanceToRing(
+    point: Spot,
+    ring: List<Spot>,
+): Double = ring.indices.minOf { distanceToSegment(point, ring[it], ring[(it + 1) % ring.size]) }
 
-private fun distanceToSegment(p: Spot, a: Spot, b: Spot): Double {
+private fun distanceToSegment(
+    p: Spot,
+    a: Spot,
+    b: Spot,
+): Double {
     val dx = b.x - a.x
     val dy = b.y - a.y
     val lengthSquared = dx * dx + dy * dy

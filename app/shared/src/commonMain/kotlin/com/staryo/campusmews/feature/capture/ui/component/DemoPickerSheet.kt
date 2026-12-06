@@ -45,7 +45,7 @@ fun DemoPickerSheet(
             photos.forEachIndexed { index, photo ->
                 val painter = remember(photo) { BitmapPainter(photo.bytes.decodeToImageBitmap()) }
                 val description = stringResource(Res.string.demo_photo_description, index + 1)
-                
+
                 Polaroid(
                     painter,
                     Modifier

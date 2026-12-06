@@ -39,46 +39,50 @@ class AdminListRoutesTest {
     }
 
     @Test
-    fun reviewQueueHoldsUnconfirmedPhotos() = testApplication {
-        application { module(TestServer.modules(database, admins = setOf(staryo))) }
-        val gary = rows.profile("Gary")
-        rows.photo(gary, CONFIRMED)
-        val wild = rows.photo(rows.profile(), WILD, rows.vector(0.95f))
-        
-        val response = client.get("/api/admin/review") { bearerAuth(TestServer.tokens.issueAccessToken(staryo)) }
-        val item = ApiJson.decodeFromString<List<ReviewItem>>(response.bodyAsText()).single()
-        
-        assertEquals(wild.detectionId, item.detectionId)
-        assertEquals(listOf(gary), item.suggestions.map { it.profileId })
-    }
+    fun reviewQueueHoldsUnconfirmedPhotos() =
+        testApplication {
+            application { module(TestServer.modules(database, admins = setOf(staryo))) }
+            val gary = rows.profile("Gary")
+            rows.photo(gary, CONFIRMED)
+            val wild = rows.photo(rows.profile(), WILD, rows.vector(0.95f))
+
+            val response = client.get("/api/admin/review") { bearerAuth(TestServer.tokens.issueAccessToken(staryo)) }
+            val item = ApiJson.decodeFromString<List<ReviewItem>>(response.bodyAsText()).single()
+
+            assertEquals(wild.detectionId, item.detectionId)
+            assertEquals(listOf(gary), item.suggestions.map { it.profileId })
+        }
 
     @Test
-    fun profilesListEveryCatWithItsPhotos() = testApplication {
-        application { module(TestServer.modules(database, admins = setOf(staryo))) }
-        val gary = rows.profile("Gary")
-        val photo = rows.photo(gary, CONFIRMED)
-        
-        val response = client.get("/api/admin/profiles") { bearerAuth(TestServer.tokens.issueAccessToken(staryo)) }
-        val profile = ApiJson.decodeFromString<List<AdminProfile>>(response.bodyAsText()).single()
-        
-        assertEquals(gary, profile.id)
-        assertEquals("Gary", profile.displayName)
-        assertEquals(listOf(photo.detectionId), profile.photos.map { it.detectionId })
-    }
+    fun profilesListEveryCatWithItsPhotos() =
+        testApplication {
+            application { module(TestServer.modules(database, admins = setOf(staryo))) }
+            val gary = rows.profile("Gary")
+            val photo = rows.photo(gary, CONFIRMED)
+
+            val response = client.get("/api/admin/profiles") { bearerAuth(TestServer.tokens.issueAccessToken(staryo)) }
+            val profile = ApiJson.decodeFromString<List<AdminProfile>>(response.bodyAsText()).single()
+
+            assertEquals(gary, profile.id)
+            assertEquals("Gary", profile.displayName)
+            assertEquals(listOf(photo.detectionId), profile.photos.map { it.detectionId })
+        }
 
     @Test
-    fun playerIsAdminOnly() = testApplication {
-        application { module(TestServer.modules(database, admins = setOf(staryo))) }
-        
-        val response = client.get("/api/admin/profiles") { bearerAuth(TestServer.tokens.issueAccessToken(randy)) }
-        
-        assertError(HttpStatusCode.Forbidden, ErrorCode.ADMIN_ONLY, response)
-    }
+    fun playerIsAdminOnly() =
+        testApplication {
+            application { module(TestServer.modules(database, admins = setOf(staryo))) }
+
+            val response = client.get("/api/admin/profiles") { bearerAuth(TestServer.tokens.issueAccessToken(randy)) }
+
+            assertError(HttpStatusCode.Forbidden, ErrorCode.ADMIN_ONLY, response)
+        }
 
     @Test
-    fun guestIsNotSignedIn() = testApplication {
-        application { module(TestServer.modules(database, admins = setOf(staryo))) }
-        
-        assertError(HttpStatusCode.Unauthorized, ErrorCode.NOT_SIGNED_IN, client.get("/api/admin/review"))
-    }
+    fun guestIsNotSignedIn() =
+        testApplication {
+            application { module(TestServer.modules(database, admins = setOf(staryo))) }
+
+            assertError(HttpStatusCode.Unauthorized, ErrorCode.NOT_SIGNED_IN, client.get("/api/admin/review"))
+        }
 }

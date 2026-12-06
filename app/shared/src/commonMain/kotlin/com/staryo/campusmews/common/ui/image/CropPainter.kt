@@ -17,7 +17,7 @@ class CropPainter(
     override fun DrawScope.onDraw() {
         val scale = size.width / crop.width
         val full = source.intrinsicSize
-        
+
         clipRect {
             translate(-crop.left * scale, -crop.top * scale) {
                 with(source) { draw(Size(full.width * scale, full.height * scale)) }

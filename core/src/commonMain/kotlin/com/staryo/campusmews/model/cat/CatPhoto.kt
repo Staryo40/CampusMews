@@ -8,9 +8,9 @@ import kotlin.uuid.Uuid
 
 @Serializable
 data class CatPhoto(
-    val captureId: Uuid, 
-    val imageUrl: String, 
-    val takenAt: Instant, 
+    val captureId: Uuid,
+    val imageUrl: String,
+    val takenAt: Instant,
     val location: GeoLocation,
     val locationName: String,
     val takenBy: Player?,

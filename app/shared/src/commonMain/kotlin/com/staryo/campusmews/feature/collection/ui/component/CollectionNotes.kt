@@ -42,7 +42,11 @@ private val NoteShape = RoundedCornerShape(18.dp)
 
 // Mine for a guest: what CampusMews is, a polaroid of a campus cat and both sign-in buttons
 @Composable
-fun GuestNote(onSignIn: (SignInProvider) -> Unit, modifier: Modifier = Modifier, busy: SignInProvider? = null) {
+fun GuestNote(
+    onSignIn: (SignInProvider) -> Unit,
+    modifier: Modifier = Modifier,
+    busy: SignInProvider? = null,
+) {
     BigNote(
         caption = stringResource(Res.string.guest_note_caption),
         title = stringResource(Res.string.guest_note_title),
@@ -55,7 +59,11 @@ fun GuestNote(onSignIn: (SignInProvider) -> Unit, modifier: Modifier = Modifier,
 
 // Mine with nothing met yet: the camera is the way out; on desktop, the phone is
 @Composable
-fun EmptyMineNote(canCapture: Boolean, onOpenCamera: () -> Unit, modifier: Modifier = Modifier) {
+fun EmptyMineNote(
+    canCapture: Boolean,
+    onOpenCamera: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     BigNote(
         caption = stringResource(Res.string.empty_note_caption),
         title = stringResource(Res.string.empty_note_title),
@@ -63,13 +71,21 @@ fun EmptyMineNote(canCapture: Boolean, onOpenCamera: () -> Unit, modifier: Modif
         modifier = modifier,
     ) {
         if (canCapture) {
-            CampusButton(stringResource(Res.string.open_the_camera), onOpenCamera, Modifier.fillMaxWidth().padding(top = 16.dp), style = ButtonStyle.Apricot)
+            CampusButton(
+                stringResource(Res.string.open_the_camera),
+                onOpenCamera,
+                Modifier.fillMaxWidth().padding(top = 16.dp),
+                style = ButtonStyle.Apricot,
+            )
         }
     }
 }
 
 @Composable
-fun NoMatchNote(onClear: () -> Unit, modifier: Modifier = Modifier) {
+fun NoMatchNote(
+    onClear: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     InlineNote(
         AnnotatedString(stringResource(Res.string.no_match_title)),
         modifier.fillMaxWidth().padding(horizontal = 20.dp),
@@ -79,7 +95,10 @@ fun NoMatchNote(onClear: () -> Unit, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun LoadFailedNote(onRetry: () -> Unit, modifier: Modifier = Modifier) {
+fun LoadFailedNote(
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     InlineNote(
         AnnotatedString(stringResource(Res.string.collection_error)),
         modifier.fillMaxWidth().padding(horizontal = 20.dp),
@@ -89,9 +108,15 @@ fun LoadFailedNote(onRetry: () -> Unit, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun BigNote(caption: String, title: String, line: String, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+private fun BigNote(
+    caption: String,
+    title: String,
+    line: String,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
     val colors = CampusTheme.colors
-    
+
     Column(
         modifier
             .fillMaxWidth()
@@ -101,8 +126,20 @@ private fun BigNote(caption: String, title: String, line: String, modifier: Modi
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Polaroid(painterResource(Res.drawable.guest_cat), Modifier.width(126.dp).tilt(-4f), caption = caption, tape = false)
-        Text(title, style = CampusTheme.type.heading, color = colors.ink, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 18.dp))
-        Text(line, style = CampusTheme.type.bodySmall, color = colors.soft, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 6.dp))
+        Text(
+            title,
+            style = CampusTheme.type.heading,
+            color = colors.ink,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = 18.dp),
+        )
+        Text(
+            line,
+            style = CampusTheme.type.bodySmall,
+            color = colors.soft,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = 6.dp),
+        )
         content()
     }
 }

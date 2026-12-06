@@ -18,30 +18,33 @@ class CorsTest {
     private val webPage = "http://localhost:8081"
 
     @Test
-    fun anotherSiteMayReadTheResponse() = testApplication {
-        application {
-            configureCors()
-            routing { get("/images/a.jpg") { call.respondText("photo") } }
+    fun anotherSiteMayReadTheResponse() =
+        testApplication {
+            application {
+                configureCors()
+                routing { get("/images/a.jpg") { call.respondText("photo") } }
+            }
+
+            val response = client.get("/images/a.jpg") { header(HttpHeaders.Origin, webPage) }
+
+            assertEquals("*", response.headers[HttpHeaders.AccessControlAllowOrigin])
         }
-
-        val response = client.get("/images/a.jpg") { header(HttpHeaders.Origin, webPage) }
-
-        assertEquals("*", response.headers[HttpHeaders.AccessControlAllowOrigin])
-    }
 
     @Test
-    fun aSignedInCallFromAnotherSitePassesThePreflight() = testApplication {
-        application {
-            configureCors()
-            routing { get("/api/me") { call.respondText("me") } }
-        }
+    fun aSignedInCallFromAnotherSitePassesThePreflight() =
+        testApplication {
+            application {
+                configureCors()
+                routing { get("/api/me") { call.respondText("me") } }
+            }
 
-        val response = client.options("/api/me") {
-            header(HttpHeaders.Origin, webPage)
-            header(HttpHeaders.AccessControlRequestMethod, HttpMethod.Put.value)
-            header(HttpHeaders.AccessControlRequestHeaders, "${HttpHeaders.Authorization}, $APP_VERSION_HEADER")
-        }
+            val response =
+                client.options("/api/me") {
+                    header(HttpHeaders.Origin, webPage)
+                    header(HttpHeaders.AccessControlRequestMethod, HttpMethod.Put.value)
+                    header(HttpHeaders.AccessControlRequestHeaders, "${HttpHeaders.Authorization}, $APP_VERSION_HEADER")
+                }
 
-        assertEquals(HttpStatusCode.OK, response.status)
-    }
+            assertEquals(HttpStatusCode.OK, response.status)
+        }
 }

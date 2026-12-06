@@ -30,9 +30,14 @@ private val TagShape = RoundedCornerShape(8.dp)
 
 // "this journal belongs to": the owner's card, filled in or being filled in, with a dated stamp
 @Composable
-fun JournalCard(stamp: Instant?, stampModifier: BoxScope.() -> Modifier, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+fun JournalCard(
+    stamp: Instant?,
+    stampModifier: BoxScope.() -> Modifier,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
     val colors = CampusTheme.colors
-    
+
     Box(modifier.fillMaxWidth()) {
         Box(
             Modifier
@@ -48,12 +53,13 @@ fun JournalCard(stamp: Instant?, stampModifier: BoxScope.() -> Modifier, modifie
             stringResource(Res.string.owner_belongs),
             style = CampusTheme.type.handSmall,
             color = colors.ink,
-            modifier = Modifier
-                .offset(x = 16.dp, y = (-14).dp)
-                .tilt(-2f)
-                .background(colors.sunNote, TagShape)
-                .border(1.6.dp, colors.ink, TagShape)
-                .padding(horizontal = 10.dp, vertical = 2.dp),
+            modifier =
+                Modifier
+                    .offset(x = 16.dp, y = (-14).dp)
+                    .tilt(-2f)
+                    .background(colors.sunNote, TagShape)
+                    .border(1.6.dp, colors.ink, TagShape)
+                    .padding(horizontal = 10.dp, vertical = 2.dp),
         )
         stamp?.let {
             Postmark(

@@ -22,7 +22,9 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpMethod
 import io.ktor.http.contentType
 
-class AccountApi(private val client: HttpClient) {
+class AccountApi(
+    private val client: HttpClient,
+) {
     suspend fun authOptions(): AuthOptions = client.get("api/auth").body()
 
     suspend fun signIn(
@@ -31,29 +33,40 @@ class AccountApi(private val client: HttpClient) {
         kind: CredentialKind = CredentialKind.ID_TOKEN,
         redirectUri: String? = null,
         codeVerifier: String? = null,
-    ): SignInResponse = client.post("api/auth/$provider") {
-        contentType(ContentType.Application.Json)
-        setBody(SignIn(credential, kind, redirectUri, codeVerifier))
-    }.body()
+    ): SignInResponse =
+        client
+            .post("api/auth/$provider") {
+                contentType(ContentType.Application.Json)
+                setBody(SignIn(credential, kind, redirectUri, codeVerifier))
+            }.body()
 
-    suspend fun completeSignup(signupToken: String, username: String): SignInResponse = client.post("api/account") {
-        contentType(ContentType.Application.Json)
-        setBody(CompleteSignup(signupToken, username))
-    }.body()
+    suspend fun completeSignup(
+        signupToken: String,
+        username: String,
+    ): SignInResponse =
+        client
+            .post("api/account") {
+                contentType(ContentType.Application.Json)
+                setBody(CompleteSignup(signupToken, username))
+            }.body()
 
     suspend fun me(): Me = client.get("api/me").body()
 
-    suspend fun rename(username: String): Player = client.put("api/me/username") {
-        contentType(ContentType.Application.Json)
-        setBody(SetUsername(username))
-    }.body()
+    suspend fun rename(username: String): Player =
+        client
+            .put("api/me/username") {
+                contentType(ContentType.Application.Json)
+                setBody(SetUsername(username))
+            }.body()
 
-    suspend fun setAvatar(photo: ByteArray): Player = client.submitFormWithBinaryData(
-        url = "api/me/avatar",
-        formData = listOf(photoPart(photo)),
-    ) {
-        method = HttpMethod.Put
-    }.body()
+    suspend fun setAvatar(photo: ByteArray): Player =
+        client
+            .submitFormWithBinaryData(
+                url = "api/me/avatar",
+                formData = listOf(photoPart(photo)),
+            ) {
+                method = HttpMethod.Put
+            }.body()
 
     suspend fun clearAvatar(): Player = client.delete("api/me/avatar").body()
 

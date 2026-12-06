@@ -22,28 +22,34 @@ fun createHttpClient(
     serverUrl: String,
     tokens: TokenSource,
     onUnauthorized: () -> Unit = {},
-): HttpClient = HttpClient(engine) {
-    install(ContentNegotiation) {
-        json(ApiJson)
-    }
-    HttpResponseValidator {
-        validateResponse { response ->
-            if (response.status == HttpStatusCode.Unauthorized && HttpHeaders.Authorization in response.call.request.headers) onUnauthorized()
-            if (!response.status.isSuccess()) throw ApiException(response.status.value, errorCodeOf(response))
+): HttpClient =
+    HttpClient(engine) {
+        install(ContentNegotiation) {
+            json(ApiJson)
         }
-        handleResponseExceptionWithRequest { cause, _ ->
-            if (cause !is ApiException && cause !is CancellationException) throw ApiException(null, null, cause)
+        HttpResponseValidator {
+            validateResponse { response ->
+                if (response.status == HttpStatusCode.Unauthorized &&
+                    HttpHeaders.Authorization in response.call.request.headers
+                ) {
+                    onUnauthorized()
+                }
+                if (!response.status.isSuccess()) throw ApiException(response.status.value, errorCodeOf(response))
+            }
+            handleResponseExceptionWithRequest { cause, _ ->
+                if (cause !is ApiException && cause !is CancellationException) throw ApiException(null, null, cause)
+            }
+        }
+        defaultRequest {
+            url(serverUrl)
+            header(APP_VERSION_HEADER, APP_VERSION.toString())
+            tokens.current()?.let { header(HttpHeaders.Authorization, "Bearer $it") }
         }
     }
-    defaultRequest {
-        url(serverUrl)
-        header(APP_VERSION_HEADER, APP_VERSION.toString())
-        tokens.current()?.let { header(HttpHeaders.Authorization, "Bearer $it") }
-    }
-}
 
-private suspend fun errorCodeOf(response: HttpResponse) = try {
-    ApiJson.decodeFromString<ApiError>(response.bodyAsText()).code
-} catch (e: IllegalArgumentException) {
-    null
-}
+private suspend fun errorCodeOf(response: HttpResponse) =
+    try {
+        ApiJson.decodeFromString<ApiError>(response.bodyAsText()).code
+    } catch (e: IllegalArgumentException) {
+        null
+    }

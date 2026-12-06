@@ -74,18 +74,23 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
 
 private val ThumbShape = RoundedCornerShape(12.dp)
+
 // below ⋯'s touch target
 private val MenuDrop = 50.dp
 
 // ⋯ and its one-item paper menu, for your own photos; dark on the full-size viewer
 @Composable
-fun PhotoMenu(onDelete: () -> Unit, modifier: Modifier = Modifier, dark: Boolean = false) {
+fun PhotoMenu(
+    onDelete: () -> Unit,
+    modifier: Modifier = Modifier,
+    dark: Boolean = false,
+) {
     val colors = CampusTheme.colors
     val shape = CampusTheme.shapes.control
     val more = stringResource(Res.string.more)
     val drop = with(LocalDensity.current) { MenuDrop.roundToPx() }
     var open by remember { mutableStateOf(false) }
-    
+
     Box(modifier, contentAlignment = Alignment.TopEnd) {
         if (dark) {
             Box(
@@ -103,7 +108,12 @@ fun PhotoMenu(onDelete: () -> Unit, modifier: Modifier = Modifier, dark: Boolean
             InkSurface({ open = true }, shape, colors.card, Modifier.semantics { contentDescription = more }) { Dots(light = false) }
         }
         if (open) {
-            Popup(Alignment.TopEnd, IntOffset(0, drop), onDismissRequest = { open = false }, properties = PopupProperties(focusable = true)) {
+            Popup(
+                Alignment.TopEnd,
+                IntOffset(0, drop),
+                onDismissRequest = { open = false },
+                properties = PopupProperties(focusable = true),
+            ) {
                 Box(
                     Modifier
                         .padding(end = 4.dp, bottom = 4.dp)
@@ -114,8 +124,7 @@ fun PhotoMenu(onDelete: () -> Unit, modifier: Modifier = Modifier, dark: Boolean
                         .clickable(role = Role.Button) {
                             open = false
                             onDelete()
-                        }
-                        .heightIn(min = 48.dp)
+                        }.heightIn(min = 48.dp)
                         .widthIn(min = 190.dp)
                         .padding(horizontal = 14.dp),
                     contentAlignment = Alignment.CenterStart,
@@ -134,8 +143,12 @@ fun PhotoMenu(onDelete: () -> Unit, modifier: Modifier = Modifier, dark: Boolean
 @Composable
 private fun Dots(light: Boolean) {
     val color = if (light) CampusTheme.colors.card else CampusTheme.colors.ink
-    
-    Row(Modifier.size(40.dp, 36.dp), horizontalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
+
+    Row(
+        Modifier.size(40.dp, 36.dp),
+        horizontalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         repeat(3) { Box(Modifier.size(4.dp).background(color, CircleShape)) }
     }
 }
@@ -155,11 +168,22 @@ fun DeletePhotoSheet(
     val colors = CampusTheme.colors
     val type = CampusTheme.type
     val dismiss = { if (!state.deleting) onDismiss() }
-    
+
     CampusSheet(visible, dismiss, stringResource(Res.string.delete_photo_title), modifier = modifier) {
         Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
-            if (state.failed) Toast(stringResource(Res.string.delete_photo_failed), stringResource(Res.string.try_again), onDelete, Modifier.padding(top = 8.dp))
-            Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (state.failed) {
+                Toast(
+                    stringResource(Res.string.delete_photo_failed),
+                    stringResource(Res.string.try_again),
+                    onDelete,
+                    Modifier.padding(top = 8.dp),
+                )
+            }
+            Row(
+                Modifier.padding(top = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Image(
                     rememberAsyncImagePainter(imageUrl),
                     contentDescription = null,
@@ -168,8 +192,16 @@ fun DeletePhotoSheet(
                 )
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     val taken = stringResource(Res.string.when_date, dayMonthOf(takenAt), hourMinuteOf(takenAt))
-                    Text(stringResource(Res.string.summary_caption, placeName, taken), style = type.bodySmall.copy(fontSize = 13.5.sp), color = colors.soft)
-                    Text(stringResource(Res.string.delete_photo_for_good), style = type.bodySmall.copy(fontSize = 13.5.sp), color = colors.soft)
+                    Text(
+                        stringResource(Res.string.summary_caption, placeName, taken),
+                        style = type.bodySmall.copy(fontSize = 13.5.sp),
+                        color = colors.soft,
+                    )
+                    Text(
+                        stringResource(Res.string.delete_photo_for_good),
+                        style = type.bodySmall.copy(fontSize = 13.5.sp),
+                        color = colors.soft,
+                    )
                 }
             }
             if (state.leaving.isNotEmpty()) {
@@ -177,11 +209,12 @@ fun DeletePhotoSheet(
                     consequenceOf(state),
                     style = type.bodySmall.copy(fontSize = 13.5.sp, lineHeight = 19.5.sp),
                     color = colors.ink,
-                    modifier = Modifier
-                        .padding(top = 10.dp)
-                        .fillMaxWidth()
-                        .background(colors.sunNote, ThumbShape)
-                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                    modifier =
+                        Modifier
+                            .padding(top = 10.dp)
+                            .fillMaxWidth()
+                            .background(colors.sunNote, ThumbShape)
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
                 )
             }
         }
@@ -203,13 +236,14 @@ fun DeletePhotoSheet(
 private fun consequenceOf(state: DeletePhotoUiState): AnnotatedString {
     val leaving = namesOf(state.leaving)
     val line = stringResource(if (state.leaving.size == 1) Res.string.delete_photo_leaves else Res.string.delete_photo_leaves_many, leaving)
-    val stays = when (state.staying.size) {
-        0 -> null
-        1 -> stringResource(Res.string.delete_photo_stays, state.staying.first())
-        else -> stringResource(Res.string.delete_photo_stays_many, state.staying.joinToString(", "))
-    }
+    val stays =
+        when (state.staying.size) {
+            0 -> null
+            1 -> stringResource(Res.string.delete_photo_stays, state.staying.first())
+            else -> stringResource(Res.string.delete_photo_stays_many, state.staying.joinToString(", "))
+        }
     val at = line.indexOf(leaving)
-    
+
     return buildAnnotatedString {
         if (at < 0) {
             append(line)

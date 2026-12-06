@@ -14,7 +14,7 @@ class ModelInfoTest {
             """
             {"name":"dfine","input":{"name":"pixel_values","width":640,"height":640},
              "outputs":{"logits":{"shape":[1,300,80]}},"decode":{"top_k":300}}
-            """
+            """,
         )
         assertEquals(DetectorInfo("dfine", "pixel_values", 640, 640, 80, 300), DetectorInfo.read(folder))
     }
@@ -26,7 +26,7 @@ class ModelInfoTest {
             """
             {"name":"dino","input":{"name":"pixel_values","shape":["n",3,224,224],
              "mean":[0.485,0.456,0.406],"std":[0.229,0.224,0.225]},"dim":1024}
-            """
+            """,
         )
         val info = EmbedderInfo.read(folder)
         assertEquals("dino", info.name)

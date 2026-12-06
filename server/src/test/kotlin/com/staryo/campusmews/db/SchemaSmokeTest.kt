@@ -60,26 +60,30 @@ class SchemaSmokeTest {
                 it[provider] = "google"
                 it[providerAccountId] = "1234567890"
             }
-            val captureId = Captures.insertReturning(listOf(Captures.id)) {
-                it[shooterId] = userId
-                it[imageKey] = "captures/a.jpg"
-                it[lat] = -6.8915
-                it[lon] = 107.6107
-            }.single()[Captures.id]
+            val captureId =
+                Captures
+                    .insertReturning(listOf(Captures.id)) {
+                        it[shooterId] = userId
+                        it[imageKey] = "captures/a.jpg"
+                        it[lat] = -6.8915
+                        it[lon] = 107.6107
+                    }.single()[Captures.id]
             val profileId = CatProfiles.insertReturning(listOf(CatProfiles.id)) { it[coverCaptureId] = captureId }.single()[CatProfiles.id]
-            val detectionId = Detections.insertReturning(listOf(Detections.id)) {
-                it[Detections.captureId] = captureId
-                it[boxX1] = 10
-                it[boxY1] = 20
-                it[boxX2] = 110
-                it[boxY2] = 220
-                it[Detections.profileId] = profileId
-                it[identityState] = DetectionIdentityState.SUSPECTED
-                it[isRevealed] = true
-                it[revealedProfileId] = profileId
-                it[revealedState] = DetectionIdentityState.SUSPECTED
-            }.single()[Detections.id]
-            
+            val detectionId =
+                Detections
+                    .insertReturning(listOf(Detections.id)) {
+                        it[Detections.captureId] = captureId
+                        it[boxX1] = 10
+                        it[boxY1] = 20
+                        it[boxX2] = 110
+                        it[boxY2] = 220
+                        it[Detections.profileId] = profileId
+                        it[identityState] = DetectionIdentityState.SUSPECTED
+                        it[isRevealed] = true
+                        it[revealedProfileId] = profileId
+                        it[revealedState] = DetectionIdentityState.SUSPECTED
+                    }.single()[Detections.id]
+
             Embeddings.insert {
                 it[Embeddings.detectionId] = detectionId
                 it[embeddingVersion] = "test_version"
@@ -95,7 +99,7 @@ class SchemaSmokeTest {
             assertEquals("google", OauthAccounts.selectAll().single()[OauthAccounts.provider])
             assertEquals(-6.8915, Captures.selectAll().single()[Captures.lat])
             assertEquals(captureId, CatProfiles.selectAll().single()[CatProfiles.coverCaptureId])
-            
+
             val detection = Detections.selectAll().single()
             assertEquals(DetectionIdentityState.SUSPECTED, detection[Detections.identityState])
             assertEquals(220, detection[Detections.boxY2])

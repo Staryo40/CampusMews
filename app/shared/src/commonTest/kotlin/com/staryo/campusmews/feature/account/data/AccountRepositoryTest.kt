@@ -28,49 +28,54 @@ class AccountRepositoryTest {
     private lateinit var session: Session
 
     @Test
-    fun renameUpdatesTheSessionPlayer() = runTest {
-        val renamed = player.copy(username = "Kitty")
-        val repository = signedInRepository(ApiJson.encodeToString(renamed))
+    fun renameUpdatesTheSessionPlayer() =
+        runTest {
+            val renamed = player.copy(username = "Kitty")
+            val repository = signedInRepository(ApiJson.encodeToString(renamed))
 
-        assertEquals(renamed, repository.rename("Kitty"))
-        assertEquals(SessionState.SignedIn(renamed, listOf("google")), session.state.value)
-    }
-
-    @Test
-    fun setAvatarUpdatesTheSessionPlayer() = runTest {
-        val withAvatar = player.copy(avatarUrl = "/images/avatar.jpg")
-        val repository = signedInRepository(ApiJson.encodeToString(withAvatar))
-
-        assertEquals(withAvatar, repository.setAvatar(byteArrayOf(1, 2, 3)))
-        assertEquals(SessionState.SignedIn(withAvatar, listOf("google")), session.state.value)
-    }
+            assertEquals(renamed, repository.rename("Kitty"))
+            assertEquals(SessionState.SignedIn(renamed, listOf("google")), session.state.value)
+        }
 
     @Test
-    fun clearAvatarUpdatesTheSessionPlayer() = runTest {
-        val withoutAvatar = player.copy(username = "Kitty")
-        val repository = signedInRepository(ApiJson.encodeToString(withoutAvatar))
+    fun setAvatarUpdatesTheSessionPlayer() =
+        runTest {
+            val withAvatar = player.copy(avatarUrl = "/images/avatar.jpg")
+            val repository = signedInRepository(ApiJson.encodeToString(withAvatar))
 
-        assertEquals(withoutAvatar, repository.clearAvatar())
-        assertEquals(SessionState.SignedIn(withoutAvatar, listOf("google")), session.state.value)
-    }
-
-    @Test
-    fun statsComeFromTheServer() = runTest {
-        val stats = sampleStats(catsMet = 4, photosThisWeek = 9)
-        val repository = signedInRepository(ApiJson.encodeToString(stats))
-
-        assertEquals(stats, repository.stats())
-    }
+            assertEquals(withAvatar, repository.setAvatar(byteArrayOf(1, 2, 3)))
+            assertEquals(SessionState.SignedIn(withAvatar, listOf("google")), session.state.value)
+        }
 
     @Test
-    fun deleteAccountSignsOutAndClearsToken() = runTest {
-        val repository = signedInRepository("{}")
+    fun clearAvatarUpdatesTheSessionPlayer() =
+        runTest {
+            val withoutAvatar = player.copy(username = "Kitty")
+            val repository = signedInRepository(ApiJson.encodeToString(withoutAvatar))
 
-        repository.deleteAccount()
+            assertEquals(withoutAvatar, repository.clearAvatar())
+            assertEquals(SessionState.SignedIn(withoutAvatar, listOf("google")), session.state.value)
+        }
 
-        assertEquals(SessionState.Guest, session.state.value)
-        assertNull(storage.read())
-    }
+    @Test
+    fun statsComeFromTheServer() =
+        runTest {
+            val stats = sampleStats(catsMet = 4, photosThisWeek = 9)
+            val repository = signedInRepository(ApiJson.encodeToString(stats))
+
+            assertEquals(stats, repository.stats())
+        }
+
+    @Test
+    fun deleteAccountSignsOutAndClearsToken() =
+        runTest {
+            val repository = signedInRepository("{}")
+
+            repository.deleteAccount()
+
+            assertEquals(SessionState.Guest, session.state.value)
+            assertNull(storage.read())
+        }
 
     private suspend fun TestScope.signedInRepository(secondAnswer: String): AccountRepository {
         storage.write("access-1")

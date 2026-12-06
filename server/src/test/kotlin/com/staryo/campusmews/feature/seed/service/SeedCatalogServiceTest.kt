@@ -45,35 +45,45 @@ class SeedCatalogServiceTest {
         images = FakeImageStore()
     }
 
-    private fun service(identifier: Identifier) = SeedCatalogService(
-        database = database,
-        accountRepository = AccountRepository(),
-        catRepository = CatRepository(),
-        captureRepository = CaptureRepository(),
-        seedRepository = SeedRepository(),
-        catService = CatService(database, CatRepository(), CollectionRepository(), ZoneRepository(), LocalImageUrls("http://test")),
-        imageStore = images,
-        identifier = identifier,
-    )
+    private fun service(identifier: Identifier) =
+        SeedCatalogService(
+            database = database,
+            accountRepository = AccountRepository(),
+            catRepository = CatRepository(),
+            captureRepository = CaptureRepository(),
+            seedRepository = SeedRepository(),
+            catService = CatService(database, CatRepository(), CollectionRepository(), ZoneRepository(), LocalImageUrls("http://test")),
+            imageStore = images,
+            identifier = identifier,
+        )
 
     // each photo's lat tells it apart in the database
-    private fun photo(path: String, cat: Int, lat: Double, takenAt: String = "2026-10-20T09:00:00+07:00") =
-        SeedPhoto(path, cat, lat, 107.61, takenAt)
+    private fun photo(
+        path: String,
+        cat: Int,
+        lat: Double,
+        takenAt: String = "2026-10-20T09:00:00+07:00",
+    ) = SeedPhoto(path, cat, lat, 107.61, takenAt)
 
-    private fun seed(catalog: SeedCatalog, identifier: Identifier) = service(identifier).seed(catalog, { photoBytes })
+    private fun seed(
+        catalog: SeedCatalog,
+        identifier: Identifier,
+    ) = service(identifier).seed(catalog, { photoBytes })
 
     private fun profiles(): List<ProfileRow> = transaction(database) { CatRepository().profiles() }.sortedBy { it.number }
 
-    private fun latOf(captureId: Uuid): Double = transaction(database) {
-        Captures.selectAll().where { Captures.id eq captureId }.single()[Captures.lat]
-    }
+    private fun latOf(captureId: Uuid): Double =
+        transaction(database) {
+            Captures.selectAll().where { Captures.id eq captureId }.single()[Captures.lat]
+        }
 
     @Test
     fun keepsPhotosWithOneCatAndSkipsTheRest() {
-        val catalog = SeedCatalog(
-            cats = listOf(SeedCat(1, name = "Siti")),
-            photos = listOf(photo("one.jpg", 1, -6.1), photo("none.jpg", 1, -6.2), photo("two.jpg", 1, -6.3)),
-        )
+        val catalog =
+            SeedCatalog(
+                cats = listOf(SeedCat(1, name = "Siti")),
+                photos = listOf(photo("one.jpg", 1, -6.1), photo("none.jpg", 1, -6.2), photo("two.jpg", 1, -6.3)),
+            )
 
         val result = seed(catalog, QueueIdentifier(listOf(box()), emptyList(), listOf(box(), box())))
 
@@ -89,15 +99,17 @@ class SeedCatalogServiceTest {
 
     @Test
     fun usesThePickedCoverElseTheCatFillingMostOfTheFrame() {
-        val catalog = SeedCatalog(
-            cats = listOf(SeedCat(1, cover = "a-small.jpg"), SeedCat(2)),
-            photos = listOf(
-                photo("a-small.jpg", 1, -6.1),
-                photo("a-large.jpg", 1, -6.2),
-                photo("b-small.jpg", 2, -6.3),
-                photo("b-large.jpg", 2, -6.4),
-            ),
-        )
+        val catalog =
+            SeedCatalog(
+                cats = listOf(SeedCat(1, cover = "a-small.jpg"), SeedCat(2)),
+                photos =
+                    listOf(
+                        photo("a-small.jpg", 1, -6.1),
+                        photo("a-large.jpg", 1, -6.2),
+                        photo("b-small.jpg", 2, -6.3),
+                        photo("b-large.jpg", 2, -6.4),
+                    ),
+            )
 
         seed(catalog, QueueIdentifier(listOf(box(10)), listOf(box(80)), listOf(box(10)), listOf(box(80))))
 
@@ -106,13 +118,15 @@ class SeedCatalogServiceTest {
 
     @Test
     fun catNumbersFollowWhenEachCatWasFirstMet() {
-        val catalog = SeedCatalog(
-            cats = listOf(SeedCat(1, name = "Later"), SeedCat(2, name = "Earlier")),
-            photos = listOf(
-                photo("later.jpg", 1, -6.1, "2026-10-28T09:00:00+07:00"),
-                photo("earlier.jpg", 2, -6.2, "2026-10-20T09:00:00+07:00"),
-            ),
-        )
+        val catalog =
+            SeedCatalog(
+                cats = listOf(SeedCat(1, name = "Later"), SeedCat(2, name = "Earlier")),
+                photos =
+                    listOf(
+                        photo("later.jpg", 1, -6.1, "2026-10-28T09:00:00+07:00"),
+                        photo("earlier.jpg", 2, -6.2, "2026-10-20T09:00:00+07:00"),
+                    ),
+            )
 
         seed(catalog, QueueIdentifier(listOf(box()), listOf(box())))
 
@@ -142,7 +156,9 @@ class SeedCatalogServiceTest {
 }
 
 // answers each photo in turn with the given boxes
-private class QueueIdentifier(vararg answers: List<Box>) : Identifier {
+private class QueueIdentifier(
+    vararg answers: List<Box>,
+) : Identifier {
     override val embeddingVersion = "test"
     private val queue = ArrayDeque(answers.toList())
 

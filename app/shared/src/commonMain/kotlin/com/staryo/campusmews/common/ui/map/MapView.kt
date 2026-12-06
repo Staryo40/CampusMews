@@ -42,7 +42,11 @@ import kotlin.math.roundToInt
 private const val WHEEL_ZOOM = 1.15f
 
 // where things sit on the map view: a place's screen position in dp from the view's top left
-class MapProjection(private val camera: MapCamera, private val widthDp: Float, private val heightDp: Float) {
+class MapProjection(
+    private val camera: MapCamera,
+    private val widthDp: Float,
+    private val heightDp: Float,
+) {
     fun toScreen(location: GeoLocation): Offset = toScreen(BaseMap.metresOf(location))
 
     fun toScreen(metres: Offset): Offset = (metres - camera.centre) * camera.scale + Offset(widthDp / 2, heightDp / 2)
@@ -62,18 +66,18 @@ fun MapView(
     val colors = CampusTheme.colors
     val cache = rememberTileCache(bare)
     val scope = rememberCoroutineScope()
-    
+
     BoxWithConstraints(modifier.clipToBounds().background(colors.mapGround)) {
         val widthDp = maxWidth.value
         val heightDp = maxHeight.value
         val level = MapLevels.forScale(camera.scale)
         val visible = visibleTiles(level, bare, camera, widthDp, heightDp)
         val projection = MapProjection(camera, widthDp, heightDp)
-        
+
         // the gesture blocks outlive recompositions, so they read the latest of these
         val latestTap by rememberUpdatedState(onTap)
         val latestProjection by rememberUpdatedState(projection)
-        
+
         LaunchedEffect(visible) { cache.load(visible) }
         Canvas(
             Modifier
@@ -82,8 +86,7 @@ fun MapView(
                     detectTransformGestures { centroid, pan, zoom, _ ->
                         camera.transform(centroid.toDp(this) - Offset(widthDp / 2, heightDp / 2), zoom, pan.toDp(this))
                     }
-                }
-                .pointerInput(camera, widthDp, heightDp) {
+                }.pointerInput(camera, widthDp, heightDp) {
                     detectTapGestures(
                         onTap = { latestTap(it.toDp(this), latestProjection) },
                         onDoubleTap = { at ->
@@ -91,8 +94,7 @@ fun MapView(
                             scope.launch { camera.animateTo(camera.centre + focus / camera.scale, camera.scale * 2) }
                         },
                     )
-                }
-                .pointerInput(camera, widthDp, heightDp) {
+                }.pointerInput(camera, widthDp, heightDp) {
                     awaitPointerEventScope {
                         while (true) {
                             val event = awaitPointerEvent()
@@ -113,11 +115,12 @@ fun MapView(
             stringResource(Res.string.map_attribution),
             style = CampusTheme.type.label.copy(fontSize = 9.5.sp),
             color = colors.soft,
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .padding(10.dp)
-                .background(colors.card.copy(alpha = 0.8f), RoundedCornerShape(4.dp))
-                .padding(horizontal = 5.dp, vertical = 1.dp),
+            modifier =
+                Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(10.dp)
+                    .background(colors.card.copy(alpha = 0.8f), RoundedCornerShape(4.dp))
+                    .padding(horizontal = 5.dp, vertical = 1.dp),
         )
     }
 }
@@ -125,21 +128,37 @@ fun MapView(
 private fun Offset.toDp(density: Density): Offset = this / density.density
 
 // the tiles under the view, plus one ring round it so panning finds them ready
-private fun visibleTiles(level: MapLevel, bare: Boolean, camera: MapCamera, widthDp: Float, heightDp: Float): List<TileKey> {
+private fun visibleTiles(
+    level: MapLevel,
+    bare: Boolean,
+    camera: MapCamera,
+    widthDp: Float,
+    heightDp: Float,
+): List<TileKey> {
     val halfW = widthDp / 2 / camera.scale
     val halfH = heightDp / 2 / camera.scale
     val first = { metres: Float -> floor(metres / level.tileMetres).toInt() - 1 }
     val last = { metres: Float -> ceil(metres / level.tileMetres).toInt() }
     val columns = first(camera.centre.x - halfW).coerceAtLeast(0)..last(camera.centre.x + halfW).coerceAtMost(level.columns - 1)
     val rows = first(camera.centre.y - halfH).coerceAtLeast(0)..last(camera.centre.y + halfH).coerceAtMost(level.rows - 1)
-    
+
     return rows.flatMap { row -> columns.map { TileKey(level.folder(bare), row, it) } }
 }
 
 // each tile's edges are rounded from the same metre lines its neighbours use, so no seams open between them
-private fun DrawScope.drawLevel(level: MapLevel, keys: List<TileKey>, cache: TileCache, camera: MapCamera, widthDp: Float, heightDp: Float) {
+private fun DrawScope.drawLevel(
+    level: MapLevel,
+    keys: List<TileKey>,
+    cache: TileCache,
+    camera: MapCamera,
+    widthDp: Float,
+    heightDp: Float,
+) {
     val toPx = { metresX: Float, metresY: Float ->
-        Offset(((metresX - camera.centre.x) * camera.scale + widthDp / 2) * density, ((metresY - camera.centre.y) * camera.scale + heightDp / 2) * density)
+        Offset(
+            ((metresX - camera.centre.x) * camera.scale + widthDp / 2) * density,
+            ((metresY - camera.centre.y) * camera.scale + heightDp / 2) * density,
+        )
     }
     keys.forEach { key ->
         val image = cache[key] ?: return@forEach

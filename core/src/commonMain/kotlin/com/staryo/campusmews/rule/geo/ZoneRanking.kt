@@ -10,12 +10,13 @@ private data class ZoneSightings(
     val earliest: Instant,
 )
 
-internal fun rankZonesBySightings(sightings: List<CatSighting>, zones: List<Zone>): List<Zone> {
-    return zones
+internal fun rankZonesBySightings(
+    sightings: List<CatSighting>,
+    zones: List<Zone>,
+): List<Zone> =
+    zones
         .mapNotNull { zone ->
             val inside = sightings.filter { isPointInsidePolygon(it.location, zone.shape) }
             if (inside.isEmpty()) null else ZoneSightings(zone, inside.size, inside.minOf { it.takenAt })
-        }
-        .sortedWith(compareByDescending<ZoneSightings> { it.count }.thenBy { it.earliest })
+        }.sortedWith(compareByDescending<ZoneSightings> { it.count }.thenBy { it.earliest })
         .map { it.zone }
-}

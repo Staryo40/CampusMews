@@ -39,22 +39,29 @@ class DeletePhotoViewModel(
         if (_state.value.deleting) return
         checkJob?.cancel()
         _state.update { DeletePhotoUiState(me = it.me, captureId = captureId, checking = true) }
-        checkJob = viewModelScope.launch {
-            try {
-                coroutineScope {
-                    val loadedHistory = async { account.history() }
-                    val loadedCats = async { account.collection() }
-                    val history = loadedHistory.await()
-                    val names = loadedCats.await().associate { it.id to it.displayName }
-                    val leaving = catsLeavingJournal(captureId, history)
-                    val staying = history.firstOrNull { it.captureId == captureId }?.catIds.orEmpty() - leaving.toSet()
-                    _state.update { it.copy(checking = false, leaving = leaving.mapNotNull(names::get), staying = staying.mapNotNull(names::get)) }
+        checkJob =
+            viewModelScope.launch {
+                try {
+                    coroutineScope {
+                        val loadedHistory = async { account.history() }
+                        val loadedCats = async { account.collection() }
+                        val history = loadedHistory.await()
+                        val names = loadedCats.await().associate { it.id to it.displayName }
+                        val leaving = catsLeavingJournal(captureId, history)
+                        val staying = history.firstOrNull { it.captureId == captureId }?.catIds.orEmpty() - leaving.toSet()
+                        _state.update {
+                            it.copy(
+                                checking = false,
+                                leaving = leaving.mapNotNull(names::get),
+                                staying = staying.mapNotNull(names::get),
+                            )
+                        }
+                    }
+                } catch (_: ApiException) {
+                    // the photo can still go, just without the note
+                    _state.update { it.copy(checking = false) }
                 }
-            } catch (_: ApiException) {
-                // the photo can still go, just without the note
-                _state.update { it.copy(checking = false) }
             }
-        }
     }
 
     fun delete(onDeleted: () -> Unit = {}) {

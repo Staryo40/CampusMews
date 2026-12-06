@@ -48,8 +48,7 @@ fun SideRail(
             .drawBehind {
                 val x = size.width - outline.toPx() / 2
                 drawLine(colors.ink, Offset(x, 0f), Offset(x, size.height), outline.toPx())
-            }
-            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Start + WindowInsetsSides.Vertical))
+            }.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Start + WindowInsetsSides.Vertical))
             .width(96.dp)
             .padding(top = if (thin) 0.dp else 18.dp)
             .selectableGroup(),

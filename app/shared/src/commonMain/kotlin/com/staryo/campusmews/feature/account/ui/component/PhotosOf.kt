@@ -56,10 +56,16 @@ private val ChipPhotoShape = RoundedCornerShape(6.dp)
 
 // the cats in your photos, most photographed first; picking one narrows the history to it
 @Composable
-fun PhotosOfSheet(visible: Boolean, cats: List<PhotoCat>, onPick: (Uuid) -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+fun PhotosOfSheet(
+    visible: Boolean,
+    cats: List<PhotoCat>,
+    onPick: (Uuid) -> Unit,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     var search by remember(visible) { mutableStateOf("") }
     val found = cats.filter { it.cat.displayName.contains(search.trim(), ignoreCase = true) }
-    
+
     CampusSheet(visible, onDismiss, stringResource(Res.string.photos_of), modifier = modifier) {
         SearchField(search, { search = it }, stringResource(Res.string.photos_of_search), Modifier.padding(top = 10.dp), icon = false)
         Column(
@@ -68,7 +74,12 @@ fun PhotosOfSheet(visible: Boolean, cats: List<PhotoCat>, onPick: (Uuid) -> Unit
         ) {
             found.chunked(COLUMNS).forEachIndexed { index, row ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    row.forEachIndexed { column, item -> CatTile(item, spelled = index == 0 && column == 0, { onPick(item.cat.id) }, Modifier.weight(1f)) }
+                    row.forEachIndexed {
+                        column,
+                        item,
+                        ->
+                        CatTile(item, spelled = index == 0 && column == 0, { onPick(item.cat.id) }, Modifier.weight(1f))
+                    }
                     repeat(COLUMNS - row.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
@@ -78,9 +89,14 @@ fun PhotosOfSheet(visible: Boolean, cats: List<PhotoCat>, onPick: (Uuid) -> Unit
 
 // only the first count spells out "photos"
 @Composable
-private fun CatTile(item: PhotoCat, spelled: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun CatTile(
+    item: PhotoCat,
+    spelled: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val colors = CampusTheme.colors
-    
+
     Column(modifier.clickable(role = Role.Button, onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
             Modifier
@@ -97,7 +113,14 @@ private fun CatTile(item: PhotoCat, spelled: Boolean, onClick: () -> Unit, modif
                 modifier = Modifier.fillMaxSize().clip(PhotoShape),
             )
         }
-        Text(item.cat.displayName, style = CampusTheme.type.label, color = colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
+        Text(
+            item.cat.displayName,
+            style = CampusTheme.type.label,
+            color = colors.ink,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(top = 6.dp),
+        )
         Text(
             if (spelled) pluralStringResource(Res.plurals.photos_of_count, item.photos, item.photos) else item.photos.toString(),
             style = CampusTheme.type.handSmall,
@@ -108,9 +131,13 @@ private fun CatTile(item: PhotoCat, spelled: Boolean, onClick: () -> Unit, modif
 
 // the picked cat beside the history's title; tapping it clears the filter
 @Composable
-fun CatFilterChip(cat: CatSummary, onClear: () -> Unit, modifier: Modifier = Modifier) {
+fun CatFilterChip(
+    cat: CatSummary,
+    onClear: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val colors = CampusTheme.colors
-    
+
     InkSurface(onClear, CampusTheme.shapes.control, colors.sageTint, modifier.tilt(-2f)) {
         Row(
             Modifier.heightIn(min = 34.dp).padding(horizontal = 10.dp, vertical = 5.dp),

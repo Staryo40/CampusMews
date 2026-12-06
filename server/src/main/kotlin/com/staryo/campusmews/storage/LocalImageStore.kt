@@ -7,8 +7,13 @@ import kotlin.io.path.exists
 import kotlin.io.path.readBytes
 import kotlin.io.path.writeBytes
 
-class LocalImageStore(private val root: Path) : ImageStore {
-    override fun save(imageKey: String, bytes: ByteArray) {
+class LocalImageStore(
+    private val root: Path,
+) : ImageStore {
+    override fun save(
+        imageKey: String,
+        bytes: ByteArray,
+    ) {
         val file = root.resolve(imageKey)
         file.parent.createDirectories()
         file.writeBytes(bytes)

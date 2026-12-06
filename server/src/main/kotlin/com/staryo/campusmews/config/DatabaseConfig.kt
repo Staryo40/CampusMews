@@ -6,12 +6,14 @@ data class DatabaseConfig(
     val password: String,
 ) {
     companion object {
-        fun fromEnvironment(): DatabaseConfig = DatabaseConfig(
-            url = requireEnv("DATABASE_URL"),
-            user = requireEnv("DATABASE_USER"),
-            password = requireEnv("DATABASE_PASSWORD"),
-        )
+        fun fromEnvironment(): DatabaseConfig =
+            DatabaseConfig(
+                url = requireEnv("DATABASE_URL"),
+                user = requireEnv("DATABASE_USER"),
+                password = requireEnv("DATABASE_PASSWORD"),
+            )
 
-        private fun requireEnv(name: String): String = System.getenv(name) ?: throw IllegalStateException("Environment variable $name is not set")
+        private fun requireEnv(name: String): String =
+            System.getenv(name) ?: throw IllegalStateException("Environment variable $name is not set")
     }
 }

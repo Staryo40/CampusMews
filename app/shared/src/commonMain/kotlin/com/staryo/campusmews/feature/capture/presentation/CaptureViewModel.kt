@@ -72,16 +72,16 @@ class CaptureViewModel(
 
     fun shoot(photo: ByteArray) {
         val location = (locationSource.location.value as? LocationFix.At)?.location
-        
+
         if (!_state.value.canShoot || location == null) return
-        
+
         send(PendingUpload(photo, location, Uuid.random()))
     }
 
     // a demo photo goes with the place it was taken, wherever you are
     fun shootDemo(photo: DemoPhoto) {
         if (_state.value.phase != CapturePhase.Ready) return
-        
+
         send(PendingUpload(photo.bytes, photo.location, Uuid.random()))
     }
 
@@ -121,27 +121,29 @@ class CaptureViewModel(
         val place = captureLocationName(upload.location, zones.value)
         _state.update { it.copy(phase = CapturePhase.Uploading(upload, place)) }
         slowTimer?.cancel()
-        slowTimer = viewModelScope.launch {
-            delay(SLOW_AFTER_MILLIS)
-            _state.update { state ->
-                val phase = state.phase
-                if (phase is CapturePhase.Uploading && phase.upload == upload) state.copy(phase = phase.copy(slow = true)) else state
-            }
-        }
-        viewModelScope.launch {
-            val pause = launch { delay(REVEAL_AFTER_MILLIS) }
-            val phase = try {
-                val summary = repository.upload(upload.photo, upload.location, upload.uploadId)
-                _state.update { it.copy(lastShot = LastShot(upload.photo, summary.captureId)) }
-                CapturePhase.Revealing(summary, upload.photo)
-            } catch (e: ApiException) {
-                when {
-                    e.code == ErrorCode.CAPTURE_NOT_PROCESSED -> CapturePhase.NotProcessed(upload, place)
-                    e.status == HttpStatusCode.Unauthorized.value -> CapturePhase.Failed(upload, place, SendFailure.SignedOut)
-                    e.status == null && !connectivity.isOnline() -> CapturePhase.Failed(upload, place, SendFailure.Offline)
-                    else -> CapturePhase.Failed(upload, place, SendFailure.Rejected)
+        slowTimer =
+            viewModelScope.launch {
+                delay(SLOW_AFTER_MILLIS)
+                _state.update { state ->
+                    val phase = state.phase
+                    if (phase is CapturePhase.Uploading && phase.upload == upload) state.copy(phase = phase.copy(slow = true)) else state
                 }
             }
+        viewModelScope.launch {
+            val pause = launch { delay(REVEAL_AFTER_MILLIS) }
+            val phase =
+                try {
+                    val summary = repository.upload(upload.photo, upload.location, upload.uploadId)
+                    _state.update { it.copy(lastShot = LastShot(upload.photo, summary.captureId)) }
+                    CapturePhase.Revealing(summary, upload.photo)
+                } catch (e: ApiException) {
+                    when {
+                        e.code == ErrorCode.CAPTURE_NOT_PROCESSED -> CapturePhase.NotProcessed(upload, place)
+                        e.status == HttpStatusCode.Unauthorized.value -> CapturePhase.Failed(upload, place, SendFailure.SignedOut)
+                        e.status == null && !connectivity.isOnline() -> CapturePhase.Failed(upload, place, SendFailure.Offline)
+                        else -> CapturePhase.Failed(upload, place, SendFailure.Rejected)
+                    }
+                }
             if (phase is CapturePhase.Revealing) pause.join() else pause.cancel()
             slowTimer?.cancel()
             _state.update { it.copy(phase = phase) }

@@ -53,10 +53,10 @@ class SampleJournalServiceTest {
         val imageUrls = LocalImageUrls("http://test")
         val catService = CatService(database, CatRepository(), CollectionRepository(), ZoneRepository(), imageUrls)
         val collection = CollectionService(database, CollectionRepository(), catService, imageUrls, ZoneRepository())
-        
+
         val history = collection.history(sampleId())
         val stats = collection.stats(sampleId())
-        
+
         assertEquals(12, history.size)
         assertEquals(11, stats.catsMet)
         assertEquals(2, stats.metMost!!.count)

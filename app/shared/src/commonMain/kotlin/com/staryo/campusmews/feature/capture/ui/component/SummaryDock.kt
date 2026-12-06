@@ -55,10 +55,14 @@ fun SummaryDock(
     val colors = CampusTheme.colors
     val catsPage = stringResource(Res.string.cat_page)
     val collection = stringResource(Res.string.tab_collection)
-    
+
     if (inline && fresh) {
         // the links drop under the button when the half is too narrow for both
-        FlowRow(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+        FlowRow(
+            modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
             CampusButton(stringResource(Res.string.spot_another_cat), onSpotAnother, Modifier.widthIn(min = 220.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 DockLink(catsPage, onOpenCat)
@@ -67,16 +71,17 @@ fun SummaryDock(
         }
         return
     }
-    val frame = if (inline) {
-        Modifier
-    } else {
-        Modifier
-            .background(colors.card, DockShape)
-            .openTopOutline(colors.ink, CampusTheme.shapes.outline, 22.dp)
-            .windowInsetsPadding(WindowInsets.navigationBars)
-            .padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = if (fresh) 8.dp else 20.dp)
-    }
-    
+    val frame =
+        if (inline) {
+            Modifier
+        } else {
+            Modifier
+                .background(colors.card, DockShape)
+                .openTopOutline(colors.ink, CampusTheme.shapes.outline, 22.dp)
+                .windowInsetsPadding(WindowInsets.navigationBars)
+                .padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = if (fresh) 8.dp else 20.dp)
+        }
+
     Column(
         modifier
             .fillMaxWidth()
@@ -92,14 +97,24 @@ fun SummaryDock(
         } else {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 CampusButton(catsPage, onOpenCat, Modifier.weight(1f), icon = painterResource(Res.drawable.ic_paw))
-                CampusButton(collection, onOpenCollection, Modifier.weight(1f), style = ButtonStyle.Sage, icon = painterResource(Res.drawable.ic_journal))
+                CampusButton(
+                    collection,
+                    onOpenCollection,
+                    Modifier.weight(1f),
+                    style = ButtonStyle.Sage,
+                    icon = painterResource(Res.drawable.ic_journal),
+                )
             }
         }
     }
 }
 
 @Composable
-private fun DockLink(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun DockLink(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Text(
         text,
         style = CampusTheme.type.bodyStrong.copy(fontSize = 14.sp, fontWeight = FontWeight.ExtraBold),
@@ -107,9 +122,10 @@ private fun DockLink(text: String, onClick: () -> Unit, modifier: Modifier = Mod
         textDecoration = TextDecoration.Underline,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
-        modifier = modifier
-            .heightIn(min = 48.dp)
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(vertical = 14.dp),
+        modifier =
+            modifier
+                .heightIn(min = 48.dp)
+                .clickable(role = Role.Button, onClick = onClick)
+                .padding(vertical = 14.dp),
     )
 }

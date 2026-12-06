@@ -22,45 +22,53 @@ class TokenService(
 ) {
     private val algorithm = Algorithm.HMAC256(config.jwtSecret)
 
-    fun issueAccessToken(userId: Uuid): String = JWT.create()
-        .withIssuer(ISSUER)
-        .withAudience(ACCESS_AUDIENCE)
-        .withSubject(userId.toString())
-        .withExpiresAt(expiryAfter(config.accessTokenLifetime))
-        .sign(algorithm)
+    fun issueAccessToken(userId: Uuid): String =
+        JWT
+            .create()
+            .withIssuer(ISSUER)
+            .withAudience(ACCESS_AUDIENCE)
+            .withSubject(userId.toString())
+            .withExpiresAt(expiryAfter(config.accessTokenLifetime))
+            .sign(algorithm)
 
-    fun issueSignupToken(identity: SignupIdentity): String = JWT.create()
-        .withIssuer(ISSUER)
-        .withAudience(SIGNUP_AUDIENCE)
-        .withClaim(PROVIDER_CLAIM, identity.provider)
-        .withClaim(ACCOUNT_CLAIM, identity.providerAccountId)
-        .withClaim(PLAYER_CLAIM, identity.playerId.toString())
-        .withExpiresAt(expiryAfter(config.signupTokenLifetime))
-        .sign(algorithm)
+    fun issueSignupToken(identity: SignupIdentity): String =
+        JWT
+            .create()
+            .withIssuer(ISSUER)
+            .withAudience(SIGNUP_AUDIENCE)
+            .withClaim(PROVIDER_CLAIM, identity.provider)
+            .withClaim(ACCOUNT_CLAIM, identity.providerAccountId)
+            .withClaim(PLAYER_CLAIM, identity.playerId.toString())
+            .withExpiresAt(expiryAfter(config.signupTokenLifetime))
+            .sign(algorithm)
 
     fun accessVerifier(): JWTVerifier = verifierFor(ACCESS_AUDIENCE)
 
-    fun readAccessToken(token: String): Uuid? = try {
-        Uuid.parse(accessVerifier().verify(token).subject)
-    } catch (e: JWTVerificationException) {
-        null
-    }
+    fun readAccessToken(token: String): Uuid? =
+        try {
+            Uuid.parse(accessVerifier().verify(token).subject)
+        } catch (e: JWTVerificationException) {
+            null
+        }
 
-    fun readSignupToken(token: String): SignupIdentity? = try {
-        val decoded = verifierFor(SIGNUP_AUDIENCE).verify(token)
-        SignupIdentity(
-            decoded.getClaim(PROVIDER_CLAIM).asString(),
-            decoded.getClaim(ACCOUNT_CLAIM).asString(),
-            Uuid.parse(decoded.getClaim(PLAYER_CLAIM).asString()),
-        )
-    } catch (e: JWTVerificationException) {
-        null
-    }
+    fun readSignupToken(token: String): SignupIdentity? =
+        try {
+            val decoded = verifierFor(SIGNUP_AUDIENCE).verify(token)
+            SignupIdentity(
+                decoded.getClaim(PROVIDER_CLAIM).asString(),
+                decoded.getClaim(ACCOUNT_CLAIM).asString(),
+                Uuid.parse(decoded.getClaim(PLAYER_CLAIM).asString()),
+            )
+        } catch (e: JWTVerificationException) {
+            null
+        }
 
-    private fun verifierFor(audience: String): JWTVerifier = JWT.require(algorithm)
-        .withIssuer(ISSUER)
-        .withAudience(audience)
-        .build()
+    private fun verifierFor(audience: String): JWTVerifier =
+        JWT
+            .require(algorithm)
+            .withIssuer(ISSUER)
+            .withAudience(audience)
+            .build()
 
     private fun expiryAfter(lifetime: Duration) = Date(nowMillis() + lifetime.inWholeMilliseconds)
 }

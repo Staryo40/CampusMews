@@ -52,34 +52,45 @@ fun CameraBlockedPage(
     modifier: Modifier = Modifier,
 ) {
     when (block) {
-        ShutterBlock.NoLocation -> BlockedPage(
-            title = stringResource(Res.string.no_location_title),
-            line = stringResource(Res.string.no_location_line),
-            modifier = modifier,
-            action = stringResource(Res.string.turn_on_location),
-            onAction = onTurnOnLocation,
-            actionIcon = painterResource(Res.drawable.ic_locate),
-        ) {
-            InsideSlice(finding = false)
+        ShutterBlock.NoLocation -> {
+            BlockedPage(
+                title = stringResource(Res.string.no_location_title),
+                line = stringResource(Res.string.no_location_line),
+                modifier = modifier,
+                action = stringResource(Res.string.turn_on_location),
+                onAction = onTurnOnLocation,
+                actionIcon = painterResource(Res.drawable.ic_locate),
+            ) {
+                InsideSlice(finding = false)
+            }
         }
-        ShutterBlock.FindingLocation -> BlockedPage(
-            title = stringResource(Res.string.finding_location_title),
-            line = stringResource(Res.string.finding_location_line),
-            modifier = modifier,
-            extra = {
-                Text(
-                    stringResource(Res.string.camera_opens_by_itself),
-                    style = CampusTheme.type.hand,
-                    color = CampusTheme.colors.soft,
-                    modifier = Modifier.padding(top = 14.dp),
-                )
-            },
-        ) {
-            InsideSlice(finding = true)
+
+        ShutterBlock.FindingLocation -> {
+            BlockedPage(
+                title = stringResource(Res.string.finding_location_title),
+                line = stringResource(Res.string.finding_location_line),
+                modifier = modifier,
+                extra = {
+                    Text(
+                        stringResource(Res.string.camera_opens_by_itself),
+                        style = CampusTheme.type.hand,
+                        color = CampusTheme.colors.soft,
+                        modifier = Modifier.padding(top = 14.dp),
+                    )
+                },
+            ) {
+                InsideSlice(finding = true)
+            }
         }
-        is ShutterBlock.OutsideCampus -> OutsidePage(block, onOpenMap, onBrowseCats, modifier)
+
+        is ShutterBlock.OutsideCampus -> {
+            OutsidePage(block, onOpenMap, onBrowseCats, modifier)
+        }
+
         // shown on the camera itself
-        ShutterBlock.FuzzyLocation -> Unit
+        ShutterBlock.FuzzyLocation -> {
+            Unit
+        }
     }
 }
 
@@ -91,45 +102,56 @@ private fun OutsidePage(
     modifier: Modifier = Modifier,
 ) {
     when (val tier = block.tier) {
-        is OutsideTier.Near -> BlockedPage(
-            title = AnnotatedString(stringResource(Res.string.blocked_near_title, roundedMetres(tier.distanceM))),
-            line = withBold(stringResource(Res.string.blocked_near_line, tier.entrance.name), tier.entrance.name),
-            modifier = modifier,
-            action = stringResource(Res.string.open_the_map),
-            onAction = onOpenMap,
-            actionIcon = painterResource(Res.drawable.ic_map),
-        ) {
-            NearSlice(block.you, tier.entrance, tier.distanceM)
+        is OutsideTier.Near -> {
+            BlockedPage(
+                title = AnnotatedString(stringResource(Res.string.blocked_near_title, roundedMetres(tier.distanceM))),
+                line = withBold(stringResource(Res.string.blocked_near_line, tier.entrance.name), tier.entrance.name),
+                modifier = modifier,
+                action = stringResource(Res.string.open_the_map),
+                onAction = onOpenMap,
+                actionIcon = painterResource(Res.drawable.ic_map),
+            ) {
+                NearSlice(block.you, tier.entrance, tier.distanceM)
+            }
         }
-        is OutsideTier.Far -> BlockedPage(
-            title = stringResource(Res.string.blocked_far_title),
-            line = stringResource(Res.string.blocked_far_line),
-            modifier = modifier,
-            action = stringResource(Res.string.open_the_map),
-            onAction = onOpenMap,
-            actionIcon = painterResource(Res.drawable.ic_map),
-        ) {
-            TownSlice(tier.bearingDegrees)
+
+        is OutsideTier.Far -> {
+            BlockedPage(
+                title = stringResource(Res.string.blocked_far_title),
+                line = stringResource(Res.string.blocked_far_line),
+                modifier = modifier,
+                action = stringResource(Res.string.open_the_map),
+                onAction = onOpenMap,
+                actionIcon = painterResource(Res.drawable.ic_map),
+            ) {
+                TownSlice(tier.bearingDegrees)
+            }
         }
-        OutsideTier.Away -> BlockedPage(
-            title = stringResource(Res.string.blocked_away_title),
-            line = stringResource(Res.string.blocked_away_line),
-            modifier = modifier,
-            action = stringResource(Res.string.browse_the_cats),
-            onAction = onBrowseCats,
-            actionIcon = painterResource(Res.drawable.ic_journal),
-        ) {
-            TownSlice(bearingDegrees = null)
+
+        OutsideTier.Away -> {
+            BlockedPage(
+                title = stringResource(Res.string.blocked_away_title),
+                line = stringResource(Res.string.blocked_away_line),
+                modifier = modifier,
+                action = stringResource(Res.string.browse_the_cats),
+                onAction = onBrowseCats,
+                actionIcon = painterResource(Res.drawable.ic_journal),
+            ) {
+                TownSlice(bearingDegrees = null)
+            }
         }
     }
 }
 
 // the entrance's name stands out in ink
 @Composable
-private fun withBold(line: String, part: String): AnnotatedString {
+private fun withBold(
+    line: String,
+    part: String,
+): AnnotatedString {
     val ink = CampusTheme.colors.ink
     val start = line.indexOf(part)
-    
+
     return buildAnnotatedString {
         if (start < 0) {
             append(line)
@@ -143,7 +165,10 @@ private fun withBold(line: String, part: String): AnnotatedString {
 
 // Android refused the camera: the fix is in the phone's settings
 @Composable
-fun CameraPermissionPage(onOpenSettings: () -> Unit, modifier: Modifier = Modifier) {
+fun CameraPermissionPage(
+    onOpenSettings: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     BlockedPage(
         title = stringResource(Res.string.camera_permission_title),
         line = stringResource(Res.string.camera_permission_line),

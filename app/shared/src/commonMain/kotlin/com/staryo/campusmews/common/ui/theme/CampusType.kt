@@ -62,17 +62,27 @@ private val FrauncesSubheading = fraunces(SemiBold, 19f)
 private val FrauncesHeadSmall = fraunces(SemiBold, 14f)
 private val FrauncesHeadLabel = fraunces(FontWeight.Bold, 11.5f)
 
-internal val campusFonts: List<FontSpec> = listOf(
-    ZenRegular, ZenMedium, ZenBold, ZenBlack,
-    GaeguRegular, GaeguBold,
-    FrauncesDisplay, FrauncesTitle, FrauncesHeading, FrauncesSubheading, FrauncesHeadSmall, FrauncesHeadLabel,
-)
+internal val campusFonts: List<FontSpec> =
+    listOf(
+        ZenRegular,
+        ZenMedium,
+        ZenBold,
+        ZenBlack,
+        GaeguRegular,
+        GaeguBold,
+        FrauncesDisplay,
+        FrauncesTitle,
+        FrauncesHeading,
+        FrauncesSubheading,
+        FrauncesHeadSmall,
+        FrauncesHeadLabel,
+    )
 
 @Composable
 fun campusType(): CampusType {
     val body = FontFamily(font(ZenRegular), font(ZenMedium), font(ZenBold), font(ZenBlack))
     val hand = FontFamily(font(GaeguRegular), font(GaeguBold))
-    
+
     return CampusType(
         display = TextStyle(fontFamily = FontFamily(font(FrauncesDisplay)), fontWeight = SemiBold, fontSize = 36.sp),
         title = TextStyle(fontFamily = FontFamily(font(FrauncesTitle)), fontWeight = SemiBold, fontSize = 28.sp),
@@ -98,7 +108,10 @@ fun campusType(): CampusType {
 private fun font(spec: FontSpec) = Font(spec.resource, spec.weight, variationSettings = spec.variationSettings)
 
 // one Font per optical size, since Compose has no automatic opsz like browsers
-private fun fraunces(weight: FontWeight, opticalSize: Float) = FontSpec(
+private fun fraunces(
+    weight: FontWeight,
+    opticalSize: Float,
+) = FontSpec(
     Res.font.fraunces,
     weight,
     FontVariation.Settings(

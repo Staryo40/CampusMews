@@ -3,7 +3,10 @@ package com.staryo.campusmews.feature.common.rule.image
 import java.awt.image.BufferedImage
 import kotlin.math.roundToInt
 
-fun fitWithin(image: BufferedImage, maxSide: Int): BufferedImage {
+fun fitWithin(
+    image: BufferedImage,
+    maxSide: Int,
+): BufferedImage {
     val longest = maxOf(image.width, image.height)
     if (longest <= maxSide) return image
 

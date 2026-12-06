@@ -13,10 +13,11 @@ data class CaptureConfig(
     companion object {
         fun fromEnvironment(): CaptureConfig {
             val artifactDir = findArtifactDir()
-            
+
             return CaptureConfig(
-                identifier = env("IDENTIFIER")?.let { IdentifierKind.valueOf(it.uppercase()) }
-                    ?: if (artifactDir != null) IdentifierKind.ONNX else IdentifierKind.MOCK,
+                identifier =
+                    env("IDENTIFIER")?.let { IdentifierKind.valueOf(it.uppercase()) }
+                        ?: if (artifactDir != null) IdentifierKind.ONNX else IdentifierKind.MOCK,
                 artifactDir = artifactDir,
                 geofenceEnabled = env("GEOFENCE") == "on",
             )
@@ -24,7 +25,7 @@ data class CaptureConfig(
 
         private fun findArtifactDir(): Path? {
             if (DEFAULT_ARTIFACT_DIR.resolve("MANIFEST.json").exists()) return DEFAULT_ARTIFACT_DIR
-            
+
             return env("ARTIFACT_DIR")?.let { Path.of(it) }
         }
 

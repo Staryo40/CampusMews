@@ -23,11 +23,12 @@ data class CollectionUiState(
 
     // the cats of the current mode and hunt filter, before zones; the Zones sheet counts these
     val inMode: List<CatSummary>
-        get() = when {
-            mode == CollectionMode.Mine -> met
-            onlyNotMet && signedIn -> cats.filter { it.caughtByMe == false }
-            else -> cats
-        }
+        get() =
+            when {
+                mode == CollectionMode.Mine -> met
+                onlyNotMet && signedIn -> cats.filter { it.caughtByMe == false }
+                else -> cats
+            }
 
     val shown: List<CatSummary> get() = catsInZones(inMode, ticked)
 

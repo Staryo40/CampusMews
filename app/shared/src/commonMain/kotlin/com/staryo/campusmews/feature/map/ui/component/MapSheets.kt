@@ -60,12 +60,13 @@ fun ClusterSheet(
     modifier: Modifier = Modifier,
 ) {
     val colors = CampusTheme.colors
-    val title = if (place == null) {
-        pluralStringResource(Res.plurals.map_cluster, cats.size, cats.size)
-    } else {
-        pluralStringResource(Res.plurals.map_cluster_at, cats.size, cats.size, place)
-    }
-    
+    val title =
+        if (place == null) {
+            pluralStringResource(Res.plurals.map_cluster, cats.size, cats.size)
+        } else {
+            pluralStringResource(Res.plurals.map_cluster_at, cats.size, cats.size, place)
+        }
+
     CampusSheet(visible, onDismiss, title, modifier = modifier) {
         Column(
             Modifier
@@ -85,17 +86,31 @@ fun ClusterSheet(
 }
 
 @Composable
-private fun ClusterRow(cat: CatSummary, met: Boolean, onClick: () -> Unit) {
+private fun ClusterRow(
+    cat: CatSummary,
+    met: Boolean,
+    onClick: () -> Unit,
+) {
     val colors = CampusTheme.colors
-    
+
     Row(
-        Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).heightIn(min = 62.dp).padding(vertical = 9.dp),
+        Modifier
+            .fillMaxWidth()
+            .clickable(role = Role.Button, onClick = onClick)
+            .heightIn(min = 62.dp)
+            .padding(vertical = 9.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         CatThumb(cat, met, Modifier.size(44.dp))
         Column(Modifier.weight(1f)) {
-            Text(cat.displayName, style = CampusTheme.type.subheading.copy(fontSize = 17.sp), color = colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                cat.displayName,
+                style = CampusTheme.type.subheading.copy(fontSize = 17.sp),
+                color = colors.ink,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
             if (cat.zoneNames.isNotEmpty()) {
                 Text(
                     "${stringResource(Res.string.pin_usually_around)} ${cat.zoneNames.joinToString(", ")}",
@@ -112,20 +127,25 @@ private fun ClusterRow(cat: CatSummary, met: Boolean, onClick: () -> Unit) {
 
 // a small sticker: the cat's colour once met, dashed and greyed before
 @Composable
-internal fun CatThumb(cat: CatSummary, met: Boolean, modifier: Modifier = Modifier) {
+internal fun CatThumb(
+    cat: CatSummary,
+    met: Boolean,
+    modifier: Modifier = Modifier,
+) {
     val colors = CampusTheme.colors
-    val tile = if (met) {
-        Modifier.background(catColorOf(cat.id, colors.catTints), ThumbShape)
-    } else {
-        Modifier.background(colors.card, ThumbShape).drawBehind {
-            drawRoundRect(
-                colors.ink,
-                cornerRadius = CornerRadius(13.dp.toPx()),
-                style = Stroke(1.6.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx()))),
-            )
+    val tile =
+        if (met) {
+            Modifier.background(catColorOf(cat.id, colors.catTints), ThumbShape)
+        } else {
+            Modifier.background(colors.card, ThumbShape).drawBehind {
+                drawRoundRect(
+                    colors.ink,
+                    cornerRadius = CornerRadius(13.dp.toPx()),
+                    style = Stroke(1.6.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx()))),
+                )
+            }
         }
-    }
-    
+
     Box(modifier.then(tile).padding(3.dp)) {
         Image(
             rememberAsyncImagePainter(cat.coverUrl),

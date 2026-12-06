@@ -18,7 +18,7 @@ class DemoPhoto(
 
 suspend fun loadDemoPhotos(): List<DemoPhoto> {
     val entries = Json.parseToJsonElement(Res.readBytes("$DEMO_FOLDER/demo.json").decodeToString()).jsonArray
-    
+
     return entries.map { entry ->
         val fields = entry.jsonObject
         DemoPhoto(

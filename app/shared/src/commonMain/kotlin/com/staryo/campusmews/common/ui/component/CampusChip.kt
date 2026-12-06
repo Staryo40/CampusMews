@@ -40,12 +40,13 @@ fun CampusChip(
     style: ChipStyle = ChipStyle.Zone,
 ) {
     val colors = CampusTheme.colors
-    val (fill, ink) = when (style) {
-        ChipStyle.Zone -> colors.blueTint to colors.ink
-        ChipStyle.Summary -> colors.ink to colors.card
-    }
+    val (fill, ink) =
+        when (style) {
+            ChipStyle.Zone -> colors.blueTint to colors.ink
+            ChipStyle.Summary -> colors.ink to colors.card
+        }
     val description = stringResource(Res.string.chip_remove, text)
-    
+
     Row(
         modifier
             .minimumInteractiveComponentSize()
@@ -55,9 +56,11 @@ fun CampusChip(
             .clearAndSetSemantics {
                 contentDescription = description
                 role = Role.Button
-                onClick { onRemove(); true }
-            }
-            .padding(start = 14.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
+                onClick {
+                    onRemove()
+                    true
+                }
+            }.padding(start = 14.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

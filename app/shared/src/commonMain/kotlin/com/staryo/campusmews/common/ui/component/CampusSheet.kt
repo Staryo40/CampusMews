@@ -68,7 +68,17 @@ fun CampusSheet(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     if (isWide()) {
-        if (sidePanel) SidePanelSheet(visible, onDismiss, title, modifier, content) else CentredSheet(visible, onDismiss, title, tag, modifier, content)
+        if (sidePanel) {
+            SidePanelSheet(
+                visible,
+                onDismiss,
+                title,
+                modifier,
+                content,
+            )
+        } else {
+            CentredSheet(visible, onDismiss, title, tag, modifier, content)
+        }
     } else {
         BottomSheet(visible, onDismiss, title, tag, modifier, content)
     }
@@ -189,11 +199,12 @@ private fun SheetBody(
 ) {
     val colors = CampusTheme.colors
     val shapes = CampusTheme.shapes
-    val frame = if (centred) {
-        Modifier.clip(CentredShape).inkOutline(CentredShape, colors.ink, shapes.outline)
-    } else {
-        Modifier.openTopOutline(colors.ink, shapes.outline, SheetRadius)
-    }
+    val frame =
+        if (centred) {
+            Modifier.clip(CentredShape).inkOutline(CentredShape, colors.ink, shapes.outline)
+        } else {
+            Modifier.openTopOutline(colors.ink, shapes.outline, SheetRadius)
+        }
 
     PaperBackground(Modifier.fillMaxWidth().then(frame)) {
         Column(
@@ -225,7 +236,10 @@ private fun SheetBody(
 }
 
 @Composable
-private fun SheetTag(text: String, modifier: Modifier = Modifier) {
+private fun SheetTag(
+    text: String,
+    modifier: Modifier = Modifier,
+) {
     val colors = CampusTheme.colors
     val shape = RoundedCornerShape(8.dp)
 
@@ -233,11 +247,12 @@ private fun SheetTag(text: String, modifier: Modifier = Modifier) {
         text,
         style = CampusTheme.type.handSmall,
         color = colors.ink,
-        modifier = modifier
-            .tilt(-2f)
-            .background(colors.sunSticker, shape)
-            .border(1.5.dp, colors.ink, shape)
-            .padding(horizontal = 10.dp, vertical = 2.dp),
+        modifier =
+            modifier
+                .tilt(-2f)
+                .background(colors.sunSticker, shape)
+                .border(1.5.dp, colors.ink, shape)
+                .padding(horizontal = 10.dp, vertical = 2.dp),
     )
 }
 

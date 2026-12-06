@@ -62,7 +62,13 @@ private const val PRINT_TILT = -3f
 
 // the one-cat header: the cat's sticker, name and sightings (opens its page); ✕ goes to all cats
 @Composable
-fun CatHeaderChip(cat: CatSummary, sightings: Int, onOpenCat: () -> Unit, onClose: () -> Unit, modifier: Modifier = Modifier) {
+fun CatHeaderChip(
+    cat: CatSummary,
+    sightings: Int,
+    onOpenCat: () -> Unit,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val colors = CampusTheme.colors
     val shapes = CampusTheme.shapes
     val page = stringResource(Res.string.cats_page, cat.displayName)
@@ -95,8 +101,18 @@ fun CatHeaderChip(cat: CatSummary, sightings: Int, onOpenCat: () -> Unit, onClos
                 )
             }
             Column {
-                Text(cat.displayName, style = CampusTheme.type.subheading.copy(fontSize = 18.sp), color = colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(pluralStringResource(Res.plurals.map_sightings, sightings, sightings), style = CampusTheme.type.handSmall, color = colors.soft)
+                Text(
+                    cat.displayName,
+                    style = CampusTheme.type.subheading.copy(fontSize = 18.sp),
+                    color = colors.ink,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    pluralStringResource(Res.plurals.map_sightings, sightings, sightings),
+                    style = CampusTheme.type.handSmall,
+                    color = colors.soft,
+                )
             }
         }
         // a 30 dp ink square inside a 48 dp target
@@ -119,7 +135,10 @@ fun CatHeaderChip(cat: CatSummary, sightings: Int, onOpenCat: () -> Unit, onClos
 
 // where a photo of the cat was taken: terra, ink-ringed; the picked one larger with a hard shadow
 @Composable
-fun SightingDot(picked: Boolean, modifier: Modifier = Modifier) {
+fun SightingDot(
+    picked: Boolean,
+    modifier: Modifier = Modifier,
+) {
     val colors = CampusTheme.colors
     val side = if (picked) 24.dp else 16.dp
 
@@ -137,10 +156,16 @@ fun SightingDot(picked: Boolean, modifier: Modifier = Modifier) {
 
 // the picked sighting: its print, the zone, when and who, and Open photo
 @Composable
-fun SightingCard(photo: CatPhoto, onOpenPhoto: () -> Unit, modifier: Modifier = Modifier) {
+fun SightingCard(
+    photo: CatPhoto,
+    onOpenPhoto: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val colors = CampusTheme.colors
     val taken = stringResource(Res.string.when_date, dayMonthOf(photo.takenAt), hourMinuteOf(photo.takenAt))
-    val line = photo.takenBy?.let { stringResource(Res.string.map_sighting_when_by, taken, stringResource(Res.string.photo_by, it.username)) } ?: taken
+    val line =
+        photo.takenBy?.let { stringResource(Res.string.map_sighting_when_by, taken, stringResource(Res.string.photo_by, it.username)) }
+            ?: taken
 
     Row(
         modifier
@@ -154,7 +179,13 @@ fun SightingCard(photo: CatPhoto, onOpenPhoto: () -> Unit, modifier: Modifier = 
     ) {
         Polaroid(rememberAsyncImagePainter(photo.imageUrl), Modifier.width(66.dp).tilt(PRINT_TILT), tape = false)
         Column(Modifier.weight(1f)) {
-            Text(photo.locationName, style = CampusTheme.type.bodyStrong.copy(fontSize = 15.sp), color = colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                photo.locationName,
+                style = CampusTheme.type.bodyStrong.copy(fontSize = 15.sp),
+                color = colors.ink,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
             Text(line, style = CampusTheme.type.handSmall, color = colors.soft, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
         InkControl(onOpenPhoto, text = stringResource(Res.string.map_open_photo), modifier = Modifier.padding(end = 2.dp))

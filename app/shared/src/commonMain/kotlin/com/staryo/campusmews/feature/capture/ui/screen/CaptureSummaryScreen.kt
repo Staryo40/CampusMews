@@ -91,7 +91,7 @@ fun CaptureSummaryScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val deleteState by deletion.state.collectAsStateWithLifecycle()
     var confirming by rememberSaveable { mutableStateOf(false) }
-    
+
     CaptureSummaryContent(
         state = state,
         from = from,
@@ -104,10 +104,11 @@ fun CaptureSummaryScreen(
         onOpenCollection = onOpenCollection,
         onOpenMap = onOpenMap,
         // a recap from your history is always your own photo
-        onDelete = {
-            deletion.ask(captureId)
-            confirming = true
-        }.takeIf { from == SummaryFrom.History },
+        onDelete =
+            {
+                deletion.ask(captureId)
+                confirming = true
+            }.takeIf { from == SummaryFrom.History },
     )
     state.summary?.let { summary ->
         DeletePhotoSheet(
@@ -138,36 +139,44 @@ fun CaptureSummaryContent(
     onDelete: (() -> Unit)? = null,
 ) {
     val fresh = from == SummaryFrom.Reveal
-    
+
     // Back on a fresh summary is Spot another cat
     NavigationBackHandler(rememberNavigationEventState(NavigationEventInfo.None), isBackEnabled = fresh) { onBackToCamera() }
     val summary = state.summary
     when {
-        summary != null -> SummaryContent(
-            summary = summary,
-            main = state.main,
-            wholePhoto = state.wholePhoto,
-            from = from,
-            onSelectWhole = onSelectWhole,
-            onSelectCat = onSelectCat,
-            onBack = onBack,
-            onBackToCamera = onBackToCamera,
-            onOpenCat = onOpenCat,
-            onOpenCollection = onOpenCollection,
-            onOpenMap = onOpenMap,
-            onDelete = onDelete,
-            modifier = modifier,
-        )
-        state.failure != null -> BlockedPage(
-            modifier = modifier,
-            title = stringResource(Res.string.summary_error_title),
-            line = stringResource(Res.string.summary_error_line),
-            action = stringResource(Res.string.try_again),
-            onAction = onRetry,
-        ) {
-            Polaroid(null, Modifier.width(190.dp).tilt(-3f), caption = "…")
+        summary != null -> {
+            SummaryContent(
+                summary = summary,
+                main = state.main,
+                wholePhoto = state.wholePhoto,
+                from = from,
+                onSelectWhole = onSelectWhole,
+                onSelectCat = onSelectCat,
+                onBack = onBack,
+                onBackToCamera = onBackToCamera,
+                onOpenCat = onOpenCat,
+                onOpenCollection = onOpenCollection,
+                onOpenMap = onOpenMap,
+                onDelete = onDelete,
+                modifier = modifier,
+            )
         }
-        else -> SummaryLoading(modifier)
+
+        state.failure != null -> {
+            BlockedPage(
+                modifier = modifier,
+                title = stringResource(Res.string.summary_error_title),
+                line = stringResource(Res.string.summary_error_line),
+                action = stringResource(Res.string.try_again),
+                onAction = onRetry,
+            ) {
+                Polaroid(null, Modifier.width(190.dp).tilt(-3f), caption = "…")
+            }
+        }
+
+        else -> {
+            SummaryLoading(modifier)
+        }
     }
 }
 
@@ -195,7 +204,7 @@ private fun SummaryContent(
     val slides = rising && layout == WindowLayout.Phone
     val lift = remember { Animatable(if (slides) HERO_RISE_DP else 0f) }
     val rest = remember { Animatable(if (rising) 0f else 1f) }
-    
+
     LaunchedEffect(Unit) {
         if (slides) lift.animateTo(0f, tween(520, easing = FastOutSlowInEasing))
         rest.animateTo(1f, tween(300))
@@ -221,7 +230,11 @@ private fun SummaryContent(
                 SummaryWholePhotoLine(1 + summary.others.size)
             } else {
                 SummaryCatDetails(summary, selected, onOpenMap = { onOpenMap(selected.cat.id) })
-                if (layout == WindowLayout.Wide) SummaryMap(summary, selected, { onOpenMap(selected.cat.id) }, Modifier.padding(top = 26.dp))
+                if (layout ==
+                    WindowLayout.Wide
+                ) {
+                    SummaryMap(summary, selected, { onOpenMap(selected.cat.id) }, Modifier.padding(top = 26.dp))
+                }
             }
         }
     }
@@ -235,7 +248,7 @@ private fun SummaryContent(
             inline = inline,
         )
     }
-    
+
     PaperBackground(modifier.fillMaxSize()) {
         if (layout == WindowLayout.Phone) {
             Column(Modifier.fillMaxSize()) {
@@ -270,7 +283,11 @@ private fun SummaryContent(
 
 // Back (unless it's fresh from the reveal) and the photo's menu, over the top corners
 @Composable
-private fun BoxScope.SummaryTopControls(from: SummaryFrom, onBack: () -> Unit, onDelete: (() -> Unit)?) {
+private fun BoxScope.SummaryTopControls(
+    from: SummaryFrom,
+    onBack: () -> Unit,
+    onDelete: (() -> Unit)?,
+) {
     if (from != SummaryFrom.Reveal) {
         InkControl(
             onClick = onBack,

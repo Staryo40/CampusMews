@@ -15,9 +15,9 @@ import com.staryo.campusmews.common.session.TokenStorage
 import com.staryo.campusmews.di.initKoin
 import com.staryo.campusmews.feature.account.data.LocationAskStore
 import com.staryo.campusmews.feature.account.data.ProviderRedirects
-import org.koin.dsl.module
 import com.staryo.campusmews.feature.capture.data.CameraPrefs
 import com.staryo.campusmews.feature.capture.data.SharedPreferencesCameraPrefs
+import org.koin.dsl.module
 
 class ItbCatProjectApplication : Application() {
     override fun onCreate() {
@@ -32,7 +32,13 @@ class ItbCatProjectApplication : Application() {
                 single<Connectivity> { AndroidConnectivity(this@ItbCatProjectApplication) }
                 single<CameraPrefs> { SharedPreferencesCameraPrefs(this@ItbCatProjectApplication) }
                 single<LocationSource> {
-                    if (BuildConfig.FIXED_LOCATION) FixedLocationSource(LocationFix.At(FIXED_SPOT)) else AndroidLocationSource(this@ItbCatProjectApplication)
+                    if (BuildConfig.FIXED_LOCATION) {
+                        FixedLocationSource(
+                            LocationFix.At(FIXED_SPOT),
+                        )
+                    } else {
+                        AndroidLocationSource(this@ItbCatProjectApplication)
+                    }
                 }
             },
         )

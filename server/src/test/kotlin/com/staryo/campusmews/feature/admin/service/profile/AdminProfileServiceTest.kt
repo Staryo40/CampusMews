@@ -19,18 +19,29 @@ class AdminProfileServiceTest {
         val gary = rows.profile("Gary")
         rows.photo(gary, DetectionIdentityState.CONFIRMED)
         rows.photo(gary, DetectionIdentityState.SUSPECTED)
-        
+
         val unconfirmed = rows.profile()
         rows.photo(unconfirmed, DetectionIdentityState.WILD)
 
         val profiles = service.profiles().associateBy { it.id }
-        
+
         assertEquals(setOf(gary, unconfirmed), profiles.keys)
         assertEquals(
             setOf(DetectionIdentityState.CONFIRMED, DetectionIdentityState.SUSPECTED),
-            profiles.getValue(gary).photos.map { it.state }.toSet(),
+            profiles
+                .getValue(gary)
+                .photos
+                .map { it.state }
+                .toSet(),
         )
         assertEquals("Gary", profiles.getValue(gary).displayName)
-        assertEquals(DetectionIdentityState.WILD, profiles.getValue(unconfirmed).photos.single().state)
+        assertEquals(
+            DetectionIdentityState.WILD,
+            profiles
+                .getValue(unconfirmed)
+                .photos
+                .single()
+                .state,
+        )
     }
 }

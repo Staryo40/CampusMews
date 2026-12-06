@@ -34,7 +34,7 @@ fun InkTextField(
     val colors = CampusTheme.colors
     val shape = CampusTheme.shapes.control
     val style = CampusTheme.type.body.copy(color = colors.ink)
-    
+
     BasicTextField(
         value,
         onChange,

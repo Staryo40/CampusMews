@@ -29,7 +29,9 @@ actual fun rememberLiveCamera(active: Boolean): LiveCamera? {
     return remember(context) { if (hasTouchScreen()) BrowserCamera(context) else null }
 }
 
-private class BrowserCamera(private val context: PlatformContext) : LiveCamera {
+private class BrowserCamera(
+    private val context: PlatformContext,
+) : LiveCamera {
     override val access: CameraAccess = CameraAccess.Ready
 
     override fun askAgain() = Unit
@@ -59,8 +61,9 @@ private class BrowserCamera(private val context: PlatformContext) : LiveCamera {
 private fun hasTouchScreen(): Boolean = js("window.matchMedia('(pointer: coarse)').matches")
 
 // answers once with a data URL, or '' when backed out; not every browser fires cancel, so focus coming back without a file counts too
-private fun openCamera(onResult: (String) -> Unit): Unit = js(
-    """(function() {
+private fun openCamera(onResult: (String) -> Unit): Unit =
+    js(
+        """(function() {
         var settled = false, picked = false;
         function finish(value) { if (settled) return; settled = true; onResult(value); }
         var input = document.createElement('input');
@@ -84,4 +87,4 @@ private fun openCamera(onResult: (String) -> Unit): Unit = js(
         window.addEventListener('focus', onFocus);
         input.click();
     })()""",
-)
+    )

@@ -29,65 +29,88 @@ import kotlin.uuid.Uuid
 
 class ProviderRedirectsTest {
     private val player = Player(Uuid.parse("0f8fad5b-d9cb-469f-a165-70867728950e"), "Staryo", null)
-    private val signedIn = HttpStatusCode.OK to ApiJson.encodeToString<SignInResponse>(SignInResponse.SignedIn("access-1", Me(player, listOf("github"))))
+    private val signedIn =
+        HttpStatusCode.OK to ApiJson.encodeToString<SignInResponse>(SignInResponse.SignedIn("access-1", Me(player, listOf("github"))))
     private val pending = InMemoryTokenStorage()
     private lateinit var session: Session
 
     @Test
-    fun theAwaitedCodeSignsInAsACode() = runTest {
-        val engine = RecordingEngine(answers = listOf(signedIn))
-        val redirects = start(engine)
-        val state = redirects.expect(SignInProvider.GitHub, "android")
+    fun theAwaitedCodeSignsInAsACode() =
+        runTest {
+            val engine = RecordingEngine(answers = listOf(signedIn))
+            val redirects = start(engine)
+            val state = redirects.expect(SignInProvider.GitHub, "android")
 
-        assertTrue(redirects.deliver("campusmews://auth/github?provider=github&state=$state&code=abc"))
+            assertTrue(redirects.deliver("campusmews://auth/github?provider=github&state=$state&code=abc"))
 
-        session.state.first { it is SessionState.SignedIn }
-        assertEquals("/api/auth/github", engine.requests.single().url.encodedPath)
-        assertEquals(SignIn("abc", CredentialKind.CODE), ApiJson.decodeFromString<SignIn>(engine.requests.single().body.toByteArray().decodeToString()))
-    }
-
-    @Test
-    fun aStrangeStateIsIgnored() = runTest {
-        val engine = RecordingEngine(answers = listOf(signedIn))
-        val redirects = start(engine)
-        redirects.expect(SignInProvider.GitHub, "android")
-
-        assertFalse(redirects.deliver("campusmews://auth/github?state=android.someone-else&code=abc"))
-        runCurrent()
-
-        assertTrue(engine.requests.isEmpty())
-    }
-
-    @Test
-    fun aCancelIsTakenOnceAndSignsNobodyIn() = runTest {
-        val engine = RecordingEngine(answers = listOf(signedIn))
-        val redirects = start(engine)
-        val state = redirects.expect(SignInProvider.Google, "web")
-        val cancel = "http://localhost:8081/?provider=google&state=$state&error=access_denied"
-
-        assertTrue(redirects.deliver(cancel))
-        assertFalse(redirects.deliver(cancel))
-        runCurrent()
-
-        assertTrue(engine.requests.isEmpty())
-    }
+            session.state.first { it is SessionState.SignedIn }
+            assertEquals(
+                "/api/auth/github",
+                engine.requests
+                    .single()
+                    .url.encodedPath,
+            )
+            assertEquals(
+                SignIn("abc", CredentialKind.CODE),
+                ApiJson.decodeFromString<SignIn>(
+                    engine.requests
+                        .single()
+                        .body
+                        .toByteArray()
+                        .decodeToString(),
+                ),
+            )
+        }
 
     @Test
-    fun aRefusedCodeFailsThatProvider() = runTest {
-        val redirects = start(RecordingEngine(answers = listOf(HttpStatusCode.Unauthorized to "{}")))
-        val state = redirects.expect(SignInProvider.GitHub, "android")
+    fun aStrangeStateIsIgnored() =
+        runTest {
+            val engine = RecordingEngine(answers = listOf(signedIn))
+            val redirects = start(engine)
+            redirects.expect(SignInProvider.GitHub, "android")
 
-        redirects.deliver("campusmews://auth/github?state=$state&code=stale")
+            assertFalse(redirects.deliver("campusmews://auth/github?state=android.someone-else&code=abc"))
+            runCurrent()
 
-        assertEquals(SignInProvider.GitHub, redirects.failed.first())
-    }
+            assertTrue(engine.requests.isEmpty())
+        }
+
+    @Test
+    fun aCancelIsTakenOnceAndSignsNobodyIn() =
+        runTest {
+            val engine = RecordingEngine(answers = listOf(signedIn))
+            val redirects = start(engine)
+            val state = redirects.expect(SignInProvider.Google, "web")
+            val cancel = "http://localhost:8081/?provider=google&state=$state&error=access_denied"
+
+            assertTrue(redirects.deliver(cancel))
+            assertFalse(redirects.deliver(cancel))
+            runCurrent()
+
+            assertTrue(engine.requests.isEmpty())
+        }
+
+    @Test
+    fun aRefusedCodeFailsThatProvider() =
+        runTest {
+            val redirects = start(RecordingEngine(answers = listOf(HttpStatusCode.Unauthorized to "{}")))
+            val state = redirects.expect(SignInProvider.GitHub, "android")
+
+            redirects.deliver("campusmews://auth/github?state=$state&code=stale")
+
+            assertEquals(SignInProvider.GitHub, redirects.failed.first())
+        }
 
     @Test
     fun providersGetTheirOwnSignInPages() {
-        val github = authorizeUrl(ProviderRequest(SignInProvider.GitHub, "gh-id", "http://localhost:8080/auth/github/callback", "android.1"))
+        val github =
+            authorizeUrl(ProviderRequest(SignInProvider.GitHub, "gh-id", "http://localhost:8080/auth/github/callback", "android.1"))
         val google = authorizeUrl(ProviderRequest(SignInProvider.Google, "g-id", "http://localhost:8080/auth/google/callback", "web.2"))
 
-        assertEquals("https://github.com/login/oauth/authorize?client_id=gh-id&redirect_uri=http%3A%2F%2Flocalhost%3A8080%2Fauth%2Fgithub%2Fcallback&state=android.1", github)
+        assertEquals(
+            "https://github.com/login/oauth/authorize?client_id=gh-id&redirect_uri=http%3A%2F%2Flocalhost%3A8080%2Fauth%2Fgithub%2Fcallback&state=android.1",
+            github,
+        )
         assertEquals(
             "https://accounts.google.com/o/oauth2/v2/auth?client_id=g-id&redirect_uri=http%3A%2F%2Flocalhost%3A8080%2Fauth%2Fgoogle%2Fcallback&state=web.2&response_type=code&scope=openid",
             google,

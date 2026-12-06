@@ -5,9 +5,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -71,16 +71,17 @@ fun CameraOverlay(
     val colors = CampusTheme.colors
     val walkedOut = state.block is ShutterBlock.OutsideCampus
     val fuzzy = state.block == ShutterBlock.FuzzyLocation
-    
+
     val sideways = windowLayout() == WindowLayout.Landscape
     val place: @Composable () -> Unit = {
         InkControl(
             onClick = onOpenMap,
-            text = when {
-                walkedOut -> stringResource(Res.string.chip_outside)
-                fuzzy -> stringResource(Res.string.chip_locating)
-                else -> state.placeName ?: stringResource(Res.string.chip_campus)
-            },
+            text =
+                when {
+                    walkedOut -> stringResource(Res.string.chip_outside)
+                    fuzzy -> stringResource(Res.string.chip_locating)
+                    else -> state.placeName ?: stringResource(Res.string.chip_campus)
+                },
             icon = painterResource(Res.drawable.ic_pin),
             iconTint = colors.blue,
         )
@@ -97,9 +98,9 @@ fun CameraOverlay(
             }
         }
     }
-    
+
     val canShoot = state.canShoot && !starting && !phoneOnly && (seen == null || seen.cats.isNotEmpty())
-    
+
     Box(modifier.fillMaxSize().background(colors.cameraDark)) {
         preview?.invoke(Modifier.fillMaxSize())
         if (seen != null && state.detectionMode != DetectionMode.NoBoxes) {
@@ -162,7 +163,13 @@ fun CameraOverlay(
 }
 
 @Composable
-private fun CameraStatus(walkedOut: Boolean, fuzzy: Boolean, starting: Boolean, phoneOnly: Boolean, modifier: Modifier = Modifier) {
+private fun CameraStatus(
+    walkedOut: Boolean,
+    fuzzy: Boolean,
+    starting: Boolean,
+    phoneOnly: Boolean,
+    modifier: Modifier = Modifier,
+) {
     when {
         phoneOnly -> StatusTag(stringResource(Res.string.status_phone_only), StatusTone.Blocked, modifier)
         walkedOut -> StatusTag(stringResource(Res.string.status_outside), StatusTone.Blocked, modifier)
@@ -173,10 +180,11 @@ private fun CameraStatus(walkedOut: Boolean, fuzzy: Boolean, starting: Boolean, 
 }
 
 @Composable
-private fun flashLabel(flash: FlashMode): String = stringResource(
-    when (flash) {
-        FlashMode.Auto -> Res.string.flash_auto
-        FlashMode.On -> Res.string.flash_on
-        FlashMode.Off -> Res.string.flash_off
-    },
-)
+private fun flashLabel(flash: FlashMode): String =
+    stringResource(
+        when (flash) {
+            FlashMode.Auto -> Res.string.flash_auto
+            FlashMode.On -> Res.string.flash_on
+            FlashMode.Off -> Res.string.flash_off
+        },
+    )

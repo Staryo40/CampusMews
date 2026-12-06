@@ -9,14 +9,15 @@ import io.ktor.server.auth.AuthenticationChecked
 import io.ktor.server.auth.principal
 import org.koin.ktor.ext.get
 
-val AdminOnly = createRouteScopedPlugin("AdminOnly") {
-    val adminConfig = application.get<AdminConfig>()
+val AdminOnly =
+    createRouteScopedPlugin("AdminOnly") {
+        val adminConfig = application.get<AdminConfig>()
 
-    on(AuthenticationChecked) { call ->
-        val userId = call.principal<PlayerPrincipal>()?.userId
-        when {
-            userId == null -> call.respondError(ErrorCode.NOT_SIGNED_IN)
-            !adminConfig.isAdmin(userId) -> call.respondError(ErrorCode.ADMIN_ONLY)
+        on(AuthenticationChecked) { call ->
+            val userId = call.principal<PlayerPrincipal>()?.userId
+            when {
+                userId == null -> call.respondError(ErrorCode.NOT_SIGNED_IN)
+                !adminConfig.isAdmin(userId) -> call.respondError(ErrorCode.ADMIN_ONLY)
+            }
         }
     }
-}

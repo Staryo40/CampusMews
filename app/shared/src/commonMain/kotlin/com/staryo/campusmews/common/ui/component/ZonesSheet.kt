@@ -4,8 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -14,6 +12,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
@@ -77,13 +77,14 @@ import org.jetbrains.compose.resources.stringResource
 private val FieldShape = RoundedCornerShape(12.dp)
 private val BoxShape = RoundedCornerShape(6.dp)
 private val TrackShape = RoundedCornerShape(13.dp)
-private val BandNames = mapOf(
-    1 to Res.string.zone_band_1,
-    2 to Res.string.zone_band_2,
-    3 to Res.string.zone_band_3,
-    4 to Res.string.zone_band_4,
-    5 to Res.string.zone_band_5,
-)
+private val BandNames =
+    mapOf(
+        1 to Res.string.zone_band_1,
+        2 to Res.string.zone_band_2,
+        3 to Res.string.zone_band_3,
+        4 to Res.string.zone_band_4,
+        5 to Res.string.zone_band_5,
+    )
 
 // pick zones to see only the cats usually around them; ticks wait for Show, the counts follow the cats given;
 // the map adds its borders switch on top, which acts at once
@@ -106,13 +107,24 @@ fun ZonesSheet(
     var reveal by remember(visible) { mutableStateOf<String?>(null) }
     val groups = zoneGroupsOf(zones, cats, search)
     val toggle = { name: String -> draft = if (name in draft) draft - name else draft + name }
-    
+
     CampusSheet(visible, onDismiss, stringResource(Res.string.zones_title), sidePanel = sidePanel, modifier = modifier) {
         showBorders?.let { BordersSwitch(it, onToggleBorders, Modifier.padding(top = 10.dp, bottom = 12.dp)) }
         Text(stringResource(Res.string.zones_note), style = CampusTheme.type.handSmall, color = CampusTheme.colors.soft)
         SearchField(search, { search = it }, stringResource(Res.string.zones_search, zones.size), Modifier.padding(top = 10.dp))
-        yourZone?.let { YourZone(it, onTick = { draft = draft + it; reveal = it }, Modifier.padding(top = 10.dp)) }
-        Column(Modifier.weight(1f, fill = false).heightIn(min = 120.dp).verticalScroll(rememberScrollState()).padding(bottom = 12.dp)) {
+        yourZone?.let {
+            YourZone(it, onTick = {
+                draft = draft + it
+                reveal = it
+            }, Modifier.padding(top = 10.dp))
+        }
+        Column(
+            Modifier
+                .weight(1f, fill = false)
+                .heightIn(min = 120.dp)
+                .verticalScroll(rememberScrollState())
+                .padding(bottom = 12.dp),
+        ) {
             groups.forEach { group ->
                 Group(group, draft, reveal, toggle, onTickAll = { draft = draft + group.zones.map { it.name } })
             }
@@ -127,16 +139,26 @@ fun ZonesSheet(
 
 // one cat's map: the Zones control only switches the borders, since filtering one cat by zone means nothing
 @Composable
-fun ZoneBordersSheet(visible: Boolean, showBorders: Boolean, onToggleBorders: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+fun ZoneBordersSheet(
+    visible: Boolean,
+    showBorders: Boolean,
+    onToggleBorders: () -> Unit,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     CampusSheet(visible, onDismiss, stringResource(Res.string.zones_title), modifier = modifier) {
         BordersSwitch(showBorders, onToggleBorders, Modifier.padding(top = 10.dp, bottom = 8.dp))
     }
 }
 
 @Composable
-private fun BordersSwitch(on: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier) {
+private fun BordersSwitch(
+    on: Boolean,
+    onToggle: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val colors = CampusTheme.colors
-    
+
     Row(
         modifier
             .fillMaxWidth()
@@ -166,10 +188,16 @@ private fun BordersSwitch(on: Boolean, onToggle: () -> Unit, modifier: Modifier 
 }
 
 @Composable
-internal fun SearchField(value: String, onChange: (String) -> Unit, hint: String, modifier: Modifier = Modifier, icon: Boolean = true) {
+internal fun SearchField(
+    value: String,
+    onChange: (String) -> Unit,
+    hint: String,
+    modifier: Modifier = Modifier,
+    icon: Boolean = true,
+) {
     val colors = CampusTheme.colors
     val style = CampusTheme.type.bodySmall.copy(color = colors.ink)
-    
+
     BasicTextField(
         value,
         onChange,
@@ -187,7 +215,14 @@ internal fun SearchField(value: String, onChange: (String) -> Unit, hint: String
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (icon) Icon(painterResource(Res.drawable.ic_filter), contentDescription = null, tint = colors.soft, modifier = Modifier.size(16.dp))
+                if (icon) {
+                    Icon(
+                        painterResource(Res.drawable.ic_filter),
+                        contentDescription = null,
+                        tint = colors.soft,
+                        modifier = Modifier.size(16.dp),
+                    )
+                }
                 Box(Modifier.weight(1f)) {
                     if (value.isEmpty()) Text(hint, style = style, color = colors.soft)
                     field()
@@ -199,10 +234,14 @@ internal fun SearchField(value: String, onChange: (String) -> Unit, hint: String
 
 // the zone you're standing in, as a one-tap shortcut
 @Composable
-private fun YourZone(name: String, onTick: () -> Unit, modifier: Modifier = Modifier) {
+private fun YourZone(
+    name: String,
+    onTick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val colors = CampusTheme.colors
     val prefix = stringResource(Res.string.zones_you_are_in, name)
-    
+
     Row(
         modifier
             .fillMaxWidth()
@@ -230,10 +269,16 @@ private fun YourZone(name: String, onTick: () -> Unit, modifier: Modifier = Modi
 }
 
 @Composable
-private fun ColumnScope.Group(group: ZoneGroup, ticked: Set<String>, reveal: String?, onToggle: (String) -> Unit, onTickAll: () -> Unit) {
+private fun ColumnScope.Group(
+    group: ZoneGroup,
+    ticked: Set<String>,
+    reveal: String?,
+    onToggle: (String) -> Unit,
+    onTickAll: () -> Unit,
+) {
     val colors = CampusTheme.colors
     val header = CampusTheme.type.label.copy(fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 0.5.sp)
-    
+
     Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(stringResource(bandNameOf(group.band)), style = header, color = colors.soft, modifier = Modifier.weight(1f))
         Text(
@@ -244,7 +289,13 @@ private fun ColumnScope.Group(group: ZoneGroup, ticked: Set<String>, reveal: Str
             modifier = Modifier.clickable(role = Role.Button, onClick = onTickAll).heightIn(min = 32.dp).padding(start = 12.dp, top = 8.dp),
         )
     }
-    Column(Modifier.padding(top = 6.dp).fillMaxWidth().background(colors.card, FieldShape).padding(horizontal = 12.dp)) {
+    Column(
+        Modifier
+            .padding(top = 6.dp)
+            .fillMaxWidth()
+            .background(colors.card, FieldShape)
+            .padding(horizontal = 12.dp),
+    ) {
         group.zones.forEachIndexed { index, zone ->
             if (index > 0) HorizontalDivider(thickness = 1.5.dp, color = colors.line)
             ZoneLine(zone, zone.name in ticked, revealed = zone.name == reveal) { onToggle(zone.name) }
@@ -253,15 +304,24 @@ private fun ColumnScope.Group(group: ZoneGroup, ticked: Set<String>, reveal: Str
 }
 
 @Composable
-private fun ZoneLine(zone: ZoneRow, checked: Boolean, revealed: Boolean, onToggle: () -> Unit) {
+private fun ZoneLine(
+    zone: ZoneRow,
+    checked: Boolean,
+    revealed: Boolean,
+    onToggle: () -> Unit,
+) {
     val colors = CampusTheme.colors
     val empty = zone.cats == 0
     val requester = remember { BringIntoViewRequester() }
 
     LaunchedEffect(revealed) { if (revealed) requester.bringIntoView() }
-    
+
     Row(
-        Modifier.bringIntoViewRequester(requester).fillMaxWidth().clickable(role = Role.Checkbox, onClick = onToggle).heightIn(min = 44.dp),
+        Modifier
+            .bringIntoViewRequester(requester)
+            .fillMaxWidth()
+            .clickable(role = Role.Checkbox, onClick = onToggle)
+            .heightIn(min = 44.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -283,7 +343,7 @@ private fun ZoneLine(zone: ZoneRow, checked: Boolean, revealed: Boolean, onToggl
 @Composable
 internal fun TickBox(checked: Boolean) {
     val colors = CampusTheme.colors
-    
+
     Box(
         Modifier
             .size(20.dp)
@@ -292,16 +352,30 @@ internal fun TickBox(checked: Boolean) {
             .drawBehind {
                 if (!checked) return@drawBehind
                 val stroke = 2.dp.toPx()
-                drawLine(colors.ink, Offset(size.width * 0.27f, size.height * 0.5f), Offset(size.width * 0.44f, size.height * 0.67f), stroke)
-                drawLine(colors.ink, Offset(size.width * 0.44f, size.height * 0.67f), Offset(size.width * 0.75f, size.height * 0.33f), stroke)
+                drawLine(
+                    colors.ink,
+                    Offset(size.width * 0.27f, size.height * 0.5f),
+                    Offset(size.width * 0.44f, size.height * 0.67f),
+                    stroke,
+                )
+                drawLine(
+                    colors.ink,
+                    Offset(size.width * 0.44f, size.height * 0.67f),
+                    Offset(size.width * 0.75f, size.height * 0.33f),
+                    stroke,
+                )
             },
     )
 }
 
 @Composable
-private fun Footer(showing: Int, onClear: () -> Unit, onShow: () -> Unit) {
+private fun Footer(
+    showing: Int,
+    onClear: () -> Unit,
+    onShow: () -> Unit,
+) {
     val colors = CampusTheme.colors
-    
+
     Row(
         Modifier
             .fillMaxWidth()

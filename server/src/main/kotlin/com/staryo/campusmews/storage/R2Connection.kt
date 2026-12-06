@@ -12,25 +12,31 @@ import software.amazon.awssdk.services.s3.S3Configuration
 import software.amazon.awssdk.services.s3.presigner.S3Presigner
 import java.net.URI
 
-class R2Connection(config: R2Config) {
+class R2Connection(
+    config: R2Config,
+) {
     private val credentials = StaticCredentialsProvider.create(AwsBasicCredentials.create(config.accessKeyId, config.secretAccessKey))
     private val pathStyle = S3Configuration.builder().pathStyleAccessEnabled(true).build()
 
-    val client: S3Client = S3Client.builder()
-        .endpointOverride(URI.create(config.endpoint))
-        .region(Region.of("auto"))
-        .credentialsProvider(credentials)
-        .serviceConfiguration(pathStyle)
-        .httpClient(UrlConnectionHttpClient.create())
-        // R2 rejects the SDK's default extra checksums
-        .requestChecksumCalculation(RequestChecksumCalculation.WHEN_REQUIRED)
-        .responseChecksumValidation(ResponseChecksumValidation.WHEN_REQUIRED)
-        .build()
+    val client: S3Client =
+        S3Client
+            .builder()
+            .endpointOverride(URI.create(config.endpoint))
+            .region(Region.of("auto"))
+            .credentialsProvider(credentials)
+            .serviceConfiguration(pathStyle)
+            .httpClient(UrlConnectionHttpClient.create())
+            // R2 rejects the SDK's default extra checksums
+            .requestChecksumCalculation(RequestChecksumCalculation.WHEN_REQUIRED)
+            .responseChecksumValidation(ResponseChecksumValidation.WHEN_REQUIRED)
+            .build()
 
-    val presigner: S3Presigner = S3Presigner.builder()
-        .endpointOverride(URI.create(config.endpoint))
-        .region(Region.of("auto"))
-        .credentialsProvider(credentials)
-        .serviceConfiguration(pathStyle)
-        .build()
+    val presigner: S3Presigner =
+        S3Presigner
+            .builder()
+            .endpointOverride(URI.create(config.endpoint))
+            .region(Region.of("auto"))
+            .credentialsProvider(credentials)
+            .serviceConfiguration(pathStyle)
+            .build()
 }

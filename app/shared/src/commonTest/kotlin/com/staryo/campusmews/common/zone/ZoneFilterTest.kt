@@ -12,7 +12,10 @@ class ZoneFilterTest {
     private val abu = sampleCat().copy(id = Uuid.random(), zoneNames = listOf("CC Barat"))
     private val cats = listOf(oyen, belang, abu)
 
-    private fun zone(name: String, band: Int?) = Zone(Uuid.random(), name, emptyList(), band)
+    private fun zone(
+        name: String,
+        band: Int?,
+    ) = Zone(Uuid.random(), name, emptyList(), band)
 
     @Test
     fun nothingTickedKeepsEveryCat() {
@@ -52,6 +55,13 @@ class ZoneFilterTest {
     fun countsFollowTheCatsGiven() {
         val zones = listOf(zone("Labtek V", 3))
 
-        assertEquals(1, zoneGroupsOf(zones, listOf(belang)).single().zones.single().cats)
+        assertEquals(
+            1,
+            zoneGroupsOf(zones, listOf(belang))
+                .single()
+                .zones
+                .single()
+                .cats,
+        )
     }
 }

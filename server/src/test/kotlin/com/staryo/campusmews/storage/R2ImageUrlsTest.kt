@@ -13,7 +13,7 @@ class R2ImageUrlsTest {
     @Test
     fun urlPointsAtTheBucketAndKey() {
         val url = URI.create(urls.urlFor("captures/a.jpg"))
-        
+
         assertEquals("account-1.r2.cloudflarestorage.com", url.host)
         assertEquals("/itbcatproject-test/captures/a.jpg", url.path)
     }
@@ -21,7 +21,7 @@ class R2ImageUrlsTest {
     @Test
     fun urlIsSignedForADay() {
         val query = URI.create(urls.urlFor("captures/a.jpg")).query
-        
+
         assertTrue("X-Amz-Expires=86400" in query)
         assertTrue("X-Amz-Signature=" in query)
         assertTrue("X-Amz-Credential=test-key" in query)

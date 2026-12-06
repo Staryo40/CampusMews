@@ -16,6 +16,7 @@ import kotlin.uuid.Uuid
 
 class PinMarksTest {
     private val here = sampleCat().copy(id = Uuid.fromLongs(0, 1), pin = GeoLocation(-6.8905, 107.6105))
+
     // about 30 m north of it
     private val north = sampleCat().copy(id = Uuid.fromLongs(0, 2), pin = GeoLocation(-6.8905 + 30 / 111_320.0, 107.6105))
     private val sameSpot = sampleCat().copy(id = Uuid.fromLongs(0, 3), pin = here.pin)

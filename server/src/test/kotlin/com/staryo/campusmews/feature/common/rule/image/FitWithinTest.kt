@@ -35,9 +35,16 @@ class FitWithinTest {
         assertSize(512, 1, fitWithin(plain(3000, 2), 512))
     }
 
-    private fun plain(width: Int, height: Int): BufferedImage = image(width, height) { _, _ -> BLUE }
+    private fun plain(
+        width: Int,
+        height: Int,
+    ): BufferedImage = image(width, height) { _, _ -> BLUE }
 
-    private fun assertSize(width: Int, height: Int, image: BufferedImage) {
+    private fun assertSize(
+        width: Int,
+        height: Int,
+        image: BufferedImage,
+    ) {
         assertEquals(width to height, image.width to image.height)
     }
 }

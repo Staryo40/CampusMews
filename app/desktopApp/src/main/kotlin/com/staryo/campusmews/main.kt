@@ -16,10 +16,10 @@ import com.staryo.campusmews.common.session.SignupStore
 import com.staryo.campusmews.common.session.TokenStorage
 import com.staryo.campusmews.di.initKoin
 import com.staryo.campusmews.feature.account.data.ProviderRedirects
-import org.jetbrains.skia.Image
-import org.koin.dsl.module
 import com.staryo.campusmews.feature.capture.data.CameraPrefs
 import com.staryo.campusmews.feature.capture.data.PreferencesCameraPrefs
+import org.jetbrains.skia.Image
+import org.koin.dsl.module
 
 fun main() {
     initKoin(
@@ -46,7 +46,8 @@ fun main() {
 }
 
 @Composable
-private fun appIcon(): Painter = remember {
-    val bytes = object {}.javaClass.getResourceAsStream("/icon.png")!!.use { it.readAllBytes() }
-    BitmapPainter(Image.makeFromEncoded(bytes).toComposeImageBitmap())
-}
+private fun appIcon(): Painter =
+    remember {
+        val bytes = object {}.javaClass.getResourceAsStream("/icon.png")!!.use { it.readAllBytes() }
+        BitmapPainter(Image.makeFromEncoded(bytes).toComposeImageBitmap())
+    }

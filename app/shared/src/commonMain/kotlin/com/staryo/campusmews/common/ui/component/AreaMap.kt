@@ -22,6 +22,7 @@ import kotlin.math.min
 
 // room round the dots, in metres
 private const val MARGIN_METRES = 60f
+
 // the map never zooms in past this, so a cat seen in one spot still shows its surroundings
 private const val MAX_DP_PER_METRE = 1.4f
 private const val MIN_DP_PER_METRE = 0.35f
@@ -36,7 +37,7 @@ fun AreaMap(
     val colors = CampusTheme.colors
     val map = painterResource(Res.drawable.map_area)
     val spots = points.map { BaseMap.fractionOf(it).let { f -> Offset(f.x * BaseMap.AREA_WIDTH_DP, f.y * BaseMap.AREA_HEIGHT_DP) } }
-    
+
     BoxWithConstraints(modifier.clipToBounds()) {
         val width = maxWidth.value
         val height = maxHeight.value
@@ -48,7 +49,7 @@ fun AreaMap(
         val fit = min(width / (right - left + 2 * margin), height / (bottom - top + 2 * margin))
         val scale = fit.coerceIn(MIN_DP_PER_METRE, MAX_DP_PER_METRE) / BaseMap.AREA_DP_PER_METRE
         val shift = Offset(width / 2 - (left + right) / 2 * scale, height / 2 - (top + bottom) / 2 * scale)
-        
+
         Canvas(Modifier.fillMaxSize()) {
             drawRect(colors.mapGround)
             translate(shift.x.dp.toPx(), shift.y.dp.toPx()) {

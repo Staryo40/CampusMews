@@ -62,9 +62,14 @@ private val PhotoShape = RoundedCornerShape(11.dp)
 
 // the picked pin: who it is, where and when it was seen, whether you've met; its sightings or its page
 @Composable
-fun PinCard(cat: CatSummary, onShowSightings: () -> Unit, onOpenCat: () -> Unit, modifier: Modifier = Modifier) {
+fun PinCard(
+    cat: CatSummary,
+    onShowSightings: () -> Unit,
+    onOpenCat: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val colors = CampusTheme.colors
-    
+
     Column(
         modifier
             .fillMaxWidth()
@@ -92,9 +97,14 @@ fun PinCard(cat: CatSummary, onShowSightings: () -> Unit, onOpenCat: () -> Unit,
 
 // wide windows: the same card standing up in the side panel, the cover on top and the buttons stacked
 @Composable
-fun PinPanel(cat: CatSummary, onShowSightings: () -> Unit, onOpenCat: () -> Unit, modifier: Modifier = Modifier) {
+fun PinPanel(
+    cat: CatSummary,
+    onShowSightings: () -> Unit,
+    onOpenCat: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val colors = CampusTheme.colors
-    
+
     Column(
         modifier
             .fillMaxWidth()
@@ -118,9 +128,12 @@ fun PinPanel(cat: CatSummary, onShowSightings: () -> Unit, onOpenCat: () -> Unit
 }
 
 @Composable
-private fun CoverSticker(cat: CatSummary, modifier: Modifier = Modifier) {
+private fun CoverSticker(
+    cat: CatSummary,
+    modifier: Modifier = Modifier,
+) {
     val colors = CampusTheme.colors
-    
+
     Box(
         modifier
             .paperShadow(StickerShape)
@@ -137,9 +150,12 @@ private fun CoverSticker(cat: CatSummary, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun CatName(cat: CatSummary, size: TextUnit) {
+private fun CatName(
+    cat: CatSummary,
+    size: TextUnit,
+) {
     val colors = CampusTheme.colors
-    
+
     Text(
         cat.displayName,
         style = CampusTheme.type.heading.copy(fontSize = size),
@@ -156,23 +172,25 @@ internal fun MetPill(cat: CatSummary) {
     val colors = CampusTheme.colors
     val met = cat.caughtByMe ?: return
     val times = cat.timesMet ?: 0
-    val text = when {
-        !met -> stringResource(Res.string.not_met_yet)
-        times <= 1 -> stringResource(Res.string.pin_met_once)
-        else -> stringResource(Res.string.pin_met_times, times)
-    }
-    val shape = if (met) {
-        Modifier.background(colors.sageTint, CircleShape)
-    } else {
-        Modifier.drawBehind {
-            drawRoundRect(
-                colors.ink,
-                cornerRadius = CornerRadius(size.height / 2),
-                style = Stroke(1.4.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx()))),
-            )
+    val text =
+        when {
+            !met -> stringResource(Res.string.not_met_yet)
+            times <= 1 -> stringResource(Res.string.pin_met_once)
+            else -> stringResource(Res.string.pin_met_times, times)
         }
-    }
-    
+    val shape =
+        if (met) {
+            Modifier.background(colors.sageTint, CircleShape)
+        } else {
+            Modifier.drawBehind {
+                drawRoundRect(
+                    colors.ink,
+                    cornerRadius = CornerRadius(size.height / 2),
+                    style = Stroke(1.4.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx()))),
+                )
+            }
+        }
+
     Text(
         text,
         style = CampusTheme.type.label.copy(fontSize = 12.sp, fontWeight = FontWeight.Black),
@@ -183,17 +201,21 @@ internal fun MetPill(cat: CatSummary) {
 }
 
 @Composable
-private fun SeenLine(cat: CatSummary, modifier: Modifier = Modifier) {
+private fun SeenLine(
+    cat: CatSummary,
+    modifier: Modifier = Modifier,
+) {
     val colors = CampusTheme.colors
-    val seen = when (val last = lastSeenOf(cat.lastSeenAt, Clock.System.now())) {
-        LastSeen.Today -> stringResource(Res.string.pin_seen_today)
-        LastSeen.Yesterday -> stringResource(Res.string.pin_seen_yesterday)
-        is LastSeen.DaysAgo -> stringResource(Res.string.pin_seen_days_ago, last.days)
-        is LastSeen.On -> stringResource(Res.string.pin_seen_on, dayMonthOf(last.at))
-    }
+    val seen =
+        when (val last = lastSeenOf(cat.lastSeenAt, Clock.System.now())) {
+            LastSeen.Today -> stringResource(Res.string.pin_seen_today)
+            LastSeen.Yesterday -> stringResource(Res.string.pin_seen_yesterday)
+            is LastSeen.DaysAgo -> stringResource(Res.string.pin_seen_days_ago, last.days)
+            is LastSeen.On -> stringResource(Res.string.pin_seen_on, dayMonthOf(last.at))
+        }
     val around = stringResource(Res.string.pin_usually_around)
     val place = CampusTheme.type.bodyStrong
-    
+
     Text(
         buildAnnotatedString {
             if (cat.zoneNames.isNotEmpty()) {

@@ -11,16 +11,18 @@ class TokenHeaderTest {
     private val recording = RecordingEngine()
 
     @Test
-    fun tokenIsSentAsBearer() = runTest {
-        recording.client(token = "abc").get("api/me")
+    fun tokenIsSentAsBearer() =
+        runTest {
+            recording.client(token = "abc").get("api/me")
 
-        assertEquals("Bearer abc", recording.request.headers[HttpHeaders.Authorization])
-    }
+            assertEquals("Bearer abc", recording.request.headers[HttpHeaders.Authorization])
+        }
 
     @Test
-    fun noTokenSendsNoHeader() = runTest {
-        recording.client(token = null).get("api/cats")
+    fun noTokenSendsNoHeader() =
+        runTest {
+            recording.client(token = null).get("api/cats")
 
-        assertNull(recording.request.headers[HttpHeaders.Authorization])
-    }
+            assertNull(recording.request.headers[HttpHeaders.Authorization])
+        }
 }

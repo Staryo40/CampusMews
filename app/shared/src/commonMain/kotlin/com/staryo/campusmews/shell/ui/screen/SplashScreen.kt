@@ -25,7 +25,10 @@ import org.jetbrains.compose.resources.stringResource
 
 // nothing moves; it stays until the start screen is ready. The logo is a picture so it shows before the fonts arrive
 @Composable
-fun SplashScreen(modifier: Modifier = Modifier, fontsReady: Boolean = true) {
+fun SplashScreen(
+    modifier: Modifier = Modifier,
+    fontsReady: Boolean = true,
+) {
     GraphPaperZone(modifier.fillMaxSize()) {
         Image(
             painterResource(Res.drawable.logo),
@@ -37,10 +40,11 @@ fun SplashScreen(modifier: Modifier = Modifier, fontsReady: Boolean = true) {
                 stringResource(Res.string.splash_subtitle),
                 style = CampusTheme.type.handLarge,
                 color = CampusTheme.colors.soft,
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .windowInsetsPadding(WindowInsets.navigationBars)
-                    .padding(bottom = 56.dp),
+                modifier =
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .windowInsetsPadding(WindowInsets.navigationBars)
+                        .padding(bottom = 56.dp),
             )
         }
     }

@@ -16,10 +16,10 @@ import com.staryo.campusmews.di.initKoin
 import com.staryo.campusmews.feature.account.data.LocationAskStore
 import com.staryo.campusmews.feature.account.data.ProviderRedirects
 import com.staryo.campusmews.feature.account.data.takeProviderAnswer
-import org.koin.dsl.module
-import org.koin.mp.KoinPlatform
 import com.staryo.campusmews.feature.capture.data.CameraPrefs
 import com.staryo.campusmews.feature.capture.data.LocalStorageCameraPrefs
+import org.koin.dsl.module
+import org.koin.mp.KoinPlatform
 
 @OptIn(ExperimentalComposeUiApi::class)
 fun main() {
@@ -31,7 +31,15 @@ fun main() {
             single { ProviderRedirects(LocalStorageTokenStorage("itbcatproject.pending_sign_in"), get()) }
             single<Connectivity> { BrowserConnectivity() }
             single<CameraPrefs> { LocalStorageCameraPrefs() }
-            single<LocationSource> { if (fixedLocationAsked()) FixedLocationSource(LocationFix.At(FIXED_SPOT)) else BrowserLocationSource() }
+            single<LocationSource> {
+                if (fixedLocationAsked()) {
+                    FixedLocationSource(
+                        LocationFix.At(FIXED_SPOT),
+                    )
+                } else {
+                    BrowserLocationSource()
+                }
+            }
         },
     )
     takeProviderAnswer(KoinPlatform.getKoin().get())

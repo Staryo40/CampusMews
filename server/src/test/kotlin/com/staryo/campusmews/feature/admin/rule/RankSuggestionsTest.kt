@@ -11,7 +11,11 @@ class RankSuggestionsTest {
     private val established = Uuid.parse("00000000-0000-0000-0000-000000000002")
     private val far = Uuid.parse("00000000-0000-0000-0000-000000000003")
 
-    private fun candidate(id: Uuid, score: Double, sightings: Int) = SuggestionCandidate(ProfileScore(id, score, score, 0.0), sightings)
+    private fun candidate(
+        id: Uuid,
+        score: Double,
+        sightings: Int,
+    ) = SuggestionCandidate(ProfileScore(id, score, score, 0.0), sightings)
 
     @Test
     fun nearTieGoesToTheProfileWithMoreSightings() {
@@ -21,10 +25,11 @@ class RankSuggestionsTest {
 
     @Test
     fun candidatesOutsideTheBandKeepScoreOrder() {
-        val ranked = rankSuggestions(
-            listOf(candidate(far, 0.70, 50), candidate(single, 0.95, 1), candidate(established, 0.80, 20)),
-            band = 0.03,
-        )
+        val ranked =
+            rankSuggestions(
+                listOf(candidate(far, 0.70, 50), candidate(single, 0.95, 1), candidate(established, 0.80, 20)),
+                band = 0.03,
+            )
         assertEquals(listOf(single, established, far), ranked.map { it.score.profileId })
     }
 

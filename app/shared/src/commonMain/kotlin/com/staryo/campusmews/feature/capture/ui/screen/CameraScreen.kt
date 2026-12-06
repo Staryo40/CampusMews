@@ -94,9 +94,18 @@ fun CameraScreen(
     }
     when (val phase = state.phase) {
         is CapturePhase.Uploading -> {
-            WaitingPage(phase.upload.photo, phase.placeName, phase.slow, failure = null, onTryAgain = {}, onBackToCamera = {}, onSignIn = {})
+            WaitingPage(
+                phase.upload.photo,
+                phase.placeName,
+                phase.slow,
+                failure = null,
+                onTryAgain = {},
+                onBackToCamera = {},
+                onSignIn = {},
+            )
             return
         }
+
         is CapturePhase.Failed -> {
             SignInSupport()
             WaitingPage(
@@ -111,7 +120,10 @@ fun CameraScreen(
             )
             return
         }
-        else -> Unit
+
+        else -> {
+            Unit
+        }
     }
     (state.phase as? CapturePhase.Revealing)?.let {
         RevealPage(it.summary, it.photo, viewModel::finishReveal)
@@ -128,7 +140,12 @@ fun CameraScreen(
 
         return
     }
-    val pickDemo: (() -> Unit)? = if (state.demoPhotos == true) { { picking = true } } else null
+    val pickDemo: (() -> Unit)? =
+        if (state.demoPhotos == true) {
+            { picking = true }
+        } else {
+            null
+        }
     // without a live camera the shutter offers the demo photos; with one, a long press does
     CameraOverlay(
         state = state,

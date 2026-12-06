@@ -15,10 +15,14 @@ import kotlin.uuid.Uuid
 class PlanRevealTest {
     private var nextX = 0
 
-    private fun outcome(state: DetectionIdentityState, matchScore: Double, detectorScore: Float = 0.9f): DetectionOutcome {
+    private fun outcome(
+        state: DetectionIdentityState,
+        matchScore: Double,
+        detectorScore: Float = 0.9f,
+    ): DetectionOutcome {
         val profile = if (state == WILD) null else Uuid.random()
         val x = nextX++ * 10
-        
+
         return DetectionOutcome(Box(x, 0, x + 5, 5), detectorScore, MatchDecision(state, profile, matchScore))
     }
 

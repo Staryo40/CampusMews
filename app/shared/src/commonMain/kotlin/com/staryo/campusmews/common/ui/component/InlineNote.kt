@@ -31,7 +31,7 @@ fun InlineNote(
     tint: Color = CampusTheme.colors.sunNote,
 ) {
     val colors = CampusTheme.colors
-    
+
     Row(
         modifier
             .background(tint, CampusTheme.shapes.control)
@@ -52,7 +52,11 @@ private fun InlineNotePreview() {
             InlineNote(
                 buildAnnotatedString {
                     append("you haven't met ")
-                    withStyle(SpanStyle(fontFamily = CampusTheme.type.bodyStrong.fontFamily, fontWeight = CampusTheme.type.bodyStrong.fontWeight)) { append("139") }
+                    withStyle(
+                        SpanStyle(fontFamily = CampusTheme.type.bodyStrong.fontFamily, fontWeight = CampusTheme.type.bodyStrong.fontWeight),
+                    ) {
+                        append("139")
+                    }
                     append(" cats yet")
                 },
                 Modifier.fillMaxWidth(),

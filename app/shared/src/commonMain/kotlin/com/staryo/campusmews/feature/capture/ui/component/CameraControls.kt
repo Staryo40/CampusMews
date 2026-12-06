@@ -35,14 +35,13 @@ import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.painter.BitmapPainter
-import androidx.compose.ui.graphics.shadow.Shadow as DropShadow
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import campusmews.app.shared.generated.resources.Res
@@ -61,6 +60,7 @@ import com.staryo.campusmews.feature.capture.presentation.DetectionMode
 import org.jetbrains.compose.resources.decodeToImageBitmap
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import androidx.compose.ui.graphics.shadow.Shadow as DropShadow
 
 private val StatusShape = RoundedCornerShape(10.dp)
 private val ModeShape = RoundedCornerShape(15.dp)
@@ -76,12 +76,13 @@ fun StatusTag(
     modifier: Modifier = Modifier,
 ) {
     val colors = CampusTheme.colors
-    val dot = when (tone) {
-        StatusTone.Fine -> colors.sage
-        StatusTone.Waiting -> colors.sun
-        StatusTone.Blocked -> colors.terra
-    }
-    
+    val dot =
+        when (tone) {
+            StatusTone.Fine -> colors.sage
+            StatusTone.Waiting -> colors.sun
+            StatusTone.Blocked -> colors.terra
+        }
+
     Row(
         modifier
             .tilt(-1.5f)
@@ -107,7 +108,7 @@ fun Shutter(
 ) {
     val colors = CampusTheme.colors
     val description = stringResource(Res.string.shutter_description)
-    
+
     Box(
         modifier
             .size(82.dp)
@@ -136,13 +137,13 @@ fun LastPhotoThumb(
 ) {
     val colors = CampusTheme.colors
     val description = stringResource(Res.string.last_photo_description)
-    
+
     if (photo == null) {
         Spacer(modifier.width(54.dp))
         return
     }
     val painter = remember(photo) { BitmapPainter(photo.decodeToImageBitmap()) }
-    
+
     Box(
         modifier
             .width(54.dp)
@@ -165,14 +166,15 @@ fun DetectionModeControl(
     modifier: Modifier = Modifier,
 ) {
     val colors = CampusTheme.colors
-    val label = stringResource(
-        when (mode) {
-            DetectionMode.NoBoxes -> Res.string.mode_no_boxes
-            DetectionMode.Boxes -> Res.string.mode_boxes
-            DetectionMode.BoxesAndScore -> Res.string.mode_boxes_score
-        },
-    )
-    
+    val label =
+        stringResource(
+            when (mode) {
+                DetectionMode.NoBoxes -> Res.string.mode_no_boxes
+                DetectionMode.Boxes -> Res.string.mode_boxes
+                DetectionMode.BoxesAndScore -> Res.string.mode_boxes_score
+            },
+        )
+
     Column(
         modifier
             .width(62.dp)
@@ -194,11 +196,12 @@ fun DetectionModeControl(
         }
         Text(
             label,
-            style = CampusTheme.type.label.copy(
-                fontSize = 11.sp,
-                fontWeight = FontWeight.ExtraBold,
-                shadow = Shadow(Color(0xB3000000), Offset(0f, 1f), blurRadius = 3f),
-            ),
+            style =
+                CampusTheme.type.label.copy(
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    shadow = Shadow(Color(0xB3000000), Offset(0f, 1f), blurRadius = 3f),
+                ),
             color = colors.card,
             maxLines = 1,
         )
@@ -206,7 +209,10 @@ fun DetectionModeControl(
 }
 
 @Composable
-fun DemoPhotosControl(onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun DemoPhotosControl(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val colors = CampusTheme.colors
     val label = stringResource(Res.string.demo_photos)
 
@@ -227,15 +233,21 @@ fun DemoPhotosControl(onClick: () -> Unit, modifier: Modifier = Modifier) {
                 .border(1.8.dp, colors.ink, ModeShape),
             contentAlignment = Alignment.Center,
         ) {
-            Image(painterResource(Res.drawable.ic_photos), contentDescription = null, modifier = Modifier.size(24.dp), colorFilter = ColorFilter.tint(colors.ink))
+            Image(
+                painterResource(Res.drawable.ic_photos),
+                contentDescription = null,
+                modifier = Modifier.size(24.dp),
+                colorFilter = ColorFilter.tint(colors.ink),
+            )
         }
         Text(
             label,
-            style = CampusTheme.type.label.copy(
-                fontSize = 11.sp,
-                fontWeight = FontWeight.ExtraBold,
-                shadow = Shadow(Color(0xB3000000), Offset(0f, 1f), blurRadius = 3f),
-            ),
+            style =
+                CampusTheme.type.label.copy(
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    shadow = Shadow(Color(0xB3000000), Offset(0f, 1f), blurRadius = 3f),
+                ),
             color = colors.card,
             textAlign = TextAlign.Center,
             maxLines = 1,
@@ -245,14 +257,22 @@ fun DemoPhotosControl(onClick: () -> Unit, modifier: Modifier = Modifier) {
 
 // the mock's three mode icons: a dashed box, struck through for none, with a % for the score
 @Composable
-private fun ModeIcon(mode: DetectionMode, ink: Color) {
+private fun ModeIcon(
+    mode: DetectionMode,
+    ink: Color,
+) {
     Box(Modifier.size(24.dp)) {
         Canvas(Modifier.size(24.dp)) {
             val unit = size.width / 24
-            val stroke = Stroke(2 * unit, cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(3 * unit, 2.5f * unit)))
+            val stroke =
+                Stroke(2 * unit, cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(3 * unit, 2.5f * unit)))
             val (left, top, width, height) = if (mode == DetectionMode.BoxesAndScore) listOf(3f, 7f, 13f, 12f) else listOf(4f, 5f, 16f, 14f)
             drawRoundRect(ink, Offset(left * unit, top * unit), Size(width * unit, height * unit), CornerRadius(3 * unit), style = stroke)
-            if (mode == DetectionMode.NoBoxes) drawLine(ink, Offset(4 * unit, 21 * unit), Offset(20 * unit, 3 * unit), 2 * unit, StrokeCap.Round)
+            if (mode ==
+                DetectionMode.NoBoxes
+            ) {
+                drawLine(ink, Offset(4 * unit, 21 * unit), Offset(20 * unit, 3 * unit), 2 * unit, StrokeCap.Round)
+            }
         }
         if (mode == DetectionMode.BoxesAndScore) {
             Text(

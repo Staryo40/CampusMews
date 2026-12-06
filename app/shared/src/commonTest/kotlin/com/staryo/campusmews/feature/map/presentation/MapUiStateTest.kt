@@ -9,11 +9,12 @@ import kotlin.uuid.Uuid
 
 class MapUiStateTest {
     private val met = sampleCat(caughtByMe = true)
-    private val notMet = sampleCat(caughtByMe = false).copy(
-        id = Uuid.parse("9b2e4c1a-7d3f-4e8a-b6c5-1f0a2d3e4b5c"),
-        displayName = "Belang",
-        zoneNames = listOf("CC Barat"),
-    )
+    private val notMet =
+        sampleCat(caughtByMe = false).copy(
+            id = Uuid.parse("9b2e4c1a-7d3f-4e8a-b6c5-1f0a2d3e4b5c"),
+            displayName = "Belang",
+            zoneNames = listOf("CC Barat"),
+        )
     private val signedIn = MapUiState(signedIn = true, cats = listOf(met, notMet))
 
     @Test

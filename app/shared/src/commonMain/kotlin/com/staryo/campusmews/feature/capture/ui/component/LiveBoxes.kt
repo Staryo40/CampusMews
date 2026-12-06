@@ -29,7 +29,11 @@ private val LabelLift = 14.dp
 private val LabelInset = 16.dp
 
 @Composable
-fun LiveBoxes(seen: SeenCats, withScore: Boolean, modifier: Modifier = Modifier) {
+fun LiveBoxes(
+    seen: SeenCats,
+    withScore: Boolean,
+    modifier: Modifier = Modifier,
+) {
     val colors = CampusTheme.colors
     val density = LocalDensity.current
     val plain = stringResource(Res.string.box_cat)
@@ -60,10 +64,15 @@ fun LiveBoxes(seen: SeenCats, withScore: Boolean, modifier: Modifier = Modifier)
                     label,
                     style = CampusTheme.type.hand.copy(fontWeight = FontWeight.Bold),
                     color = colors.ink,
-                    modifier = Modifier
-                        .offset { IntOffset((left + LabelInset.toPx()).roundToInt(), (top - LabelLift.toPx()).coerceAtLeast(0f).roundToInt()) }
-                        .background(colors.sun, CircleShape)
-                        .padding(horizontal = 10.dp, vertical = 1.dp),
+                    modifier =
+                        Modifier
+                            .offset {
+                                IntOffset(
+                                    (left + LabelInset.toPx()).roundToInt(),
+                                    (top - LabelLift.toPx()).coerceAtLeast(0f).roundToInt(),
+                                )
+                            }.background(colors.sun, CircleShape)
+                            .padding(horizontal = 10.dp, vertical = 1.dp),
                 )
             }
         }

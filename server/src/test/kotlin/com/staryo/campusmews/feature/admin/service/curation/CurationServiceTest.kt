@@ -4,8 +4,8 @@ import com.staryo.campusmews.db.TestDatabase
 import com.staryo.campusmews.enums.DetectionIdentityState
 import com.staryo.campusmews.feature.admin.AdminRows
 import com.staryo.campusmews.feature.admin.repository.AdminRepository
-import com.staryo.campusmews.feature.cat.repository.CatRepository
 import com.staryo.campusmews.feature.capture.repository.CaptureRepository
+import com.staryo.campusmews.feature.cat.repository.CatRepository
 import com.staryo.campusmews.feature.common.service.CleanupService
 import org.jetbrains.exposed.v1.jdbc.Database
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
@@ -30,18 +30,20 @@ class CurationServiceTest {
     fun setUp() {
         database = TestDatabase.fresh()
         rows = AdminRows(database)
-        service = CurationService(
-            database,
-            AdminRepository(),
-            captures,
-            cats,
-            CleanupService(captures, cats),
-        )
+        service =
+            CurationService(
+                database,
+                AdminRepository(),
+                captures,
+                cats,
+                CleanupService(captures, cats),
+            )
     }
 
-    private fun stateOf(detection: Uuid) = transaction(database) {
-        captures.detectionsOf(captureOf(detection)).single { it.id == detection }.state
-    }
+    private fun stateOf(detection: Uuid) =
+        transaction(database) {
+            captures.detectionsOf(captureOf(detection)).single { it.id == detection }.state
+        }
 
     private fun captureOf(detection: Uuid) = transaction(database) { captures.detectionOwner(detection)!!.captureId }
 

@@ -92,7 +92,7 @@ fun CollectionHeader(
 ) {
     val colors = CampusTheme.colors
     val mine = state.mode == CollectionMode.Mine
-    
+
     val wide = isWide()
     val switch: @Composable (Modifier) -> Unit = {
         SegmentSwitch(
@@ -104,7 +104,7 @@ fun CollectionHeader(
         )
     }
     val hunts = !mine && state.signedIn && state.cats.isNotEmpty()
-    
+
     GraphPaperZone(modifier.fillMaxWidth(), bottomEdge = true) {
         Column(
             Modifier
@@ -124,7 +124,11 @@ fun CollectionHeader(
             if (wide) {
                 // one row: switch, hunt note (only as wide as its words), zones, then the view on the far right
                 Row(Modifier.fillMaxWidth().padding(top = 18.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        Modifier.weight(1f),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
                         switch(Modifier.width(240.dp))
                         if (hunts) HuntNote(state, onToggleNotMetOnly, Modifier.weight(1f, fill = false).width(IntrinsicSize.Max))
                         ZonesPart(state, onOpenZones, onRemoveZone, Modifier.widthIn(max = 320.dp))
@@ -142,23 +146,43 @@ fun CollectionHeader(
 
 // "12 met so far · 139 still around campus", with the number on a sage pill
 @Composable
-private fun CountLine(state: CollectionUiState, modifier: Modifier = Modifier) {
+private fun CountLine(
+    state: CollectionUiState,
+    modifier: Modifier = Modifier,
+) {
     val colors = CampusTheme.colors
     val zoned = state.ticked.isNotEmpty()
     val metInZones = state.inZones.count { it.caughtByMe == true }
-    val (number, rest) = when {
-        state.mode == CollectionMode.Mine && zoned -> metInZones to stringResource(Res.string.count_mine_zones)
-        state.mode == CollectionMode.Mine -> {
-            val met = state.met.size
-            val left = state.cats.size - met
-            met to stringResource(if (met == 0) Res.string.count_mine_none else Res.string.count_mine, left)
+    val (number, rest) =
+        when {
+            state.mode == CollectionMode.Mine && zoned -> {
+                metInZones to stringResource(Res.string.count_mine_zones)
+            }
+
+            state.mode == CollectionMode.Mine -> {
+                val met = state.met.size
+                val left = state.cats.size - met
+                met to stringResource(if (met == 0) Res.string.count_mine_none else Res.string.count_mine, left)
+            }
+
+            zoned -> {
+                state.inZones.size to
+                    if (state.signedIn) stringResource(Res.string.count_zones, metInZones) else stringResource(Res.string.count_zones_guest)
+            }
+
+            !state.signedIn -> {
+                state.cats.size to stringResource(Res.string.count_all_guest)
+            }
+
+            state.met.size == state.cats.size -> {
+                state.cats.size to stringResource(Res.string.count_all_every)
+            }
+
+            else -> {
+                state.cats.size to stringResource(Res.string.count_all, state.met.size)
+            }
         }
-        zoned -> state.inZones.size to if (state.signedIn) stringResource(Res.string.count_zones, metInZones) else stringResource(Res.string.count_zones_guest)
-        !state.signedIn -> state.cats.size to stringResource(Res.string.count_all_guest)
-        state.met.size == state.cats.size -> state.cats.size to stringResource(Res.string.count_all_every)
-        else -> state.cats.size to stringResource(Res.string.count_all, state.met.size)
-    }
-    
+
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(
             number.toString(),
@@ -172,23 +196,28 @@ private fun CountLine(state: CollectionUiState, modifier: Modifier = Modifier) {
 
 // the hunt lives in All cats: how many you haven't met, with a way to see only them
 @Composable
-private fun HuntNote(state: CollectionUiState, onToggle: () -> Unit, modifier: Modifier = Modifier) {
+private fun HuntNote(
+    state: CollectionUiState,
+    onToggle: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val colors = CampusTheme.colors
     val notMet = state.inZones.count { it.caughtByMe == false }
     val bold = SpanStyle(fontFamily = CampusTheme.type.bodyStrong.fontFamily, fontWeight = CampusTheme.type.bodyStrong.fontWeight)
-    
+
     if (notMet == 0) {
         val text = stringResource(if (state.ticked.isEmpty()) Res.string.hunt_all_met else Res.string.hunt_all_met_zones)
         InlineNote(buildAnnotatedString { append(text) }, modifier, tint = colors.sageTint)
         return
     }
-    val line = if (state.onlyNotMet) {
-        pluralStringResource(Res.plurals.hunt_showing, notMet, notMet)
-    } else {
-        pluralStringResource(Res.plurals.hunt_not_met, notMet, notMet)
-    }
+    val line =
+        if (state.onlyNotMet) {
+            pluralStringResource(Res.plurals.hunt_showing, notMet, notMet)
+        } else {
+            pluralStringResource(Res.plurals.hunt_not_met, notMet, notMet)
+        }
     val count = notMet.toString()
-    
+
     InlineNote(
         buildAnnotatedString {
             val at = line.indexOf(count)
@@ -225,7 +254,12 @@ private fun QuietRow(
 // the zones link, or a chip per ticked zone
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ZonesPart(state: CollectionUiState, onOpenZones: () -> Unit, onRemoveZone: (String) -> Unit, modifier: Modifier = Modifier) {
+private fun ZonesPart(
+    state: CollectionUiState,
+    onOpenZones: () -> Unit,
+    onRemoveZone: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Box(modifier) {
         if (state.ticked.isEmpty()) {
             ZonesLink(onOpenZones)
@@ -240,7 +274,7 @@ private fun ZonesPart(state: CollectionUiState, onOpenZones: () -> Unit, onRemov
 @Composable
 private fun ZonesLink(onClick: () -> Unit) {
     val colors = CampusTheme.colors
-    
+
     Row(
         Modifier.clickable(role = Role.Button, onClick = onClick).heightIn(min = 48.dp),
         horizontalArrangement = Arrangement.spacedBy(5.dp),
@@ -258,7 +292,10 @@ private fun ZonesLink(onClick: () -> Unit) {
 }
 
 @Composable
-private fun ViewToggle(view: CollectionView, onSelect: (CollectionView) -> Unit) {
+private fun ViewToggle(
+    view: CollectionView,
+    onSelect: (CollectionView) -> Unit,
+) {
     Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
         ToggleTile(view == CollectionView.Grid, stringResource(Res.string.view_grid), { onSelect(CollectionView.Grid) }) { GridIcon(it) }
         ToggleTile(view == CollectionView.ByPlace, stringResource(Res.string.view_by_place), { onSelect(CollectionView.ByPlace) }) { tint ->
@@ -268,9 +305,14 @@ private fun ViewToggle(view: CollectionView, onSelect: (CollectionView) -> Unit)
 }
 
 @Composable
-private fun ToggleTile(active: Boolean, label: String, onClick: () -> Unit, icon: @Composable (Color) -> Unit) {
+private fun ToggleTile(
+    active: Boolean,
+    label: String,
+    onClick: () -> Unit,
+    icon: @Composable (Color) -> Unit,
+) {
     val colors = CampusTheme.colors
-    
+
     Box(
         Modifier
             .size(48.dp)

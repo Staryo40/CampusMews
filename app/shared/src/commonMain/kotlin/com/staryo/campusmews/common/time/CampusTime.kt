@@ -6,14 +6,22 @@ import kotlin.time.Instant
 private const val CAMPUS_OFFSET_SECONDS = 7 * 3600L
 private const val SECONDS_PER_DAY = 86_400L
 
-data class CampusDateTime(val year: Int, val month: Int, val day: Int, val hour: Int, val minute: Int)
+data class CampusDateTime(
+    val year: Int,
+    val month: Int,
+    val day: Int,
+    val hour: Int,
+    val minute: Int,
+)
 
 // which campus day it is, counted from 1970-01-01
 fun campusDayOf(instant: Instant): Long = (instant.epochSeconds + CAMPUS_OFFSET_SECONDS).floorDiv(SECONDS_PER_DAY)
 
 // how many campus days lie between the two instants (later minus earlier)
-fun campusDaysBetween(earlier: Instant, later: Instant): Long =
-    campusDayOf(later) - campusDayOf(earlier)
+fun campusDaysBetween(
+    earlier: Instant,
+    later: Instant,
+): Long = campusDayOf(later) - campusDayOf(earlier)
 
 fun campusDateTimeOf(instant: Instant): CampusDateTime {
     val seconds = instant.epochSeconds + CAMPUS_OFFSET_SECONDS
@@ -29,6 +37,6 @@ fun campusDateTimeOf(instant: Instant): CampusDateTime {
     val day = dayOfYear - (153 * monthIndex + 2) / 5 + 1
     val month = if (monthIndex < 10) monthIndex + 3 else monthIndex - 9
     val year = yearOfEra + era * 400 + if (month <= 2) 1 else 0
-    
+
     return CampusDateTime(year.toInt(), month.toInt(), day.toInt(), (secondOfDay / 3600).toInt(), (secondOfDay % 3600 / 60).toInt())
 }

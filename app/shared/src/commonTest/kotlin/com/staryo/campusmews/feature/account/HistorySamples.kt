@@ -6,7 +6,11 @@ import com.staryo.campusmews.model.common.Box
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
-internal fun sampleEntry(n: Int, takenAt: String, vararg cats: Uuid) = CaptureHistoryEntry(
+internal fun sampleEntry(
+    n: Int,
+    takenAt: String,
+    vararg cats: Uuid,
+) = CaptureHistoryEntry(
     captureId = Uuid.fromLongs(1, n.toLong()),
     takenAt = Instant.parse(takenAt),
     thumbnailUrl = "http://server.test/images/captures/$n.jpg",

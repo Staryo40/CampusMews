@@ -5,7 +5,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-class TokenStore(private val storage: TokenStorage) : TokenSource {
+class TokenStore(
+    private val storage: TokenStorage,
+) : TokenSource {
     private val _token = MutableStateFlow(storage.read())
     val token: StateFlow<String?> = _token.asStateFlow()
 

@@ -54,17 +54,34 @@ fun WaitingPage(
                 PawTrail(Modifier.padding(top = 16.dp).size(220.dp, 46.dp))
                 if (slow) Line(stringResource(Res.string.waiting_slow_line))
             }
+
             SendFailure.SignedOut -> {
                 Message(stringResource(Res.string.waiting_signed_out))
                 Line(stringResource(Res.string.waiting_signed_out_line))
                 ProviderButtons(onSignIn, Modifier.padding(top = 18.dp).width(ActionsWidth), busy = signingIn)
             }
+
             SendFailure.Offline, SendFailure.Rejected -> {
                 Message(stringResource(Res.string.waiting_not_sent))
-                Line(stringResource(if (failure == SendFailure.Offline) Res.string.waiting_offline_line else Res.string.waiting_rejected_line))
+                Line(
+                    stringResource(
+                        if (failure ==
+                            SendFailure.Offline
+                        ) {
+                            Res.string.waiting_offline_line
+                        } else {
+                            Res.string.waiting_rejected_line
+                        },
+                    ),
+                )
                 Column(Modifier.padding(top = 18.dp).width(ActionsWidth), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     CampusButton(stringResource(Res.string.try_again), onTryAgain, Modifier.fillMaxWidth())
-                    CampusButton(stringResource(Res.string.back_to_the_camera), onBackToCamera, Modifier.fillMaxWidth(), style = ButtonStyle.Secondary)
+                    CampusButton(
+                        stringResource(Res.string.back_to_the_camera),
+                        onBackToCamera,
+                        Modifier.fillMaxWidth(),
+                        style = ButtonStyle.Secondary,
+                    )
                 }
             }
         }

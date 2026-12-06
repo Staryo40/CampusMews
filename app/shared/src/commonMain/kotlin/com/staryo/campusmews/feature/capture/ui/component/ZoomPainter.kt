@@ -18,10 +18,11 @@ class ZoomPainter(
     private val to: IntRect,
     private val progress: Float,
 ) : Painter() {
-    private val crop: IntRect = IntRect(
-        IntOffset(lerp(from.left, to.left, progress), lerp(from.top, to.top, progress)),
-        IntSize(lerp(from.width, to.width, progress), lerp(from.height, to.height, progress)),
-    ).keptIn(IntSize(image.width, image.height))
+    private val crop: IntRect =
+        IntRect(
+            IntOffset(lerp(from.left, to.left, progress), lerp(from.top, to.top, progress)),
+            IntSize(lerp(from.width, to.width, progress), lerp(from.height, to.height, progress)),
+        ).keptIn(IntSize(image.width, image.height))
 
     override val intrinsicSize: Size = Size(crop.width.toFloat(), crop.height.toFloat())
 
@@ -32,4 +33,8 @@ class ZoomPainter(
     }
 }
 
-private fun lerp(start: Int, stop: Int, fraction: Float): Int = (start + (stop - start) * fraction).roundToInt()
+private fun lerp(
+    start: Int,
+    stop: Int,
+    fraction: Float,
+): Int = (start + (stop - start) * fraction).roundToInt()

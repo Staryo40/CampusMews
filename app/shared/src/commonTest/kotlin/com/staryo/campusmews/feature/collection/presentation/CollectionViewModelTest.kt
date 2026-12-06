@@ -47,12 +47,13 @@ import kotlin.uuid.Uuid
 class CollectionViewModelTest {
     private val player = Player(Uuid.parse("0f8fad5b-d9cb-469f-a165-70867728950e"), "Staryo", null)
     private val cats = listOf(sampleCat(caughtByMe = true))
-    private val zone = Zone(
-        Uuid.random(),
-        "Labtek V",
-        listOf(GeoLocation(-6.891, 107.610), GeoLocation(-6.891, 107.611), GeoLocation(-6.890, 107.611), GeoLocation(-6.890, 107.610)),
-        3,
-    )
+    private val zone =
+        Zone(
+            Uuid.random(),
+            "Labtek V",
+            listOf(GeoLocation(-6.891, 107.610), GeoLocation(-6.891, 107.611), GeoLocation(-6.890, 107.611), GeoLocation(-6.890, 107.610)),
+            3,
+        )
     private val paths = mutableListOf<String>()
     private val pathsLock = Mutex()
     private lateinit var session: Session
@@ -68,97 +69,105 @@ class CollectionViewModelTest {
     }
 
     @Test
-    fun guestLoadsCats() = runTest {
-        val viewModel = startCollection(storedToken = null)
+    fun guestLoadsCats() =
+        runTest {
+            val viewModel = startCollection(storedToken = null)
 
-        val loaded = viewModel.state.first { it.cats.isNotEmpty() && !it.loading }
+            val loaded = viewModel.state.first { it.cats.isNotEmpty() && !it.loading }
 
-        assertFalse(loaded.signedIn)
-        assertEquals(cats, loaded.cats)
-    }
-
-    @Test
-    fun signedInPlayerLoadsCats() = runTest {
-        val viewModel = startCollection(storedToken = "access-1")
-
-        val loaded = viewModel.state.first { it.signedIn && it.cats.isNotEmpty() && !it.loading }
-
-        assertEquals(cats, loaded.cats)
-    }
+            assertFalse(loaded.signedIn)
+            assertEquals(cats, loaded.cats)
+        }
 
     @Test
-    fun zonesLoadAndYourZoneFollowsYourLocation() = runTest {
-        val viewModel = startCollection(storedToken = null)
+    fun signedInPlayerLoadsCats() =
+        runTest {
+            val viewModel = startCollection(storedToken = "access-1")
 
-        val loaded = viewModel.state.first { it.zones.isNotEmpty() && it.yourZone != null }
+            val loaded = viewModel.state.first { it.signedIn && it.cats.isNotEmpty() && !it.loading }
 
-        assertEquals("Labtek V", loaded.yourZone)
-    }
-
-    @Test
-    fun choicesChangeTheState() = runTest {
-        val viewModel = startCollection(storedToken = "access-1")
-        viewModel.state.first { it.cats.isNotEmpty() && !it.loading }
-
-        viewModel.selectMode(CollectionMode.All)
-        viewModel.toggleOnlyNotMet()
-        viewModel.applyZones(setOf("Labtek V", "CC Barat"))
-        viewModel.removeZone("CC Barat")
-        viewModel.selectView(CollectionView.ByPlace)
-
-        val state = viewModel.state.value
-        assertEquals(CollectionMode.All, state.mode)
-        assertTrue(state.onlyNotMet)
-        assertEquals(setOf("Labtek V"), state.ticked)
-        assertEquals(CollectionView.ByPlace, state.view)
-    }
+            assertEquals(cats, loaded.cats)
+        }
 
     @Test
-    fun comingBackReloadsTheCatsAndKeepsTheFilters() = runTest {
-        val viewModel = startCollection(storedToken = "access-1")
-        viewModel.state.first { it.signedIn && it.cats.isNotEmpty() && !it.loading }
-        viewModel.applyZones(setOf("Labtek V"))
+    fun zonesLoadAndYourZoneFollowsYourLocation() =
+        runTest {
+            val viewModel = startCollection(storedToken = null)
 
-        viewModel.onShown()
+            val loaded = viewModel.state.first { it.zones.isNotEmpty() && it.yourZone != null }
 
-        val shown = viewModel.state.value
-        assertTrue(shown.loading)
-        assertEquals(cats, shown.cats)
-        assertEquals(setOf("Labtek V"), shown.ticked)
-        viewModel.state.first { !it.loading }
-        assertEquals(2, paths.count { it == "/api/cats" })
-    }
+            assertEquals("Labtek V", loaded.yourZone)
+        }
 
     @Test
-    fun showingItTheFirstTimeLoadsNothingExtra() = runTest {
-        val viewModel = startCollection(storedToken = "access-1")
+    fun choicesChangeTheState() =
+        runTest {
+            val viewModel = startCollection(storedToken = "access-1")
+            viewModel.state.first { it.cats.isNotEmpty() && !it.loading }
 
-        viewModel.onShown()
+            viewModel.selectMode(CollectionMode.All)
+            viewModel.toggleOnlyNotMet()
+            viewModel.applyZones(setOf("Labtek V", "CC Barat"))
+            viewModel.removeZone("CC Barat")
+            viewModel.selectView(CollectionView.ByPlace)
 
-        viewModel.state.first { it.signedIn && it.cats.isNotEmpty() && !it.loading }
-        assertEquals(1, paths.count { it == "/api/cats" })
-    }
+            val state = viewModel.state.value
+            assertEquals(CollectionMode.All, state.mode)
+            assertTrue(state.onlyNotMet)
+            assertEquals(setOf("Labtek V"), state.ticked)
+            assertEquals(CollectionView.ByPlace, state.view)
+        }
 
     @Test
-    fun failedLoadSetsFailure() = runTest {
-        val viewModel = startCollection(storedToken = null, catsStatus = HttpStatusCode.InternalServerError)
+    fun comingBackReloadsTheCatsAndKeepsTheFilters() =
+        runTest {
+            val viewModel = startCollection(storedToken = "access-1")
+            viewModel.state.first { it.signedIn && it.cats.isNotEmpty() && !it.loading }
+            viewModel.applyZones(setOf("Labtek V"))
 
-        val failed = viewModel.state.first { it.failure != null }
+            viewModel.onShown()
 
-        assertIs<Failure.Rejected>(failed.failure)
-        assertFalse(failed.loading)
-    }
+            val shown = viewModel.state.value
+            assertTrue(shown.loading)
+            assertEquals(cats, shown.cats)
+            assertEquals(setOf("Labtek V"), shown.ticked)
+            viewModel.state.first { !it.loading }
+            assertEquals(2, paths.count { it == "/api/cats" })
+        }
 
     @Test
-    fun signOutReloadsCatsAsGuest() = runTest {
-        val viewModel = startCollection(storedToken = "access-1")
-        viewModel.state.first { it.signedIn && it.cats.isNotEmpty() && !it.loading }
+    fun showingItTheFirstTimeLoadsNothingExtra() =
+        runTest {
+            val viewModel = startCollection(storedToken = "access-1")
 
-        session.signOut()
+            viewModel.onShown()
 
-        viewModel.state.first { !it.signedIn && it.cats.isNotEmpty() && !it.loading }
-        assertEquals(2, paths.count { it == "/api/cats" })
-    }
+            viewModel.state.first { it.signedIn && it.cats.isNotEmpty() && !it.loading }
+            assertEquals(1, paths.count { it == "/api/cats" })
+        }
+
+    @Test
+    fun failedLoadSetsFailure() =
+        runTest {
+            val viewModel = startCollection(storedToken = null, catsStatus = HttpStatusCode.InternalServerError)
+
+            val failed = viewModel.state.first { it.failure != null }
+
+            assertIs<Failure.Rejected>(failed.failure)
+            assertFalse(failed.loading)
+        }
+
+    @Test
+    fun signOutReloadsCatsAsGuest() =
+        runTest {
+            val viewModel = startCollection(storedToken = "access-1")
+            viewModel.state.first { it.signedIn && it.cats.isNotEmpty() && !it.loading }
+
+            session.signOut()
+
+            viewModel.state.first { !it.signedIn && it.cats.isNotEmpty() && !it.loading }
+            assertEquals(2, paths.count { it == "/api/cats" })
+        }
 
     private suspend fun TestScope.startCollection(
         storedToken: String?,
@@ -166,20 +175,22 @@ class CollectionViewModelTest {
     ): CollectionViewModel {
         val storage = InMemoryTokenStorage()
         storedToken?.let(storage::write)
-        
+
         val tokens = TokenStore(storage)
-        val engine = MockEngine { request ->
-            val path = request.url.encodedPath
-            pathsLock.withLock { paths += path }
-            val (status, body) = when (path) {
-                "/api/me" -> HttpStatusCode.OK to ApiJson.encodeToString(Me(player, listOf("google")))
-                "/api/map" -> HttpStatusCode.OK to ApiJson.encodeToString(MapData(CampusBoundary.Default, listOf(zone)))
-                else -> catsStatus to ApiJson.encodeToString(cats)
+        val engine =
+            MockEngine { request ->
+                val path = request.url.encodedPath
+                pathsLock.withLock { paths += path }
+                val (status, body) =
+                    when (path) {
+                        "/api/me" -> HttpStatusCode.OK to ApiJson.encodeToString(Me(player, listOf("google")))
+                        "/api/map" -> HttpStatusCode.OK to ApiJson.encodeToString(MapData(CampusBoundary.Default, listOf(zone)))
+                        else -> catsStatus to ApiJson.encodeToString(cats)
+                    }
+                respond(body, status, headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()))
             }
-            respond(body, status, headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()))
-        }
         val client = createHttpClient(engine, SERVER_URL, tokens, tokens::clear)
-        
+
         session = Session(AccountApi(client), tokens, { true }, backgroundScope)
         session.restore()
 

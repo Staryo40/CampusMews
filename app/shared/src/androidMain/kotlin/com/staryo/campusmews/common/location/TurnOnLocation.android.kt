@@ -32,24 +32,35 @@ actual fun rememberTurnOnLocation(): () -> Unit {
 
     return {
         val activity = context.findActivity()
-        val askable = !asked.getBoolean(ASKED_KEY, false) ||
-            activity?.shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_FINE_LOCATION) == true
+        val askable =
+            !asked.getBoolean(ASKED_KEY, false) ||
+                activity?.shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_FINE_LOCATION) == true
         when {
             !android.allowed && askable -> {
                 asked.edit().putBoolean(ASKED_KEY, true).apply()
                 launcher.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
             }
-            !android.allowed -> context.startActivity(
-                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)),
-            )
-            !android.switchedOn -> context.startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
-            else -> android.refresh()
+
+            !android.allowed -> {
+                context.startActivity(
+                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)),
+                )
+            }
+
+            !android.switchedOn -> {
+                context.startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
+            }
+
+            else -> {
+                android.refresh()
+            }
         }
     }
 }
 
-private fun Context.findActivity(): Activity? = when (this) {
-    is Activity -> this
-    is ContextWrapper -> baseContext.findActivity()
-    else -> null
-}
+private fun Context.findActivity(): Activity? =
+    when (this) {
+        is Activity -> this
+        is ContextWrapper -> baseContext.findActivity()
+        else -> null
+    }

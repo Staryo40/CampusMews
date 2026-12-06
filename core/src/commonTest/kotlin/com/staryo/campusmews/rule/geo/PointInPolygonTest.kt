@@ -7,23 +7,25 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class PointInPolygonTest {
-    private val square = listOf(
-        GeoLocation(0.0, 0.0),
-        GeoLocation(0.0, 1.0),
-        GeoLocation(1.0, 1.0),
-        GeoLocation(1.0, 0.0),
-    )
+    private val square =
+        listOf(
+            GeoLocation(0.0, 0.0),
+            GeoLocation(0.0, 1.0),
+            GeoLocation(1.0, 1.0),
+            GeoLocation(1.0, 0.0),
+        )
 
-    private val lShape = listOf(
-        GeoLocation(0.0, 0.0),
-        GeoLocation(0.0, 2.0),
-        GeoLocation(1.0, 2.0),
-        GeoLocation(1.0, 1.0),
-        GeoLocation(2.0, 1.0),
-        GeoLocation(2.0, 0.0),
-    )
+    private val lShape =
+        listOf(
+            GeoLocation(0.0, 0.0),
+            GeoLocation(0.0, 2.0),
+            GeoLocation(1.0, 2.0),
+            GeoLocation(1.0, 1.0),
+            GeoLocation(2.0, 1.0),
+            GeoLocation(2.0, 0.0),
+        )
 
-    // SQUARE 
+    // SQUARE
     @Test
     fun pointInsideSquareIsInside() {
         assertTrue(isPointInsidePolygon(GeoLocation(0.5, 0.5), square))

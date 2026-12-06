@@ -40,8 +40,10 @@ import kotlin.uuid.Uuid
 
 class SetupViewModelTest {
     private val player = Player(Uuid.parse("0f8fad5b-d9cb-469f-a165-70867728950e"), "Staryo", null)
-    private val needsUsername = HttpStatusCode.OK to ApiJson.encodeToString<SignInResponse>(SignInResponse.NeedsUsername("signup-1", player.id))
-    private val signedIn = HttpStatusCode.OK to ApiJson.encodeToString<SignInResponse>(SignInResponse.SignedIn("access-1", Me(player, listOf("mock"))))
+    private val needsUsername =
+        HttpStatusCode.OK to ApiJson.encodeToString<SignInResponse>(SignInResponse.NeedsUsername("signup-1", player.id))
+    private val signedIn =
+        HttpStatusCode.OK to ApiJson.encodeToString<SignInResponse>(SignInResponse.SignedIn("access-1", Me(player, listOf("mock"))))
     private val down = HttpStatusCode.ServiceUnavailable to "{}"
     private val drafts = SignupStore(InMemoryTokenStorage())
     private val locationAsk = LocationAskStore(InMemoryTokenStorage())
@@ -58,160 +60,180 @@ class SetupViewModelTest {
     }
 
     @Test
-    fun startsEmptyWithThePromisedIdAndContinueOff() = runTest {
-        val state = startSetup(RecordingEngine(answers = listOf(needsUsername))).state.value
+    fun startsEmptyWithThePromisedIdAndContinueOff() =
+        runTest {
+            val state = startSetup(RecordingEngine(answers = listOf(needsUsername))).state.value
 
-        assertEquals(player.id, state.playerId)
-        assertEquals("", state.username)
-        assertFalse(state.canContinue)
-    }
-
-    @Test
-    fun wrongCharacterShowsWhileTypingAndTurnsContinueOff() = runTest {
-        val viewModel = startSetup(RecordingEngine(answers = listOf(needsUsername)))
-
-        viewModel.change("Raden!")
-
-        assertEquals(UsernameFormatProblem.INVALID_CHARACTER, viewModel.state.value.problem)
-        assertFalse(viewModel.state.value.canContinue)
-    }
+            assertEquals(player.id, state.playerId)
+            assertEquals("", state.username)
+            assertFalse(state.canContinue)
+        }
 
     @Test
-    fun shortNameIsOnlyAProblemOnContinueAndNothingIsSent() = runTest {
-        val engine = RecordingEngine(answers = listOf(needsUsername))
-        val viewModel = startSetup(engine)
+    fun wrongCharacterShowsWhileTypingAndTurnsContinueOff() =
+        runTest {
+            val viewModel = startSetup(RecordingEngine(answers = listOf(needsUsername)))
 
-        viewModel.change("ab")
-        assertNull(viewModel.state.value.problem)
-        viewModel.submit()
+            viewModel.change("Raden!")
 
-        assertEquals(UsernameFormatProblem.TOO_SHORT, viewModel.state.value.problem)
-        assertEquals(1, engine.requests.size)
-    }
+            assertEquals(UsernameFormatProblem.INVALID_CHARACTER, viewModel.state.value.problem)
+            assertFalse(viewModel.state.value.canContinue)
+        }
 
     @Test
-    fun theNameStopsAtTwentyCharacters() = runTest {
-        val viewModel = startSetup(RecordingEngine(answers = listOf(needsUsername)))
+    fun shortNameIsOnlyAProblemOnContinueAndNothingIsSent() =
+        runTest {
+            val engine = RecordingEngine(answers = listOf(needsUsername))
+            val viewModel = startSetup(engine)
 
-        viewModel.change("a".repeat(25))
+            viewModel.change("ab")
+            assertNull(viewModel.state.value.problem)
+            viewModel.submit()
 
-        assertEquals(20, viewModel.state.value.username.length)
-    }
-
-    @Test
-    fun validNameIsSentCleanedUpAndSignsIn() = runTest {
-        val engine = RecordingEngine(answers = listOf(needsUsername, signedIn))
-        val viewModel = startSetup(engine)
-
-        viewModel.change("  Staryo   Cat ")
-        viewModel.submit()
-        assertTrue(viewModel.state.value.checking)
-
-        assertEquals(SessionState.SignedIn(player, listOf("mock")), session.state.first { it is SessionState.SignedIn })
-        assertNull(viewModel.state.first { it.playerId == null }.signupToken)
-        val sent = ApiJson.decodeFromString<CompleteSignup>(engine.requests.last().body.toByteArray().decodeToString())
-        assertEquals(CompleteSignup("signup-1", "Staryo Cat"), sent)
-    }
+            assertEquals(UsernameFormatProblem.TOO_SHORT, viewModel.state.value.problem)
+            assertEquals(1, engine.requests.size)
+        }
 
     @Test
-    fun takenNameSaysSoUntilItChanges() = runTest {
-        val taken = HttpStatusCode.Conflict to ApiJson.encodeToString(ApiError(ErrorCode.USERNAME_TAKEN))
-        val viewModel = startSetup(RecordingEngine(answers = listOf(needsUsername, taken)))
+    fun theNameStopsAtTwentyCharacters() =
+        runTest {
+            val viewModel = startSetup(RecordingEngine(answers = listOf(needsUsername)))
 
-        viewModel.change("Gajah Mada")
-        viewModel.submit()
-        assertEquals("Gajah Mada", viewModel.state.first { it.nameTaken != null }.nameTaken)
-        assertFalse(viewModel.state.value.canContinue)
-        viewModel.change("Gajah Mad")
+            viewModel.change("a".repeat(25))
 
-        assertNull(viewModel.state.value.nameTaken)
-        assertTrue(viewModel.state.value.canContinue)
-    }
+            assertEquals(20, viewModel.state.value.username.length)
+        }
 
     @Test
-    fun aServerProblemKeepsWhatWasTyped() = runTest {
-        val viewModel = startSetup(RecordingEngine(answers = listOf(needsUsername, down)))
+    fun validNameIsSentCleanedUpAndSignsIn() =
+        runTest {
+            val engine = RecordingEngine(answers = listOf(needsUsername, signedIn))
+            val viewModel = startSetup(engine)
 
-        viewModel.change("Staryo")
-        viewModel.submit()
+            viewModel.change("  Staryo   Cat ")
+            viewModel.submit()
+            assertTrue(viewModel.state.value.checking)
 
-        assertEquals(SetupNotice.NotSaved, viewModel.notices.first())
-        assertEquals("Staryo", viewModel.state.value.username)
-        assertFalse(viewModel.state.value.checking)
-    }
-
-    @Test
-    fun aPictureThatWontUploadIsSaidAfterSigningIn() = runTest {
-        val viewModel = startSetup(RecordingEngine(answers = listOf(needsUsername, signedIn, down)))
-
-        viewModel.change("Staryo")
-        viewModel.setPicture(byteArrayOf(1))
-        viewModel.submit()
-
-        assertEquals(SetupNotice.PictureNotKept, viewModel.notices.first())
-        assertTrue(session.state.value is SessionState.SignedIn)
-    }
-
-    @Test
-    fun anUnreadablePictureGoesBackToTheOneMadeForYou() = runTest {
-        val viewModel = startSetup(RecordingEngine(answers = listOf(needsUsername)))
-        viewModel.setPicture(byteArrayOf(1))
-
-        viewModel.setPicture(null)
-
-        assertEquals(SetupNotice.PictureNotKept, viewModel.notices.first())
-        assertNull(viewModel.state.value.picture)
-    }
+            assertEquals(SessionState.SignedIn(player, listOf("mock")), session.state.first { it is SessionState.SignedIn })
+            assertNull(viewModel.state.first { it.playerId == null }.signupToken)
+            val sent =
+                ApiJson.decodeFromString<CompleteSignup>(
+                    engine.requests
+                        .last()
+                        .body
+                        .toByteArray()
+                        .decodeToString(),
+                )
+            assertEquals(CompleteSignup("signup-1", "Staryo Cat"), sent)
+        }
 
     @Test
-    fun cancellingGoesBackToGuestAndForgetsTheSignup() = runTest {
-        val viewModel = startSetup(RecordingEngine(answers = listOf(needsUsername)))
-        viewModel.change("Staryo")
+    fun takenNameSaysSoUntilItChanges() =
+        runTest {
+            val taken = HttpStatusCode.Conflict to ApiJson.encodeToString(ApiError(ErrorCode.USERNAME_TAKEN))
+            val viewModel = startSetup(RecordingEngine(answers = listOf(needsUsername, taken)))
 
-        viewModel.cancel()
+            viewModel.change("Gajah Mada")
+            viewModel.submit()
+            assertEquals("Gajah Mada", viewModel.state.first { it.nameTaken != null }.nameTaken)
+            assertFalse(viewModel.state.value.canContinue)
+            viewModel.change("Gajah Mad")
 
-        assertEquals(SessionState.Guest, session.state.value)
-        assertNull(drafts.read())
-        assertEquals("", viewModel.state.first { it.playerId == null }.username)
-    }
-
-    @Test
-    fun locationIsAskedOnceAfterTheJournalStarts() = runTest {
-        val viewModel = startSetup(RecordingEngine(answers = listOf(needsUsername, signedIn)))
-
-        viewModel.change("Staryo")
-        viewModel.submit()
-        session.state.first { it is SessionState.SignedIn }
-
-        assertTrue(viewModel.askingLocation.value)
-        assertTrue(locationAsk.asked())
-        viewModel.leaveLocation()
-        assertFalse(viewModel.askingLocation.value)
-    }
+            assertNull(viewModel.state.value.nameTaken)
+            assertTrue(viewModel.state.value.canContinue)
+        }
 
     @Test
-    fun aDeviceThatAskedBeforeSkipsTheLocationPage() = runTest {
-        locationAsk.markAsked()
-        val viewModel = startSetup(RecordingEngine(answers = listOf(needsUsername, signedIn)))
+    fun aServerProblemKeepsWhatWasTyped() =
+        runTest {
+            val viewModel = startSetup(RecordingEngine(answers = listOf(needsUsername, down)))
 
-        viewModel.change("Staryo")
-        viewModel.submit()
-        session.state.first { it is SessionState.SignedIn }
+            viewModel.change("Staryo")
+            viewModel.submit()
 
-        assertFalse(viewModel.askingLocation.value)
-    }
+            assertEquals(SetupNotice.NotSaved, viewModel.notices.first())
+            assertEquals("Staryo", viewModel.state.value.username)
+            assertFalse(viewModel.state.value.checking)
+        }
 
     @Test
-    fun aFailedContinueDoesNotAskForLocation() = runTest {
-        val viewModel = startSetup(RecordingEngine(answers = listOf(needsUsername, down)))
+    fun aPictureThatWontUploadIsSaidAfterSigningIn() =
+        runTest {
+            val viewModel = startSetup(RecordingEngine(answers = listOf(needsUsername, signedIn, down)))
 
-        viewModel.change("Staryo")
-        viewModel.submit()
-        viewModel.state.first { !it.checking }
+            viewModel.change("Staryo")
+            viewModel.setPicture(byteArrayOf(1))
+            viewModel.submit()
 
-        assertFalse(viewModel.askingLocation.value)
-        assertFalse(locationAsk.asked())
-    }
+            assertEquals(SetupNotice.PictureNotKept, viewModel.notices.first())
+            assertTrue(session.state.value is SessionState.SignedIn)
+        }
+
+    @Test
+    fun anUnreadablePictureGoesBackToTheOneMadeForYou() =
+        runTest {
+            val viewModel = startSetup(RecordingEngine(answers = listOf(needsUsername)))
+            viewModel.setPicture(byteArrayOf(1))
+
+            viewModel.setPicture(null)
+
+            assertEquals(SetupNotice.PictureNotKept, viewModel.notices.first())
+            assertNull(viewModel.state.value.picture)
+        }
+
+    @Test
+    fun cancellingGoesBackToGuestAndForgetsTheSignup() =
+        runTest {
+            val viewModel = startSetup(RecordingEngine(answers = listOf(needsUsername)))
+            viewModel.change("Staryo")
+
+            viewModel.cancel()
+
+            assertEquals(SessionState.Guest, session.state.value)
+            assertNull(drafts.read())
+            assertEquals("", viewModel.state.first { it.playerId == null }.username)
+        }
+
+    @Test
+    fun locationIsAskedOnceAfterTheJournalStarts() =
+        runTest {
+            val viewModel = startSetup(RecordingEngine(answers = listOf(needsUsername, signedIn)))
+
+            viewModel.change("Staryo")
+            viewModel.submit()
+            session.state.first { it is SessionState.SignedIn }
+
+            assertTrue(viewModel.askingLocation.value)
+            assertTrue(locationAsk.asked())
+            viewModel.leaveLocation()
+            assertFalse(viewModel.askingLocation.value)
+        }
+
+    @Test
+    fun aDeviceThatAskedBeforeSkipsTheLocationPage() =
+        runTest {
+            locationAsk.markAsked()
+            val viewModel = startSetup(RecordingEngine(answers = listOf(needsUsername, signedIn)))
+
+            viewModel.change("Staryo")
+            viewModel.submit()
+            session.state.first { it is SessionState.SignedIn }
+
+            assertFalse(viewModel.askingLocation.value)
+        }
+
+    @Test
+    fun aFailedContinueDoesNotAskForLocation() =
+        runTest {
+            val viewModel = startSetup(RecordingEngine(answers = listOf(needsUsername, down)))
+
+            viewModel.change("Staryo")
+            viewModel.submit()
+            viewModel.state.first { !it.checking }
+
+            assertFalse(viewModel.askingLocation.value)
+            assertFalse(locationAsk.asked())
+        }
 
     private suspend fun TestScope.startSetup(engine: RecordingEngine): SetupViewModel {
         val tokens = TokenStore(InMemoryTokenStorage())
@@ -220,6 +242,11 @@ class SetupViewModelTest {
         session = Session(accountApi, tokens, { true }, backgroundScope, drafts)
         session.signIn("google", "mock")
 
-        return SetupViewModel(session, AccountRepository(accountApi, CollectionApi(client), session), locationAsk).also { model -> model.state.first { it.playerId != null } }
+        return SetupViewModel(session, AccountRepository(accountApi, CollectionApi(client), session), locationAsk).also { model ->
+            model.state.first {
+                it.playerId !=
+                    null
+            }
+        }
     }
 }

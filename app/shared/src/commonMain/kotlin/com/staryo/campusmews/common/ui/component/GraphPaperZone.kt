@@ -28,7 +28,7 @@ fun GraphPaperZone(
     content: @Composable BoxScope.() -> Unit = {},
 ) {
     val colors = CampusTheme.colors
-    
+
     Box(
         modifier
             .background(colors.graphPaper)

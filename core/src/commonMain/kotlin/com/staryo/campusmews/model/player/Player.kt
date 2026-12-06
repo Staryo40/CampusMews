@@ -5,7 +5,7 @@ import kotlin.uuid.Uuid
 
 @Serializable
 data class Player(
-    val id: Uuid, 
-    val username: String, 
+    val id: Uuid,
+    val username: String,
     val avatarUrl: String?,
 )

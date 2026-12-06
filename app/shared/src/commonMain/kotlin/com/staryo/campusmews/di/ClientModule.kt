@@ -33,29 +33,30 @@ import org.koin.dsl.bind
 import org.koin.dsl.module
 import kotlin.uuid.Uuid
 
-val clientModule = module {
-    single { TokenStore(get()) } bind TokenSource::class
-    single { createHttpClient(httpEngine(), getOrNull<ServerAddress>()?.url ?: defaultServerUrl(), get(), get<TokenStore>()::clear) }
-    single { AccountApi(get()) }
-    single { CatApi(get()) }
-    single { CollectionApi(get()) }
-    single { MapApi(get()) }
-    single { CaptureApi(get()) }
-    single { Session(get(), get(), get(), signups = get()) }
-    viewModel { ShellViewModel(get()) }
-    single { AccountRepository(get(), get(), get()) }
-    viewModel { SignInViewModel(get(), get(), getOrNull()) }
-    viewModel { SetupViewModel(get(), get(), getOrNull()) }
-    viewModel { ProfileViewModel(get(), get(), get()) }
-    single { CollectionRepository(get(), get()) }
-    single { CatRepository(get()) }
-    viewModel { CollectionViewModel(get(), get(), get()) }
-    viewModel { (id: Uuid) -> CatViewModel(id, get()) }
-    single { MapRepository(get(), get()) }
-    viewModel { MapViewModel(get(), get(), get()) }
-    viewModel { (id: Uuid, photo: Uuid?) -> CatMapViewModel(id, photo, get(), get()) }
-    single { CaptureRepository(get(), get(), get()) }
-    viewModel { CaptureViewModel(get(), get(), get(), get(), get()) }
-    viewModel { (id: Uuid) -> CaptureSummaryViewModel(id, get()) }
-    viewModel { DeletePhotoViewModel(get(), get(), get()) }
-}
+val clientModule =
+    module {
+        single { TokenStore(get()) } bind TokenSource::class
+        single { createHttpClient(httpEngine(), getOrNull<ServerAddress>()?.url ?: defaultServerUrl(), get(), get<TokenStore>()::clear) }
+        single { AccountApi(get()) }
+        single { CatApi(get()) }
+        single { CollectionApi(get()) }
+        single { MapApi(get()) }
+        single { CaptureApi(get()) }
+        single { Session(get(), get(), get(), signups = get()) }
+        viewModel { ShellViewModel(get()) }
+        single { AccountRepository(get(), get(), get()) }
+        viewModel { SignInViewModel(get(), get(), getOrNull()) }
+        viewModel { SetupViewModel(get(), get(), getOrNull()) }
+        viewModel { ProfileViewModel(get(), get(), get()) }
+        single { CollectionRepository(get(), get()) }
+        single { CatRepository(get()) }
+        viewModel { CollectionViewModel(get(), get(), get()) }
+        viewModel { (id: Uuid) -> CatViewModel(id, get()) }
+        single { MapRepository(get(), get()) }
+        viewModel { MapViewModel(get(), get(), get()) }
+        viewModel { (id: Uuid, photo: Uuid?) -> CatMapViewModel(id, photo, get(), get()) }
+        single { CaptureRepository(get(), get(), get()) }
+        viewModel { CaptureViewModel(get(), get(), get(), get(), get()) }
+        viewModel { (id: Uuid) -> CaptureSummaryViewModel(id, get()) }
+        viewModel { DeletePhotoViewModel(get(), get(), get()) }
+    }

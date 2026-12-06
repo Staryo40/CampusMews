@@ -2,10 +2,10 @@ package com.staryo.campusmews.plugin
 
 import com.staryo.campusmews.config.AdminConfig
 import com.staryo.campusmews.config.AuthConfig
-import com.staryo.campusmews.config.OAuthClient
 import com.staryo.campusmews.config.CaptureConfig
 import com.staryo.campusmews.config.IdentifierKind
 import com.staryo.campusmews.config.ImageStoreKind
+import com.staryo.campusmews.config.OAuthClient
 import com.staryo.campusmews.config.StorageConfig
 import com.staryo.campusmews.feature.account.repository.AccountRepository
 import com.staryo.campusmews.feature.account.service.AccountService
@@ -52,36 +52,49 @@ internal object TestServer {
         images: ImageStore = FakeImageStore(),
         imageDir: Path = Path.of("unused"),
         verifier: IdentityVerifier = FakeIdentityVerifier(),
-    ): List<Module> = listOf(
-        module {
-            single { database }
-            single { tokens }
-            single { AuthConfig(jwtSecret = "test-secret", googleClientIds = emptyList(), mockAuth = false, googleWeb = OAuthClient("web-id", "web-secret")) }
-            single { AccountRepository() }
-            single<ImageStore> { images }
-            single<ImageUrls> { LocalImageUrls("http://test") }
-            single { AccountService(get(), get(), get(), get(), get(), get(), get()) }
-            single { AdminConfig(admins) }
-            single { CatRepository() }
-            single { CollectionRepository() }
-            single { ZoneRepository() }
-            single { MapService(get(), get()) }
-            single { CatService(get(), get(), get(), get(), get()) }
-            single { CollectionService(get(), get(), get(), get(), get()) }
-            single { CaptureConfig(IdentifierKind.MOCK, null, geofenceEnabled = true) }
-            single { StorageConfig(ImageStoreKind.LOCAL, imageDir, r2 = null) }
-            single { identifier }
-            single { CaptureRepository() }
-            single { MatchFixtures.settings() }
-            single<ScoreFormula> { FloorPenaltyFormula(get<MatchSettings>().locationFloorM, get<MatchSettings>().locationWeightPer100m) }
-            single { CaptureService(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
-            single { AdminRepository() }
-            single { ReviewService(get(), get(), get(), get(), get(), get(), get(), get()) }
-            single { AdminProfileService(get(), get(), get(), get(), get()) }
-            single { CleanupService(get(), get()) }
-            single { RemovalService(get(), get(), get(), get()) }
-            single { CurationService(get(), get(), get(), get(), get()) }
-            single<Map<String, IdentityVerifier>> { mapOf("google" to verifier) }
-        },
-    )
+    ): List<Module> =
+        listOf(
+            module {
+                single { database }
+                single { tokens }
+                single {
+                    AuthConfig(
+                        jwtSecret = "test-secret",
+                        googleClientIds = emptyList(),
+                        mockAuth = false,
+                        googleWeb = OAuthClient("web-id", "web-secret"),
+                    )
+                }
+                single { AccountRepository() }
+                single<ImageStore> { images }
+                single<ImageUrls> { LocalImageUrls("http://test") }
+                single { AccountService(get(), get(), get(), get(), get(), get(), get()) }
+                single { AdminConfig(admins) }
+                single { CatRepository() }
+                single { CollectionRepository() }
+                single { ZoneRepository() }
+                single { MapService(get(), get()) }
+                single { CatService(get(), get(), get(), get(), get()) }
+                single { CollectionService(get(), get(), get(), get(), get()) }
+                single { CaptureConfig(IdentifierKind.MOCK, null, geofenceEnabled = true) }
+                single { StorageConfig(ImageStoreKind.LOCAL, imageDir, r2 = null) }
+                single { identifier }
+                single { CaptureRepository() }
+                single { MatchFixtures.settings() }
+                single<ScoreFormula> {
+                    FloorPenaltyFormula(
+                        get<MatchSettings>().locationFloorM,
+                        get<MatchSettings>().locationWeightPer100m,
+                    )
+                }
+                single { CaptureService(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+                single { AdminRepository() }
+                single { ReviewService(get(), get(), get(), get(), get(), get(), get(), get()) }
+                single { AdminProfileService(get(), get(), get(), get(), get()) }
+                single { CleanupService(get(), get()) }
+                single { RemovalService(get(), get(), get(), get()) }
+                single { CurationService(get(), get(), get(), get(), get()) }
+                single<Map<String, IdentityVerifier>> { mapOf("google" to verifier) }
+            },
+        )
 }

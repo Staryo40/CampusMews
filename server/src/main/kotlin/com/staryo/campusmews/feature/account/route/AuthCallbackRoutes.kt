@@ -22,16 +22,18 @@ fun Route.authCallbackRoutes() {
         val provider = call.parameters["provider"]?.takeIf { it in verifiers } ?: throw NotFoundException()
         val state = call.request.queryParameters["state"] ?: throw BadRequestException("Missing state")
         // the state starts with the app that made it: "<target>.<random>"
-        val target = when (state.substringBefore('.')) {
-            ANDROID_TARGET -> "campusmews://auth/$provider"
-            WEB_TARGET -> "${config.webAppUrl}/"
-            else -> throw BadRequestException("Unknown target")
-        }
-        val forward = URLBuilder(target).apply {
-            parameters.append("provider", provider)
-            parameters.append("state", state)
-            listOf("code", "error").forEach { key -> call.request.queryParameters[key]?.let { parameters.append(key, it) } }
-        }
+        val target =
+            when (state.substringBefore('.')) {
+                ANDROID_TARGET -> "campusmews://auth/$provider"
+                WEB_TARGET -> "${config.webAppUrl}/"
+                else -> throw BadRequestException("Unknown target")
+            }
+        val forward =
+            URLBuilder(target).apply {
+                parameters.append("provider", provider)
+                parameters.append("state", state)
+                listOf("code", "error").forEach { key -> call.request.queryParameters[key]?.let { parameters.append(key, it) } }
+            }
 
         call.respondRedirect(forward.buildString())
     }

@@ -15,9 +15,10 @@ import org.jetbrains.exposed.v1.jdbc.deleteAll
 import org.jetbrains.exposed.v1.jdbc.selectAll
 
 class ZoneRepository {
-    fun all(): List<Zone> = Zones.selectAll().map {
-        Zone(id = it[Zones.id], name = it[Zones.name], shape = geoJsonToPolygon(it[Zones.shape]), band = it[Zones.band])
-    }
+    fun all(): List<Zone> =
+        Zones.selectAll().map {
+            Zone(id = it[Zones.id], name = it[Zones.name], shape = geoJsonToPolygon(it[Zones.shape]), band = it[Zones.band])
+        }
 
     fun replaceAll(zones: List<Zone>) {
         Zones.deleteAll()
@@ -30,11 +31,17 @@ class ZoneRepository {
     }
 }
 
-private fun polygonJson(shape: List<GeoLocation>): JsonElement = buildJsonObject {
-    put("type", "Polygon")
-    putJsonArray("coordinates") {
-        addJsonArray {
-            (shape + shape.first()).forEach { point -> addJsonArray { add(point.lon); add(point.lat) } }
+private fun polygonJson(shape: List<GeoLocation>): JsonElement =
+    buildJsonObject {
+        put("type", "Polygon")
+        putJsonArray("coordinates") {
+            addJsonArray {
+                (shape + shape.first()).forEach { point ->
+                    addJsonArray {
+                        add(point.lon)
+                        add(point.lat)
+                    }
+                }
+            }
         }
     }
-}

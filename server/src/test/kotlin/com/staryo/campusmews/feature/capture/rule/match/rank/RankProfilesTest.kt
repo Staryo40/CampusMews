@@ -22,11 +22,12 @@ class RankProfilesTest {
 
     @Test
     fun oneScorePerProfile() {
-        val gallery = listOf(
-            GalleryEntry(catA, vector(0.9f), here),
-            GalleryEntry(catA, vector(0.5f), here),
-            GalleryEntry(catB, vector(0.7f), here),
-        )
+        val gallery =
+            listOf(
+                GalleryEntry(catA, vector(0.9f), here),
+                GalleryEntry(catA, vector(0.5f), here),
+                GalleryEntry(catB, vector(0.7f), here),
+            )
         assertEquals(setOf(catA, catB), rank(gallery).map { it.profileId }.toSet())
         assertEquals(2, rank(gallery).size)
     }

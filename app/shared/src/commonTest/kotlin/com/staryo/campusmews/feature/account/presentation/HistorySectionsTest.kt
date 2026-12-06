@@ -11,17 +11,19 @@ class HistorySectionsTest {
     private val gary = sampleCat().copy(id = Uuid.fromLongs(0, 1), displayName = "Gary")
     private val abu = sampleCat().copy(id = Uuid.fromLongs(0, 2), displayName = "Abu")
     private val bubu = sampleCat().copy(id = Uuid.fromLongs(0, 3), displayName = "Bubu")
+
     // Wednesday 25 Nov 2026, 19:00 on campus
     private val wednesday = Instant.parse("2026-11-25T12:00:00Z")
 
     @Test
     fun todayThenThisWeekThenMonthsNewestFirst() {
-        val history = listOf(
-            sampleEntry(1, "2026-10-20T09:00:00Z"),
-            sampleEntry(2, "2026-11-23T09:00:00Z"),
-            sampleEntry(3, "2026-11-25T05:00:00Z"),
-            sampleEntry(4, "2026-11-22T09:00:00Z"),
-        )
+        val history =
+            listOf(
+                sampleEntry(1, "2026-10-20T09:00:00Z"),
+                sampleEntry(2, "2026-11-23T09:00:00Z"),
+                sampleEntry(3, "2026-11-25T05:00:00Z"),
+                sampleEntry(4, "2026-11-22T09:00:00Z"),
+            )
 
         val sections = historySectionsOf(history, wednesday)
 
@@ -43,7 +45,10 @@ class HistorySectionsTest {
     fun onMondayThereIsNoRestOfTheWeek() {
         val monday = Instant.parse("2026-11-23T03:00:00Z")
 
-        assertEquals(HistoryHeader.Month(11, null), historySectionsOf(listOf(sampleEntry(1, "2026-11-22T03:00:00Z")), monday).single().header)
+        assertEquals(
+            HistoryHeader.Month(11, null),
+            historySectionsOf(listOf(sampleEntry(1, "2026-11-22T03:00:00Z")), monday).single().header,
+        )
     }
 
     @Test
@@ -58,10 +63,11 @@ class HistorySectionsTest {
 
     @Test
     fun catsAreCountedByPhotoMostFirst() {
-        val history = listOf(
-            sampleEntry(1, "2026-11-25T05:00:00Z", gary.id, abu.id),
-            sampleEntry(2, "2026-11-25T05:10:00Z", gary.id, bubu.id),
-        )
+        val history =
+            listOf(
+                sampleEntry(1, "2026-11-25T05:00:00Z", gary.id, abu.id),
+                sampleEntry(2, "2026-11-25T05:10:00Z", gary.id, bubu.id),
+            )
 
         val counted = photoCatsOf(history, listOf(bubu, gary, abu))
 

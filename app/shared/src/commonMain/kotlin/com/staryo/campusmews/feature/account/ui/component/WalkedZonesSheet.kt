@@ -52,16 +52,27 @@ fun WalkedZonesSheet(
 ) {
     val colors = CampusTheme.colors
     val header = CampusTheme.type.label.copy(fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 0.5.sp)
-    
+
     CampusSheet(visible, onDismiss, stringResource(Res.string.walked_title), modifier = modifier) {
         Text(pluralStringResource(Res.plurals.walked_line, walked.size, walked.size), style = CampusTheme.type.hand, color = colors.soft)
         Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
             walkedBandsOf(walked, zones).forEach { group ->
                 if (zones.isNotEmpty()) {
                     // just the area; the buildings in brackets are for the Zones filter
-                    Text(stringResource(bandNameOf(group.band)).substringBefore(" ("), style = header, color = colors.soft, modifier = Modifier.padding(top = 18.dp))
+                    Text(
+                        stringResource(bandNameOf(group.band)).substringBefore(" ("),
+                        style = header,
+                        color = colors.soft,
+                        modifier = Modifier.padding(top = 18.dp),
+                    )
                 }
-                Column(Modifier.padding(top = 6.dp).fillMaxWidth().background(colors.card, ListShape).padding(horizontal = 12.dp)) {
+                Column(
+                    Modifier
+                        .padding(top = 6.dp)
+                        .fillMaxWidth()
+                        .background(colors.card, ListShape)
+                        .padding(horizontal = 12.dp),
+                ) {
                     group.zones.forEachIndexed { index, zone ->
                         if (index > 0) HorizontalDivider(thickness = 1.5.dp, color = colors.line)
                         WalkedRow(zone) { onOpenZone(zone.name) }
@@ -73,17 +84,29 @@ fun WalkedZonesSheet(
 }
 
 @Composable
-private fun WalkedRow(zone: ZoneCount, onClick: () -> Unit) {
+private fun WalkedRow(
+    zone: ZoneCount,
+    onClick: () -> Unit,
+) {
     val colors = CampusTheme.colors
-    
+
     Row(
         Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).heightIn(min = 48.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(painterResource(Res.drawable.ic_pin), contentDescription = null, tint = colors.blue, modifier = Modifier.size(15.dp))
-        Text(zone.name, style = CampusTheme.type.bodySmall.copy(fontWeight = FontWeight.Bold), color = colors.ink, modifier = Modifier.weight(1f))
-        Text(pluralStringResource(Res.plurals.photos_of_count, zone.photos, zone.photos), style = CampusTheme.type.handSmall, color = colors.soft)
+        Text(
+            zone.name,
+            style = CampusTheme.type.bodySmall.copy(fontWeight = FontWeight.Bold),
+            color = colors.ink,
+            modifier = Modifier.weight(1f),
+        )
+        Text(
+            pluralStringResource(Res.plurals.photos_of_count, zone.photos, zone.photos),
+            style = CampusTheme.type.handSmall,
+            color = colors.soft,
+        )
         Text("›", style = CampusTheme.type.bodyStrong, color = colors.soft)
     }
 }

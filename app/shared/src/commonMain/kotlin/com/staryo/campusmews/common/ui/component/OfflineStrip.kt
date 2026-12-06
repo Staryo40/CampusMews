@@ -32,7 +32,7 @@ fun OfflineStrip(
     modifier: Modifier = Modifier,
 ) {
     val colors = CampusTheme.colors
-    
+
     Row(
         modifier
             .fillMaxWidth()

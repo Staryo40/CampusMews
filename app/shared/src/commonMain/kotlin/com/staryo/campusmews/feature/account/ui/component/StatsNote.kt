@@ -42,43 +42,85 @@ private val PillShape = RoundedCornerShape(6.dp)
 
 // your numbers; a row with nothing to say yet stays out
 @Composable
-fun StatsNote(stats: PlayerStats, modifier: Modifier = Modifier) {
+fun StatsNote(
+    stats: PlayerStats,
+    modifier: Modifier = Modifier,
+) {
     val colors = CampusTheme.colors
     val journal = painterResource(Res.drawable.ic_journal)
-    val rows = buildList {
-        add(FieldNoteRow(stringResource(Res.string.stat_cats_met), stats.catsMet.toString(), journal, colors.sageSticker, headValue = true))
-        stats.metMost?.let {
-            add(FieldNoteRow(stringResource(Res.string.stat_met_most), it.name, journal, colors.sageSticker, headValue = true, valueNote = stringResource(Res.string.cat_times, it.count)))
+    val rows =
+        buildList {
+            add(
+                FieldNoteRow(
+                    stringResource(Res.string.stat_cats_met),
+                    stats.catsMet.toString(),
+                    journal,
+                    colors.sageSticker,
+                    headValue = true,
+                ),
+            )
+            stats.metMost?.let {
+                add(
+                    FieldNoteRow(
+                        stringResource(Res.string.stat_met_most),
+                        it.name,
+                        journal,
+                        colors.sageSticker,
+                        headValue = true,
+                        valueNote = stringResource(Res.string.cat_times, it.count),
+                    ),
+                )
+            }
+            stats.rarest?.let {
+                add(
+                    FieldNoteRow(
+                        stringResource(Res.string.stat_rarest),
+                        it.name,
+                        painterResource(Res.drawable.ic_person),
+                        colors.sunSticker,
+                        headValue = true,
+                        valueNote = pluralStringResource(Res.plurals.stat_players, it.count, it.count),
+                    ),
+                )
+            }
+            add(
+                FieldNoteRow(
+                    stringResource(Res.string.stat_photos),
+                    stringResource(Res.string.stat_this_week, stats.photosThisWeek),
+                    painterResource(Res.drawable.ic_camera),
+                    colors.apricot,
+                    headValue = true,
+                    valueNote = stringResource(Res.string.stat_this_month, stats.photosThisMonth),
+                ),
+            )
+            stats.favouriteZone?.let {
+                add(
+                    FieldNoteRow(
+                        stringResource(Res.string.stat_favourite),
+                        it,
+                        painterResource(Res.drawable.ic_pin),
+                        colors.blueSticker,
+                        headValue = true,
+                    ),
+                )
+            }
         }
-        stats.rarest?.let {
-            add(FieldNoteRow(stringResource(Res.string.stat_rarest), it.name, painterResource(Res.drawable.ic_person), colors.sunSticker, headValue = true, valueNote = pluralStringResource(Res.plurals.stat_players, it.count, it.count)))
-        }
-        add(
-            FieldNoteRow(
-                stringResource(Res.string.stat_photos),
-                stringResource(Res.string.stat_this_week, stats.photosThisWeek),
-                painterResource(Res.drawable.ic_camera),
-                colors.apricot,
-                headValue = true,
-                valueNote = stringResource(Res.string.stat_this_month, stats.photosThisMonth),
-            ),
-        )
-        stats.favouriteZone?.let {
-            add(FieldNoteRow(stringResource(Res.string.stat_favourite), it, painterResource(Res.drawable.ic_pin), colors.blueSticker, headValue = true))
-        }
-    }
-    
+
     FieldNote(rows, modifier)
 }
 
 // "you've walked through 9 zones →", the number on a blue pill
 @Composable
-fun WalkedLine(zones: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun WalkedLine(
+    zones: Int,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val colors = CampusTheme.colors
     val line = pluralStringResource(Res.plurals.walked_zones, zones, zones)
     val number = zones.toString()
     val at = line.indexOf(number)
-    
+
     Row(modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onClick), verticalAlignment = Alignment.CenterVertically) {
         Row(
             Modifier.drawBehind { drawLine(colors.ink, Offset(0f, size.height), Offset(size.width, size.height), 1.6.dp.toPx()) },

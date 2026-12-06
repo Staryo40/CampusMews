@@ -25,7 +25,7 @@ fun NotProcessedPage(
     modifier: Modifier = Modifier,
 ) {
     val colors = CampusTheme.colors
-    
+
     PolaroidPage(photo, placeName, tilt = 3f, modifier, caption = stringResource(Res.string.not_this_time)) {
         Text(
             stringResource(Res.string.not_processed_title),

@@ -75,7 +75,11 @@ import org.koin.compose.viewmodel.koinViewModel
 
 // the sign-in cover, drawn over the app; fromCamera: it interrupted the camera, so a note says why
 @Composable
-fun SignInCoverScreen(fromCamera: Boolean, onClose: () -> Unit, viewModel: SignInViewModel = koinViewModel()) {
+fun SignInCoverScreen(
+    fromCamera: Boolean,
+    onClose: () -> Unit,
+    viewModel: SignInViewModel = koinViewModel(),
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     SignInSupport()
@@ -96,7 +100,14 @@ fun SignInCoverContent(
     // taps stay on this page
     PaperBackground(modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { } }) {
         GraphPaperZone(Modifier.fillMaxSize()) {
-            Box(Modifier.align(Alignment.TopCenter).widthIn(max = 480.dp).fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+            Box(
+                Modifier
+                    .align(Alignment.TopCenter)
+                    .widthIn(max = 480.dp)
+                    .fillMaxSize()
+                    .statusBarsPadding()
+                    .navigationBarsPadding(),
+            ) {
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
                     if (fromCamera) CameraNote()
                     NameCard(Modifier.padding(top = if (fromCamera) 14.dp else 60.dp))
@@ -113,12 +124,13 @@ fun SignInCoverContent(
                         style = CampusTheme.type.bodyStrong.copy(fontSize = 14.sp, fontWeight = FontWeight.ExtraBold),
                         color = colors.ink,
                         textDecoration = TextDecoration.Underline,
-                        modifier = Modifier
-                            .align(Alignment.CenterHorizontally)
-                            .padding(top = 8.dp, bottom = 24.dp)
-                            .heightIn(min = 48.dp)
-                            .clickable(role = Role.Button, onClick = onNotNow)
-                            .padding(vertical = 14.dp),
+                        modifier =
+                            Modifier
+                                .align(Alignment.CenterHorizontally)
+                                .padding(top = 8.dp, bottom = 24.dp)
+                                .heightIn(min = 48.dp)
+                                .clickable(role = Role.Button, onClick = onNotNow)
+                                .padding(vertical = 14.dp),
                     )
                 }
                 CampusToastHost(LocalToasts.current, Modifier.align(Alignment.BottomCenter).padding(bottom = 24.dp))
@@ -132,12 +144,21 @@ private fun CameraNote() {
     val colors = CampusTheme.colors
 
     Row(
-        Modifier.padding(top = 10.dp).fillMaxWidth().background(colors.sunNote, CampusTheme.shapes.control).padding(horizontal = 14.dp, vertical = 10.dp),
+        Modifier
+            .padding(
+                top = 10.dp,
+            ).fillMaxWidth()
+            .background(colors.sunNote, CampusTheme.shapes.control)
+            .padding(horizontal = 14.dp, vertical = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(painterResource(Res.drawable.ic_camera), contentDescription = null, tint = colors.ink, modifier = Modifier.size(16.dp))
-        Text(stringResource(Res.string.cover_meet_cat), style = CampusTheme.type.hand.copy(fontWeight = FontWeight.Bold), color = colors.ink)
+        Text(
+            stringResource(Res.string.cover_meet_cat),
+            style = CampusTheme.type.hand.copy(fontWeight = FontWeight.Bold),
+            color = colors.ink,
+        )
     }
 }
 
@@ -155,7 +176,11 @@ private fun NameCard(modifier: Modifier = Modifier) {
             .inkOutline(shape, colors.ink, 1.5.dp)
             .padding(horizontal = 18.dp, vertical = 16.dp),
     ) {
-        Text(stringResource(Res.string.cover_tag), style = CampusTheme.type.hand.copy(fontWeight = FontWeight.Bold, letterSpacing = 1.sp), color = colors.soft)
+        Text(
+            stringResource(Res.string.cover_tag),
+            style = CampusTheme.type.hand.copy(fontWeight = FontWeight.Bold, letterSpacing = 1.sp),
+            color = colors.soft,
+        )
         Text(stringResource(Res.string.cover_name), style = CampusTheme.type.display, color = colors.ink, maxLines = 1)
         Text(stringResource(Res.string.cover_subtitle), style = CampusTheme.type.bodySmall, color = colors.ink)
     }
@@ -185,24 +210,29 @@ private fun Stack(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun Sticker(icon: DrawableResource, tint: Color, modifier: Modifier = Modifier) {
+private fun Sticker(
+    icon: DrawableResource,
+    tint: Color,
+    modifier: Modifier = Modifier,
+) {
     Box(modifier.size(40.dp).background(tint, RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
         Icon(painterResource(icon), contentDescription = null, tint = CampusTheme.colors.ink, modifier = Modifier.size(20.dp))
     }
 }
 
 @Composable
-private fun coverLine() = buildAnnotatedString {
-    val mark = stringResource(Res.string.cover_line_mark)
-    val parts = stringResource(Res.string.cover_line, "\u0000").split("\u0000")
-    val colors = CampusTheme.colors
+private fun coverLine() =
+    buildAnnotatedString {
+        val mark = stringResource(Res.string.cover_line_mark)
+        val parts = stringResource(Res.string.cover_line, "\u0000").split("\u0000")
+        val colors = CampusTheme.colors
 
-    if (parts.size < 2) {
-        append(parts.first())
-        return@buildAnnotatedString
+        if (parts.size < 2) {
+            append(parts.first())
+            return@buildAnnotatedString
+        }
+        val (before, after) = parts
+        append(before)
+        withStyle(SpanStyle(background = colors.sageTint, fontWeight = FontWeight.Bold)) { append(" $mark ") }
+        append(after)
     }
-    val (before, after) = parts
-    append(before)
-    withStyle(SpanStyle(background = colors.sageTint, fontWeight = FontWeight.Bold)) { append(" $mark ") }
-    append(after)
-}

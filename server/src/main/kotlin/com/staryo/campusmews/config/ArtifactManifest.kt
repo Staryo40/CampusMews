@@ -14,7 +14,7 @@ data class ArtifactManifest(
     companion object {
         fun read(artifactDir: Path): ArtifactManifest {
             val current = Json.parseToJsonElement(artifactDir.resolve("MANIFEST.json").readText()).jsonObject["current"]!!.jsonObject
-            
+
             return ArtifactManifest(
                 detectorDir = artifactDir.resolve(current["detector"]!!.jsonPrimitive.content),
                 embedderDir = artifactDir.resolve(current["embedder"]!!.jsonPrimitive.content),

@@ -8,9 +8,16 @@ const val FUZZY_METRES = 50f
 sealed interface LocationFix {
     // off, denied, or allowed only roughly
     data object Off : LocationFix
+
     // allowed, no fix yet
     data object Finding : LocationFix
+
     // a fix, but too rough to trust
-    data class Fuzzy(val location: GeoLocation) : LocationFix
-    data class At(val location: GeoLocation) : LocationFix
+    data class Fuzzy(
+        val location: GeoLocation,
+    ) : LocationFix
+
+    data class At(
+        val location: GeoLocation,
+    ) : LocationFix
 }

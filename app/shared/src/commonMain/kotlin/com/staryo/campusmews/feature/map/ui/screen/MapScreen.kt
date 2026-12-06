@@ -86,9 +86,11 @@ import kotlin.uuid.Uuid
 // between Labtek V and Plaza Widya Nusantara
 private val CampusMiddle = GeoLocation(-6.8904, 107.6100)
 private const val START_SCALE = 1f
+
 // a tap this close to a pin's sticker (or a cluster) opens it; marks are 48 dp apart, so the nearest one wins
 private const val TAP_RADIUS_DP = 34f
 private const val PIN_FADE_MILLIS = 400
+
 // what the controls and the zone's card cover, kept clear when the map frames a zone
 private const val FOCUS_TOP_DP = 140f
 private const val FOCUS_BOTTOM_DP = 230f
@@ -180,7 +182,7 @@ fun MapContent(
             scope.launch { camera.animateTo(mark.spot.toOffset(), target) }
         }
     }
-    
+
     BoxWithConstraints(modifier.fillMaxSize()) {
         val width = maxWidth.value
         val height = maxHeight.value
@@ -203,23 +205,44 @@ fun MapContent(
                         zoneCard = null
                         picked = mark.catId.toString()
                     }
-                    is PinMark.Cluster -> openCluster(mark)
-                    null -> if (pickedCat != null) {
-                        picked = null
-                    } else if (state.showBorders) {
-                        // another zone moves the card there; the same one, or none, closes it
-                        val tapped = captureZone(BaseMap.locationOf(projection.toMetres(screen)), state.zones)?.id
-                        zoneCard = tapped.takeIf { it != zoneCard }
+
+                    is PinMark.Cluster -> {
+                        openCluster(mark)
+                    }
+
+                    null -> {
+                        if (pickedCat != null) {
+                            picked = null
+                        } else if (state.showBorders) {
+                            // another zone moves the card there; the same one, or none, closes it
+                            val tapped = captureZone(BaseMap.locationOf(projection.toMetres(screen)), state.zones)?.id
+                            zoneCard = tapped.takeIf { it != zoneCard }
+                        }
                     }
                 }
             },
         ) { projection ->
             if (state.showBorders) {
-                ZoneLayer(state.zones, state.zoneTints, projection, showNames = MapLevels.forScale(camera.scale) != MapLevels.Far, lifted = liftedZone?.id)
+                ZoneLayer(
+                    state.zones,
+                    state.zoneTints,
+                    projection,
+                    showNames = MapLevels.forScale(camera.scale) != MapLevels.Far,
+                    lifted = liftedZone?.id,
+                )
             }
             state.player?.let { player -> PlayerDot(Modifier.placeAt({ projection.toScreen(player) })) }
             Box(Modifier.fillMaxSize().alpha(pinAlpha)) {
-                PinLayer(marks, catsById, state.signedIn, pickedCat?.id, liftedZone?.name, projection, { picked = it.toString() }, openCluster)
+                PinLayer(
+                    marks,
+                    catsById,
+                    state.signedIn,
+                    pickedCat?.id,
+                    liftedZone?.name,
+                    projection,
+                    { picked = it.toString() },
+                    openCluster,
+                )
             }
         }
         MapControls(
@@ -246,17 +269,24 @@ fun MapContent(
                 state.catsAround(zone.name),
                 state.signedIn,
                 onOpenCat = onOpenCatMap,
-                onShowOnly = {
-                    onApplyZones(setOf(zone.name))
-                    zoneCard = null
-                }.takeIf { state.ticked != setOf(zone.name) },
+                onShowOnly =
+                    {
+                        onApplyZones(setOf(zone.name))
+                        zoneCard = null
+                    }.takeIf { state.ticked != setOf(zone.name) },
             )
         }
         val cardOpen = pickedCat != null || liftedZone != null
         // wide windows: the cards stand in a panel down the right edge, and the locate button moves clear of it
         val panelRoom = if (wide && cardOpen) SidePanelWidth + 16.dp else 0.dp
-        
-        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(start = 12.dp, end = 12.dp + panelRoom, top = 12.dp, bottom = 12.dp)) {
+
+        Column(
+            Modifier
+                .align(
+                    Alignment.BottomCenter,
+                ).fillMaxWidth()
+                .padding(start = 12.dp, end = 12.dp + panelRoom, top = 12.dp, bottom = 12.dp),
+        ) {
             LocateButton(
                 enabled = state.player != null,
                 onClick = { state.player?.let { scope.launch { camera.animateTo(it) } } },
@@ -335,10 +365,14 @@ private fun PinLayer(
                         .then(fade)
                         .semantics {
                             contentDescription = label
-                            onClick { onOpenCluster(mark); true }
+                            onClick {
+                                onOpenCluster(mark)
+                                true
+                            }
                         },
                 )
             }
+
             is PinMark.Single -> {
                 val cat = catsById[mark.catId] ?: return@forEach
                 val met = !signedIn || cat.caughtByMe == true
@@ -354,7 +388,10 @@ private fun PinLayer(
                             .then(fade)
                             .semantics {
                                 contentDescription = label
-                                onClick { onPick(cat.id); true }
+                                onClick {
+                                    onPick(cat.id)
+                                    true
+                                }
                             },
                         picked = cat.id == picked,
                     )
@@ -365,11 +402,16 @@ private fun PinLayer(
 }
 
 // the mark whose sticker is nearest the tap, if the tap is on one
-private fun nearestMark(marks: List<PinMark>, screen: Offset, projection: MapProjection): PinMark? = marks
-    .map { mark -> mark to projection.toScreen(mark.spot.toOffset()).let { Offset(it.x, it.y - PinTapLift.value) } }
-    .map { (mark, centre) -> mark to hypot(centre.x - screen.x, centre.y - screen.y) }
-    .filter { it.second <= TAP_RADIUS_DP }
-    .minByOrNull { it.second }
-    ?.first
+private fun nearestMark(
+    marks: List<PinMark>,
+    screen: Offset,
+    projection: MapProjection,
+): PinMark? =
+    marks
+        .map { mark -> mark to projection.toScreen(mark.spot.toOffset()).let { Offset(it.x, it.y - PinTapLift.value) } }
+        .map { (mark, centre) -> mark to hypot(centre.x - screen.x, centre.y - screen.y) }
+        .filter { it.second <= TAP_RADIUS_DP }
+        .minByOrNull { it.second }
+        ?.first
 
 private fun Spot.toOffset(): Offset = Offset(x.toFloat(), y.toFloat())

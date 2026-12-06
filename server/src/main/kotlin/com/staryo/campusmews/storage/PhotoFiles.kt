@@ -10,7 +10,11 @@ fun thumbKeyOf(imageKey: String): String = "thumbs/$imageKey"
 
 fun thumbnailOf(image: BufferedImage): ByteArray = encodeJpeg(fitWithin(image, THUMB_MAX_SIDE))
 
-fun ImageStore.savePhoto(imageKey: String, jpeg: ByteArray, image: BufferedImage) {
+fun ImageStore.savePhoto(
+    imageKey: String,
+    jpeg: ByteArray,
+    image: BufferedImage,
+) {
     save(imageKey, jpeg)
     save(thumbKeyOf(imageKey), thumbnailOf(image))
 }

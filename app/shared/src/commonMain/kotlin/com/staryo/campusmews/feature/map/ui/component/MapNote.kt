@@ -21,9 +21,15 @@ private val NoteShape = RoundedCornerShape(16.dp)
 
 // the sun note on the map: what's wrong and the one way out
 @Composable
-fun MapNote(title: String, line: String, action: String, onAction: () -> Unit, modifier: Modifier = Modifier) {
+fun MapNote(
+    title: String,
+    line: String,
+    action: String,
+    onAction: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val colors = CampusTheme.colors
-    
+
     Column(
         modifier
             .fillMaxWidth()
@@ -34,7 +40,13 @@ fun MapNote(title: String, line: String, action: String, onAction: () -> Unit, m
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(title, style = CampusTheme.type.heading.copy(fontSize = 21.sp), color = colors.ink, textAlign = TextAlign.Center)
-        Text(line, style = CampusTheme.type.bodySmall.copy(fontSize = 13.5.sp), color = colors.soft, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 6.dp))
+        Text(
+            line,
+            style = CampusTheme.type.bodySmall.copy(fontSize = 13.5.sp),
+            color = colors.soft,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = 6.dp),
+        )
         CampusButton(action, onAction, Modifier.padding(top = 12.dp), style = ButtonStyle.Secondary)
     }
 }

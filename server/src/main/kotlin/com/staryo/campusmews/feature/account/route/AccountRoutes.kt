@@ -34,18 +34,19 @@ fun Route.accountRoutes() {
 
     get("/auth") {
         val mock = verifiers.values.any { it.provider == MOCK_PROVIDER }
-        val options = if (mock) {
-            AuthOptions(mock = true, samplePlayer = blocking { accountService.samplePlayer() })
-        } else {
-            AuthOptions(
-                mock = false,
-                samplePlayer = null,
-                googleClientId = config.googleWeb?.id.takeIf { "google" in verifiers },
-                githubClientId = config.github?.id.takeIf { "github" in verifiers },
-                googleDesktopClientId = config.googleDesktop?.id.takeIf { "google" in verifiers },
-                publicUrl = config.publicUrl,
-            )
-        }
+        val options =
+            if (mock) {
+                AuthOptions(mock = true, samplePlayer = blocking { accountService.samplePlayer() })
+            } else {
+                AuthOptions(
+                    mock = false,
+                    samplePlayer = null,
+                    googleClientId = config.googleWeb?.id.takeIf { "google" in verifiers },
+                    githubClientId = config.github?.id.takeIf { "github" in verifiers },
+                    googleDesktopClientId = config.googleDesktop?.id.takeIf { "google" in verifiers },
+                    publicUrl = config.publicUrl,
+                )
+            }
 
         call.respond(options)
     }
@@ -54,7 +55,11 @@ fun Route.accountRoutes() {
         val verifier = verifiers[call.parameters["provider"]] ?: throw NotFoundException()
         val request = call.receive<SignIn>()
         // a redirect address other than this computer's own is refused
-        val loopback = request.redirectUri?.let { Loopback.of(it, request.codeVerifier) ?: throw BadRequestException("Not a loopback address") }
+        val loopback =
+            request.redirectUri?.let {
+                Loopback.of(it, request.codeVerifier)
+                    ?: throw BadRequestException("Not a loopback address")
+            }
         val result = blocking { accountService.signIn(verifier, request.credential, request.kind, loopback) }
 
         call.respond(responseOf(result))
@@ -91,11 +96,12 @@ fun Route.accountRoutes() {
         }
 
         delete("/me") {
-            val withPhotos = when (call.request.queryParameters["photos"]) {
-                null -> false
-                "delete" -> true
-                else -> throw BadRequestException("Invalid photos")
-            }
+            val withPhotos =
+                when (call.request.queryParameters["photos"]) {
+                    null -> false
+                    "delete" -> true
+                    else -> throw BadRequestException("Invalid photos")
+                }
             blocking { accountService.deleteAccount(playerIdOf(call), withPhotos) }
 
             call.respond(HttpStatusCode.NoContent)
@@ -103,7 +109,8 @@ fun Route.accountRoutes() {
     }
 }
 
-private fun responseOf(result: SignInResult): SignInResponse = when (result) {
-    is SignInResult.SignedIn -> SignInResponse.SignedIn(result.accessToken, result.me)
-    is SignInResult.NeedsUsername -> SignInResponse.NeedsUsername(result.signupToken, result.playerId)
-}
+private fun responseOf(result: SignInResult): SignInResponse =
+    when (result) {
+        is SignInResult.SignedIn -> SignInResponse.SignedIn(result.accessToken, result.me)
+        is SignInResult.NeedsUsername -> SignInResponse.NeedsUsername(result.signupToken, result.playerId)
+    }

@@ -17,14 +17,16 @@ actual fun rememberPicturePicker(onPick: (ByteArray) -> Unit): () -> Unit {
     val resolver = LocalContext.current.contentResolver
     val scope = rememberCoroutineScope()
     val latest by rememberUpdatedState(onPick)
-    val launcher = rememberLauncherForActivityResult(PickVisualMedia()) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        scope.launch {
-            val bytes = withContext(Dispatchers.IO) { runCatching { resolver.openInputStream(uri)?.use { it.readBytes() } }.getOrNull() }
-            // unreadable counts as a picture that can't be uploaded
-            latest(bytes ?: ByteArray(0))
+    val launcher =
+        rememberLauncherForActivityResult(PickVisualMedia()) { uri ->
+            if (uri == null) return@rememberLauncherForActivityResult
+            scope.launch {
+                val bytes =
+                    withContext(Dispatchers.IO) { runCatching { resolver.openInputStream(uri)?.use { it.readBytes() } }.getOrNull() }
+                // unreadable counts as a picture that can't be uploaded
+                latest(bytes ?: ByteArray(0))
+            }
         }
-    }
-    
+
     return { launcher.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly)) }
 }

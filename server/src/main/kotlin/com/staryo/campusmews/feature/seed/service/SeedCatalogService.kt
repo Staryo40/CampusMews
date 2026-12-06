@@ -20,10 +20,10 @@ import com.staryo.campusmews.model.common.GeoLocation
 import com.staryo.campusmews.storage.ImageStore
 import com.staryo.campusmews.storage.deletePhoto
 import com.staryo.campusmews.storage.savePhoto
-import kotlin.time.Instant
-import kotlin.uuid.Uuid
 import org.jetbrains.exposed.v1.jdbc.Database
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
+import kotlin.time.Instant
+import kotlin.uuid.Uuid
 
 const val SEED_USERNAME = "campusmews"
 const val SEED_MAX_SIDE = 2048
@@ -40,7 +40,11 @@ class SeedCatalogService(
     private val imageStore: ImageStore,
     private val identifier: Identifier,
 ) {
-    fun seed(catalog: SeedCatalog, photoBytes: (String) -> ByteArray, log: (String) -> Unit = {}): SeedResult {
+    fun seed(
+        catalog: SeedCatalog,
+        photoBytes: (String) -> ByteArray,
+        log: (String) -> Unit = {},
+    ): SeedResult {
         if (identifier is MockIdentifier) return SeedResult.NeedsModel
         if (transaction(database) { accountRepository.usernameKeyTaken(SEED_USERNAME) }) return SeedResult.AlreadySeeded
 
@@ -62,17 +66,24 @@ class SeedCatalogService(
     }
 
     // the photo is stored shrunk, so the box is found on the same pixels the app will show
-    private fun prepare(photo: SeedPhoto, photoBytes: (String) -> ByteArray): Result<PreparedPhoto> = runCatching {
-        val image = fitWithin(loadUprightImage(photoBytes(photo.path)), SEED_MAX_SIDE)
-        val jpeg = encodeJpeg(image)
-        val cats = identifier.identify(jpeg)
-        require(cats.size == 1) { if (cats.isEmpty()) "no cat found" else "${cats.size} cats found" }
-        val imageKey = "seed/${Uuid.random()}.jpg"
-        imageStore.savePhoto(imageKey, jpeg, image)
-        PreparedPhoto(photo, Instant.parse(photo.takenAt), cats.single(), imageKey, image.width, image.height)
-    }
+    private fun prepare(
+        photo: SeedPhoto,
+        photoBytes: (String) -> ByteArray,
+    ): Result<PreparedPhoto> =
+        runCatching {
+            val image = fitWithin(loadUprightImage(photoBytes(photo.path)), SEED_MAX_SIDE)
+            val jpeg = encodeJpeg(image)
+            val cats = identifier.identify(jpeg)
+            require(cats.size == 1) { if (cats.isEmpty()) "no cat found" else "${cats.size} cats found" }
+            val imageKey = "seed/${Uuid.random()}.jpg"
+            imageStore.savePhoto(imageKey, jpeg, image)
+            PreparedPhoto(photo, Instant.parse(photo.takenAt), cats.single(), imageKey, image.width, image.height)
+        }
 
-    private fun store(catalog: SeedCatalog, prepared: List<PreparedPhoto>) {
+    private fun store(
+        catalog: SeedCatalog,
+        prepared: List<PreparedPhoto>,
+    ) {
         val userId = accountRepository.createUser(SEED_USERNAME)
         val byCat = prepared.sortedBy { it.takenAt }.groupBy { it.photo.cat }
         val cats = catalog.cats.associateBy { it.key }
@@ -83,20 +94,22 @@ class SeedCatalogService(
             val profileId = catRepository.createProfile()
             val cat = cats[key]
             cat?.name?.let { seedRepository.nameCat(profileId, it) }
-            val captures = photos.associate { photo ->
-                val captureId = captureRepository.insertCapture(userId, photo.imageKey, GeoLocation(photo.photo.lat, photo.photo.lon))
-                seedRepository.setTakenAt(captureId, photo.takenAt)
-                val detectionId = captureRepository.insertDetection(
-                    captureId = captureId,
-                    box = photo.cat.box,
-                    profileId = profileId,
-                    state = DetectionIdentityState.CONFIRMED,
-                    isRevealed = true,
-                )
-                captureRepository.insertEmbedding(detectionId, photo.cat.embeddingVersion, photo.cat.embedding)
-                detections += detectionId to profileId
-                photo.photo.path to captureId
-            }
+            val captures =
+                photos.associate { photo ->
+                    val captureId = captureRepository.insertCapture(userId, photo.imageKey, GeoLocation(photo.photo.lat, photo.photo.lon))
+                    seedRepository.setTakenAt(captureId, photo.takenAt)
+                    val detectionId =
+                        captureRepository.insertDetection(
+                            captureId = captureId,
+                            box = photo.cat.box,
+                            profileId = profileId,
+                            state = DetectionIdentityState.CONFIRMED,
+                            isRevealed = true,
+                        )
+                    captureRepository.insertEmbedding(detectionId, photo.cat.embeddingVersion, photo.cat.embedding)
+                    detections += detectionId to profileId
+                    photo.photo.path to captureId
+                }
             val candidates = photos.map { CoverCandidate(it.photo.path, it.cat.box, it.width, it.height) }
             coverOf(candidates, cat?.cover)?.let { seedRepository.setCover(profileId, captures.getValue(it.path)) }
         }

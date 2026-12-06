@@ -12,10 +12,17 @@ class R2ImageUrls(
     private val bucket: String,
 ) : ImageUrls {
     override fun urlFor(imageKey: String): String {
-        val request = GetObjectPresignRequest.builder()
-            .signatureDuration(URL_VALIDITY)
-            .getObjectRequest(GetObjectRequest.builder().bucket(bucket).key(imageKey).build())
-            .build()
+        val request =
+            GetObjectPresignRequest
+                .builder()
+                .signatureDuration(URL_VALIDITY)
+                .getObjectRequest(
+                    GetObjectRequest
+                        .builder()
+                        .bucket(bucket)
+                        .key(imageKey)
+                        .build(),
+                ).build()
 
         return presigner.presignGetObject(request).url().toString()
     }

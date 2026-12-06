@@ -35,14 +35,19 @@ object MapLevels {
     val Near = MapLevel("near", 2f, 2, 13, 15)
 
     // the level drawn at a zoom, so its pixels are never stretched much
-    fun forScale(dpPerMetre: Float): MapLevel = when {
-        dpPerMetre < 0.75f -> Far
-        dpPerMetre < 1.5f -> Mid
-        else -> Near
-    }
+    fun forScale(dpPerMetre: Float): MapLevel =
+        when {
+            dpPerMetre < 0.75f -> Far
+            dpPerMetre < 1.5f -> Mid
+            else -> Near
+        }
 }
 
-data class TileKey(val level: String, val row: Int, val column: Int) {
+data class TileKey(
+    val level: String,
+    val row: Int,
+    val column: Int,
+) {
     val path: String get() = "files/map/$level/${row}_$column.webp"
 }
 
@@ -55,11 +60,12 @@ class TileCache {
 
     suspend fun load(keys: List<TileKey>) {
         keys.filter { it !in tiles }.forEach { key ->
-            val tile = try {
-                Res.readBytes(key.path).decodeToImageBitmap()
-            } catch (_: MissingResourceException) {
-                return@forEach
-            }
+            val tile =
+                try {
+                    Res.readBytes(key.path).decodeToImageBitmap()
+                } catch (_: MissingResourceException) {
+                    return@forEach
+                }
             tiles[key] = tile
             order.addLast(key)
         }
@@ -75,10 +81,12 @@ class TileCache {
 @Composable
 fun rememberTileCache(bare: Boolean): TileCache {
     val cache = remember { TileCache() }
-    
+
     LaunchedEffect(cache, bare) { cache.load(allTiles(MapLevels.Far, bare)) }
     return cache
 }
 
-fun allTiles(level: MapLevel, bare: Boolean): List<TileKey> =
-    (0 until level.rows).flatMap { row -> (0 until level.columns).map { TileKey(level.folder(bare), row, it) } }
+fun allTiles(
+    level: MapLevel,
+    bare: Boolean,
+): List<TileKey> = (0 until level.rows).flatMap { row -> (0 until level.columns).map { TileKey(level.folder(bare), row, it) } }

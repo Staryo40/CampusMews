@@ -15,32 +15,35 @@ class AdminProfileService(
     private val zoneRepository: ZoneRepository,
     private val imageUrls: ImageUrls,
 ) {
-    fun profiles(): List<AdminProfile> = transaction(database) {
-        val profiles = catRepository.profiles()
-        val photos = adminRepository.photos()
-        val names = adminNames(profiles, photos, zoneRepository.all())
-        val photosByProfile = photos.groupBy { it.profileId }
-        
-        profiles.map { profile ->
-            AdminProfile(
-                id = profile.id,
-                name = profile.name,
-                displayName = names.getValue(profile.id),
-                chosenCoverCaptureId = profile.coverCaptureId,
-                photos = photosByProfile[profile.id].orEmpty()
-                    .sortedByDescending { it.takenAt }
-                    .map {
-                        AdminPhoto(
-                            detectionId = it.detectionId,
-                            captureId = it.captureId,
-                            imageUrl = imageUrls.urlFor(it.imageKey),
-                            takenAt = it.takenAt,
-                            location = it.location,
-                            box = it.box,
-                            state = it.state,
-                        )
-                    },
-            )
+    fun profiles(): List<AdminProfile> =
+        transaction(database) {
+            val profiles = catRepository.profiles()
+            val photos = adminRepository.photos()
+            val names = adminNames(profiles, photos, zoneRepository.all())
+            val photosByProfile = photos.groupBy { it.profileId }
+
+            profiles.map { profile ->
+                AdminProfile(
+                    id = profile.id,
+                    name = profile.name,
+                    displayName = names.getValue(profile.id),
+                    chosenCoverCaptureId = profile.coverCaptureId,
+                    photos =
+                        photosByProfile[profile.id]
+                            .orEmpty()
+                            .sortedByDescending { it.takenAt }
+                            .map {
+                                AdminPhoto(
+                                    detectionId = it.detectionId,
+                                    captureId = it.captureId,
+                                    imageUrl = imageUrls.urlFor(it.imageKey),
+                                    takenAt = it.takenAt,
+                                    location = it.location,
+                                    box = it.box,
+                                    state = it.state,
+                                )
+                            },
+                )
+            }
         }
-    }
 }

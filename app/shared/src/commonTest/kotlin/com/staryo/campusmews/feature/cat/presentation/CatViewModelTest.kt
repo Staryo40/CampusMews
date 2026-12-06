@@ -37,38 +37,41 @@ class CatViewModelTest {
     }
 
     @Test
-    fun loadsTheCatOnStart() = runTest {
-        val engine = RecordingEngine(detailJson)
-        val viewModel = startCat(engine)
+    fun loadsTheCatOnStart() =
+        runTest {
+            val engine = RecordingEngine(detailJson)
+            val viewModel = startCat(engine)
 
-        val loaded = viewModel.state.first { it.detail != null }
+            val loaded = viewModel.state.first { it.detail != null }
 
-        assertEquals(detail, loaded.detail)
-        assertEquals("/api/cats/$sampleCatId", engine.request.url.encodedPath)
-    }
-
-    @Test
-    fun failedLoadSetsFailure() = runTest {
-        val viewModel = startCat(RecordingEngine(status = HttpStatusCode.NotFound))
-
-        val failed = viewModel.state.first { it.failure != null }
-
-        assertIs<Failure.Rejected>(failed.failure)
-        assertNull(failed.detail)
-    }
+            assertEquals(detail, loaded.detail)
+            assertEquals("/api/cats/$sampleCatId", engine.request.url.encodedPath)
+        }
 
     @Test
-    fun refreshAfterFailureLoadsTheCat() = runTest {
-        val engine = RecordingEngine(answers = listOf(HttpStatusCode.ServiceUnavailable to "{}", HttpStatusCode.OK to detailJson))
-        val viewModel = startCat(engine)
-        viewModel.state.first { it.failure != null }
+    fun failedLoadSetsFailure() =
+        runTest {
+            val viewModel = startCat(RecordingEngine(status = HttpStatusCode.NotFound))
 
-        viewModel.refresh()
+            val failed = viewModel.state.first { it.failure != null }
 
-        val loaded = viewModel.state.first { it.detail != null }
-        assertEquals(detail, loaded.detail)
-        assertNull(loaded.failure)
-    }
+            assertIs<Failure.Rejected>(failed.failure)
+            assertNull(failed.detail)
+        }
+
+    @Test
+    fun refreshAfterFailureLoadsTheCat() =
+        runTest {
+            val engine = RecordingEngine(answers = listOf(HttpStatusCode.ServiceUnavailable to "{}", HttpStatusCode.OK to detailJson))
+            val viewModel = startCat(engine)
+            viewModel.state.first { it.failure != null }
+
+            viewModel.refresh()
+
+            val loaded = viewModel.state.first { it.detail != null }
+            assertEquals(detail, loaded.detail)
+            assertNull(loaded.failure)
+        }
 
     private fun startCat(engine: RecordingEngine): CatViewModel = CatViewModel(sampleCatId, CatRepository(CatApi(engine.client())))
 }

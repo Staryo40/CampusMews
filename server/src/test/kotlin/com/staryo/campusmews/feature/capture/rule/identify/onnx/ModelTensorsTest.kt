@@ -7,14 +7,15 @@ import kotlin.test.assertEquals
 
 class ModelTensorsTest {
     private val detector = DetectorInfo("d", "pixel_values", width = 2, height = 1, numClasses = 80, topK = 300)
-    private val embedder = EmbedderInfo(
-        name = "e",
-        inputName = "pixel_values",
-        size = 1,
-        mean = floatArrayOf(0.5f, 0.5f, 0.5f),
-        std = floatArrayOf(0.5f, 0.25f, 0.5f),
-        dim = 1024,
-    )
+    private val embedder =
+        EmbedderInfo(
+            name = "e",
+            inputName = "pixel_values",
+            size = 1,
+            mean = floatArrayOf(0.5f, 0.5f, 0.5f),
+            std = floatArrayOf(0.5f, 0.25f, 0.5f),
+            dim = 1024,
+        )
 
     @Test
     fun detectorInputIsChannelsFirstDividedBy255() {

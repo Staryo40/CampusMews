@@ -33,9 +33,9 @@ class MatchSettingsTest {
                     }
                 }
             }
-            """
+            """,
         )
-        
+
         val settings = MatchSettings.read(file)
         assertEquals(MatchAggregation.MAX, settings.aggregation)
         assertEquals(0.05, settings.softMaxT)

@@ -58,7 +58,7 @@ fun SignInSupport(viewModel: SignInViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val toasts = LocalToasts.current
     val launcher = rememberProviderLauncher()
-    
+
     DisposableEffect(viewModel, launcher) {
         viewModel.attach(launcher)
         onDispose { viewModel.detach(launcher) }
@@ -73,14 +73,36 @@ fun SignInSupport(viewModel: SignInViewModel = koinViewModel()) {
 }
 
 @Composable
-fun WhoToBeSheet(state: SignInUiState, onSample: () -> Unit, onNew: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+fun WhoToBeSheet(
+    state: SignInUiState,
+    onSample: () -> Unit,
+    onNew: () -> Unit,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val colors = CampusTheme.colors
-    
-    CampusSheet(state.choosing, onDismiss, stringResource(Res.string.be_title), tag = stringResource(Res.string.be_tag), modifier = modifier) {
+
+    CampusSheet(
+        state.choosing,
+        onDismiss,
+        stringResource(Res.string.be_title),
+        tag = stringResource(Res.string.be_tag),
+        modifier = modifier,
+    ) {
         Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(stringResource(Res.string.be_why), style = CampusTheme.type.bodySmall, color = colors.soft, modifier = Modifier.padding(top = 2.dp))
+            Text(
+                stringResource(Res.string.be_why),
+                style = CampusTheme.type.bodySmall,
+                color = colors.soft,
+                modifier = Modifier.padding(top = 2.dp),
+            )
             state.samplePlayer?.let { player ->
-                Choice(stringResource(Res.string.be_sample), stringResource(Res.string.be_sample_line), colors.sageSticker, onSample) { SampleFace(player) }
+                Choice(
+                    stringResource(Res.string.be_sample),
+                    stringResource(Res.string.be_sample_line),
+                    colors.sageSticker,
+                    onSample,
+                ) { SampleFace(player) }
             }
             Choice(stringResource(Res.string.be_new), stringResource(Res.string.be_new_line), colors.card, onNew) { NewFace() }
         }
@@ -88,9 +110,15 @@ fun WhoToBeSheet(state: SignInUiState, onSample: () -> Unit, onNew: () -> Unit, 
 }
 
 @Composable
-private fun Choice(title: String, line: String, color: Color, onClick: () -> Unit, face: @Composable () -> Unit) {
+private fun Choice(
+    title: String,
+    line: String,
+    color: Color,
+    onClick: () -> Unit,
+    face: @Composable () -> Unit,
+) {
     val colors = CampusTheme.colors
-    
+
     // room for the hard shadow inside the scrolling column
     InkSurface(onClick, CampusTheme.shapes.control, color, Modifier.fillMaxWidth().padding(end = 3.dp, bottom = 3.dp)) {
         Row(
@@ -115,7 +143,7 @@ private fun SampleFace(player: Player) {
 @Composable
 private fun NewFace() {
     val colors = CampusTheme.colors
-    
+
     Box(
         Modifier.size(FaceSize).background(colors.card, CircleShape).border(2.dp, colors.ink, CircleShape),
         contentAlignment = Alignment.Center,

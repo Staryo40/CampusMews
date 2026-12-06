@@ -23,7 +23,7 @@ class ZonesFromGeoJsonTest {
     @Test
     fun keepsTheIdTheBandAndAnOpenRing() {
         val labtek = zonesFromGeoJson(text).first()
-        
+
         assertEquals(Uuid.parse(labtekId), labtek.id)
         assertEquals(3, labtek.band)
         assertEquals(4, labtek.shape.size)

@@ -30,16 +30,34 @@ const val GALLERY_ACROSS = 3
 const val GALLERY_ACROSS_WIDE = 4
 
 @Composable
-fun GalleryHeading(name: String, count: Int, modifier: Modifier = Modifier) {
-    Row(modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
+fun GalleryHeading(
+    name: String,
+    count: Int,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier.fillMaxWidth().padding(horizontal = 20.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.Bottom,
+    ) {
         Text(stringResource(Res.string.cat_photos, name), style = CampusTheme.type.subheading, color = CampusTheme.colors.ink)
-        Text(count.toString(), style = CampusTheme.type.bodySmall, color = CampusTheme.colors.soft, modifier = Modifier.padding(bottom = 2.dp))
+        Text(
+            count.toString(),
+            style = CampusTheme.type.bodySmall,
+            color = CampusTheme.colors.soft,
+            modifier = Modifier.padding(bottom = 2.dp),
+        )
     }
 }
 
 // one row of small polaroids: the date on the strip, the photographer's handle at its end
 @Composable
-fun GalleryRow(photos: List<IndexedValue<CatPhoto>>, onOpenPhoto: (Int) -> Unit, modifier: Modifier = Modifier, across: Int = GALLERY_ACROSS) {
+fun GalleryRow(
+    photos: List<IndexedValue<CatPhoto>>,
+    onOpenPhoto: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+    across: Int = GALLERY_ACROSS,
+) {
     Row(modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         photos.forEach { (index, photo) ->
             Polaroid(
@@ -57,7 +75,12 @@ fun GalleryRow(photos: List<IndexedValue<CatPhoto>>, onOpenPhoto: (Int) -> Unit,
 
 // See all N opens the gallery in place; Show less closes it
 @Composable
-fun GalleryToggle(expanded: Boolean, count: Int, onToggle: () -> Unit, modifier: Modifier = Modifier) {
+fun GalleryToggle(
+    expanded: Boolean,
+    count: Int,
+    onToggle: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     InkControl(
         onToggle,
         modifier.padding(horizontal = 20.dp),

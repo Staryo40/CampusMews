@@ -34,11 +34,11 @@ import com.staryo.campusmews.storage.ImageStore
 import com.staryo.campusmews.storage.ImageUrls
 import com.staryo.campusmews.storage.deletePhoto
 import com.staryo.campusmews.storage.savePhoto
+import org.jetbrains.exposed.v1.jdbc.Database
+import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import java.sql.SQLException
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
-import org.jetbrains.exposed.v1.jdbc.Database
-import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 
 private const val UNIQUE_VIOLATION = "23505"
 
@@ -56,23 +56,28 @@ class CaptureService(
     private val formula: ScoreFormula,
     private val cleanupService: CleanupService,
 ) {
-    fun upload(shooterId: Uuid, imageBytes: ByteArray, location: GeoLocation, uploadId: Uuid? = null): CaptureSummary {
+    fun upload(
+        shooterId: Uuid,
+        imageBytes: ByteArray,
+        location: GeoLocation,
+        uploadId: Uuid? = null,
+    ): CaptureSummary {
         if (uploadId != null) storedSummary(shooterId, uploadId)?.let { return it }
         if (config.geofenceEnabled && !isPointInsidePolygon(location, CampusBoundary.Default.shape)) {
             throw CaptureRejected(ErrorCode.OUTSIDE_CAMPUS)
         }
-        
+
         val cats = identifier.identify(imageBytes)
         if (cats.isEmpty()) throw CaptureRejected(ErrorCode.CAPTURE_NOT_PROCESSED)
-        
+
         val imageKey = "captures/${Uuid.random()}.jpg"
         val upright = loadUprightImage(imageBytes)
         imageStore.savePhoto(imageKey, encodeJpeg(upright), upright)
-        
+
         return try {
             transaction(database) {
                 val captureId = storeCapture(shooterId, imageKey, location, cats, uploadId)
-                
+
                 summaryOf(captureId, shooterId)!!
             }
         } catch (e: Exception) {
@@ -82,43 +87,65 @@ class CaptureService(
         }
     }
 
-    fun summary(captureId: Uuid, viewerId: Uuid): CaptureSummary? = transaction(database) {
-        summaryOf(captureId, viewerId)
-    }
-
-    fun delete(captureId: Uuid, shooterId: Uuid): Boolean {
-        val imageKey = transaction(database) {
-            val capture = captureRepository.capture(captureId)
-            if (capture == null || capture.shooterId != shooterId) return@transaction null
-            
-            cleanupService.deleteCapture(captureId)
+    fun summary(
+        captureId: Uuid,
+        viewerId: Uuid,
+    ): CaptureSummary? =
+        transaction(database) {
+            summaryOf(captureId, viewerId)
         }
+
+    fun delete(
+        captureId: Uuid,
+        shooterId: Uuid,
+    ): Boolean {
+        val imageKey =
+            transaction(database) {
+                val capture = captureRepository.capture(captureId)
+                if (capture == null || capture.shooterId != shooterId) return@transaction null
+
+                cleanupService.deleteCapture(captureId)
+            }
         imageKey?.let { imageStore.deletePhoto(it) }
-        
+
         return imageKey != null
     }
 
-    private fun storedSummary(shooterId: Uuid, uploadId: Uuid): CaptureSummary? = transaction(database) {
-        captureRepository.captureIdForUpload(shooterId, uploadId)?.let { summaryOf(it, shooterId) }
-    }
+    private fun storedSummary(
+        shooterId: Uuid,
+        uploadId: Uuid,
+    ): CaptureSummary? =
+        transaction(database) {
+            captureRepository.captureIdForUpload(shooterId, uploadId)?.let { summaryOf(it, shooterId) }
+        }
 
-    private fun storeCapture(shooterId: Uuid, imageKey: String, location: GeoLocation, cats: List<IdentifiedCat>, uploadId: Uuid?): Uuid {
+    private fun storeCapture(
+        shooterId: Uuid,
+        imageKey: String,
+        location: GeoLocation,
+        cats: List<IdentifiedCat>,
+        uploadId: Uuid?,
+    ): Uuid {
         val gallery = captureRepository.gallery(cats.first().embeddingVersion)
         val rankings = cats.map { rankProfiles(it.embedding, location, gallery, matchSettings, formula) }
-        val outcomes = cats.zip(decideEach(rankings, matchSettings)) { cat, decision -> DetectionOutcome(cat.box, cat.detectorScore, decision) }
+        val outcomes =
+            cats.zip(
+                decideEach(rankings, matchSettings),
+            ) { cat, decision -> DetectionOutcome(cat.box, cat.detectorScore, decision) }
         val main = planReveal(outcomes)!!.main
         val captureId = captureRepository.insertCapture(shooterId, imageKey, location, uploadId)
         val stored = mutableListOf<Pair<Uuid, Uuid>>()
-        
+
         for ((cat, outcome) in cats.zip(outcomes)) {
             val profileId = outcome.decision.profileId ?: catRepository.createProfile()
-            val detectionId = captureRepository.insertDetection(
-                captureId = captureId,
-                box = cat.box,
-                profileId = profileId,
-                state = outcome.decision.state,
-                isRevealed = outcome === main,
-            )
+            val detectionId =
+                captureRepository.insertDetection(
+                    captureId = captureId,
+                    box = cat.box,
+                    profileId = profileId,
+                    state = outcome.decision.state,
+                    isRevealed = outcome === main,
+                )
             captureRepository.insertEmbedding(detectionId, cat.embeddingVersion, cat.embedding)
             stored += detectionId to profileId
         }
@@ -126,19 +153,22 @@ class CaptureService(
         for ((detectionId, profileId) in stored) {
             captureRepository.setRevealedName(detectionId, catService.summary(profileId, shooterId)?.displayName)
         }
-        
+
         return captureId
     }
 
-    private fun summaryOf(captureId: Uuid, viewerId: Uuid): CaptureSummary? {
+    private fun summaryOf(
+        captureId: Uuid,
+        viewerId: Uuid,
+    ): CaptureSummary? {
         val capture = captureRepository.capture(captureId) ?: return null
         if (capture.shooterId != viewerId) return null
-        
+
         val shown = captureRepository.detectionsOf(captureId).filter { isCollected(it.state, it.isRevealed) }
         val meetings = catService.meetingsOf(viewerId)
         val main = shown.firstOrNull { it.isRevealed } ?: shown.firstOrNull() ?: return null
         val others = shown.filter { it != main }.sortedBy { tierOrder(it.state) }
-        
+
         return CaptureSummary(
             captureId = capture.id,
             imageUrl = imageUrls.urlFor(capture.imageKey),
@@ -150,11 +180,16 @@ class CaptureService(
         )
     }
 
-    private fun revealOf(detection: CaptureDetectionRow, viewerId: Uuid, takenAt: Instant, meetings: Map<Uuid, List<Instant>>): CatReveal? {
+    private fun revealOf(
+        detection: CaptureDetectionRow,
+        viewerId: Uuid,
+        takenAt: Instant,
+        meetings: Map<Uuid, List<Instant>>,
+    ): CatReveal? {
         val cat = catService.summary(detection.profileId, viewerId) ?: return null
         val photoTimes = meetings[detection.profileId].orEmpty()
         val met = timesMetOf(photoTimes, takenAt)
-        
+
         return CatReveal(
             box = detection.box,
             tier = revealTierOf(detection.state),
@@ -166,18 +201,23 @@ class CaptureService(
         )
     }
 
-    private fun firstGuessOf(detection: CaptureDetectionRow, viewerId: Uuid): FirstGuess? {
+    private fun firstGuessOf(
+        detection: CaptureDetectionRow,
+        viewerId: Uuid,
+    ): FirstGuess? {
         if (!isFirstGuessShown(detection.revealedProfileId, detection.revealedName, detection.profileId)) return null
-        val name = detection.revealedName ?: detection.revealedProfileId?.let { catService.summary(it, viewerId)?.displayName } ?: return null
-        
+        val name =
+            detection.revealedName ?: detection.revealedProfileId?.let { catService.summary(it, viewerId)?.displayName } ?: return null
+
         return FirstGuess(name, revealTierOf(detection.revealedState))
     }
 
-    private fun tierOrder(state: DetectionIdentityState): Int = when (state) {
-        DetectionIdentityState.MATCHED, DetectionIdentityState.CONFIRMED -> 0
-        DetectionIdentityState.SUSPECTED -> 1
-        DetectionIdentityState.WILD -> 2
-    }
+    private fun tierOrder(state: DetectionIdentityState): Int =
+        when (state) {
+            DetectionIdentityState.MATCHED, DetectionIdentityState.CONFIRMED -> 0
+            DetectionIdentityState.SUSPECTED -> 1
+            DetectionIdentityState.WILD -> 2
+        }
 }
 
 private fun isUniqueViolation(e: Throwable): Boolean =

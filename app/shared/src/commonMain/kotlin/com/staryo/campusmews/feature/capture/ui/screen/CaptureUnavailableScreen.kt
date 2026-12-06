@@ -31,7 +31,10 @@ import org.koin.compose.koinInject
 
 // the Camera tab on desktop, where snapping isn't possible
 @Composable
-fun CaptureUnavailableScreen(modifier: Modifier = Modifier, repository: CaptureRepository = koinInject()) {
+fun CaptureUnavailableScreen(
+    modifier: Modifier = Modifier,
+    repository: CaptureRepository = koinInject(),
+) {
     val localMode by produceState(false, repository) { value = runCatching { repository.demoPhotosOn() }.getOrDefault(false) }
 
     BlockedPage(
@@ -49,11 +52,20 @@ private fun LocalModeNote() {
     val colors = CampusTheme.colors
 
     Row(
-        Modifier.padding(top = 20.dp).fillMaxWidth().background(colors.sunNote, CampusTheme.shapes.control).padding(horizontal = 14.dp, vertical = 10.dp),
+        Modifier
+            .padding(
+                top = 20.dp,
+            ).fillMaxWidth()
+            .background(colors.sunNote, CampusTheme.shapes.control)
+            .padding(horizontal = 14.dp, vertical = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(painterResource(Res.drawable.ic_camera), contentDescription = null, tint = colors.ink, modifier = Modifier.size(16.dp))
-        Text(stringResource(Res.string.desktop_camera_local), style = CampusTheme.type.hand.copy(fontWeight = FontWeight.Bold), color = colors.ink)
+        Text(
+            stringResource(Res.string.desktop_camera_local),
+            style = CampusTheme.type.hand.copy(fontWeight = FontWeight.Bold),
+            color = colors.ink,
+        )
     }
 }

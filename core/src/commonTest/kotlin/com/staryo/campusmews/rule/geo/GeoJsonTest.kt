@@ -29,15 +29,17 @@ class GeoJsonTest {
 
     @Test
     fun ignoresHoles() {
-        val json = parse(
-            """{"type":"Polygon","coordinates":[[[0,0],[4,0],[4,4],[0,4],[0,0]],[[1,1],[2,1],[2,2],[1,2],[1,1]]]}"""
-        )
-        val expected = listOf(
-            GeoLocation(0.0, 0.0),
-            GeoLocation(0.0, 4.0),
-            GeoLocation(4.0, 4.0),
-            GeoLocation(4.0, 0.0),
-        )
+        val json =
+            parse(
+                """{"type":"Polygon","coordinates":[[[0,0],[4,0],[4,4],[0,4],[0,0]],[[1,1],[2,1],[2,2],[1,2],[1,1]]]}""",
+            )
+        val expected =
+            listOf(
+                GeoLocation(0.0, 0.0),
+                GeoLocation(0.0, 4.0),
+                GeoLocation(4.0, 4.0),
+                GeoLocation(4.0, 0.0),
+            )
         assertEquals(expected, geoJsonToPolygon(json))
     }
 

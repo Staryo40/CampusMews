@@ -36,224 +36,264 @@ class SessionTest {
     private lateinit var accountApi: AccountApi
 
     @Test
-    fun restoreWithoutTokenIsGuest() = runTest {
-        val session = startSession(RecordingEngine().engine)
+    fun restoreWithoutTokenIsGuest() =
+        runTest {
+            val session = startSession(RecordingEngine().engine)
 
-        session.restore()
+            session.restore()
 
-        assertEquals(SessionState.Guest, session.state.value)
-    }
-
-    @Test
-    fun restoreWithAcceptedTokenIsSignedIn() = runTest {
-        val session = startSession(RecordingEngine(playerJson).engine, storedToken = "access-1")
-
-        session.restore()
-
-        assertEquals(SessionState.SignedIn(player, listOf("google")), session.state.value)
-    }
+            assertEquals(SessionState.Guest, session.state.value)
+        }
 
     @Test
-    fun restoreWithRejectedTokenIsGuestAndClearsToken() = runTest {
-        val session = startSession(RecordingEngine(status = HttpStatusCode.Unauthorized).engine, storedToken = "access-1")
+    fun restoreWithAcceptedTokenIsSignedIn() =
+        runTest {
+            val session = startSession(RecordingEngine(playerJson).engine, storedToken = "access-1")
 
-        session.restore()
+            session.restore()
 
-        assertEquals(SessionState.Guest, session.state.value)
-        assertNull(storage.read())
-    }
-
-    @Test
-    fun restoreWithoutConnectionWhileOfflineIsOffline() = runTest {
-        val session = startSession(MockEngine { throw IllegalStateException("connection refused") }, storedToken = "access-1", online = false)
-
-        session.restore()
-
-        assertEquals(SessionState.Offline, session.state.value)
-        assertEquals("access-1", storage.read())
-    }
+            assertEquals(SessionState.SignedIn(player, listOf("google")), session.state.value)
+        }
 
     @Test
-    fun restoreWithoutConnectionWhileOnlineIsUnreachable() = runTest {
-        val session = startSession(MockEngine { throw IllegalStateException("connection refused") }, storedToken = "access-1")
+    fun restoreWithRejectedTokenIsGuestAndClearsToken() =
+        runTest {
+            val session = startSession(RecordingEngine(status = HttpStatusCode.Unauthorized).engine, storedToken = "access-1")
 
-        session.restore()
+            session.restore()
 
-        assertEquals(SessionState.Unreachable, session.state.value)
-        assertEquals("access-1", storage.read())
-    }
-
-    @Test
-    fun restoreWithServerErrorIsUnreachableEvenWhenOffline() = runTest {
-        val session = startSession(RecordingEngine(status = HttpStatusCode.ServiceUnavailable).engine, storedToken = "access-1", online = false)
-
-        session.restore()
-
-        assertEquals(SessionState.Unreachable, session.state.value)
-    }
+            assertEquals(SessionState.Guest, session.state.value)
+            assertNull(storage.read())
+        }
 
     @Test
-    fun signInWithKnownAccountIsSignedInAndSavesToken() = runTest {
-        val session = startSession(RecordingEngine(signedInJson).engine)
+    fun restoreWithoutConnectionWhileOfflineIsOffline() =
+        runTest {
+            val session =
+                startSession(MockEngine { throw IllegalStateException("connection refused") }, storedToken = "access-1", online = false)
 
-        session.signIn("google", "mock")
+            session.restore()
 
-        assertEquals(SessionState.SignedIn(player, listOf("google")), session.state.value)
-        assertEquals("access-1", storage.read())
-    }
-
-    @Test
-    fun signInWithNewAccountNeedsUsername() = runTest {
-        val session = startSession(RecordingEngine(needsUsernameJson).engine)
-
-        session.signIn("google", "mock")
-
-        assertEquals(SessionState.NeedsUsername("signup-1", player.id), session.state.value)
-        assertNull(storage.read())
-    }
+            assertEquals(SessionState.Offline, session.state.value)
+            assertEquals("access-1", storage.read())
+        }
 
     @Test
-    fun completeSignupAfterSignInIsSignedIn() = runTest {
-        val engine = RecordingEngine(answers = listOf(HttpStatusCode.OK to needsUsernameJson, HttpStatusCode.OK to signedInJson))
-        val session = startSession(engine.engine)
+    fun restoreWithoutConnectionWhileOnlineIsUnreachable() =
+        runTest {
+            val session = startSession(MockEngine { throw IllegalStateException("connection refused") }, storedToken = "access-1")
 
-        session.signIn("google", "mock")
-        session.completeSignup("Staryo")
+            session.restore()
 
-        assertEquals(SessionState.SignedIn(player, listOf("google")), session.state.value)
-        assertEquals("access-1", storage.read())
-    }
-
-    @Test
-    fun anUnfinishedSignupComesBackWithWhatWasTyped() = runTest {
-        val before = startSession(RecordingEngine(needsUsernameJson).engine)
-        before.signIn("google", "mock")
-        before.keepSignupName("Sta")
-        val after = startSession(RecordingEngine().engine)
-
-        after.restore()
-
-        assertEquals(SessionState.NeedsUsername("signup-1", player.id, "Sta"), after.state.value)
-    }
+            assertEquals(SessionState.Unreachable, session.state.value)
+            assertEquals("access-1", storage.read())
+        }
 
     @Test
-    fun aFinishedSignupIsForgotten() = runTest {
-        val session = startSession(RecordingEngine(answers = listOf(HttpStatusCode.OK to needsUsernameJson, HttpStatusCode.OK to signedInJson)).engine)
+    fun restoreWithServerErrorIsUnreachableEvenWhenOffline() =
+        runTest {
+            val session =
+                startSession(RecordingEngine(status = HttpStatusCode.ServiceUnavailable).engine, storedToken = "access-1", online = false)
 
-        session.signIn("google", "mock")
-        session.completeSignup("Staryo")
+            session.restore()
 
-        assertNull(drafts.read())
-    }
-
-    @Test
-    fun aSignupLeftTooLongEndsAsGuestAndSaysSo() = runTest {
-        val session = startSession(RecordingEngine(answers = listOf(HttpStatusCode.OK to needsUsernameJson, HttpStatusCode.Unauthorized to "{}")).engine)
-        val ended = endedEvents(session)
-        session.signIn("google", "mock")
-
-        assertFailsWith<ApiException> { session.completeSignup("Staryo") }
-        runCurrent()
-
-        assertEquals(SessionState.Guest, session.state.value)
-        assertNull(drafts.read())
-        assertEquals(1, ended.size)
-    }
+            assertEquals(SessionState.Unreachable, session.state.value)
+        }
 
     @Test
-    fun signOutIsGuestAndClearsToken() = runTest {
-        val session = startSession(RecordingEngine(playerJson).engine, storedToken = "access-1")
-        session.restore()
+    fun signInWithKnownAccountIsSignedInAndSavesToken() =
+        runTest {
+            val session = startSession(RecordingEngine(signedInJson).engine)
 
-        session.signOut()
+            session.signIn("google", "mock")
 
-        assertEquals(SessionState.Guest, session.state.value)
-        assertNull(storage.read())
-    }
-
-    @Test
-    fun updatePlayerWhileSignedInReplacesThePlayerAndKeepsTheLogins() = runTest {
-        val session = startSession(RecordingEngine(playerJson).engine, storedToken = "access-1")
-        session.restore()
-        val renamed = player.copy(username = "Kitty")
-
-        session.updatePlayer(renamed)
-
-        assertEquals(SessionState.SignedIn(renamed, listOf("google")), session.state.value)
-    }
+            assertEquals(SessionState.SignedIn(player, listOf("google")), session.state.value)
+            assertEquals("access-1", storage.read())
+        }
 
     @Test
-    fun updatePlayerAsGuestChangesNothing() = runTest {
-        val session = startSession(RecordingEngine().engine)
-        session.restore()
+    fun signInWithNewAccountNeedsUsername() =
+        runTest {
+            val session = startSession(RecordingEngine(needsUsernameJson).engine)
 
-        session.updatePlayer(player)
+            session.signIn("google", "mock")
 
-        assertEquals(SessionState.Guest, session.state.value)
-    }
-
-    @Test
-    fun rejectedLaterRequestDropsToGuest() = runTest {
-        val engine = RecordingEngine(answers = listOf(HttpStatusCode.OK to playerJson, HttpStatusCode.Unauthorized to "{}"))
-        val session = startSession(engine.engine, storedToken = "access-1")
-        session.restore()
-        runCurrent()
-
-        assertFailsWith<ApiException> { accountApi.rename("Kitty") }
-        runCurrent()
-
-        assertEquals(SessionState.Guest, session.state.value)
-        assertNull(storage.read())
-    }
+            assertEquals(SessionState.NeedsUsername("signup-1", player.id), session.state.value)
+            assertNull(storage.read())
+        }
 
     @Test
-    fun rejectedLaterRequestSaysTheSessionEnded() = runTest {
-        val engine = RecordingEngine(answers = listOf(HttpStatusCode.OK to playerJson, HttpStatusCode.Unauthorized to "{}"))
-        val session = startSession(engine.engine, storedToken = "access-1")
-        val ended = endedEvents(session)
-        session.restore()
-        runCurrent()
+    fun completeSignupAfterSignInIsSignedIn() =
+        runTest {
+            val engine = RecordingEngine(answers = listOf(HttpStatusCode.OK to needsUsernameJson, HttpStatusCode.OK to signedInJson))
+            val session = startSession(engine.engine)
 
-        assertFailsWith<ApiException> { accountApi.rename("Kitty") }
-        runCurrent()
+            session.signIn("google", "mock")
+            session.completeSignup("Staryo")
 
-        assertEquals(1, ended.size)
-    }
-
-    @Test
-    fun signOutDoesNotSayTheSessionEnded() = runTest {
-        val session = startSession(RecordingEngine(playerJson).engine, storedToken = "access-1")
-        val ended = endedEvents(session)
-        session.restore()
-
-        session.signOut()
-        runCurrent()
-
-        assertEquals(0, ended.size)
-    }
+            assertEquals(SessionState.SignedIn(player, listOf("google")), session.state.value)
+            assertEquals("access-1", storage.read())
+        }
 
     @Test
-    fun restoreRefusedAsTooOldIsTooOld() = runTest {
-        val tooOld = ApiJson.encodeToString(ApiError(ErrorCode.APP_TOO_OLD))
-        val session = startSession(RecordingEngine(tooOld, HttpStatusCode.UpgradeRequired).engine, storedToken = "access-1")
+    fun anUnfinishedSignupComesBackWithWhatWasTyped() =
+        runTest {
+            val before = startSession(RecordingEngine(needsUsernameJson).engine)
+            before.signIn("google", "mock")
+            before.keepSignupName("Sta")
+            val after = startSession(RecordingEngine().engine)
 
-        session.restore()
+            after.restore()
 
-        assertEquals(SessionState.TooOld, session.state.value)
-        assertEquals("access-1", storage.read())
-    }
+            assertEquals(SessionState.NeedsUsername("signup-1", player.id, "Sta"), after.state.value)
+        }
 
     @Test
-    fun retryAfterUnreachableIsSignedIn() = runTest {
-        val engine = RecordingEngine(answers = listOf(HttpStatusCode.ServiceUnavailable to "{}", HttpStatusCode.OK to playerJson))
-        val session = startSession(engine.engine, storedToken = "access-1")
-        session.restore()
-        assertEquals(SessionState.Unreachable, session.state.value)
+    fun aFinishedSignupIsForgotten() =
+        runTest {
+            val session =
+                startSession(
+                    RecordingEngine(
+                        answers =
+                            listOf(
+                                HttpStatusCode.OK to needsUsernameJson,
+                                HttpStatusCode.OK to signedInJson,
+                            ),
+                    ).engine,
+                )
 
-        session.retry()
+            session.signIn("google", "mock")
+            session.completeSignup("Staryo")
 
-        assertEquals(SessionState.SignedIn(player, listOf("google")), session.state.value)
-    }
+            assertNull(drafts.read())
+        }
+
+    @Test
+    fun aSignupLeftTooLongEndsAsGuestAndSaysSo() =
+        runTest {
+            val session =
+                startSession(
+                    RecordingEngine(
+                        answers =
+                            listOf(
+                                HttpStatusCode.OK to needsUsernameJson,
+                                HttpStatusCode.Unauthorized to "{}",
+                            ),
+                    ).engine,
+                )
+            val ended = endedEvents(session)
+            session.signIn("google", "mock")
+
+            assertFailsWith<ApiException> { session.completeSignup("Staryo") }
+            runCurrent()
+
+            assertEquals(SessionState.Guest, session.state.value)
+            assertNull(drafts.read())
+            assertEquals(1, ended.size)
+        }
+
+    @Test
+    fun signOutIsGuestAndClearsToken() =
+        runTest {
+            val session = startSession(RecordingEngine(playerJson).engine, storedToken = "access-1")
+            session.restore()
+
+            session.signOut()
+
+            assertEquals(SessionState.Guest, session.state.value)
+            assertNull(storage.read())
+        }
+
+    @Test
+    fun updatePlayerWhileSignedInReplacesThePlayerAndKeepsTheLogins() =
+        runTest {
+            val session = startSession(RecordingEngine(playerJson).engine, storedToken = "access-1")
+            session.restore()
+            val renamed = player.copy(username = "Kitty")
+
+            session.updatePlayer(renamed)
+
+            assertEquals(SessionState.SignedIn(renamed, listOf("google")), session.state.value)
+        }
+
+    @Test
+    fun updatePlayerAsGuestChangesNothing() =
+        runTest {
+            val session = startSession(RecordingEngine().engine)
+            session.restore()
+
+            session.updatePlayer(player)
+
+            assertEquals(SessionState.Guest, session.state.value)
+        }
+
+    @Test
+    fun rejectedLaterRequestDropsToGuest() =
+        runTest {
+            val engine = RecordingEngine(answers = listOf(HttpStatusCode.OK to playerJson, HttpStatusCode.Unauthorized to "{}"))
+            val session = startSession(engine.engine, storedToken = "access-1")
+            session.restore()
+            runCurrent()
+
+            assertFailsWith<ApiException> { accountApi.rename("Kitty") }
+            runCurrent()
+
+            assertEquals(SessionState.Guest, session.state.value)
+            assertNull(storage.read())
+        }
+
+    @Test
+    fun rejectedLaterRequestSaysTheSessionEnded() =
+        runTest {
+            val engine = RecordingEngine(answers = listOf(HttpStatusCode.OK to playerJson, HttpStatusCode.Unauthorized to "{}"))
+            val session = startSession(engine.engine, storedToken = "access-1")
+            val ended = endedEvents(session)
+            session.restore()
+            runCurrent()
+
+            assertFailsWith<ApiException> { accountApi.rename("Kitty") }
+            runCurrent()
+
+            assertEquals(1, ended.size)
+        }
+
+    @Test
+    fun signOutDoesNotSayTheSessionEnded() =
+        runTest {
+            val session = startSession(RecordingEngine(playerJson).engine, storedToken = "access-1")
+            val ended = endedEvents(session)
+            session.restore()
+
+            session.signOut()
+            runCurrent()
+
+            assertEquals(0, ended.size)
+        }
+
+    @Test
+    fun restoreRefusedAsTooOldIsTooOld() =
+        runTest {
+            val tooOld = ApiJson.encodeToString(ApiError(ErrorCode.APP_TOO_OLD))
+            val session = startSession(RecordingEngine(tooOld, HttpStatusCode.UpgradeRequired).engine, storedToken = "access-1")
+
+            session.restore()
+
+            assertEquals(SessionState.TooOld, session.state.value)
+            assertEquals("access-1", storage.read())
+        }
+
+    @Test
+    fun retryAfterUnreachableIsSignedIn() =
+        runTest {
+            val engine = RecordingEngine(answers = listOf(HttpStatusCode.ServiceUnavailable to "{}", HttpStatusCode.OK to playerJson))
+            val session = startSession(engine.engine, storedToken = "access-1")
+            session.restore()
+            assertEquals(SessionState.Unreachable, session.state.value)
+
+            session.retry()
+
+            assertEquals(SessionState.SignedIn(player, listOf("google")), session.state.value)
+        }
 
     private fun TestScope.endedEvents(session: Session): List<Unit> {
         val events = mutableListOf<Unit>()
@@ -262,7 +302,11 @@ class SessionTest {
         return events
     }
 
-    private fun TestScope.startSession(engine: HttpClientEngine, storedToken: String? = null, online: Boolean = true): Session {
+    private fun TestScope.startSession(
+        engine: HttpClientEngine,
+        storedToken: String? = null,
+        online: Boolean = true,
+    ): Session {
         storedToken?.let(storage::write)
         val tokens = TokenStore(storage)
         accountApi = AccountApi(createHttpClient(engine, SERVER_URL, tokens, tokens::clear))

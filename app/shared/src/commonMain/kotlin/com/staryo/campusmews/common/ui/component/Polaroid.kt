@@ -43,21 +43,38 @@ private const val TAPE_TILT = 3f
 private const val MIN_CAPTION_SP = 15f
 
 // sepia .55 · saturate .45 · contrast .55 · brightness 1.12, folded into one matrix
-internal val MilkyFilter = ColorFilter.colorMatrix(
-    ColorMatrix().apply {
-        setToSaturation(0.35f)
-        timesAssign(
-            ColorMatrix(
-                floatArrayOf(
-                    0.62f, 0f, 0f, 0f, 92f,
-                    0f, 0.6f, 0f, 0f, 84f,
-                    0f, 0f, 0.55f, 0f, 70f,
-                    0f, 0f, 0f, 1f, 0f,
+internal val MilkyFilter =
+    ColorFilter.colorMatrix(
+        ColorMatrix().apply {
+            setToSaturation(0.35f)
+            timesAssign(
+                ColorMatrix(
+                    floatArrayOf(
+                        0.62f,
+                        0f,
+                        0f,
+                        0f,
+                        92f,
+                        0f,
+                        0.6f,
+                        0f,
+                        0f,
+                        84f,
+                        0f,
+                        0f,
+                        0.55f,
+                        0f,
+                        70f,
+                        0f,
+                        0f,
+                        0f,
+                        1f,
+                        0f,
+                    ),
                 ),
-            ),
-        )
-    },
-)
+            )
+        },
+    )
 
 // developing swaps the caption for a paw trail; milky is the photo before the reveal (and "not this time")
 @Composable
@@ -72,13 +89,13 @@ fun Polaroid(
     tape: Boolean = true,
 ) {
     val colors = CampusTheme.colors
-    
+
     BoxWithConstraints(modifier) {
         val width = maxWidth
         val side = width * SIDE_RATIO
         val strip = width * STRIP_RATIO
         val captionSp = with(LocalDensity.current) { (width * CAPTION_RATIO).toSp() }.value.coerceAtLeast(MIN_CAPTION_SP).sp
-        
+
         Box {
             Column(
                 Modifier
@@ -103,7 +120,13 @@ fun Polaroid(
                         PawTrail(Modifier.size(width * 0.5f, strip * 0.55f))
                     } else {
                         caption?.let {
-                            Text(it, style = CampusTheme.type.hand.copy(fontSize = captionSp), color = colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(
+                                it,
+                                style = CampusTheme.type.hand.copy(fontSize = captionSp),
+                                color = colors.ink,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
                         }
                         captionEnd?.let {
                             Text(

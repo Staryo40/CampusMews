@@ -59,7 +59,7 @@ fun FieldNote(
     modifier: Modifier = Modifier,
 ) {
     val colors = CampusTheme.colors
-    
+
     Column(
         modifier
             .paperShadow(NoteShape)
@@ -77,7 +77,7 @@ fun FieldNote(
 private fun NoteRow(row: FieldNoteRow) {
     val colors = CampusTheme.colors
     val link = row.onClick
-    
+
     Row(
         Modifier
             .then(if (link != null) Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = link) else Modifier)
@@ -128,13 +128,23 @@ private fun FieldNotePreview() {
 
 private val PillShape = RoundedCornerShape(8.dp)
 
-private fun Modifier.valuePill(pill: ValuePill, sage: Color, dash: Color): Modifier = when (pill) {
-    ValuePill.Sage -> background(sage, PillShape).padding(horizontal = 7.dp)
-    ValuePill.Dashed -> drawBehind {
-        drawRoundRect(
-            dash,
-            cornerRadius = CornerRadius(8.dp.toPx()),
-            style = Stroke(1.4.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx()))),
-        )
-    }.padding(horizontal = 7.dp)
-}
+private fun Modifier.valuePill(
+    pill: ValuePill,
+    sage: Color,
+    dash: Color,
+): Modifier =
+    when (pill) {
+        ValuePill.Sage -> {
+            background(sage, PillShape).padding(horizontal = 7.dp)
+        }
+
+        ValuePill.Dashed -> {
+            drawBehind {
+                drawRoundRect(
+                    dash,
+                    cornerRadius = CornerRadius(8.dp.toPx()),
+                    style = Stroke(1.4.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx()))),
+                )
+            }.padding(horizontal = 7.dp)
+        }
+    }

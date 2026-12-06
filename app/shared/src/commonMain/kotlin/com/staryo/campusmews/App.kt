@@ -24,7 +24,7 @@ fun App() {
         val fontsReady = rememberFontsReady()
         if (!fontsReady) {
             SplashScreen(fontsReady = false)
-            
+
             return@CampusTheme
         }
         when (state) {

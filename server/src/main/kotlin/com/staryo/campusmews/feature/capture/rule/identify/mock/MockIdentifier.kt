@@ -22,7 +22,10 @@ class MockIdentifier(
         return listOf(identifiedCat(Box(0, 0, photo.width, photo.height), vectorFor(image)))
     }
 
-    private fun identifiedCat(box: Box, embedding: FloatArray) = IdentifiedCat(
+    private fun identifiedCat(
+        box: Box,
+        embedding: FloatArray,
+    ) = IdentifiedCat(
         box = box,
         classId = catClass,
         detectorScore = 1f,

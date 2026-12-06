@@ -12,4 +12,7 @@ class LocalStorageCameraPrefs : CameraPrefs {
 
 private fun getItem(key: String): String? = js("localStorage.getItem(key)")
 
-private fun setItem(key: String, value: String): Unit = js("localStorage.setItem(key, value)")
+private fun setItem(
+    key: String,
+    value: String,
+): Unit = js("localStorage.setItem(key, value)")

@@ -56,7 +56,7 @@ class CollectionServiceTest {
         val capture = rows.capture(me, "a.jpg")
         rows.detect(capture, gary, MATCHED, revealed = true)
         rows.detect(capture, hidden, WILD, revealed = false)
-        
+
         assertEquals(listOf(gary), service.personalCollection(me).map { it.id })
     }
 
@@ -64,7 +64,7 @@ class CollectionServiceTest {
     fun looksLikeCatchIsCollectedButNotInThePublicGallery() {
         val gary = rows.profile("Gary")
         rows.detect(rows.capture(other, "public.jpg"), gary, MATCHED, revealed = true)
-        
+
         val guess = rows.capture(me, "guess.jpg")
         rows.detect(guess, gary, SUSPECTED, revealed = true)
 
@@ -129,10 +129,10 @@ class CollectionServiceTest {
         val gary = rows.profile("Gary")
         val abu = rows.profile("Abu")
         rows.detect(rows.capture(other, "abu.jpg"), abu, MATCHED, revealed = true)
-        
+
         val older = rows.capture(me, "older.jpg")
         rows.detect(older, abu, MATCHED, revealed = true)
-        
+
         val newer = rows.capture(me, "newer.jpg")
         rows.detect(newer, gary, MATCHED, revealed = true)
         rows.detect(newer, abu, SUSPECTED, revealed = false)
@@ -154,7 +154,7 @@ class CollectionServiceTest {
         rows.detect(photo, abu, SUSPECTED, revealed = false)
         rows.detect(photo, gary, MATCHED, revealed = true)
         transaction(database) { Detections.update({ Detections.profileId eq gary }) { it[boxX2] = 40 } }
-        
+
         val entry = service.history(me).single()
         assertEquals(Box(0, 0, 40, 10), entry.mainBox)
         assertEquals("Labtek V", entry.locationName)
@@ -177,7 +177,7 @@ class CollectionServiceTest {
                 it[identityState] = CONFIRMED
             }
         }
-        
+
         val entry = service.history(me).single()
         assertEquals("Bubu", entry.mainCatName)
         assertEquals(RevealTier.MATCHED, entry.mainTier)

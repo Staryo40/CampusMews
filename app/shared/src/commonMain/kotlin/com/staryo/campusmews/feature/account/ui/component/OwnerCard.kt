@@ -31,9 +31,14 @@ import kotlin.time.Instant
 
 // whose journal it is; the stamp carries the day they joined (both wait for the stats)
 @Composable
-fun OwnerCard(player: Player, since: Instant?, onEdit: () -> Unit, modifier: Modifier = Modifier) {
+fun OwnerCard(
+    player: Player,
+    since: Instant?,
+    onEdit: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val colors = CampusTheme.colors
-    
+
     JournalCard(since, { Modifier.align(Alignment.BottomEnd).offset(8.dp, 22.dp).tilt(-14f) }, modifier) {
         Row(
             Modifier.fillMaxWidth(),

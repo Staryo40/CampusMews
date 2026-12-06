@@ -24,7 +24,16 @@ class AccountSignInTest {
     @BeforeTest
     fun setUp() {
         tokens = TokenService(AuthConfig(jwtSecret = "test-secret", googleClientIds = emptyList(), mockAuth = false))
-        service = AccountService(TestDatabase.fresh(), AccountRepository(), tokens, FakeImageStore(), LocalImageUrls("http://test"), CaptureRepository(), CleanupService(CaptureRepository(), CatRepository()))
+        service =
+            AccountService(
+                TestDatabase.fresh(),
+                AccountRepository(),
+                tokens,
+                FakeImageStore(),
+                LocalImageUrls("http://test"),
+                CaptureRepository(),
+                CleanupService(CaptureRepository(), CatRepository()),
+            )
     }
 
     @Test
@@ -58,7 +67,12 @@ class AccountSignInTest {
 
     @Test
     fun signupNormalisesSpaces() {
-        assertEquals("Mr Cat", service.completeSignup(signupTokenFor("account-1"), "  Mr   Cat ").me.player.username)
+        assertEquals(
+            "Mr Cat",
+            service
+                .completeSignup(signupTokenFor("account-1"), "  Mr   Cat ")
+                .me.player.username,
+        )
     }
 
     @Test
@@ -108,13 +122,22 @@ class AccountSignInTest {
     fun theNewPlayerKeepsTheIdItWasPromised() {
         val needsName = assertIs<SignInResult.NeedsUsername>(service.signIn(google, "account-1"))
 
-        assertEquals(needsName.playerId, service.completeSignup(needsName.signupToken, "Staryo").me.player.id)
+        assertEquals(
+            needsName.playerId,
+            service
+                .completeSignup(needsName.signupToken, "Staryo")
+                .me.player.id,
+        )
     }
 
     @Test
     fun aDeletedAccountsSignupCannotBeReplayed() {
         val token = signupTokenFor("account-1")
-        service.deleteAccount(service.completeSignup(token, "Staryo").me.player.id)
+        service.deleteAccount(
+            service
+                .completeSignup(token, "Staryo")
+                .me.player.id,
+        )
 
         val error = assertFailsWith<AccountRejected> { service.completeSignup(token, "Staryo") }
 

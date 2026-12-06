@@ -56,22 +56,39 @@ private val ThumbShape = RoundedCornerShape(10.dp)
 
 // "Today", "This week", "October" (with its year when it isn't this one)
 @Composable
-fun HistoryHeading(header: HistoryHeader, modifier: Modifier = Modifier) {
-    val text = when (header) {
-        HistoryHeader.Today -> stringResource(Res.string.history_today)
-        HistoryHeader.ThisWeek -> stringResource(Res.string.history_this_week)
-        is HistoryHeader.Month -> {
-            val month = stringArrayResource(Res.array.months_long).getOrElse(header.month - 1) { "" }
-            header.year?.let { stringResource(Res.string.history_year, month, it) } ?: month
+fun HistoryHeading(
+    header: HistoryHeader,
+    modifier: Modifier = Modifier,
+) {
+    val text =
+        when (header) {
+            HistoryHeader.Today -> {
+                stringResource(Res.string.history_today)
+            }
+
+            HistoryHeader.ThisWeek -> {
+                stringResource(Res.string.history_this_week)
+            }
+
+            is HistoryHeader.Month -> {
+                val month = stringArrayResource(Res.array.months_long).getOrElse(header.month - 1) { "" }
+                header.year?.let { stringResource(Res.string.history_year, month, it) } ?: month
+            }
         }
-    }
-    
+
     Text(text, style = CampusTheme.type.hand, color = CampusTheme.colors.soft, modifier = modifier)
 }
 
 // one photo; rows of a section share a card, so the first and last round its corners
 @Composable
-fun HistoryRow(entry: CaptureHistoryEntry, today: Boolean, first: Boolean, last: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun HistoryRow(
+    entry: CaptureHistoryEntry,
+    today: Boolean,
+    first: Boolean,
+    last: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val colors = CampusTheme.colors
     val top = if (first) Corner else 0.dp
     val bottom = if (last) Corner else 0.dp
@@ -79,7 +96,7 @@ fun HistoryRow(entry: CaptureHistoryEntry, today: Boolean, first: Boolean, last:
     val time = hourMinuteOf(entry.takenAt)
     val taken = if (today) time else stringResource(Res.string.when_date, dayMonthOf(entry.takenAt), time)
     val thumb = rememberCatCrop(entry.thumbnailUrl, entry.mainBox)
-    
+
     Column(
         modifier
             .fillMaxWidth()
@@ -121,19 +138,32 @@ private fun TierLine(entry: CaptureHistoryEntry) {
     val more = entry.catCount - 1
     val moreText = stringResource(Res.string.history_more, more)
     val guess = entry.firstGuess?.let { tierText(it.tier, it.name) }
-    val now = if (guess == null) tierText(entry.mainTier, entry.mainCatName) else stringResource(Res.string.history_turned_out, entry.mainCatName)
-    
+    val now =
+        if (guess ==
+            null
+        ) {
+            tierText(entry.mainTier, entry.mainCatName)
+        } else {
+            stringResource(Res.string.history_turned_out, entry.mainCatName)
+        }
+
     Text(
         buildAnnotatedString {
             if (guess == null) {
                 append(now)
             } else {
-                withStyle(SpanStyle(color = colors.soft, fontWeight = FontWeight.Medium, textDecoration = TextDecoration.LineThrough)) { append(guess) }
+                withStyle(
+                    SpanStyle(color = colors.soft, fontWeight = FontWeight.Medium, textDecoration = TextDecoration.LineThrough),
+                ) { append(guess) }
                 append(" ")
-                withStyle(SpanStyle(color = colors.terraDeep, fontFamily = hand.fontFamily, fontWeight = hand.fontWeight, fontSize = 16.sp)) { append(now) }
+                withStyle(
+                    SpanStyle(color = colors.terraDeep, fontFamily = hand.fontFamily, fontWeight = hand.fontWeight, fontSize = 16.sp),
+                ) { append(now) }
             }
             if (more > 0) {
-                withStyle(SpanStyle(color = colors.soft, fontFamily = hand.fontFamily, fontWeight = hand.fontWeight, fontSize = 15.sp)) { append(" $moreText") }
+                withStyle(SpanStyle(color = colors.soft, fontFamily = hand.fontFamily, fontWeight = hand.fontWeight, fontSize = 15.sp)) {
+                    append(" $moreText")
+                }
             }
         },
         style = CampusTheme.type.bodyStrong.copy(fontSize = 14.5.sp),
@@ -142,8 +172,12 @@ private fun TierLine(entry: CaptureHistoryEntry) {
 }
 
 @Composable
-private fun tierText(tier: RevealTier, name: String): String = when (tier) {
-    RevealTier.MATCHED -> stringResource(Res.string.history_its, name)
-    RevealTier.SUSPECTED -> stringResource(Res.string.reveal_looks_like, name)
-    RevealTier.NEW -> stringResource(Res.string.history_new, name)
-}
+private fun tierText(
+    tier: RevealTier,
+    name: String,
+): String =
+    when (tier) {
+        RevealTier.MATCHED -> stringResource(Res.string.history_its, name)
+        RevealTier.SUSPECTED -> stringResource(Res.string.reveal_looks_like, name)
+        RevealTier.NEW -> stringResource(Res.string.history_new, name)
+    }

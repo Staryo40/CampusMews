@@ -45,19 +45,27 @@ class BrowserLocationSource : LocationSource {
         }
     }
 
-    private fun currentFix(): LocationFix = when (watchState()) {
-        "at" -> {
-            val at = GeoLocation(watchLatitude(), watchLongitude())
-            if (watchAccuracy() <= FUZZY_METRES) LocationFix.At(at) else LocationFix.Fuzzy(at)
+    private fun currentFix(): LocationFix =
+        when (watchState()) {
+            "at" -> {
+                val at = GeoLocation(watchLatitude(), watchLongitude())
+                if (watchAccuracy() <= FUZZY_METRES) LocationFix.At(at) else LocationFix.Fuzzy(at)
+            }
+
+            "finding" -> {
+                LocationFix.Finding
+            }
+
+            else -> {
+                LocationFix.Off
+            }
         }
-        "finding" -> LocationFix.Finding
-        else -> LocationFix.Off
-    }
 }
 
 // the page keeps the latest answer on window.cmLoc, read back by polling, so no callbacks cross into Kotlin
-private fun startWatch(): Unit = js(
-    """(function() {
+private fun startWatch(): Unit =
+    js(
+        """(function() {
         if ((window.cmLoc && window.cmLoc.state !== 'off') || !navigator.geolocation) return;
         window.cmLoc = { state: 'finding' };
         navigator.geolocation.watchPosition(
@@ -66,17 +74,18 @@ private fun startWatch(): Unit = js(
             { enableHighAccuracy: true, maximumAge: 5000 }
         );
     })()""",
-)
+    )
 
-private fun queryPermission(): Unit = js(
-    """(function() {
+private fun queryPermission(): Unit =
+    js(
+        """(function() {
         if (!navigator.permissions) return;
         navigator.permissions.query({ name: 'geolocation' }).then(function(r) {
             window.cmLocPermission = r.state;
             r.onchange = function() { window.cmLocPermission = r.state; };
         }).catch(function() {});
     })()""",
-)
+    )
 
 private fun permissionState(): String = js("window.cmLocPermission || 'unknown'")
 

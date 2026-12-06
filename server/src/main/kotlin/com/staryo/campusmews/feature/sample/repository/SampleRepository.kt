@@ -11,22 +11,35 @@ import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
 class SampleRepository {
-    fun setJoinedAt(userId: Uuid, at: Instant) {
+    fun setJoinedAt(
+        userId: Uuid,
+        at: Instant,
+    ) {
         Users.update({ Users.id eq userId }) { it[createdAt] = at }
     }
 
-    fun setTakenAt(captureId: Uuid, at: Instant) {
+    fun setTakenAt(
+        captureId: Uuid,
+        at: Instant,
+    ) {
         Captures.update({ Captures.id eq captureId }) { it[takenAt] = at }
     }
 
-    fun setFirstGuess(detectionId: Uuid, profileId: Uuid, state: DetectionIdentityState) {
+    fun setFirstGuess(
+        detectionId: Uuid,
+        profileId: Uuid,
+        state: DetectionIdentityState,
+    ) {
         Detections.update({ Detections.id eq detectionId }) {
             it[revealedProfileId] = profileId
             it[revealedState] = state
         }
     }
 
-    fun nameCat(profileId: Uuid, name: String) {
+    fun nameCat(
+        profileId: Uuid,
+        name: String,
+    ) {
         CatProfiles.update({ CatProfiles.id eq profileId }) { it[CatProfiles.name] = name }
     }
 }

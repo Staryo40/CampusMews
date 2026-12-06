@@ -17,6 +17,7 @@ object BaseMap {
     const val AREA_WIDTH_DP = 1595f
     const val AREA_HEIGHT_DP = 1816f
     const val AREA_DP_PER_METRE = 1f
+
     // the ground every map image covers, in metres
     const val WIDTH_METRES = AREA_WIDTH_DP / AREA_DP_PER_METRE
     const val HEIGHT_METRES = AREA_HEIGHT_DP / AREA_DP_PER_METRE
@@ -25,14 +26,16 @@ object BaseMap {
     fun metresOf(location: GeoLocation): Offset = fractionOf(location).let { Offset(it.x * WIDTH_METRES, it.y * HEIGHT_METRES) }
 
     // the place at a point on the map, in metres from its top left
-    fun locationOf(metres: Offset): GeoLocation = GeoLocation(
-        NORTH - metres.y / HEIGHT_METRES * (NORTH - SOUTH),
-        WEST + metres.x / WIDTH_METRES * (EAST - WEST),
-    )
+    fun locationOf(metres: Offset): GeoLocation =
+        GeoLocation(
+            NORTH - metres.y / HEIGHT_METRES * (NORTH - SOUTH),
+            WEST + metres.x / WIDTH_METRES * (EAST - WEST),
+        )
 
     // where a place falls on the map, as a share of its width and height (0..1)
-    fun fractionOf(location: GeoLocation): Offset = Offset(
-        ((location.lon - WEST) / (EAST - WEST)).toFloat(),
-        ((NORTH - location.lat) / (NORTH - SOUTH)).toFloat(),
-    )
+    fun fractionOf(location: GeoLocation): Offset =
+        Offset(
+            ((location.lon - WEST) / (EAST - WEST)).toFloat(),
+            ((NORTH - location.lat) / (NORTH - SOUTH)).toFloat(),
+        )
 }

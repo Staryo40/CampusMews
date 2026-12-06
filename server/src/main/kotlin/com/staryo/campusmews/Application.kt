@@ -23,9 +23,9 @@ import org.koin.logger.slf4jLogger
 
 fun main() {
     embeddedServer(
-        Netty, 
-        port = System.getenv("PORT")?.toInt() ?: 8080, 
-        host = "0.0.0.0", 
+        Netty,
+        port = System.getenv("PORT")?.toInt() ?: 8080,
+        host = "0.0.0.0",
         module = { module(loadZones = true, seedSample = true, minAppVersion = AppVersionConfig.fromEnvironment().minimum) },
     ).start(wait = true)
 }
@@ -55,16 +55,27 @@ fun Application.module(
 
 private fun Application.loadBundledZones() {
     val mapService by inject<MapService>()
-    mapService.loadZones(Thread.currentThread().contextClassLoader.getResource(ZONES_RESOURCE)!!.readText())
+    mapService.loadZones(
+        Thread
+            .currentThread()
+            .contextClassLoader
+            .getResource(ZONES_RESOURCE)!!
+            .readText(),
+    )
 }
 
 private fun Application.seedSampleJournal() {
     val sampleJournalService by inject<SampleJournalService>()
     val journal = sampleJournalOf(resourceText("$SAMPLE_FOLDER/journal.json"))
-    
+
     sampleJournalService.seedIfMissing(journal, { file -> resourceBytes("$SAMPLE_FOLDER/$file") })
 }
 
 private fun resourceText(path: String): String = resourceBytes(path).decodeToString()
 
-private fun resourceBytes(path: String): ByteArray = Thread.currentThread().contextClassLoader.getResource(path)!!.readBytes()
+private fun resourceBytes(path: String): ByteArray =
+    Thread
+        .currentThread()
+        .contextClassLoader
+        .getResource(path)!!
+        .readBytes()

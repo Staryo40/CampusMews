@@ -35,7 +35,7 @@ fun CampusButton(
 ) {
     val colors = CampusTheme.colors
     val (fill, ink) = if (enabled) colorsOf(style, colors) else colors.paper to colors.soft
-    
+
     InkSurface(
         onClick = { if (!busy) onClick() },
         shape = CampusTheme.shapes.control,
@@ -58,13 +58,17 @@ fun CampusButton(
     }
 }
 
-private fun colorsOf(style: ButtonStyle, colors: CampusColors): Pair<Color, Color> = when (style) {
-    ButtonStyle.Primary -> colors.terraDeep to Color.White
-    ButtonStyle.Secondary -> colors.card to colors.ink
-    ButtonStyle.Sage -> colors.sageTint to colors.ink
-    ButtonStyle.Apricot -> colors.apricot to colors.ink
-    ButtonStyle.Delete -> colors.deleteRed to Color.White
-}
+private fun colorsOf(
+    style: ButtonStyle,
+    colors: CampusColors,
+): Pair<Color, Color> =
+    when (style) {
+        ButtonStyle.Primary -> colors.terraDeep to Color.White
+        ButtonStyle.Secondary -> colors.card to colors.ink
+        ButtonStyle.Sage -> colors.sageTint to colors.ink
+        ButtonStyle.Apricot -> colors.apricot to colors.ink
+        ButtonStyle.Delete -> colors.deleteRed to Color.White
+    }
 
 @Preview
 @Composable

@@ -8,7 +8,10 @@ import kotlin.uuid.Uuid
 
 internal val sampleCatId = Uuid.parse("6d3a2b9e-2f4c-4b8e-9a51-3c0f7e1d2a44")
 
-internal fun sampleCat(caughtByMe: Boolean? = null, timesMet: Int? = caughtByMe?.let { if (it) 1 else 0 }) = CatSummary(
+internal fun sampleCat(
+    caughtByMe: Boolean? = null,
+    timesMet: Int? = caughtByMe?.let { if (it) 1 else 0 },
+) = CatSummary(
     id = sampleCatId,
     displayName = "Oyen",
     coverUrl = "http://server.test/images/captures/a.jpg",

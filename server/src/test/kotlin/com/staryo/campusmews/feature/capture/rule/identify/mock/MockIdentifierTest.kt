@@ -18,7 +18,7 @@ class MockIdentifierTest {
     fun aKnownPhotoGivesItsOwnCats() {
         val identifier = MockIdentifier(3, knownPhotos = mapOf(sha256(photo) to listOf(known, known)))
         val cats = identifier.identify(photo)
-        
+
         assertEquals(listOf(Box(5, 5, 20, 20), Box(5, 5, 20, 20)), cats.map { it.box })
         assertContentEquals(floatArrayOf(1f, 0f, 0f), cats.first().embedding)
     }
@@ -26,7 +26,7 @@ class MockIdentifierTest {
     @Test
     fun anyOtherPhotoIsOneCatFillingThePhoto() {
         val identifier = MockIdentifier(3, knownPhotos = mapOf("not-this-photo" to listOf(known)))
-        
+
         assertEquals(Box(0, 0, 40, 30), identifier.identify(photo).single().box)
     }
 }

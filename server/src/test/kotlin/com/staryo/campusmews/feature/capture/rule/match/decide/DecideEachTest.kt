@@ -10,7 +10,10 @@ import kotlin.test.assertEquals
 import kotlin.uuid.Uuid
 
 class DecideEachTest {
-    private fun score(profile: Uuid, score: Double) = ProfileScore(profile, score, score, 0.0)
+    private fun score(
+        profile: Uuid,
+        score: Double,
+    ) = ProfileScore(profile, score, score, 0.0)
 
     @Test
     fun differentCatsAreDecidedAsAlone() {

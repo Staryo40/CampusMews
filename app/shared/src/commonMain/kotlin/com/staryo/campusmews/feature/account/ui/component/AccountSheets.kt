@@ -86,22 +86,48 @@ private val NoteShape = RoundedCornerShape(12.dp)
 private val ProviderNames = mapOf("google" to "Google", "github" to "GitHub")
 
 // the logins by name; null when there's nothing a player would recognise (mock sign-in)
-private fun loginsOf(providers: List<String>): String? = providers.mapNotNull { ProviderNames[it] }.takeIf { it.isNotEmpty() }?.joinToString(" + ")
+private fun loginsOf(providers: List<String>): String? =
+    providers.mapNotNull { ProviderNames[it] }.takeIf { it.isNotEmpty() }?.joinToString(" + ")
 
 @Composable
-fun AccountSheet(visible: Boolean, state: ProfileUiState, onSignOut: () -> Unit, onDelete: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+fun AccountSheet(
+    visible: Boolean,
+    state: ProfileUiState,
+    onSignOut: () -> Unit,
+    onDelete: () -> Unit,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val colors = CampusTheme.colors
     val name = state.player?.username.orEmpty()
     val logins = loginsOf(state.providers)
-    
+
     CampusSheet(visible, onDismiss, stringResource(Res.string.account), modifier = modifier) {
         Text(
-            if (logins == null) stringResource(Res.string.account_signed_in_as, name) else stringResource(Res.string.account_signed_in_with, logins, name),
+            if (logins ==
+                null
+            ) {
+                stringResource(Res.string.account_signed_in_as, name)
+            } else {
+                stringResource(Res.string.account_signed_in_with, logins, name)
+            },
             style = CampusTheme.type.bodySmall.copy(fontSize = 13.sp),
             color = colors.soft,
         )
-        CampusButton(stringResource(Res.string.account_sign_out), onSignOut, Modifier.fillMaxWidth().padding(top = 14.dp), style = ButtonStyle.Secondary)
-        Box(Modifier.fillMaxWidth().padding(top = 8.dp).heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onDelete), contentAlignment = Alignment.Center) {
+        CampusButton(
+            stringResource(Res.string.account_sign_out),
+            onSignOut,
+            Modifier.fillMaxWidth().padding(top = 14.dp),
+            style = ButtonStyle.Secondary,
+        )
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .padding(top = 8.dp)
+                .heightIn(min = 48.dp)
+                .clickable(role = Role.Button, onClick = onDelete),
+            contentAlignment = Alignment.Center,
+        ) {
             Text(stringResource(Res.string.account_delete), style = CampusTheme.type.bodyStrong, color = colors.terraDeep)
         }
         Text(
@@ -130,20 +156,37 @@ fun EditSheet(
     val player = state.player ?: return
     val colors = CampusTheme.colors
     var name by remember(visible) { mutableStateOf(player.username) }
-    val error = when {
-        state.nameTaken != null -> stringResource(Res.string.name_taken, state.nameTaken)
-        state.problem == UsernameFormatProblem.TOO_SHORT -> stringResource(Res.string.name_too_short)
-        state.problem != null -> stringResource(Res.string.name_invalid)
-        else -> null
-    }
-    
+    val error =
+        when {
+            state.nameTaken != null -> stringResource(Res.string.name_taken, state.nameTaken)
+            state.problem == UsernameFormatProblem.TOO_SHORT -> stringResource(Res.string.name_too_short)
+            state.problem != null -> stringResource(Res.string.name_invalid)
+            else -> null
+        }
+
     CampusSheet(visible, onDismiss, stringResource(Res.string.edit_title), modifier = modifier) {
         Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
             when {
-                state.notSaved -> Toast(stringResource(Res.string.edit_not_saved), stringResource(Res.string.try_again), { onSave(name) }, Modifier.padding(top = 8.dp))
-                state.pictureFailed -> Toast(stringResource(Res.string.edit_picture_failed), null, onDismissNotice, Modifier.padding(top = 8.dp))
+                state.notSaved -> {
+                    Toast(stringResource(Res.string.edit_not_saved), stringResource(Res.string.try_again), {
+                        onSave(name)
+                    }, Modifier.padding(top = 8.dp))
+                }
+
+                state.pictureFailed -> {
+                    Toast(
+                        stringResource(Res.string.edit_picture_failed),
+                        null,
+                        onDismissNotice,
+                        Modifier.padding(top = 8.dp),
+                    )
+                }
             }
-            Row(Modifier.padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                Modifier.padding(top = 14.dp),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Avatar(player.avatarUrl?.let { rememberAsyncImagePainter(it) }, player.id, size = 84.dp)
                 Column {
                     InkControl(
@@ -153,7 +196,10 @@ fun EditSheet(
                         busy = state.savingPicture,
                     )
                     if (player.avatarUrl != null) {
-                        Box(Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onUseGeneratedPicture), contentAlignment = Alignment.CenterStart) {
+                        Box(
+                            Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onUseGeneratedPicture),
+                            contentAlignment = Alignment.CenterStart,
+                        ) {
                             Text(
                                 stringResource(Res.string.edit_generated),
                                 style = CampusTheme.type.bodySmall.copy(fontSize = 13.sp),
@@ -164,7 +210,12 @@ fun EditSheet(
                     }
                 }
             }
-            Text(stringResource(Res.string.name_label), style = CampusTheme.type.hand, color = colors.soft, modifier = Modifier.padding(top = 14.dp, bottom = 4.dp))
+            Text(
+                stringResource(Res.string.name_label),
+                style = CampusTheme.type.hand,
+                color = colors.soft,
+                modifier = Modifier.padding(top = 14.dp, bottom = 4.dp),
+            )
             InkTextField(
                 name,
                 {
@@ -175,8 +226,20 @@ fun EditSheet(
                 wrong = error != null,
                 enabled = !state.saving,
             )
-            error?.let { Text(it, style = CampusTheme.type.bodyStrong.copy(fontSize = 12.5.sp), color = colors.terraDeep, modifier = Modifier.padding(top = 8.dp)) }
-            Text(stringResource(Res.string.name_rule), style = CampusTheme.type.bodySmall.copy(fontSize = 12.5.sp), color = colors.soft, modifier = Modifier.padding(top = 6.dp))
+            error?.let {
+                Text(
+                    it,
+                    style = CampusTheme.type.bodyStrong.copy(fontSize = 12.5.sp),
+                    color = colors.terraDeep,
+                    modifier = Modifier.padding(top = 8.dp),
+                )
+            }
+            Text(
+                stringResource(Res.string.name_rule),
+                style = CampusTheme.type.bodySmall.copy(fontSize = 12.5.sp),
+                color = colors.soft,
+                modifier = Modifier.padding(top = 6.dp),
+            )
         }
         Row(Modifier.padding(top = 18.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             CampusButton(stringResource(Res.string.cancel), onDismiss, Modifier.weight(1f), style = ButtonStyle.Secondary)
@@ -187,7 +250,13 @@ fun EditSheet(
 
 // nothing goes until the name is typed exactly
 @Composable
-fun DeleteAccountSheet(visible: Boolean, state: ProfileUiState, onDelete: (withPhotos: Boolean) -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+fun DeleteAccountSheet(
+    visible: Boolean,
+    state: ProfileUiState,
+    onDelete: (withPhotos: Boolean) -> Unit,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val player = state.player ?: return
     val colors = CampusTheme.colors
     val photos = state.history.orEmpty().size
@@ -195,16 +264,37 @@ fun DeleteAccountSheet(visible: Boolean, state: ProfileUiState, onDelete: (withP
     var typed by remember(visible) { mutableStateOf("") }
     var withPhotos by remember(visible) { mutableStateOf(false) }
     val dismiss = { if (!state.deleting) onDismiss() }
-    
+
     CampusSheet(visible, dismiss, stringResource(Res.string.delete_title), modifier = modifier) {
         Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
-            if (state.deleteFailed) Toast(stringResource(Res.string.delete_failed), stringResource(Res.string.try_again), { onDelete(withPhotos) }, Modifier.padding(top = 8.dp))
-            Column(Modifier.padding(top = 12.dp).fillMaxWidth().background(colors.card, NoteShape).padding(horizontal = 14.dp)) {
-                val goes = if (logins == null) stringResource(Res.string.delete_goes_what) else stringResource(Res.string.delete_goes_login, logins)
+            if (state.deleteFailed) {
+                Toast(stringResource(Res.string.delete_failed), stringResource(Res.string.try_again), {
+                    onDelete(withPhotos)
+                }, Modifier.padding(top = 8.dp))
+            }
+            Column(
+                Modifier
+                    .padding(top = 12.dp)
+                    .fillMaxWidth()
+                    .background(colors.card, NoteShape)
+                    .padding(horizontal = 14.dp),
+            ) {
+                val goes =
+                    if (logins ==
+                        null
+                    ) {
+                        stringResource(Res.string.delete_goes_what)
+                    } else {
+                        stringResource(Res.string.delete_goes_login, logins)
+                    }
                 ConsequenceRow(stringResource(Res.string.delete_goes), goes, colors.deleteRed)
                 if (!withPhotos) {
                     HorizontalDivider(thickness = 1.5.dp, color = colors.line)
-                    ConsequenceRow(stringResource(Res.string.delete_stays), stringResource(Res.string.delete_stays_what), colors.zoneInks.first())
+                    ConsequenceRow(
+                        stringResource(Res.string.delete_stays),
+                        stringResource(Res.string.delete_stays_what),
+                        colors.zoneInks.first(),
+                    )
                 }
             }
             if (photos > 0) {
@@ -220,7 +310,11 @@ fun DeleteAccountSheet(visible: Boolean, state: ProfileUiState, onDelete: (withP
                     TickBox(withPhotos)
                     Column {
                         Text(stringResource(Res.string.delete_photos), style = CampusTheme.type.bodyStrong, color = colors.ink)
-                        Text(pluralStringResource(Res.plurals.delete_photos_line, photos, photos), style = CampusTheme.type.bodySmall.copy(fontSize = 13.sp), color = colors.soft)
+                        Text(
+                            pluralStringResource(Res.plurals.delete_photos_line, photos, photos),
+                            style = CampusTheme.type.bodySmall.copy(fontSize = 13.sp),
+                            color = colors.soft,
+                        )
                     }
                 }
             }
@@ -242,7 +336,11 @@ fun DeleteAccountSheet(visible: Boolean, state: ProfileUiState, onDelete: (withP
 }
 
 @Composable
-private fun ConsequenceRow(label: String, what: String, color: Color) {
+private fun ConsequenceRow(
+    label: String,
+    what: String,
+    color: Color,
+) {
     Row(Modifier.padding(vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(label, style = CampusTheme.type.hand, color = CampusTheme.colors.soft, modifier = Modifier.width(54.dp))
         Text(what, style = CampusTheme.type.bodyStrong.copy(fontSize = 13.5.sp, fontWeight = FontWeight.Bold), color = color)
@@ -251,18 +349,30 @@ private fun ConsequenceRow(label: String, what: String, color: Color) {
 
 // "type Raden Wijaya to confirm", the name in print
 @Composable
-private fun TypeLine(name: String, modifier: Modifier = Modifier) {
+private fun TypeLine(
+    name: String,
+    modifier: Modifier = Modifier,
+) {
     val line = stringResource(Res.string.delete_type, name)
     val strong = CampusTheme.type.bodyStrong
     val at = line.indexOf(name)
-    
+
     Text(
         buildAnnotatedString {
             if (at < 0) {
                 append(line)
             } else {
                 append(line.substring(0, at))
-                withStyle(SpanStyle(fontFamily = strong.fontFamily, fontWeight = strong.fontWeight, fontSize = 14.sp, color = CampusTheme.colors.ink)) { append(name) }
+                withStyle(
+                    SpanStyle(
+                        fontFamily = strong.fontFamily,
+                        fontWeight = strong.fontWeight,
+                        fontSize = 14.sp,
+                        color = CampusTheme.colors.ink,
+                    ),
+                ) {
+                    append(name)
+                }
                 append(line.substring(at + name.length))
             }
         },

@@ -14,14 +14,19 @@ class GitHubIdentityVerifier(
 ) : IdentityVerifier {
     override val provider: String = "github"
 
-    override fun accountIdOf(credential: String, kind: CredentialKind, loopback: Loopback?): String? {
+    override fun accountIdOf(
+        credential: String,
+        kind: CredentialKind,
+        loopback: Loopback?,
+    ): String? {
         if (kind != CredentialKind.CODE) return null
-        val fields = mapOf(
-            "client_id" to client.id,
-            "client_secret" to client.secret,
-            "code" to credential,
-            "redirect_uri" to (loopback?.redirectUri ?: redirectUri),
-        ) + listOfNotNull(loopback?.codeVerifier?.let { "code_verifier" to it })
+        val fields =
+            mapOf(
+                "client_id" to client.id,
+                "client_secret" to client.secret,
+                "code" to credential,
+                "redirect_uri" to (loopback?.redirectUri ?: redirectUri),
+            ) + listOfNotNull(loopback?.codeVerifier?.let { "code_verifier" to it })
         val answer = http.postForm(tokenUrl, fields)
         val token = (answer?.get("access_token") as? JsonPrimitive)?.content ?: return null
 

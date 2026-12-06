@@ -40,11 +40,12 @@ import kotlin.uuid.Uuid
 
 class DemoPhotoOutcomesTest {
     private val appFolder = File("../app/shared/src/commonMain/composeResources/files/demo")
-    private val places = Json.parseToJsonElement(File(appFolder, "demo.json").readText()).jsonArray.associate {
-        val place = it.jsonObject
-        place.getValue("file").jsonPrimitive.content to
-            GeoLocation(place.getValue("lat").jsonPrimitive.double, place.getValue("lon").jsonPrimitive.double)
-    }
+    private val places =
+        Json.parseToJsonElement(File(appFolder, "demo.json").readText()).jsonArray.associate {
+            val place = it.jsonObject
+            place.getValue("file").jsonPrimitive.content to
+                GeoLocation(place.getValue("lat").jsonPrimitive.double, place.getValue("lon").jsonPrimitive.double)
+        }
     private lateinit var database: Database
     private lateinit var service: CaptureService
     private lateinit var judge: Uuid
@@ -59,20 +60,21 @@ class DemoPhotoOutcomesTest {
         val demoPhotos = demoPhotosOf(javaClass.classLoader.getResource("sample/demo.json")!!.readText())
         val settings = MatchSettings.parse(javaClass.getResource("/identifier-settings.json")!!.readText())
         val imageUrls = LocalImageUrls("http://test")
-        service = CaptureService(
-            database = database,
-            config = CaptureConfig(IdentifierKind.MOCK, null, true),
-            identifier = MockIdentifier(SAMPLE_EMBEDDING_DIM, knownPhotos = mockCatsOf(demoPhotos, SAMPLE_EMBEDDING_DIM)),
-            captureRepository = CaptureRepository(),
-            catRepository = CatRepository(),
-            catService = CatService(database, CatRepository(), CollectionRepository(), ZoneRepository(), imageUrls),
-            zoneRepository = ZoneRepository(),
-            imageStore = images,
-            imageUrls = imageUrls,
-            matchSettings = settings,
-            formula = FloorPenaltyFormula(settings.locationFloorM, settings.locationWeightPer100m),
-            cleanupService = CleanupService(CaptureRepository(), CatRepository()),
-        )
+        service =
+            CaptureService(
+                database = database,
+                config = CaptureConfig(IdentifierKind.MOCK, null, true),
+                identifier = MockIdentifier(SAMPLE_EMBEDDING_DIM, knownPhotos = mockCatsOf(demoPhotos, SAMPLE_EMBEDDING_DIM)),
+                captureRepository = CaptureRepository(),
+                catRepository = CatRepository(),
+                catService = CatService(database, CatRepository(), CollectionRepository(), ZoneRepository(), imageUrls),
+                zoneRepository = ZoneRepository(),
+                imageStore = images,
+                imageUrls = imageUrls,
+                matchSettings = settings,
+                formula = FloorPenaltyFormula(settings.locationFloorM, settings.locationWeightPer100m),
+                cleanupService = CleanupService(CaptureRepository(), CatRepository()),
+            )
         judge = TestRows(database).user("judge")
     }
 
@@ -81,7 +83,7 @@ class DemoPhotoOutcomesTest {
     @Test
     fun anotherPhotoOfSitiIsSiti() {
         val summary = upload("siti.jpg")
-        
+
         assertEquals(RevealTier.MATCHED, summary.main.tier)
         assertEquals("Siti", summary.main.cat.displayName)
     }
@@ -99,7 +101,7 @@ class DemoPhotoOutcomesTest {
     @Test
     fun theLookalikeLooksLikeSiti() {
         val summary = upload("look-alike.jpg")
-        
+
         assertEquals(RevealTier.SUSPECTED, summary.main.tier)
         assertEquals("Siti", summary.main.cat.displayName)
     }
@@ -107,14 +109,14 @@ class DemoPhotoOutcomesTest {
     @Test
     fun theLookalikeStillLooksLikeSitiAfterSitiIsMetNearby() {
         upload("siti.jpg")
-        
+
         assertEquals(RevealTier.SUSPECTED, upload("look-alike.jpg").main.tier)
     }
 
     @Test
     fun theFamilyIsThreeCatsMetBefore() {
         val summary = upload("family.jpg")
-        
+
         assertEquals(List(3) { RevealTier.MATCHED }, (listOf(summary.main) + summary.others).map { it.tier })
     }
 }

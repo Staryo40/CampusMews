@@ -52,129 +52,156 @@ class CaptureRoutesTest {
     }
 
     @Test
-    fun uploadAnswersCreatedWithTheReveal() = testApplication {
-        application { module(TestServer.modules(database, identifier = identifier)) }
-        identifier.cats = listOf(cat)
-        
-        val response = client.upload(staryo, ON_CAMPUS)
-        
-        assertEquals(HttpStatusCode.Created, response.status)
-        assertEquals(RevealTier.NEW, ApiJson.decodeFromString<CaptureSummary>(response.bodyAsText()).main.tier)
-    }
+    fun uploadAnswersCreatedWithTheReveal() =
+        testApplication {
+            application { module(TestServer.modules(database, identifier = identifier)) }
+            identifier.cats = listOf(cat)
+
+            val response = client.upload(staryo, ON_CAMPUS)
+
+            assertEquals(HttpStatusCode.Created, response.status)
+            assertEquals(RevealTier.NEW, ApiJson.decodeFromString<CaptureSummary>(response.bodyAsText()).main.tier)
+        }
 
     @Test
-    fun photoWithoutCatsIsNotProcessed() = testApplication {
-        application { module(TestServer.modules(database, identifier = identifier)) }
-        
-        assertError(HttpStatusCode.UnprocessableEntity, ErrorCode.CAPTURE_NOT_PROCESSED, client.upload(staryo, ON_CAMPUS))
-    }
+    fun photoWithoutCatsIsNotProcessed() =
+        testApplication {
+            application { module(TestServer.modules(database, identifier = identifier)) }
+
+            assertError(HttpStatusCode.UnprocessableEntity, ErrorCode.CAPTURE_NOT_PROCESSED, client.upload(staryo, ON_CAMPUS))
+        }
 
     @Test
-    fun uploadOutsideCampusIsRejected() = testApplication {
-        application { module(TestServer.modules(database, identifier = identifier)) }
-        identifier.cats = listOf(cat)
-        
-        assertError(HttpStatusCode.Forbidden, ErrorCode.OUTSIDE_CAMPUS, client.upload(staryo, OFF_CAMPUS))
-    }
+    fun uploadOutsideCampusIsRejected() =
+        testApplication {
+            application { module(TestServer.modules(database, identifier = identifier)) }
+            identifier.cats = listOf(cat)
+
+            assertError(HttpStatusCode.Forbidden, ErrorCode.OUTSIDE_CAMPUS, client.upload(staryo, OFF_CAMPUS))
+        }
 
     @Test
-    fun uploadWithoutLocationIsInvalid() = testApplication {
-        application { module(TestServer.modules(database, identifier = identifier)) }
-        identifier.cats = listOf(cat)
-        
-        assertError(HttpStatusCode.BadRequest, ErrorCode.INVALID_REQUEST, client.upload(staryo, mapOf("lat" to "-6.8908")))
-        assertError(HttpStatusCode.BadRequest, ErrorCode.INVALID_REQUEST, client.upload(staryo, mapOf("lat" to "north", "lon" to "107.6105")))
-    }
+    fun uploadWithoutLocationIsInvalid() =
+        testApplication {
+            application { module(TestServer.modules(database, identifier = identifier)) }
+            identifier.cats = listOf(cat)
+
+            assertError(HttpStatusCode.BadRequest, ErrorCode.INVALID_REQUEST, client.upload(staryo, mapOf("lat" to "-6.8908")))
+            assertError(
+                HttpStatusCode.BadRequest,
+                ErrorCode.INVALID_REQUEST,
+                client.upload(staryo, mapOf("lat" to "north", "lon" to "107.6105")),
+            )
+        }
 
     @Test
-    fun malformedUploadIdIsInvalid() = testApplication {
-        application { module(TestServer.modules(database, identifier = identifier)) }
-        identifier.cats = listOf(cat)
-        
-        assertError(HttpStatusCode.BadRequest, ErrorCode.INVALID_REQUEST, client.upload(staryo, ON_CAMPUS + ("uploadId" to "not-an-id")))
-    }
+    fun malformedUploadIdIsInvalid() =
+        testApplication {
+            application { module(TestServer.modules(database, identifier = identifier)) }
+            identifier.cats = listOf(cat)
+
+            assertError(
+                HttpStatusCode.BadRequest,
+                ErrorCode.INVALID_REQUEST,
+                client.upload(staryo, ON_CAMPUS + ("uploadId" to "not-an-id")),
+            )
+        }
 
     @Test
-    fun retryWithTheSameUploadIdAnswersTheSameCapture() = testApplication {
-        application { module(TestServer.modules(database, identifier = identifier)) }
-        identifier.cats = listOf(cat)
-        val fields = ON_CAMPUS + ("uploadId" to Uuid.random().toString())
-        
-        val first = ApiJson.decodeFromString<CaptureSummary>(client.upload(staryo, fields).bodyAsText())
-        val retry = client.upload(staryo, fields)
-        
-        assertEquals(HttpStatusCode.Created, retry.status)
-        assertEquals(first.captureId, ApiJson.decodeFromString<CaptureSummary>(retry.bodyAsText()).captureId)
-    }
+    fun retryWithTheSameUploadIdAnswersTheSameCapture() =
+        testApplication {
+            application { module(TestServer.modules(database, identifier = identifier)) }
+            identifier.cats = listOf(cat)
+            val fields = ON_CAMPUS + ("uploadId" to Uuid.random().toString())
+
+            val first = ApiJson.decodeFromString<CaptureSummary>(client.upload(staryo, fields).bodyAsText())
+            val retry = client.upload(staryo, fields)
+
+            assertEquals(HttpStatusCode.Created, retry.status)
+            assertEquals(first.captureId, ApiJson.decodeFromString<CaptureSummary>(retry.bodyAsText()).captureId)
+        }
 
     @Test
-    fun shooterCanDeleteTheirCapture() = testApplication {
-        application { module(TestServer.modules(database, identifier = identifier)) }
-        identifier.cats = listOf(cat)
-        val uploaded = ApiJson.decodeFromString<CaptureSummary>(client.upload(staryo, ON_CAMPUS).bodyAsText())
-        
-        val response = client.delete("/api/me/captures/${uploaded.captureId}") { bearerAuth(TestServer.tokens.issueAccessToken(staryo)) }
-        val reopened = client.get("/api/captures/${uploaded.captureId}") { bearerAuth(TestServer.tokens.issueAccessToken(staryo)) }
-        
-        assertEquals(HttpStatusCode.NoContent, response.status)
-        assertEquals(HttpStatusCode.NotFound, reopened.status)
-    }
+    fun shooterCanDeleteTheirCapture() =
+        testApplication {
+            application { module(TestServer.modules(database, identifier = identifier)) }
+            identifier.cats = listOf(cat)
+            val uploaded = ApiJson.decodeFromString<CaptureSummary>(client.upload(staryo, ON_CAMPUS).bodyAsText())
+
+            val response =
+                client.delete(
+                    "/api/me/captures/${uploaded.captureId}",
+                ) { bearerAuth(TestServer.tokens.issueAccessToken(staryo)) }
+            val reopened = client.get("/api/captures/${uploaded.captureId}") { bearerAuth(TestServer.tokens.issueAccessToken(staryo)) }
+
+            assertEquals(HttpStatusCode.NoContent, response.status)
+            assertEquals(HttpStatusCode.NotFound, reopened.status)
+        }
 
     @Test
-    fun othersCannotDeleteACapture() = testApplication {
-        application { module(TestServer.modules(database, identifier = identifier)) }
-        identifier.cats = listOf(cat)
-        val uploaded = ApiJson.decodeFromString<CaptureSummary>(client.upload(staryo, ON_CAMPUS).bodyAsText())
-        
-        val byRandy = client.delete("/api/me/captures/${uploaded.captureId}") { bearerAuth(TestServer.tokens.issueAccessToken(randy)) }
-        val malformed = client.delete("/api/me/captures/not-an-id") { bearerAuth(TestServer.tokens.issueAccessToken(staryo)) }
-        
-        assertEquals(HttpStatusCode.NotFound, byRandy.status)
-        assertEquals(HttpStatusCode.NotFound, malformed.status)
-    }
+    fun othersCannotDeleteACapture() =
+        testApplication {
+            application { module(TestServer.modules(database, identifier = identifier)) }
+            identifier.cats = listOf(cat)
+            val uploaded = ApiJson.decodeFromString<CaptureSummary>(client.upload(staryo, ON_CAMPUS).bodyAsText())
+
+            val byRandy = client.delete("/api/me/captures/${uploaded.captureId}") { bearerAuth(TestServer.tokens.issueAccessToken(randy)) }
+            val malformed = client.delete("/api/me/captures/not-an-id") { bearerAuth(TestServer.tokens.issueAccessToken(staryo)) }
+
+            assertEquals(HttpStatusCode.NotFound, byRandy.status)
+            assertEquals(HttpStatusCode.NotFound, malformed.status)
+        }
 
     @Test
-    fun guestCannotUpload() = testApplication {
-        application { module(TestServer.modules(database, identifier = identifier)) }
-        
-        val response = client.post("/api/captures") { setBody(photoForm("photo", photo, ON_CAMPUS)) }
-        
-        assertError(HttpStatusCode.Unauthorized, ErrorCode.NOT_SIGNED_IN, response)
-    }
+    fun guestCannotUpload() =
+        testApplication {
+            application { module(TestServer.modules(database, identifier = identifier)) }
+
+            val response = client.post("/api/captures") { setBody(photoForm("photo", photo, ON_CAMPUS)) }
+
+            assertError(HttpStatusCode.Unauthorized, ErrorCode.NOT_SIGNED_IN, response)
+        }
 
     @Test
-    fun shooterCanReopenTheirCapture() = testApplication {
-        application { module(TestServer.modules(database, identifier = identifier)) }
-        identifier.cats = listOf(cat)
-        val uploaded = ApiJson.decodeFromString<CaptureSummary>(client.upload(staryo, ON_CAMPUS).bodyAsText())
-        
-        val response = client.get("/api/captures/${uploaded.captureId}") { bearerAuth(TestServer.tokens.issueAccessToken(staryo)) }
-        
-        assertEquals(uploaded, ApiJson.decodeFromString<CaptureSummary>(response.bodyAsText()))
-    }
+    fun shooterCanReopenTheirCapture() =
+        testApplication {
+            application { module(TestServer.modules(database, identifier = identifier)) }
+            identifier.cats = listOf(cat)
+            val uploaded = ApiJson.decodeFromString<CaptureSummary>(client.upload(staryo, ON_CAMPUS).bodyAsText())
+
+            val response = client.get("/api/captures/${uploaded.captureId}") { bearerAuth(TestServer.tokens.issueAccessToken(staryo)) }
+
+            assertEquals(uploaded, ApiJson.decodeFromString<CaptureSummary>(response.bodyAsText()))
+        }
 
     @Test
-    fun othersCannotOpenACapture() = testApplication {
-        application { module(TestServer.modules(database, identifier = identifier)) }
-        identifier.cats = listOf(cat)
-        val uploaded = ApiJson.decodeFromString<CaptureSummary>(client.upload(staryo, ON_CAMPUS).bodyAsText())
-        
-        val response = client.get("/api/captures/${uploaded.captureId}") { bearerAuth(TestServer.tokens.issueAccessToken(randy)) }
-        
-        assertError(HttpStatusCode.NotFound, ErrorCode.NOT_FOUND, response)
-    }
+    fun othersCannotOpenACapture() =
+        testApplication {
+            application { module(TestServer.modules(database, identifier = identifier)) }
+            identifier.cats = listOf(cat)
+            val uploaded = ApiJson.decodeFromString<CaptureSummary>(client.upload(staryo, ON_CAMPUS).bodyAsText())
+
+            val response = client.get("/api/captures/${uploaded.captureId}") { bearerAuth(TestServer.tokens.issueAccessToken(randy)) }
+
+            assertError(HttpStatusCode.NotFound, ErrorCode.NOT_FOUND, response)
+        }
 
     @Test
-    fun unknownOrMalformedCaptureIsNotFound() = testApplication {
-        application { module(TestServer.modules(database, identifier = identifier)) }
-        val token = TestServer.tokens.issueAccessToken(staryo)
-        
-        assertError(HttpStatusCode.NotFound, ErrorCode.NOT_FOUND, client.get("/api/captures/${Uuid.random()}") { bearerAuth(token) })
-        assertError(HttpStatusCode.NotFound, ErrorCode.NOT_FOUND, client.get("/api/captures/not-a-uuid") { bearerAuth(token) })
-    }
+    fun unknownOrMalformedCaptureIsNotFound() =
+        testApplication {
+            application { module(TestServer.modules(database, identifier = identifier)) }
+            val token = TestServer.tokens.issueAccessToken(staryo)
 
-    private suspend fun HttpClient.upload(shooter: Uuid, fields: Map<String, String>): HttpResponse = post("/api/captures") {
-        bearerAuth(TestServer.tokens.issueAccessToken(shooter))
-        setBody(photoForm("photo", photo, fields))
-    }
+            assertError(HttpStatusCode.NotFound, ErrorCode.NOT_FOUND, client.get("/api/captures/${Uuid.random()}") { bearerAuth(token) })
+            assertError(HttpStatusCode.NotFound, ErrorCode.NOT_FOUND, client.get("/api/captures/not-a-uuid") { bearerAuth(token) })
+        }
+
+    private suspend fun HttpClient.upload(
+        shooter: Uuid,
+        fields: Map<String, String>,
+    ): HttpResponse =
+        post("/api/captures") {
+            bearerAuth(TestServer.tokens.issueAccessToken(shooter))
+            setBody(photoForm("photo", photo, fields))
+        }
 }

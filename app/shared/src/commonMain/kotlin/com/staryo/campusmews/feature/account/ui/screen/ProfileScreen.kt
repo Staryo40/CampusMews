@@ -99,7 +99,7 @@ fun ProfileScreen(
     viewModel: ProfileViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    
+
     val scope = rememberCoroutineScope()
     val context = LocalPlatformContext.current
     var sheet by rememberSaveable { mutableStateOf<ProfileSheet?>(null) }
@@ -109,9 +109,9 @@ fun ProfileScreen(
         viewModel.clearNotices()
         sheet = next
     }
-    
+
     LaunchedEffect(viewModel) { viewModel.onShown() }
-    
+
     ProfileContent(
         state = state,
         onOpenCapture = onOpenCapture,
@@ -180,13 +180,25 @@ fun ProfileContent(
     val history = state.history
     val sections = historySectionsOf(state.shown, now)
     var pickingCat by remember { mutableStateOf(false) }
-    
+
     val historyItems: LazyListScope.() -> Unit = {
         when {
-            history?.isEmpty() == true -> item { EmptyNote(onOpenCamera, RowPadding.padding(top = 18.dp)) }
-            history == null || stats == null -> item {
-                if (state.loadFailure != null) LoadFailed(onRetry, RowPadding.padding(top = 26.dp)) else Loading(RowPadding.padding(top = 26.dp))
+            history?.isEmpty() == true -> {
+                item { EmptyNote(onOpenCamera, RowPadding.padding(top = 18.dp)) }
             }
+
+            history == null || stats == null -> {
+                item {
+                    if (state.loadFailure !=
+                        null
+                    ) {
+                        LoadFailed(onRetry, RowPadding.padding(top = 26.dp))
+                    } else {
+                        Loading(RowPadding.padding(top = 26.dp))
+                    }
+                }
+            }
+
             else -> {
                 item { HistoryTitle(state, { pickingCat = true }, { onShowPhotosOf(null) }, RowPadding.padding(top = 10.dp)) }
                 sections.forEach { section ->
@@ -223,14 +235,18 @@ fun ProfileContent(
             }
         }
     }
-    
+
     PaperBackground(modifier.fillMaxSize()) {
         if (isWide()) {
             // the card and stats stay put on the left; only the history scrolls
             GraphPaperZone(Modifier.fillMaxWidth().height(WideTopHeight), bottomEdge = true)
             AccountControl(onOpenAccount, Modifier.align(Alignment.TopEnd).padding(top = 16.dp, end = 24.dp))
             Row(
-                Modifier.align(Alignment.TopCenter).widthIn(max = WideContentWidth).fillMaxSize().padding(top = 40.dp),
+                Modifier
+                    .align(Alignment.TopCenter)
+                    .widthIn(max = WideContentWidth)
+                    .fillMaxSize()
+                    .padding(top = 40.dp),
                 horizontalArrangement = Arrangement.spacedBy(20.dp),
             ) {
                 Column(Modifier.weight(0.85f).verticalScroll(rememberScrollState())) {
@@ -260,7 +276,12 @@ fun ProfileContent(
 
 // the graph paper behind Account and the owner card
 @Composable
-private fun Top(player: Player, stats: PlayerStats?, onOpenAccount: () -> Unit, onEdit: () -> Unit) {
+private fun Top(
+    player: Player,
+    stats: PlayerStats?,
+    onOpenAccount: () -> Unit,
+    onEdit: () -> Unit,
+) {
     Box(Modifier.fillMaxWidth()) {
         GraphPaperZone(Modifier.matchParentSize(), bottomEdge = true)
         Column(Modifier.fillMaxWidth().statusBarsPadding()) {
@@ -271,14 +292,22 @@ private fun Top(player: Player, stats: PlayerStats?, onOpenAccount: () -> Unit, 
 }
 
 @Composable
-private fun AccountControl(onOpenAccount: () -> Unit, modifier: Modifier = Modifier) {
+private fun AccountControl(
+    onOpenAccount: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     InkControl(onOpenAccount, modifier, text = stringResource(Res.string.account), icon = painterResource(Res.drawable.ic_person))
 }
 
 @Composable
-private fun HistoryTitle(state: ProfileUiState, onPickCat: () -> Unit, onClear: () -> Unit, modifier: Modifier = Modifier) {
+private fun HistoryTitle(
+    state: ProfileUiState,
+    onPickCat: () -> Unit,
+    onClear: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val cat = state.filterCat
-    
+
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(
             if (cat == null) stringResource(Res.string.history_title) else stringResource(Res.string.history_title_of, cat.displayName),
@@ -294,14 +323,22 @@ private fun HistoryTitle(state: ProfileUiState, onPickCat: () -> Unit, onClear: 
 }
 
 @Composable
-private fun EmptyNote(onOpenCamera: () -> Unit, modifier: Modifier = Modifier) {
+private fun EmptyNote(
+    onOpenCamera: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val colors = CampusTheme.colors
-    
+
     Column(
         modifier.fillMaxWidth().background(colors.sunNote.copy(alpha = 0.7f), NoteShape).padding(horizontal = 16.dp, vertical = 20.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(stringResource(Res.string.history_empty_title), style = CampusTheme.type.heading.copy(fontSize = 20.sp), color = colors.ink, textAlign = TextAlign.Center)
+        Text(
+            stringResource(Res.string.history_empty_title),
+            style = CampusTheme.type.heading.copy(fontSize = 20.sp),
+            color = colors.ink,
+            textAlign = TextAlign.Center,
+        )
         Text(
             stringResource(Res.string.history_empty_line),
             style = CampusTheme.type.bodySmall,
@@ -309,7 +346,14 @@ private fun EmptyNote(onOpenCamera: () -> Unit, modifier: Modifier = Modifier) {
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(top = 6.dp),
         )
-        if (canCapture) CampusButton(stringResource(Res.string.open_the_camera), onOpenCamera, Modifier.padding(top = 14.dp), style = ButtonStyle.Apricot)
+        if (canCapture) {
+            CampusButton(
+                stringResource(Res.string.open_the_camera),
+                onOpenCamera,
+                Modifier.padding(top = 14.dp),
+                style = ButtonStyle.Apricot,
+            )
+        }
     }
 }
 
@@ -323,6 +367,14 @@ private fun Loading(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun LoadFailed(onRetry: () -> Unit, modifier: Modifier = Modifier) {
-    InlineNote(AnnotatedString(stringResource(Res.string.profile_error)), modifier.fillMaxWidth(), action = stringResource(Res.string.try_again), onAction = onRetry)
+private fun LoadFailed(
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    InlineNote(
+        AnnotatedString(stringResource(Res.string.profile_error)),
+        modifier.fillMaxWidth(),
+        action = stringResource(Res.string.try_again),
+        onAction = onRetry,
+    )
 }

@@ -34,25 +34,36 @@ actual fun rememberProviderLauncher(): ProviderLauncher = DesktopProviderLaunche
 private object DesktopProviderLauncher : ProviderLauncher {
     override val target: String = "desktop"
 
-    override fun clientIdOf(provider: SignInProvider, options: AuthOptions): String? = when (provider) {
-        SignInProvider.Google -> options.googleDesktopClientId
-        SignInProvider.GitHub -> options.githubClientId
-    }
+    override fun clientIdOf(
+        provider: SignInProvider,
+        options: AuthOptions,
+    ): String? =
+        when (provider) {
+            SignInProvider.Google -> options.googleDesktopClientId
+            SignInProvider.GitHub -> options.githubClientId
+        }
 
     override suspend fun begin(request: ProviderRequest): ProviderResult {
         if (!canOpenBrowser()) return ProviderResult.Failed
         val signedInPage = getString(Res.string.desktop_signed_in)
         val cancelledPage = getString(Res.string.desktop_not_signed_in)
         val answer = CompletableDeferred<Map<String, String>>()
-        val server = try {
-            HttpServer.create(InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0)
-        } catch (_: IOException) {
-            return ProviderResult.Failed
-        }
+        val server =
+            try {
+                HttpServer.create(InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0)
+            } catch (_: IOException) {
+                return ProviderResult.Failed
+            }
         server.createContext("/") { exchange ->
-            val query = parseQueryString(exchange.requestURI.rawQuery.orEmpty()).entries().associate { (key, values) -> key to values.first() }
+            val query =
+                parseQueryString(exchange.requestURI.rawQuery.orEmpty()).entries().associate { (key, values) ->
+                    key to
+                        values.first()
+                }
             val page = if ("code" in query) signedInPage else cancelledPage
-            val body = "<!DOCTYPE html><meta charset=\"utf-8\"><title>CampusMews</title><p style=\"font-family:sans-serif\">$page</p>".encodeToByteArray()
+            val body =
+                "<!DOCTYPE html><meta charset=\"utf-8\"><title>CampusMews</title><p style=\"font-family:sans-serif\">$page</p>"
+                    .encodeToByteArray()
             exchange.responseHeaders.add("Content-Type", "text/html; charset=utf-8")
             exchange.sendResponseHeaders(200, body.size.toLong())
             exchange.responseBody.use { it.write(body) }

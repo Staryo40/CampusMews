@@ -4,7 +4,10 @@ import com.staryo.campusmews.model.player.PlayerStats
 import com.staryo.campusmews.model.player.ZoneCount
 import kotlin.time.Instant
 
-internal fun sampleStats(catsMet: Int, photosThisWeek: Int) = PlayerStats(
+internal fun sampleStats(
+    catsMet: Int,
+    photosThisWeek: Int,
+) = PlayerStats(
     catsMet = catsMet,
     metMost = null,
     rarest = null,

@@ -10,7 +10,11 @@ import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 
 private const val PROGRESS_EVERY = 100
 
-data class BackfillResult(val made: Int, val existing: Int, val missing: List<String>)
+data class BackfillResult(
+    val made: Int,
+    val existing: Int,
+    val missing: List<String>,
+)
 
 class ThumbBackfillService(
     private val database: Database,

@@ -13,7 +13,7 @@ class PhotosThisWeekOfTest {
         val mondayJustAfterMidnight = Instant.parse("2026-11-22T17:30:00Z")
         val sundayJustBeforeMidnight = Instant.parse("2026-11-22T16:30:00Z")
         val mondayMorning = Instant.parse("2026-11-23T01:00:00Z")
-        
+
         assertEquals(2, photosThisWeekOf(listOf(mondayJustAfterMidnight, sundayJustBeforeMidnight, mondayMorning), now))
     }
 

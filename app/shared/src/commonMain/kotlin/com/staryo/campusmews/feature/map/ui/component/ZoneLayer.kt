@@ -22,10 +22,14 @@ import kotlin.uuid.Uuid
 
 private const val TINT_ALPHA = 0.42f
 private const val LIFTED_ALPHA = 0.75f
+
 // the other zones while one is lifted
 private const val SOFTENED_ALPHA = 0.35f
 
-private class ZoneShape(val zone: Zone, val metres: List<Offset>) {
+private class ZoneShape(
+    val zone: Zone,
+    val metres: List<Offset>,
+) {
     val middle = Offset(metres.sumOf { it.x.toDouble() }.toFloat() / metres.size, metres.sumOf { it.y.toDouble() }.toFloat() / metres.size)
 }
 
@@ -33,8 +37,10 @@ private class ZoneShape(val zone: Zone, val metres: List<Offset>) {
 @Composable
 fun ZoneLayer(
     zones: List<Zone>,
-    tints: Map<Uuid,
-    Int>,
+    tints: Map<
+        Uuid,
+        Int,
+    >,
     projection: MapProjection,
     showNames: Boolean,
     modifier: Modifier = Modifier,
@@ -49,18 +55,20 @@ fun ZoneLayer(
             val tint = colors.zoneTints[index % colors.zoneTints.size]
             val ink = colors.zoneInks[index % colors.zoneInks.size]
             val isLifted = shape.zone.id == lifted
-            val alpha = when {
-                lifted == null -> 1f
-                isLifted -> 1f
-                else -> SOFTENED_ALPHA
-            }
-            val path = Path().apply {
-                shape.metres.forEachIndexed { i, metres ->
-                    val point = projection.toScreen(metres) * density
-                    if (i == 0) moveTo(point.x, point.y) else lineTo(point.x, point.y)
+            val alpha =
+                when {
+                    lifted == null -> 1f
+                    isLifted -> 1f
+                    else -> SOFTENED_ALPHA
                 }
-                close()
-            }
+            val path =
+                Path().apply {
+                    shape.metres.forEachIndexed { i, metres ->
+                        val point = projection.toScreen(metres) * density
+                        if (i == 0) moveTo(point.x, point.y) else lineTo(point.x, point.y)
+                    }
+                    close()
+                }
             drawPath(path, tint, alpha = (if (isLifted) LIFTED_ALPHA else TINT_ALPHA) * alpha)
             drawPath(path, ink, alpha = alpha, style = Stroke((if (isLifted) 3.dp else 1.8.dp).toPx(), join = StrokeJoin.Round))
         }

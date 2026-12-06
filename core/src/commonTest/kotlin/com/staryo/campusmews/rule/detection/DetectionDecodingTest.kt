@@ -4,10 +4,17 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class DetectionDecodingTest {
-    private val boxes = floatArrayOf(
-        0.5f, 0.5f, 0.2f, 0.4f,
-        0.2f, 0.2f, 0.1f, 0.1f,
-    )
+    private val boxes =
+        floatArrayOf(
+            0.5f,
+            0.5f,
+            0.2f,
+            0.4f,
+            0.2f,
+            0.2f,
+            0.1f,
+            0.1f,
+        )
 
     @Test
     fun convertsCenterBoxToCorners() {

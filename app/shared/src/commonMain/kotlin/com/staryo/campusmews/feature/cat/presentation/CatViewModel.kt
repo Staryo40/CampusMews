@@ -32,13 +32,14 @@ class CatViewModel(
     private fun load() {
         loadJob?.cancel()
         _state.update { it.copy(loading = true, failure = null) }
-        loadJob = viewModelScope.launch {
-            try {
-                val detail = repository.detail(id)
-                _state.update { it.copy(detail = detail, loading = false) }
-            } catch (e: ApiException) {
-                _state.update { it.copy(loading = false, failure = failureOf(e)) }
+        loadJob =
+            viewModelScope.launch {
+                try {
+                    val detail = repository.detail(id)
+                    _state.update { it.copy(detail = detail, loading = false) }
+                } catch (e: ApiException) {
+                    _state.update { it.copy(loading = false, failure = failureOf(e)) }
+                }
             }
-        }
     }
 }

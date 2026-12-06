@@ -18,7 +18,7 @@ private const val FORM_OVERHEAD_BYTES = 64L * 1024
 suspend fun receivePhotoForm(call: ApplicationCall): PhotoForm {
     val length = call.request.contentLength()
     if (length != null && length > PHOTO_LIMIT_BYTES + FORM_OVERHEAD_BYTES) throw ImageRejected(ErrorCode.PHOTO_TOO_LARGE)
-    
+
     var photo: ByteArray? = null
     val fields = mutableMapOf<String, String>()
     call.receiveMultipart(formFieldLimit = PHOTO_LIMIT_BYTES).forEachPart { part ->

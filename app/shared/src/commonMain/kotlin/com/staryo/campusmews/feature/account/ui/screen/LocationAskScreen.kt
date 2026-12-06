@@ -52,7 +52,11 @@ private val SAMPLE_SPOT = GeoLocation(-6.89055, 107.6106)
 
 // the second page of a sign-up, asking for location
 @Composable
-fun LocationAskContent(modifier: Modifier = Modifier, onTurnOn: () -> Unit = {}, onNotNow: () -> Unit = {}) {
+fun LocationAskContent(
+    modifier: Modifier = Modifier,
+    onTurnOn: () -> Unit = {},
+    onNotNow: () -> Unit = {},
+) {
     val colors = CampusTheme.colors
     val shape = CampusTheme.shapes.card
 
@@ -68,11 +72,12 @@ fun LocationAskContent(modifier: Modifier = Modifier, onTurnOn: () -> Unit = {},
                 style = CampusTheme.type.bodyStrong.copy(fontSize = 14.sp, fontWeight = FontWeight.ExtraBold),
                 color = colors.ink,
                 textDecoration = TextDecoration.Underline,
-                modifier = Modifier
-                    .padding(top = 8.dp)
-                    .heightIn(min = 48.dp)
-                    .clickable(role = Role.Button, onClick = onNotNow)
-                    .padding(vertical = 14.dp),
+                modifier =
+                    Modifier
+                        .padding(top = 8.dp)
+                        .heightIn(min = 48.dp)
+                        .clickable(role = Role.Button, onClick = onNotNow)
+                        .padding(vertical = 14.dp),
             )
         },
     ) {
@@ -89,7 +94,13 @@ fun LocationAskContent(modifier: Modifier = Modifier, onTurnOn: () -> Unit = {},
             AreaMap(listOf(SAMPLE_SPOT), Modifier.fillMaxSize())
             PlayerDot()
         }
-        Column(Modifier.padding(top = 20.dp, bottom = 24.dp).fillMaxWidth().background(colors.card, shape).padding(horizontal = 14.dp)) {
+        Column(
+            Modifier
+                .padding(top = 20.dp, bottom = 24.dp)
+                .fillMaxWidth()
+                .background(colors.card, shape)
+                .padding(horizontal = 14.dp),
+        ) {
             WhyRow(painterResource(Res.drawable.ic_pin), colors.blue, colors.blueSticker, stringResource(Res.string.location_ask_campus))
             HorizontalDivider(thickness = 1.dp, color = colors.line)
             WhyRow(painterResource(Res.drawable.ic_camera), colors.terraDeep, colors.apricot, stringResource(Res.string.location_ask_cats))
@@ -98,8 +109,17 @@ fun LocationAskContent(modifier: Modifier = Modifier, onTurnOn: () -> Unit = {},
 }
 
 @Composable
-private fun WhyRow(icon: Painter, tint: Color, chip: Color, text: String) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+private fun WhyRow(
+    icon: Painter,
+    tint: Color,
+    chip: Color,
+    text: String,
+) {
+    Row(
+        Modifier.fillMaxWidth().padding(vertical = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         Box(Modifier.size(28.dp).background(chip, RoundedCornerShape(8.dp)), contentAlignment = Alignment.Center) {
             Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(15.dp))
         }

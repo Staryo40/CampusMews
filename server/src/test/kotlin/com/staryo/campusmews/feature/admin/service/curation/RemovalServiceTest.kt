@@ -6,9 +6,9 @@ import com.staryo.campusmews.db.table.Captures
 import com.staryo.campusmews.db.table.CatProfiles
 import com.staryo.campusmews.db.table.Embeddings
 import com.staryo.campusmews.enums.DetectionIdentityState
-import com.staryo.campusmews.feature.cat.repository.CatRepository
 import com.staryo.campusmews.feature.capture.repository.CaptureRepository
 import com.staryo.campusmews.feature.capture.service.FakeImageStore
+import com.staryo.campusmews.feature.cat.repository.CatRepository
 import com.staryo.campusmews.feature.common.service.CleanupService
 import com.staryo.campusmews.model.common.Box
 import com.staryo.campusmews.model.common.GeoLocation
@@ -44,16 +44,21 @@ class RemovalServiceTest {
         me = rows.user("me")
     }
 
-    private fun capture(key: String): Uuid = transaction(database) {
-        captures.insertCapture(me, key, GeoLocation(-6.8915, 107.6107))
-    }
+    private fun capture(key: String): Uuid =
+        transaction(database) {
+            captures.insertCapture(me, key, GeoLocation(-6.8915, 107.6107))
+        }
 
-    private fun detect(capture: Uuid, profile: Uuid): Uuid = transaction(database) {
-        val detection = captures.insertDetection(capture, Box(0, 0, 10, 10), profile, DetectionIdentityState.MATCHED, isRevealed = true)
-        captures.insertEmbedding(detection, "test", floatArrayOf(1f, 0f, 0f))
-        
-        detection
-    }
+    private fun detect(
+        capture: Uuid,
+        profile: Uuid,
+    ): Uuid =
+        transaction(database) {
+            val detection = captures.insertDetection(capture, Box(0, 0, 10, 10), profile, DetectionIdentityState.MATCHED, isRevealed = true)
+            captures.insertEmbedding(detection, "test", floatArrayOf(1f, 0f, 0f))
+
+            detection
+        }
 
     private fun captureExists(id: Uuid) = transaction(database) { Captures.selectAll().where { Captures.id eq id }.count() > 0 }
 

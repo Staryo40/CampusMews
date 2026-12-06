@@ -4,7 +4,8 @@ package com.staryo.campusmews.feature.capture.presentation
 enum class DetectionMode {
     NoBoxes,
     Boxes,
-    BoxesAndScore;
+    BoxesAndScore,
+    ;
 
     fun next(): DetectionMode = entries[(ordinal + 1) % entries.size]
 }

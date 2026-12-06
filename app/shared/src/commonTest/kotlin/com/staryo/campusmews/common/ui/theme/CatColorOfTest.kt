@@ -10,14 +10,14 @@ class CatColorOfTest {
     @Test
     fun aCatAlwaysGetsTheSameColour() {
         val id = Uuid.random()
-        
+
         assertEquals(catColorOf(id, tints), catColorOf(Uuid.parse(id.toString()), tints))
     }
 
     @Test
     fun catsSpreadOverEveryTint() {
         val colours = (0L..7L).map { catColorOf(Uuid.fromLongs(42L, it), tints) }.toSet()
-        
+
         assertEquals(tints.toSet(), colours)
     }
 

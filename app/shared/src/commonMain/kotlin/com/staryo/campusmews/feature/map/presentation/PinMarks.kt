@@ -14,6 +14,7 @@ import kotlin.math.pow
 
 // pins are laid out again only when the zoom crosses one of these steps
 private const val ZOOM_STEP = 1.04
+
 // a cluster tap looks for its split this many steps apart
 private const val SPLIT_STEPS = 3
 
@@ -24,24 +25,34 @@ fun layoutScaleOf(scale: Float): Float {
 }
 
 // the cats' pins and clusters at a zoom, placed in map metres
-fun pinMarksAt(cats: List<CatSummary>, layoutScale: Float, atMaxZoom: Boolean): List<PinMark> {
-    val points = cats.map { cat ->
-        val metres = BaseMap.metresOf(cat.pin)
-        PinPoint(cat.id, Spot(metres.x.toDouble(), metres.y.toDouble()))
-    }
+fun pinMarksAt(
+    cats: List<CatSummary>,
+    layoutScale: Float,
+    atMaxZoom: Boolean,
+): List<PinMark> {
+    val points =
+        cats.map { cat ->
+            val metres = BaseMap.metresOf(cat.pin)
+            PinPoint(cat.id, Spot(metres.x.toDouble(), metres.y.toDouble()))
+        }
     return layoutPins(points, atMaxZoom, gap = PIN_GAP_DP / layoutScale)
 }
 
 // the first zoom above this one where the cluster's cats no longer share one mark; null when only max zoom splits it
-fun splitScaleOf(cluster: PinMark.Cluster, cats: List<CatSummary>, from: Float): Float? {
+fun splitScaleOf(
+    cluster: PinMark.Cluster,
+    cats: List<CatSummary>,
+    from: Float,
+): Float? {
     var step = stepOf(from)
     while (true) {
         step += SPLIT_STEPS
         val scale = ZOOM_STEP.pow(step).toFloat()
         if (scale >= MAX_DP_PER_METRE) return null
-        val together = pinMarksAt(cats, scale, atMaxZoom = false).any { mark ->
-            mark is PinMark.Cluster && mark.catIds.containsAll(cluster.catIds)
-        }
+        val together =
+            pinMarksAt(cats, scale, atMaxZoom = false).any { mark ->
+                mark is PinMark.Cluster && mark.catIds.containsAll(cluster.catIds)
+            }
         if (!together) return scale
     }
 }
@@ -49,7 +60,10 @@ fun splitScaleOf(cluster: PinMark.Cluster, cats: List<CatSummary>, from: Float):
 // a scale that is a step itself (after Float rounding) counts as that step
 private fun stepOf(scale: Float): Int = floor(ln(scale.toDouble()) / ln(ZOOM_STEP) + 1e-4).toInt()
 
-fun stillPiledAtMaxZoom(cluster: PinMark.Cluster, cats: List<CatSummary>): Boolean =
+fun stillPiledAtMaxZoom(
+    cluster: PinMark.Cluster,
+    cats: List<CatSummary>,
+): Boolean =
     pinMarksAt(cats, MAX_DP_PER_METRE, atMaxZoom = true).any { mark ->
         mark is PinMark.Cluster && mark.catIds.containsAll(cluster.catIds)
     }

@@ -12,6 +12,8 @@ class MapRepository(
     private val catApi: CatApi,
 ) {
     suspend fun mapData(): MapData = mapApi.map()
+
     suspend fun cats(): List<CatSummary> = catApi.summaries()
+
     suspend fun detail(id: Uuid): CatDetail = catApi.detail(id)
 }

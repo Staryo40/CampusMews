@@ -14,8 +14,6 @@ import com.staryo.campusmews.feature.collection.repository.CollectionRepository
 import com.staryo.campusmews.feature.zone.repository.ZoneRepository
 import com.staryo.campusmews.model.common.Box
 import com.staryo.campusmews.storage.LocalImageUrls
-import kotlin.time.Clock
-import kotlin.time.Duration.Companion.days
 import kotlinx.serialization.json.Json
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.jdbc.Database
@@ -28,6 +26,8 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.days
 import kotlin.uuid.Uuid
 
 class CatServiceTest {
@@ -42,20 +42,32 @@ class CatServiceTest {
         shooter = transaction(database) { Users.insertReturning(listOf(Users.id)) { it[username] = "somemeancat" }.single()[Users.id] }
     }
 
-    private fun profile(name: String? = null): Uuid = transaction(database) {
-        CatProfiles.insertReturning(listOf(CatProfiles.id)) { it[CatProfiles.name] = name }.single()[CatProfiles.id]
-    }
+    private fun profile(name: String? = null): Uuid =
+        transaction(database) {
+            CatProfiles.insertReturning(listOf(CatProfiles.id)) { it[CatProfiles.name] = name }.single()[CatProfiles.id]
+        }
 
-    private fun capture(key: String, lat: Double = -6.8915, lon: Double = 107.6107): Uuid = transaction(database) {
-        Captures.insertReturning(listOf(Captures.id)) {
-            it[shooterId] = shooter
-            it[imageKey] = key
-            it[Captures.lat] = lat
-            it[Captures.lon] = lon
-        }.single()[Captures.id]
-    }
+    private fun capture(
+        key: String,
+        lat: Double = -6.8915,
+        lon: Double = 107.6107,
+    ): Uuid =
+        transaction(database) {
+            Captures
+                .insertReturning(listOf(Captures.id)) {
+                    it[shooterId] = shooter
+                    it[imageKey] = key
+                    it[Captures.lat] = lat
+                    it[Captures.lon] = lon
+                }.single()[Captures.id]
+        }
 
-    private fun detect(capture: Uuid, profile: Uuid, state: DetectionIdentityState = MATCHED, box: Box = Box(0, 0, 10, 10)) = transaction(database) {
+    private fun detect(
+        capture: Uuid,
+        profile: Uuid,
+        state: DetectionIdentityState = MATCHED,
+        box: Box = Box(0, 0, 10, 10),
+    ) = transaction(database) {
         Detections.insert {
             it[captureId] = capture
             it[boxX1] = box.x1
@@ -70,23 +82,25 @@ class CatServiceTest {
         }
     }
 
-    private fun zone(name: String) = transaction(database) {
-        Zones.insert {
-            it[Zones.name] = name
-            it[shape] = Json.parseToJsonElement(
-                """{"type":"Polygon","coordinates":[[[107.6,-6.9],[107.62,-6.9],[107.62,-6.88],[107.6,-6.88],[107.6,-6.9]]]}"""
-            )
+    private fun zone(name: String) =
+        transaction(database) {
+            Zones.insert {
+                it[Zones.name] = name
+                it[shape] =
+                    Json.parseToJsonElement(
+                        """{"type":"Polygon","coordinates":[[[107.6,-6.9],[107.62,-6.9],[107.62,-6.88],[107.6,-6.88],[107.6,-6.9]]]}""",
+                    )
+            }
         }
-    }
 
     @Test
     fun catWithoutPublicPhotosIsNotListed() {
         val hidden = profile()
         detect(capture("a.jpg"), hidden, WILD)
-        
+
         val shown = profile()
         detect(capture("b.jpg"), shown, MATCHED)
-        
+
         assertEquals(listOf(shown), service.summaries(null).map { it.id })
         assertNull(service.summary(hidden, null))
     }
@@ -105,13 +119,13 @@ class CatServiceTest {
     @Test
     fun unnamedCatGetsCreationNumberAndZone() {
         zone("Labtek V")
-        
+
         val first = profile()
         detect(capture("a.jpg"), first)
-        
+
         val second = profile()
         detect(capture("b.jpg"), second)
-        
+
         assertEquals("Cat 2 · Labtek V", service.summary(second, null)!!.displayName)
     }
 
@@ -122,7 +136,7 @@ class CatServiceTest {
         val second = profile()
         detect(capture("b.jpg"), second)
         transaction(database) { CatProfiles.deleteWhere { CatProfiles.id eq first } }
-        
+
         assertEquals("Cat 2 · Labtek V", service.summary(second, null)!!.displayName)
     }
 
@@ -191,7 +205,7 @@ class CatServiceTest {
         zone("Labtek V")
         val gary = profile("Gary")
         detect(capture("a.jpg"), gary)
-        
+
         val photo = service.detail(gary, null)!!.photos.single()
         assertEquals("Labtek V", photo.locationName)
         assertEquals(shooter, photo.takenBy!!.id)
@@ -203,8 +217,14 @@ class CatServiceTest {
         val gary = profile("Gary")
         detect(capture("a.jpg"), gary)
         transaction(database) { Users.update({ Users.id eq shooter }) { it[username] = null } }
-        
-        assertNull(service.detail(gary, null)!!.photos.single().takenBy)
+
+        assertNull(
+            service
+                .detail(gary, null)!!
+                .photos
+                .single()
+                .takenBy,
+        )
     }
 
     @Test
@@ -212,7 +232,7 @@ class CatServiceTest {
         val gary = profile("Gary")
         detect(capture("a.jpg"), gary)
         val stranger = transaction(database) { Users.insertReturning(listOf(Users.id)) { it[username] = "stranger" }.single()[Users.id] }
-        
+
         assertNull(service.summary(gary, null)!!.timesMet)
         assertEquals(0, service.summary(gary, stranger)!!.timesMet)
     }
@@ -225,7 +245,7 @@ class CatServiceTest {
         detect(capture("b.jpg"), gary)
         detect(capture("c.jpg"), gary)
         transaction(database) { Captures.update({ Captures.id eq yesterday }) { it[takenAt] = Clock.System.now() - 1.days } }
-        
+
         assertEquals(2, service.summary(gary, shooter)!!.timesMet)
     }
 }

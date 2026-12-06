@@ -84,7 +84,7 @@ fun RevealPage(
 ) {
     val image = remember(photo) { photo.decodeToImageBitmap() }
     var intro by remember(summary) { mutableStateOf(summary.others.isNotEmpty()) }
-    
+
     LaunchedEffect(intro) {
         if (intro) {
             delay(INTRO_MILLIS)
@@ -99,7 +99,7 @@ fun RevealPage(
             },
     ) {
         val sideways = windowLayout() == WindowLayout.Landscape
-        
+
         if (intro) SeveralIntro(summary, image, sideways) else MainReveal(summary, image, sideways)
         // sideways, the hint sits under the words instead
         if (!sideways || intro) TapHint(Modifier.align(Alignment.BottomCenter).padding(bottom = if (sideways) 16.dp else 40.dp))
@@ -107,7 +107,11 @@ fun RevealPage(
 }
 
 @Composable
-private fun MainReveal(summary: CaptureSummary, image: ImageBitmap, sideways: Boolean) {
+private fun MainReveal(
+    summary: CaptureSummary,
+    image: ImageBitmap,
+    sideways: Boolean,
+) {
     val colors = CampusTheme.colors
     val reveal = summary.main
     val size = IntSize(image.width, image.height)
@@ -116,7 +120,7 @@ private fun MainReveal(summary: CaptureSummary, image: ImageBitmap, sideways: Bo
     val stamp = remember { Animatable(if (reduced) 1f else 0f) }
     val words = remember { Animatable(if (reduced) 1f else 0f) }
     val date = dayMonthOf(summary.takenAt)
-    
+
     LaunchedEffect(Unit) {
         zoom.animateTo(1f, tween(ZOOM_MILLIS, easing = FastOutSlowInEasing))
         launch { words.animateTo(1f, tween(400)) }
@@ -135,19 +139,20 @@ private fun MainReveal(summary: CaptureSummary, image: ImageBitmap, sideways: Bo
                 top = summary.locationName.uppercase(),
                 line1 = date.uppercase(),
                 line2 = hourMinuteOf(summary.takenAt),
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .offset(x = 20.dp, y = (-18).dp)
-                    .graphicsLayer {
-                        val grow = 1.4f - 0.4f * stamp.value
-                        scaleX = grow
-                        scaleY = grow
-                        rotationZ = -12f
-                        alpha = 0.92f * stamp.value
-                    },
+                modifier =
+                    Modifier
+                        .align(Alignment.BottomEnd)
+                        .offset(x = 20.dp, y = (-18).dp)
+                        .graphicsLayer {
+                            val grow = 1.4f - 0.4f * stamp.value
+                            scaleX = grow
+                            scaleY = grow
+                            rotationZ = -12f
+                            alpha = 0.92f * stamp.value
+                        },
             )
             Sparkles(Modifier.size(width))
-    }
+        }
     }
     val text: @Composable () -> Unit = {
         Column(Modifier.alpha(words.value), horizontalAlignment = if (sideways) Alignment.Start else Alignment.CenterHorizontally) {
@@ -161,9 +166,9 @@ private fun MainReveal(summary: CaptureSummary, image: ImageBitmap, sideways: Bo
             if (reveal.tier == RevealTier.SUSPECTED) CoverNote(reveal)
             RevealPillTag(revealPillOf(reveal), Modifier.padding(top = 20.dp), large = true)
             if (sideways) TapHint(Modifier.padding(top = 36.dp))
+        }
     }
-    }
-    
+
     if (sideways) {
         Row(Modifier.fillMaxSize().padding(horizontal = 24.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { picture() }
@@ -183,7 +188,11 @@ private fun MainReveal(summary: CaptureSummary, image: ImageBitmap, sideways: Bo
 
 // a photo with several cats gets a first beat: the cats fanned out, then the one in front
 @Composable
-private fun SeveralIntro(summary: CaptureSummary, image: ImageBitmap, sideways: Boolean) {
+private fun SeveralIntro(
+    summary: CaptureSummary,
+    image: ImageBitmap,
+    sideways: Boolean,
+) {
     val colors = CampusTheme.colors
     val size = IntSize(image.width, image.height)
     val fanned = (summary.others.take(2) + summary.main)
@@ -215,7 +224,7 @@ private fun SeveralIntro(summary: CaptureSummary, image: ImageBitmap, sideways: 
             )
         }
     }
-    
+
     if (sideways) {
         Row(Modifier.fillMaxSize().padding(horizontal = 24.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { fan() }
@@ -237,27 +246,41 @@ private fun SeveralIntro(summary: CaptureSummary, image: ImageBitmap, sideways: 
 @Composable
 private fun CoverNote(reveal: CatReveal) {
     val shape = RoundedCornerShape(10.dp)
-    
-    Row(Modifier.padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+
+    Row(
+        Modifier.padding(top = 14.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         AsyncImage(
             reveal.cat.coverUrl,
             contentDescription = null,
             contentScale = ContentScale.Crop,
-            modifier = Modifier.size(40.dp).paperShadow(shape).clip(shape).background(CampusTheme.colors.line),
+            modifier =
+                Modifier
+                    .size(40.dp)
+                    .paperShadow(shape)
+                    .clip(shape)
+                    .background(CampusTheme.colors.line),
         )
-        Text(stringResource(Res.string.reveal_cover_note, reveal.cat.displayName), style = CampusTheme.type.hand, color = CampusTheme.colors.soft)
+        Text(
+            stringResource(Res.string.reveal_cover_note, reveal.cat.displayName),
+            style = CampusTheme.type.hand,
+            color = CampusTheme.colors.soft,
+        )
     }
 }
 
 @Composable
 private fun TapHint(modifier: Modifier = Modifier) {
-    val breathe = if (CampusTheme.reducedMotion) {
-        1f
-    } else {
-        val value by rememberInfiniteTransition().animateFloat(0.35f, 1f, infiniteRepeatable(tween(1300), RepeatMode.Reverse))
-        value
-    }
-    
+    val breathe =
+        if (CampusTheme.reducedMotion) {
+            1f
+        } else {
+            val value by rememberInfiniteTransition().animateFloat(0.35f, 1f, infiniteRepeatable(tween(1300), RepeatMode.Reverse))
+            value
+        }
+
     Text(
         stringResource(Res.string.reveal_tap),
         style = CampusTheme.type.label.copy(fontSize = 13.sp, fontWeight = FontWeight.SemiBold),
@@ -267,8 +290,12 @@ private fun TapHint(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun captionOf(reveal: CatReveal, date: String): String = when (reveal.tier) {
-    RevealTier.MATCHED -> reveal.cat.displayName
-    RevealTier.SUSPECTED -> stringResource(Res.string.reveal_caption_guess, reveal.cat.displayName)
-    RevealTier.NEW -> stringResource(Res.string.reveal_caption_new, reveal.cat.displayName, date)
-}
+private fun captionOf(
+    reveal: CatReveal,
+    date: String,
+): String =
+    when (reveal.tier) {
+        RevealTier.MATCHED -> reveal.cat.displayName
+        RevealTier.SUSPECTED -> stringResource(Res.string.reveal_caption_guess, reveal.cat.displayName)
+        RevealTier.NEW -> stringResource(Res.string.reveal_caption_new, reveal.cat.displayName, date)
+    }

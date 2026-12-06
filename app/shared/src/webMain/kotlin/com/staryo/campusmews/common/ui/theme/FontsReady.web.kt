@@ -8,6 +8,6 @@ import org.jetbrains.compose.resources.preloadFont
 @Composable
 actual fun rememberFontsReady(): Boolean {
     val fonts = campusFonts.map { preloadFont(it.resource, it.weight, variationSettings = it.variationSettings) }
-    
+
     return fonts.all { it.value != null }
 }

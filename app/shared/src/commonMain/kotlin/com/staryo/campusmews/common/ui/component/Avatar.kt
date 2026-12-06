@@ -40,7 +40,7 @@ fun Avatar(
     contentDescription: String? = null,
 ) {
     val colors = CampusTheme.colors
-    
+
     Box(
         modifier
             .size(size)
@@ -58,12 +58,16 @@ fun Avatar(
 }
 
 // shapes on an 80 × 80 board, as in the mocks
-private fun DrawScope.drawMadeForYou(playerId: Uuid, colors: CampusColors) {
+private fun DrawScope.drawMadeForYou(
+    playerId: Uuid,
+    colors: CampusColors,
+) {
     val random = playerId.toLongs { high, low -> Random(high xor low) }
     val unit = size.minDimension / 80f
     val inks = listOf(colors.sun, colors.terra, colors.blue, colors.sage).shuffled(random)
+
     fun jitter() = random.nextInt(-8, 9).toFloat()
-    
+
     drawRect(colors.catTints[random.nextInt(colors.catTints.size)])
     drawCircle(inks[0], 16f * unit, Offset((24f + jitter()) * unit, (28f + jitter()) * unit))
     val square = Offset((38f + jitter()) * unit, (36f + jitter()) * unit)
@@ -84,4 +88,3 @@ private fun AvatarPreview() {
         }
     }
 }
-

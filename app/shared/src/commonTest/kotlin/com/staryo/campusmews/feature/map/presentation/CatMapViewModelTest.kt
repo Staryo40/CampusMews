@@ -39,14 +39,15 @@ import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
 class CatMapViewModelTest {
-    private val photo = CatPhoto(
-        captureId = Uuid.parse("3e1f2a4b-5c6d-4e7f-8a9b-0c1d2e3f4a5b"),
-        imageUrl = "http://server.test/images/captures/a.jpg",
-        takenAt = Instant.parse("2026-11-01T03:00:00Z"),
-        location = GeoLocation(-6.8905, 107.6105),
-        locationName = "Labtek V",
-        takenBy = null,
-    )
+    private val photo =
+        CatPhoto(
+            captureId = Uuid.parse("3e1f2a4b-5c6d-4e7f-8a9b-0c1d2e3f4a5b"),
+            imageUrl = "http://server.test/images/captures/a.jpg",
+            takenAt = Instant.parse("2026-11-01T03:00:00Z"),
+            location = GeoLocation(-6.8905, 107.6105),
+            locationName = "Labtek V",
+            takenBy = null,
+        )
     private val onCampus = GeoLocation(-6.8905, 107.6105)
     private val detail = CatDetail(sampleCat(caughtByMe = true), listOf(photo))
     private val paths = mutableListOf<String>()
@@ -63,106 +64,125 @@ class CatMapViewModelTest {
     }
 
     @Test
-    fun loadsMapDataAndTheCat() = runTest {
-        val viewModel = startCatMap()
+    fun loadsMapDataAndTheCat() =
+        runTest {
+            val viewModel = startCatMap()
 
-        val loaded = viewModel.state.first { it.detail != null }
+            val loaded = viewModel.state.first { it.detail != null }
 
-        assertEquals(sampleMap, loaded.map)
-        assertEquals(detail, loaded.detail)
-    }
-
-    @Test
-    fun nothingIsPickedUntilADotIsTapped() = runTest {
-        val viewModel = startCatMap()
-
-        val loaded = viewModel.state.first { it.detail != null && !it.loading }
-
-        assertNull(loaded.selected)
-    }
-
-    @Test
-    fun openedFromAPhotoPicksItsSighting() = runTest {
-        val viewModel = startCatMap(photoId = photo.captureId)
-
-        val loaded = viewModel.state.first { it.detail != null && !it.loading }
-
-        assertEquals(photo, loaded.selected)
-    }
-
-    @Test
-    fun tappingADotPicksItAndTheEmptyMapClosesIt() = runTest {
-        val viewModel = startCatMap()
-        viewModel.state.first { it.detail != null && !it.loading }
-
-        viewModel.selectPhoto(photo.captureId)
-        assertEquals(photo, viewModel.state.value.selected)
-        viewModel.selectPhoto(null)
-
-        assertNull(viewModel.state.value.selected)
-    }
-
-    @Test
-    fun bordersStartOffAndToggle() = runTest {
-        val viewModel = startCatMap()
-        val loaded = viewModel.state.first { it.detail != null && !it.loading }
-        assertFalse(loaded.showBorders)
-
-        viewModel.toggleBorders()
-
-        assertTrue(viewModel.state.value.showBorders)
-        assertEquals(sampleMap.zones.map { it.id }.toSet(), viewModel.state.value.zoneTints.keys)
-    }
-
-    @Test
-    fun yourLocationGivesTheDot() = runTest {
-        val viewModel = startCatMap()
-
-        val located = viewModel.state.first { it.player != null }
-
-        assertEquals(onCampus, located.player)
-    }
-
-    @Test
-    fun refreshAfterFailureLoadsTheCat() = runTest {
-        val viewModel = startCatMap(failedDetails = 1)
-        viewModel.state.first { it.failure != null }
-
-        viewModel.refresh()
-
-        val loaded = viewModel.state.first { it.detail != null }
-        assertEquals(detail, loaded.detail)
-        assertNull(loaded.failure)
-    }
-
-    @Test
-    fun refreshAfterLoadKeepsTheMapData() = runTest {
-        val viewModel = startCatMap()
-        viewModel.state.first { it.detail != null && !it.loading }
-
-        viewModel.refresh()
-
-        viewModel.state.first { !it.loading }
-        assertEquals(1, paths.count { it == "/api/map" })
-        assertEquals(2, paths.count { it == "/api/cats/$sampleCatId" })
-    }
-
-    private fun startCatMap(failedDetails: Int = 0, photoId: Uuid? = null): CatMapViewModel {
-        val engine = MockEngine { request ->
-            val path = request.url.encodedPath
-            val detailsSoFar = pathsLock.withLock {
-                paths += path
-                paths.count { it == "/api/cats/$sampleCatId" }
-            }
-            val (status, body) = when {
-                path == "/api/map" -> HttpStatusCode.OK to ApiJson.encodeToString(sampleMap)
-                detailsSoFar <= failedDetails -> HttpStatusCode.ServiceUnavailable to "{}"
-                else -> HttpStatusCode.OK to ApiJson.encodeToString(detail)
-            }
-            respond(body, status, headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()))
+            assertEquals(sampleMap, loaded.map)
+            assertEquals(detail, loaded.detail)
         }
+
+    @Test
+    fun nothingIsPickedUntilADotIsTapped() =
+        runTest {
+            val viewModel = startCatMap()
+
+            val loaded = viewModel.state.first { it.detail != null && !it.loading }
+
+            assertNull(loaded.selected)
+        }
+
+    @Test
+    fun openedFromAPhotoPicksItsSighting() =
+        runTest {
+            val viewModel = startCatMap(photoId = photo.captureId)
+
+            val loaded = viewModel.state.first { it.detail != null && !it.loading }
+
+            assertEquals(photo, loaded.selected)
+        }
+
+    @Test
+    fun tappingADotPicksItAndTheEmptyMapClosesIt() =
+        runTest {
+            val viewModel = startCatMap()
+            viewModel.state.first { it.detail != null && !it.loading }
+
+            viewModel.selectPhoto(photo.captureId)
+            assertEquals(photo, viewModel.state.value.selected)
+            viewModel.selectPhoto(null)
+
+            assertNull(viewModel.state.value.selected)
+        }
+
+    @Test
+    fun bordersStartOffAndToggle() =
+        runTest {
+            val viewModel = startCatMap()
+            val loaded = viewModel.state.first { it.detail != null && !it.loading }
+            assertFalse(loaded.showBorders)
+
+            viewModel.toggleBorders()
+
+            assertTrue(viewModel.state.value.showBorders)
+            assertEquals(sampleMap.zones.map { it.id }.toSet(), viewModel.state.value.zoneTints.keys)
+        }
+
+    @Test
+    fun yourLocationGivesTheDot() =
+        runTest {
+            val viewModel = startCatMap()
+
+            val located = viewModel.state.first { it.player != null }
+
+            assertEquals(onCampus, located.player)
+        }
+
+    @Test
+    fun refreshAfterFailureLoadsTheCat() =
+        runTest {
+            val viewModel = startCatMap(failedDetails = 1)
+            viewModel.state.first { it.failure != null }
+
+            viewModel.refresh()
+
+            val loaded = viewModel.state.first { it.detail != null }
+            assertEquals(detail, loaded.detail)
+            assertNull(loaded.failure)
+        }
+
+    @Test
+    fun refreshAfterLoadKeepsTheMapData() =
+        runTest {
+            val viewModel = startCatMap()
+            viewModel.state.first { it.detail != null && !it.loading }
+
+            viewModel.refresh()
+
+            viewModel.state.first { !it.loading }
+            assertEquals(1, paths.count { it == "/api/map" })
+            assertEquals(2, paths.count { it == "/api/cats/$sampleCatId" })
+        }
+
+    private fun startCatMap(
+        failedDetails: Int = 0,
+        photoId: Uuid? = null,
+    ): CatMapViewModel {
+        val engine =
+            MockEngine { request ->
+                val path = request.url.encodedPath
+                val detailsSoFar =
+                    pathsLock.withLock {
+                        paths += path
+                        paths.count { it == "/api/cats/$sampleCatId" }
+                    }
+                val (status, body) =
+                    when {
+                        path == "/api/map" -> HttpStatusCode.OK to ApiJson.encodeToString(sampleMap)
+                        detailsSoFar <= failedDetails -> HttpStatusCode.ServiceUnavailable to "{}"
+                        else -> HttpStatusCode.OK to ApiJson.encodeToString(detail)
+                    }
+                respond(body, status, headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()))
+            }
         val client = createHttpClient(engine, SERVER_URL, TokenSource { null })
 
-        return CatMapViewModel(sampleCatId, photoId, MapRepository(MapApi(client), CatApi(client)), FixedLocationSource(LocationFix.At(onCampus)))
+        return CatMapViewModel(
+            sampleCatId,
+            photoId,
+            MapRepository(MapApi(client), CatApi(client)),
+            FixedLocationSource(LocationFix.At(onCampus)),
+        )
     }
 }

@@ -11,7 +11,7 @@ class PhotosThisMonthOfTest {
     fun monthStartsAtJakartaMidnightOnTheFirst() {
         val firstOfNovember = Instant.parse("2026-10-31T17:30:00Z")
         val lastOfOctober = Instant.parse("2026-10-31T16:30:00Z")
-        
+
         assertEquals(1, photosThisMonthOf(listOf(firstOfNovember, lastOfOctober), now))
     }
 

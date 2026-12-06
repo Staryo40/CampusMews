@@ -30,11 +30,14 @@ fun PaperBackground(
     content: @Composable BoxScope.() -> Unit = {},
 ) {
     val grain = imageResource(Res.drawable.paper_grain)
-    
+
     Box(modifier.background(color).drawBehind { drawGrain(grain, GrainTile.toPx().roundToInt()) }, content = content)
 }
 
-private fun DrawScope.drawGrain(grain: ImageBitmap, tile: Int) {
+private fun DrawScope.drawGrain(
+    grain: ImageBitmap,
+    tile: Int,
+) {
     for (x in 0 until size.width.roundToInt() step tile) {
         for (y in 0 until size.height.roundToInt() step tile) {
             drawImage(grain, dstOffset = IntOffset(x, y), dstSize = IntSize(tile, tile))

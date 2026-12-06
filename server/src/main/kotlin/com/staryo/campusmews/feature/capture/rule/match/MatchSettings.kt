@@ -26,7 +26,7 @@ data class MatchSettings(
             val json = Json.parseToJsonElement(settingsJson).jsonObject
             val match = json["match"]!!.jsonObject
             val decide = json["decide"]!!.jsonObject
-            
+
             return MatchSettings(
                 aggregation = aggregationOf(match["aggregation"]!!.jsonPrimitive.content),
                 softMaxT = match["soft_max_t"]!!.jsonPrimitive.double,
@@ -40,6 +40,10 @@ data class MatchSettings(
 
         private fun aggregationOf(name: String) = MatchAggregation.valueOf(name.uppercase())
 
-        private fun thresholdsOf(json: JsonObject) = json.entries.associate { (name, value) -> aggregationOf(name) to value.jsonPrimitive.double }
+        private fun thresholdsOf(json: JsonObject) =
+            json.entries.associate { (name, value) ->
+                aggregationOf(name) to
+                    value.jsonPrimitive.double
+            }
     }
 }

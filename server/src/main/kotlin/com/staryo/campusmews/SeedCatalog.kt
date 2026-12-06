@@ -27,10 +27,12 @@ fun main(args: Array<String>) {
             System.err.println("The seed needs the real model: add an artifact/ folder or set ARTIFACT_DIR")
             exitProcess(1)
         }
+
         SeedResult.AlreadySeeded -> {
             System.err.println("Already seeded: the campusmews account exists. Reset the database to seed again.")
             exitProcess(1)
         }
+
         is SeedResult.Seeded -> {
             result.skipped.forEach { println("skipped ${it.path}: ${it.reason}") }
             println("Seeded ${result.cats} cats from ${result.photos} photos; skipped ${result.skipped.size}")

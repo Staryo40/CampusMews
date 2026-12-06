@@ -44,26 +44,42 @@ class LocalImagesTest {
     }
 
     @Test
-    fun uploadedCaptureIsServedAtItsUrl() = testApplication {
-        val identifier = FakeIdentifier()
-        identifier.cats = listOf(IdentifiedCat(Box(5, 5, 30, 25), 15, 0.9f, floatArrayOf(1f, 0f, 0f), "test"))
-        application { module(TestServer.modules(database, identifier = identifier, images = LocalImageStore(imageDir), imageDir = imageDir)) }
-        val upload = client.post("/api/captures") {
-            bearerAuth(TestServer.tokens.issueAccessToken(staryo))
-            setBody(photoForm("photo", TestImages.jpeg(TestImages.image(40, 30) { _, _ -> 0x808080 }), mapOf("lat" to "-6.8908", "lon" to "107.6105")))
+    fun uploadedCaptureIsServedAtItsUrl() =
+        testApplication {
+            val identifier = FakeIdentifier()
+            identifier.cats = listOf(IdentifiedCat(Box(5, 5, 30, 25), 15, 0.9f, floatArrayOf(1f, 0f, 0f), "test"))
+            application {
+                module(
+                    TestServer.modules(database, identifier = identifier, images = LocalImageStore(imageDir), imageDir = imageDir),
+                )
+            }
+            val upload =
+                client.post("/api/captures") {
+                    bearerAuth(TestServer.tokens.issueAccessToken(staryo))
+                    setBody(
+                        photoForm(
+                            "photo",
+                            TestImages.jpeg(TestImages.image(40, 30) { _, _ -> 0x808080 }),
+                            mapOf(
+                                "lat" to "-6.8908",
+                                "lon" to "107.6105",
+                            ),
+                        ),
+                    )
+                }
+            val imageUrl = ApiJson.decodeFromString<CaptureSummary>(upload.bodyAsText()).imageUrl
+
+            val response = client.get(imageUrl.removePrefix("http://test"))
+
+            assertEquals(HttpStatusCode.OK, response.status)
+            assertContentEquals(imageDir.resolve(imageUrl.substringAfter("/images/")).readBytes(), response.readRawBytes())
         }
-        val imageUrl = ApiJson.decodeFromString<CaptureSummary>(upload.bodyAsText()).imageUrl
-        
-        val response = client.get(imageUrl.removePrefix("http://test"))
-        
-        assertEquals(HttpStatusCode.OK, response.status)
-        assertContentEquals(imageDir.resolve(imageUrl.substringAfter("/images/")).readBytes(), response.readRawBytes())
-    }
 
     @Test
-    fun unknownImageIsNotFound() = testApplication {
-        application { module(TestServer.modules(database, imageDir = imageDir)) }
-        
-        assertError(HttpStatusCode.NotFound, ErrorCode.NOT_FOUND, client.get("/images/captures/missing.jpg"))
-    }
+    fun unknownImageIsNotFound() =
+        testApplication {
+            application { module(TestServer.modules(database, imageDir = imageDir)) }
+
+            assertError(HttpStatusCode.NotFound, ErrorCode.NOT_FOUND, client.get("/images/captures/missing.jpg"))
+        }
 }

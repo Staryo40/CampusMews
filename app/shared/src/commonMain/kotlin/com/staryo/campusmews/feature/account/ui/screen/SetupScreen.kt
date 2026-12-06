@@ -76,7 +76,7 @@ fun SetupScreen(viewModel: SetupViewModel = koinViewModel()) {
     val context = LocalPlatformContext.current
     val pickPicture = rememberPicturePicker { bytes -> scope.launch { viewModel.setPicture(shrinkPicture(bytes, context)) } }
     val turnOnLocation = rememberTurnOnLocation()
-    
+
     // the picture is sent after the page has gone, so its toast can show on the next one
     LaunchedEffect(viewModel) {
         viewModel.notices.collect {
@@ -89,6 +89,7 @@ fun SetupScreen(viewModel: SetupViewModel = koinViewModel()) {
             NavigationBackHandler(rememberNavigationEventState(NavigationEventInfo.None)) { viewModel.cancel() }
             SetupContent(state, onPickPicture = pickPicture, onNameChange = viewModel::change, onContinue = viewModel::submit)
         }
+
         askingLocation -> {
             NavigationBackHandler(rememberNavigationEventState(NavigationEventInfo.None)) { viewModel.leaveLocation() }
             LocationAskContent(
@@ -116,7 +117,14 @@ fun SetupContent(
         title = stringResource(Res.string.setup_title),
         line = stringResource(Res.string.setup_line),
         step = if (canCapture) stringResource(Res.string.setup_step, 1) else null,
-        actions = { CampusButton(stringResource(Res.string.setup_continue), onContinue, Modifier.fillMaxWidth(), enabled = state.canContinue) },
+        actions = {
+            CampusButton(
+                stringResource(Res.string.setup_continue),
+                onContinue,
+                Modifier.fillMaxWidth(),
+                enabled = state.canContinue,
+            )
+        },
     ) {
         JournalCard(
             today,
@@ -132,10 +140,13 @@ fun SetupContent(
 }
 
 @Composable
-private fun PictureRow(state: SetupUiState, onPickPicture: () -> Unit) {
+private fun PictureRow(
+    state: SetupUiState,
+    onPickPicture: () -> Unit,
+) {
     val playerId = state.playerId ?: return
     val picture = remember(state.picture) { state.picture?.let { BitmapPainter(it.decodeToImageBitmap()) } }
-    
+
     Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
         Avatar(picture, playerId)
         Column {
@@ -146,16 +157,25 @@ private fun PictureRow(state: SetupUiState, onPickPicture: () -> Unit) {
 }
 
 @Composable
-private fun ColumnScope.NameField(state: SetupUiState, onChange: (String) -> Unit) {
+private fun ColumnScope.NameField(
+    state: SetupUiState,
+    onChange: (String) -> Unit,
+) {
     val colors = CampusTheme.colors
-    val error = when {
-        state.nameTaken != null -> stringResource(Res.string.name_taken, state.nameTaken)
-        state.problem == UsernameFormatProblem.TOO_SHORT -> stringResource(Res.string.name_too_short)
-        state.problem != null -> stringResource(Res.string.name_invalid)
-        else -> null
-    }
-    
-    Text(stringResource(Res.string.setup_name), style = CampusTheme.type.hand, color = colors.soft, modifier = Modifier.padding(top = 16.dp, bottom = 4.dp))
+    val error =
+        when {
+            state.nameTaken != null -> stringResource(Res.string.name_taken, state.nameTaken)
+            state.problem == UsernameFormatProblem.TOO_SHORT -> stringResource(Res.string.name_too_short)
+            state.problem != null -> stringResource(Res.string.name_invalid)
+            else -> null
+        }
+
+    Text(
+        stringResource(Res.string.setup_name),
+        style = CampusTheme.type.hand,
+        color = colors.soft,
+        modifier = Modifier.padding(top = 16.dp, bottom = 4.dp),
+    )
     InkTextField(
         state.username,
         onChange,
@@ -165,6 +185,18 @@ private fun ColumnScope.NameField(state: SetupUiState, onChange: (String) -> Uni
         enabled = !state.checking,
         busy = state.checking,
     )
-    error?.let { Text(it, style = CampusTheme.type.bodyStrong.copy(fontSize = 12.5.sp), color = colors.terraDeep, modifier = Modifier.padding(top = 8.dp)) }
-    Text(stringResource(Res.string.setup_name_rule), style = CampusTheme.type.bodySmall.copy(fontSize = 12.5.sp), color = colors.soft, modifier = Modifier.padding(top = 6.dp))
+    error?.let {
+        Text(
+            it,
+            style = CampusTheme.type.bodyStrong.copy(fontSize = 12.5.sp),
+            color = colors.terraDeep,
+            modifier = Modifier.padding(top = 8.dp),
+        )
+    }
+    Text(
+        stringResource(Res.string.setup_name_rule),
+        style = CampusTheme.type.bodySmall.copy(fontSize = 12.5.sp),
+        color = colors.soft,
+        modifier = Modifier.padding(top = 6.dp),
+    )
 }

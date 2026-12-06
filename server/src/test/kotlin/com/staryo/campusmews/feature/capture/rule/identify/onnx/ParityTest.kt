@@ -33,7 +33,12 @@ class ParityTest {
     @Test
     fun kotlinPipelineMatchesReferenceOnSamePixels() {
         assumeTrue(artifactDir?.exists() == true && referenceFile?.exists() == true)
-        val photos = Json.parseToJsonElement(referenceFile!!.readText()).jsonObject["photos"]!!.jsonArray.map { it.jsonObject }
+        val photos =
+            Json
+                .parseToJsonElement(referenceFile!!.readText())
+                .jsonObject["photos"]!!
+                .jsonArray
+                .map { it.jsonObject }
         val pixelsDir = referenceFile.parent.resolve("pixels")
 
         createIdentifier(artifactDir!!).use { identifier ->
@@ -47,9 +52,13 @@ class ParityTest {
         }
     }
 
-    private class Comparison(val similarities: List<Float>, val failures: List<String>) {
-        fun summary() = "${similarities.size} cats, cosine min ${similarities.minOrNull()} " +
-            "mean ${similarities.average()}, ${failures.size} failures"
+    private class Comparison(
+        val similarities: List<Float>,
+        val failures: List<String>,
+    ) {
+        fun summary() =
+            "${similarities.size} cats, cosine min ${similarities.minOrNull()} " +
+                "mean ${similarities.average()}, ${failures.size} failures"
     }
 
     private fun createIdentifier(artifact: Path): OnnxIdentifier {
@@ -58,7 +67,11 @@ class ParityTest {
         return OnnxIdentifier(artifact.resolve(entry(current, "detector")), artifact.resolve(entry(current, "embedder")), settings)
     }
 
-    private fun compare(identifier: Identifier, photos: List<JsonObject>, file: (JsonObject) -> Path): Comparison {
+    private fun compare(
+        identifier: Identifier,
+        photos: List<JsonObject>,
+        file: (JsonObject) -> Path,
+    ): Comparison {
         val similarities = mutableListOf<Float>()
         val failures = mutableListOf<String>()
         for (photo in photos) {
@@ -66,11 +79,12 @@ class ParityTest {
             val bytes = file(photo).readBytes()
             val cats = identifier.identify(bytes)
             val image = ImageIO.read(bytes.inputStream())
-            val refBoxes = photo["boxes"]!!.jsonArray.map { box ->
-                box.jsonObject["xyxyn"]!!.jsonArray.mapIndexed { i, v ->
-                    (v.jsonPrimitive.float * if (i % 2 == 0) image.width else image.height).roundToInt()
+            val refBoxes =
+                photo["boxes"]!!.jsonArray.map { box ->
+                    box.jsonObject["xyxyn"]!!.jsonArray.mapIndexed { i, v ->
+                        (v.jsonPrimitive.float * if (i % 2 == 0) image.width else image.height).roundToInt()
+                    }
                 }
-            }
             val refVectors = photo["vectors"]!!.jsonArray.map { v -> v.jsonArray.map { it.jsonPrimitive.float }.toFloatArray() }
 
             if (refBoxes.size != cats.size) {
@@ -89,13 +103,22 @@ class ParityTest {
         return Comparison(similarities, failures)
     }
 
-    private fun entry(current: JsonObject, key: String) = current[key]!!.jsonPrimitive.content
+    private fun entry(
+        current: JsonObject,
+        key: String,
+    ) = current[key]!!.jsonPrimitive.content
 
     private fun corners(cat: IdentifiedCat) = listOf(cat.box.x1, cat.box.y1, cat.box.x2, cat.box.y2)
 
-    private fun boxDistance(a: List<Int>, b: List<Int>): Int = a.zip(b).maxOf { (x, y) -> abs(x - y) }
+    private fun boxDistance(
+        a: List<Int>,
+        b: List<Int>,
+    ): Int = a.zip(b).maxOf { (x, y) -> abs(x - y) }
 
-    private fun cosine(a: FloatArray, b: FloatArray): Float {
+    private fun cosine(
+        a: FloatArray,
+        b: FloatArray,
+    ): Float {
         var dot = 0.0
         var na = 0.0
         var nb = 0.0

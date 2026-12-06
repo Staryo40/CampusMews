@@ -36,12 +36,13 @@ data class MapUiState(
 
     // the cats of the current mode and hunt filter, before zones; guests always see every cat
     val inMode: List<CatSummary>
-        get() = when {
-            !signedIn -> cats
-            mode == MapMode.Mine -> cats.filter { it.caughtByMe == true }
-            notMetOnly -> cats.filter { it.caughtByMe == false }
-            else -> cats
-        }
+        get() =
+            when {
+                !signedIn -> cats
+                mode == MapMode.Mine -> cats.filter { it.caughtByMe == true }
+                notMetOnly -> cats.filter { it.caughtByMe == false }
+                else -> cats
+            }
 
     val pins: List<CatSummary> get() = catsInZones(inMode, ticked)
 

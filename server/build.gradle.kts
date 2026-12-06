@@ -16,11 +16,12 @@ fun JavaExec.useDotEnv() {
     workingDir = rootProject.projectDir
     val envFile = rootProject.file(".env")
     if (envFile.exists()) {
-        envFile.readLines()
+        envFile
+            .readLines()
             .filter { it.isNotBlank() && !it.startsWith("#") && "=" in it }
             .forEach { line ->
                 val (key, value) = line.split("=", limit = 2)
-                
+
                 environment(key.trim(), value.trim())
             }
     }

@@ -32,36 +32,48 @@ private val LabelShape = RoundedCornerShape(10.dp)
 
 // the cover cropped 4:3 round the cat, inked, with its name on a paper label hanging off the edge (none until the cat is confirmed)
 @Composable
-fun CatHero(cat: CatSummary, modifier: Modifier = Modifier) {
+fun CatHero(
+    cat: CatSummary,
+    modifier: Modifier = Modifier,
+) {
     val colors = CampusTheme.colors
     val photo = rememberPhoto(cat.coverUrl)
-    val cropped = photo?.let {
-        val size = IntSize(it.intrinsicSize.width.roundToInt(), it.intrinsicSize.height.roundToInt())
-        CropPainter(it, paddedCropOf(cat.coverBox, size, LANDSCAPE_ASPECT))
-    }
-    
+    val cropped =
+        photo?.let {
+            val size = IntSize(it.intrinsicSize.width.roundToInt(), it.intrinsicSize.height.roundToInt())
+            CropPainter(it, paddedCropOf(cat.coverBox, size, LANDSCAPE_ASPECT))
+        }
+
     Column(modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
-        val image = Modifier
-            .fillMaxWidth()
-            .aspectRatio(LANDSCAPE_ASPECT)
-            .paperShadow(HeroShape)
-            .clip(HeroShape)
-            .background(colors.line)
-            .border(CampusTheme.shapes.heroOutline, colors.ink, HeroShape)
-        if (cropped != null) Image(cropped, contentDescription = null, contentScale = ContentScale.Crop, modifier = image) else Column(image) {}
+        val image =
+            Modifier
+                .fillMaxWidth()
+                .aspectRatio(LANDSCAPE_ASPECT)
+                .paperShadow(HeroShape)
+                .clip(HeroShape)
+                .background(colors.line)
+                .border(CampusTheme.shapes.heroOutline, colors.ink, HeroShape)
+        if (cropped !=
+            null
+        ) {
+            Image(cropped, contentDescription = null, contentScale = ContentScale.Crop, modifier = image)
+        } else {
+            Column(image) {}
+        }
         if (cat.confirmed) {
             Text(
                 cat.displayName,
                 style = CampusTheme.type.title,
                 color = colors.ink,
-                modifier = Modifier
-                    .offset(x = 14.dp, y = (-24).dp)
-                    .tilt(-2f)
-                    .paperShadow(LabelShape)
-                    .background(colors.card, LabelShape)
-                    .border(CampusTheme.shapes.outline, colors.ink, LabelShape)
-                    .padding(start = 14.dp, end = 14.dp, top = 4.dp, bottom = 10.dp)
-                    .drawnUnderline(colors.ink),
+                modifier =
+                    Modifier
+                        .offset(x = 14.dp, y = (-24).dp)
+                        .tilt(-2f)
+                        .paperShadow(LabelShape)
+                        .background(colors.card, LabelShape)
+                        .border(CampusTheme.shapes.outline, colors.ink, LabelShape)
+                        .padding(start = 14.dp, end = 14.dp, top = 4.dp, bottom = 10.dp)
+                        .drawnUnderline(colors.ink),
             )
         }
     }

@@ -4,7 +4,9 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 
-class AndroidConnectivity(context: Context) : Connectivity {
+class AndroidConnectivity(
+    context: Context,
+) : Connectivity {
     private val manager = context.getSystemService(ConnectivityManager::class.java)
 
     override fun isOnline(): Boolean {

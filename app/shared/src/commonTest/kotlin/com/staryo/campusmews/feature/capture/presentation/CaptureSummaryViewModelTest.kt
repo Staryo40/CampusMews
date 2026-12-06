@@ -38,48 +38,52 @@ class CaptureSummaryViewModelTest {
     }
 
     @Test
-    fun loadsTheCaptureOnStart() = runTest {
-        val engine = RecordingEngine(ApiJson.encodeToString(sampleSummary()))
-        val viewModel = startSummary(engine)
+    fun loadsTheCaptureOnStart() =
+        runTest {
+            val engine = RecordingEngine(ApiJson.encodeToString(sampleSummary()))
+            val viewModel = startSummary(engine)
 
-        val loaded = viewModel.state.first { it.summary != null }
+            val loaded = viewModel.state.first { it.summary != null }
 
-        assertEquals(sampleSummary(), loaded.summary)
-        assertEquals("/api/captures/$sampleCaptureId", engine.request.url.encodedPath)
-    }
-
-    @Test
-    fun failedLoadSetsFailure() = runTest {
-        val viewModel = startSummary(RecordingEngine(status = HttpStatusCode.NotFound))
-
-        val failed = viewModel.state.first { it.failure != null }
-
-        assertIs<Failure.Rejected>(failed.failure)
-        assertNull(failed.summary)
-    }
+            assertEquals(sampleSummary(), loaded.summary)
+            assertEquals("/api/captures/$sampleCaptureId", engine.request.url.encodedPath)
+        }
 
     @Test
-    fun selectMainMakesThatCatTheMainOne() = runTest {
-        val viewModel = startSummary(RecordingEngine(ApiJson.encodeToString(sampleSummary())))
-        viewModel.state.first { it.summary != null && !it.loading }
+    fun failedLoadSetsFailure() =
+        runTest {
+            val viewModel = startSummary(RecordingEngine(status = HttpStatusCode.NotFound))
 
-        viewModel.selectMain(suspectedReveal.cat.id)
+            val failed = viewModel.state.first { it.failure != null }
 
-        assertEquals(suspectedReveal, viewModel.state.value.main)
-    }
+            assertIs<Failure.Rejected>(failed.failure)
+            assertNull(failed.summary)
+        }
 
     @Test
-    fun wholePhotoIsSelectedUntilACatIsPicked() = runTest {
-        val viewModel = startSummary(RecordingEngine(ApiJson.encodeToString(sampleSummary())))
-        viewModel.state.first { it.summary != null && !it.loading }
+    fun selectMainMakesThatCatTheMainOne() =
+        runTest {
+            val viewModel = startSummary(RecordingEngine(ApiJson.encodeToString(sampleSummary())))
+            viewModel.state.first { it.summary != null && !it.loading }
 
-        viewModel.selectWholePhoto()
-        val whole = viewModel.state.value.wholePhoto
-        viewModel.selectMain(suspectedReveal.cat.id)
+            viewModel.selectMain(suspectedReveal.cat.id)
 
-        assertTrue(whole)
-        assertFalse(viewModel.state.value.wholePhoto)
-    }
+            assertEquals(suspectedReveal, viewModel.state.value.main)
+        }
+
+    @Test
+    fun wholePhotoIsSelectedUntilACatIsPicked() =
+        runTest {
+            val viewModel = startSummary(RecordingEngine(ApiJson.encodeToString(sampleSummary())))
+            viewModel.state.first { it.summary != null && !it.loading }
+
+            viewModel.selectWholePhoto()
+            val whole = viewModel.state.value.wholePhoto
+            viewModel.selectMain(suspectedReveal.cat.id)
+
+            assertTrue(whole)
+            assertFalse(viewModel.state.value.wholePhoto)
+        }
 
     private fun startSummary(engine: RecordingEngine): CaptureSummaryViewModel {
         val client = engine.client()

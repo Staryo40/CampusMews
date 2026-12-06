@@ -43,21 +43,23 @@ fun Skeleton(
 ) {
     val colors = CampusTheme.colors
     var shown by remember { mutableStateOf(false) }
-    val sweep = if (CampusTheme.reducedMotion) {
-        null
-    } else {
-        rememberInfiniteTransition().animateFloat(
-            initialValue = 0f,
-            targetValue = 1f,
-            animationSpec = infiniteRepeatable(
-                keyframes {
-                    durationMillis = SWEEP_MILLIS + REST_MILLIS
-                    0f at 0 using LinearEasing
-                    1f at SWEEP_MILLIS
-                },
-            ),
-        )
-    }
+    val sweep =
+        if (CampusTheme.reducedMotion) {
+            null
+        } else {
+            rememberInfiniteTransition().animateFloat(
+                initialValue = 0f,
+                targetValue = 1f,
+                animationSpec =
+                    infiniteRepeatable(
+                        keyframes {
+                            durationMillis = SWEEP_MILLIS + REST_MILLIS
+                            0f at 0 using LinearEasing
+                            1f at SWEEP_MILLIS
+                        },
+                    ),
+            )
+        }
 
     LaunchedEffect(Unit) {
         delay(SHOW_AFTER_MILLIS)
@@ -75,7 +77,11 @@ fun Skeleton(
 }
 
 // the light band enters from the left edge and leaves past the right one
-private fun bandAt(progress: Float, width: Float, light: Color): Brush {
+private fun bandAt(
+    progress: Float,
+    width: Float,
+    light: Color,
+): Brush {
     val band = width * BAND_WIDTH
     val start = -band + progress * (width + band)
 

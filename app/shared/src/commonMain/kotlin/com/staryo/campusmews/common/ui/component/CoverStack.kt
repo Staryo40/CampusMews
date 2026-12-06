@@ -30,25 +30,40 @@ import com.staryo.campusmews.common.ui.theme.CampusTheme
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 
-private class StackPhoto(val photo: DrawableResource, val x: Dp, val y: Dp, val tilt: Float, val frame: @Composable () -> Color)
+private class StackPhoto(
+    val photo: DrawableResource,
+    val x: Dp,
+    val y: Dp,
+    val tilt: Float,
+    val frame: @Composable () -> Color,
+)
 
 // back left, back right, then Siti in front
-private val photos = listOf(
-    StackPhoto(Res.drawable.cover_a, 0.dp, 30.dp, -9f) { CampusTheme.colors.sageSticker },
-    StackPhoto(Res.drawable.cover_b, 120.dp, 4.dp, 7f) { CampusTheme.colors.blueSticker },
-    StackPhoto(Res.drawable.cover_c, 60.dp, 80.dp, -2f) { CampusTheme.colors.apricot },
-)
+private val photos =
+    listOf(
+        StackPhoto(Res.drawable.cover_a, 0.dp, 30.dp, -9f) { CampusTheme.colors.sageSticker },
+        StackPhoto(Res.drawable.cover_b, 120.dp, 4.dp, 7f) { CampusTheme.colors.blueSticker },
+        StackPhoto(Res.drawable.cover_c, 60.dp, 80.dp, -2f) { CampusTheme.colors.apricot },
+    )
 
 // the sign-in cover's three framed photos, bundled with the app; caption: the front cat's name on its frame
 @Composable
-fun CoverStack(modifier: Modifier = Modifier, scale: Float = 1f, caption: String? = null) {
+fun CoverStack(
+    modifier: Modifier = Modifier,
+    scale: Float = 1f,
+    caption: String? = null,
+) {
     Box(modifier.size(260.dp * scale, 250.dp * scale)) {
         photos.forEachIndexed { index, photo -> StackFrame(photo, scale, caption.takeIf { index == photos.lastIndex }) }
     }
 }
 
 @Composable
-private fun StackFrame(photo: StackPhoto, scale: Float, caption: String?) {
+private fun StackFrame(
+    photo: StackPhoto,
+    scale: Float,
+    caption: String?,
+) {
     Column(
         Modifier
             .offset(photo.x * scale, photo.y * scale)
@@ -65,7 +80,16 @@ private fun StackFrame(photo: StackPhoto, scale: Float, caption: String?) {
             contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxWidth().aspectRatio(1f),
         )
-        caption?.let { Text(it, style = CampusTheme.type.hand, color = CampusTheme.colors.ink, maxLines = 1, modifier = Modifier.padding(start = 4.dp).height(19.dp * scale)) }
+        caption?.let {
+            Text(
+                it,
+                style = CampusTheme.type.hand,
+                color = CampusTheme.colors.ink,
+                maxLines = 1,
+                modifier =
+                    Modifier.padding(start = 4.dp).height(19.dp * scale),
+            )
+        }
     }
 }
 

@@ -15,7 +15,8 @@ class OnnxIdentifier(
     detectorFolder: Path,
     embedderFolder: Path,
     private val settings: IdentifierSettings,
-) : Identifier, AutoCloseable {
+) : Identifier,
+    AutoCloseable {
     private val detectorInfo = DetectorInfo.read(detectorFolder)
     private val embedderInfo = EmbedderInfo.read(embedderFolder)
     private val detector = OnnxModel(detectorFolder.resolve("model.onnx"))
@@ -25,32 +26,36 @@ class OnnxIdentifier(
 
     override fun identify(image: ByteArray): List<IdentifiedCat> {
         val photo = loadUprightImage(image)
-        val detected = detector.run(
-            detectorInfo.inputName,
-            detectorInput(photo, detectorInfo),
-            longArrayOf(1, 3, detectorInfo.height.toLong(), detectorInfo.width.toLong()),
-        )
-        val candidates = decodeDetections(
-            detected.getValue("logits"),
-            detected.getValue("pred_boxes"),
-            detectorInfo.numClasses,
-            detectorInfo.topK,
-        )
+        val detected =
+            detector.run(
+                detectorInfo.inputName,
+                detectorInput(photo, detectorInfo),
+                longArrayOf(1, 3, detectorInfo.height.toLong(), detectorInfo.width.toLong()),
+            )
+        val candidates =
+            decodeDetections(
+                detected.getValue("logits"),
+                detected.getValue("pred_boxes"),
+                detectorInfo.numClasses,
+                detectorInfo.topK,
+            )
         val counted = countDetections(acceptDetections(candidates, settings.detection), settings.detection)
-        
+
         if (counted.isEmpty()) return emptyList()
 
         val boxes = counted.map { cropBox(it, photo.width, photo.height, settings.cropMargin) }
         val crops = boxes.map { cropAndResize(photo, it, embedderInfo.size) }
         val size = embedderInfo.size.toLong()
-        val vectors = embedder.run(
-            embedderInfo.inputName,
-            embedderInput(crops, embedderInfo),
-            longArrayOf(crops.size.toLong(), 3, size, size),
-        ).getValue("embedding")
+        val vectors =
+            embedder
+                .run(
+                    embedderInfo.inputName,
+                    embedderInput(crops, embedderInfo),
+                    longArrayOf(crops.size.toLong(), 3, size, size),
+                ).getValue("embedding")
 
         val dim = embedderInfo.dim
-        
+
         return counted.indices.map { i ->
             IdentifiedCat(
                 box = boxes[i],

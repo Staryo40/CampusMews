@@ -7,7 +7,11 @@ import com.staryo.campusmews.model.detection.Detection
 
 enum class CameraAccess { Starting, Ready, NotAllowed, NoCamera }
 
-data class SeenCats(val cats: List<Detection>, val frameWidth: Int, val frameHeight: Int)
+data class SeenCats(
+    val cats: List<Detection>,
+    val frameWidth: Int,
+    val frameHeight: Int,
+)
 
 // the phone's own camera behind the overlay
 interface LiveCamera {

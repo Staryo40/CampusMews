@@ -6,7 +6,12 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
-fun cropBox(detection: Detection, imageWidth: Int, imageHeight: Int, margin: Float): Box {
+fun cropBox(
+    detection: Detection,
+    imageWidth: Int,
+    imageHeight: Int,
+    margin: Float,
+): Box {
     val x1 = detection.x1 * imageWidth
     val y1 = detection.y1 * imageHeight
     val x2 = detection.x2 * imageWidth

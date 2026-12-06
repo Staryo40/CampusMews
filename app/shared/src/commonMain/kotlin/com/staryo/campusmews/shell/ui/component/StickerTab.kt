@@ -54,23 +54,29 @@ import org.jetbrains.compose.resources.stringResource
 private const val LIFT_MILLIS = 180
 private const val OFF_ALPHA = 0.45f
 
-private class TabLook(val icon: DrawableResource, val label: StringResource, val tilt: Float)
+private class TabLook(
+    val icon: DrawableResource,
+    val label: StringResource,
+    val tilt: Float,
+)
 
 // each tab keeps its own tilt, so the active one always leans the same way
 private val Tab.look: TabLook
-    get() = when (this) {
-        Tab.Collection -> TabLook(Res.drawable.ic_journal, Res.string.tab_collection, -4f)
-        Tab.Camera -> TabLook(Res.drawable.ic_camera, Res.string.tab_camera, 3f)
-        Tab.Map -> TabLook(Res.drawable.ic_map, Res.string.tab_map, -2.5f)
-        Tab.Profile -> TabLook(Res.drawable.ic_person, Res.string.tab_profile, 4.5f)
-    }
+    get() =
+        when (this) {
+            Tab.Collection -> TabLook(Res.drawable.ic_journal, Res.string.tab_collection, -4f)
+            Tab.Camera -> TabLook(Res.drawable.ic_camera, Res.string.tab_camera, 3f)
+            Tab.Map -> TabLook(Res.drawable.ic_map, Res.string.tab_map, -2.5f)
+            Tab.Profile -> TabLook(Res.drawable.ic_person, Res.string.tab_profile, 4.5f)
+        }
 
-private fun Tab.tint(colors: CampusColors): Color = when (this) {
-    Tab.Collection -> colors.sageSticker
-    Tab.Camera -> colors.apricot
-    Tab.Map -> colors.blueSticker
-    Tab.Profile -> colors.sunSticker
-}
+private fun Tab.tint(colors: CampusColors): Color =
+    when (this) {
+        Tab.Collection -> colors.sageSticker
+        Tab.Camera -> colors.apricot
+        Tab.Map -> colors.blueSticker
+        Tab.Profile -> colors.sunSticker
+    }
 
 // labelled = false: the thin landscape rail, icon only
 // active, or hovered on desktop: ink outline, the tab's tilt and a hard shadow; off: faded with "phone only", still tappable
@@ -111,8 +117,7 @@ fun StickerTab(
                 .dropShadow(
                     shapes.control,
                     Shadow(radius = 0.dp, color = colors.ink.copy(alpha = lift), offset = DpOffset(shapes.hardShadow, shapes.hardShadow)),
-                )
-                .background(tab.tint(colors), shapes.control)
+                ).background(tab.tint(colors), shapes.control)
                 .inkOutline(shapes.control, colors.ink.copy(alpha = lift), shapes.outline),
             contentAlignment = Alignment.Center,
         ) {

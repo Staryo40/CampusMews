@@ -15,9 +15,16 @@ import coil3.size.Size
 @Composable
 fun rememberPhoto(url: String): Painter? {
     val context = LocalPlatformContext.current
-    val request = remember(url) { ImageRequest.Builder(context).data(url).size(Size.ORIGINAL).build() }
+    val request =
+        remember(url) {
+            ImageRequest
+                .Builder(context)
+                .data(url)
+                .size(Size.ORIGINAL)
+                .build()
+        }
     val painter = rememberAsyncImagePainter(request)
     val state by painter.state.collectAsStateWithLifecycle()
-    
+
     return (state as? AsyncImagePainter.State.Success)?.painter
 }

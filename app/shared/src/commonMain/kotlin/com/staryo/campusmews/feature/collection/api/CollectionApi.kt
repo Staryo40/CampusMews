@@ -7,7 +7,9 @@ import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
 
-class CollectionApi(private val client: HttpClient) {
+class CollectionApi(
+    private val client: HttpClient,
+) {
     suspend fun personalCollection(): List<CatSummary> = client.get("api/me/collection").body()
 
     suspend fun stats(): PlayerStats = client.get("api/me/stats").body()

@@ -11,10 +11,11 @@ import kotlin.test.assertEquals
 class BundledSettingsDriftTest {
     @Test
     fun bundledSettingsMatchTheModelSettings() {
-        val artifactDir = listOfNotNull(
-            Path.of("../artifact"),
-            System.getenv("ARTIFACT_DIR")?.takeIf { it.isNotBlank() }?.let { Path.of(it) },
-        ).firstOrNull { it.resolve("MANIFEST.json").exists() }
+        val artifactDir =
+            listOfNotNull(
+                Path.of("../artifact"),
+                System.getenv("ARTIFACT_DIR")?.takeIf { it.isNotBlank() }?.let { Path.of(it) },
+            ).firstOrNull { it.resolve("MANIFEST.json").exists() }
         assumeTrue(artifactDir != null)
 
         val bundled = MatchSettings.parse(requireNotNull(javaClass.getResource("/identifier-settings.json")).readText())

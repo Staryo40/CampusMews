@@ -37,7 +37,7 @@ internal fun InkSurface(
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val press = if (enabled && pressed) shapes.hardShadow else 0.dp
-    
+
     Box(
         modifier
             .minimumInteractiveComponentSize()

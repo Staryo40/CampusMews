@@ -83,7 +83,7 @@ fun CatScreen(
     viewModel: CatViewModel = koinViewModel { parametersOf(id) },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    
+
     CatContent(state, from, onBack = onBack, onOpenMap = onOpenMap, onRetry = viewModel::refresh, onPhotoDeleteFinish = onPhotoDeleteFinish)
 }
 
@@ -99,45 +99,61 @@ fun CatContent(
 ) {
     val detail = state.detail
     val failure = state.failure
-    
+
     Box(modifier.fillMaxSize()) {
         when {
-            detail != null -> CatPage(detail, onOpenMap, onPhotoDeleteFinish)
-            failure is Failure.Rejected && failure.code == ErrorCode.NOT_FOUND -> BlockedPage(
-                title = stringResource(Res.string.cat_removed_title),
-                line = stringResource(Res.string.cat_removed_line),
-                action = stringResource(Res.string.back_to_the_cats),
-                onAction = onBack,
-            ) {
-                Polaroid(null, Modifier.width(190.dp).tilt(-3f), caption = stringResource(Res.string.blank_gone))
+            detail != null -> {
+                CatPage(detail, onOpenMap, onPhotoDeleteFinish)
             }
-            failure != null -> BlockedPage(
-                title = stringResource(Res.string.cat_error_title),
-                line = stringResource(Res.string.summary_error_line),
-                action = stringResource(Res.string.try_again),
-                onAction = onRetry,
-            ) {
-                Polaroid(null, Modifier.width(190.dp).tilt(-3f), caption = "…")
+
+            failure is Failure.Rejected && failure.code == ErrorCode.NOT_FOUND -> {
+                BlockedPage(
+                    title = stringResource(Res.string.cat_removed_title),
+                    line = stringResource(Res.string.cat_removed_line),
+                    action = stringResource(Res.string.back_to_the_cats),
+                    onAction = onBack,
+                ) {
+                    Polaroid(null, Modifier.width(190.dp).tilt(-3f), caption = stringResource(Res.string.blank_gone))
+                }
             }
-            else -> CatLoading()
+
+            failure != null -> {
+                BlockedPage(
+                    title = stringResource(Res.string.cat_error_title),
+                    line = stringResource(Res.string.summary_error_line),
+                    action = stringResource(Res.string.try_again),
+                    onAction = onRetry,
+                ) {
+                    Polaroid(null, Modifier.width(190.dp).tilt(-3f), caption = "…")
+                }
+            }
+
+            else -> {
+                CatLoading()
+            }
         }
         InkControl(
             onBack,
             Modifier.statusBarsPadding().padding(start = 14.dp, top = 10.dp),
-            text = stringResource(
-                when (from) {
-                    CatFrom.Collection -> Res.string.tab_collection
-                    CatFrom.Photo -> Res.string.summary_photo
-                    CatFrom.Map -> Res.string.tab_map
-                },
-            ),
+            text =
+                stringResource(
+                    when (from) {
+                        CatFrom.Collection -> Res.string.tab_collection
+                        CatFrom.Photo -> Res.string.summary_photo
+                        CatFrom.Map -> Res.string.tab_map
+                    },
+                ),
             icon = painterResource(Res.drawable.ic_back),
         )
     }
 }
 
 @Composable
-private fun CatPage(detail: CatDetail, onOpenMap: (photoId: Uuid?) -> Unit, onPhotoDeleteFinish: () -> Unit) {
+private fun CatPage(
+    detail: CatDetail,
+    onOpenMap: (photoId: Uuid?) -> Unit,
+    onPhotoDeleteFinish: () -> Unit,
+) {
     var expanded by rememberSaveable { mutableStateOf(false) }
     var viewing by rememberSaveable { mutableStateOf<Int?>(null) }
     val onOpenPhoto = { index: Int -> viewing = index }
@@ -146,7 +162,7 @@ private fun CatPage(detail: CatDetail, onOpenMap: (photoId: Uuid?) -> Unit, onPh
     val across = if (wide) GALLERY_ACROSS_WIDE else GALLERY_ACROSS
     val first = across * GALLERY_FIRST_ROWS
     val shown = if (expanded) photos else photos.take(first)
-    
+
     val gallery: LazyListScope.() -> Unit = {
         items(shown.chunked(across)) { row -> GalleryRow(row, onOpenPhoto, Modifier.padding(bottom = 12.dp), across) }
         if (photos.size > first) {
@@ -157,12 +173,18 @@ private fun CatPage(detail: CatDetail, onOpenMap: (photoId: Uuid?) -> Unit, onPh
     val note: @Composable () -> Unit = {
         CatNote(detail, Modifier.padding(start = 20.dp, end = 20.dp, top = if (detail.cat.confirmed) 0.dp else 18.dp))
     }
-    
+
     PaperBackground(Modifier.fillMaxSize()) {
         if (wide) {
             // hero, label and note on the left; the map and the gallery scroll on the right
             GraphPaperZone(Modifier.fillMaxWidth().height(HeroZoneHeight + 60.dp), bottomEdge = true)
-            Row(Modifier.align(Alignment.TopCenter).widthIn(max = WideContentWidth).fillMaxSize().padding(top = 62.dp)) {
+            Row(
+                Modifier
+                    .align(Alignment.TopCenter)
+                    .widthIn(max = WideContentWidth)
+                    .fillMaxSize()
+                    .padding(top = 62.dp),
+            ) {
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
                     CatHero(detail.cat)
                     note()
@@ -193,7 +215,9 @@ private fun CatPage(detail: CatDetail, onOpenMap: (photoId: Uuid?) -> Unit, onPh
         }
     }
     viewing?.let { index ->
-        PhotoViewer(detail.photos, index, onClose = { viewing = null }, onOpenZone = { onOpenMap(it.captureId) }, onDeleteFinish = onPhotoDeleteFinish)
+        PhotoViewer(detail.photos, index, onClose = {
+            viewing = null
+        }, onOpenZone = { onOpenMap(it.captureId) }, onDeleteFinish = onPhotoDeleteFinish)
     }
 }
 

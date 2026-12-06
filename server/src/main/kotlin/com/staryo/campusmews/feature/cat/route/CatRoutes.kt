@@ -23,7 +23,7 @@ fun Route.catRoutes() {
         get("/cats/{id}") {
             val id = idOf(call, "id")
             val detail = blocking { catService.detail(id, viewerIdOf(call)) } ?: throw NotFoundException()
-            
+
             call.respond(detail)
         }
     }

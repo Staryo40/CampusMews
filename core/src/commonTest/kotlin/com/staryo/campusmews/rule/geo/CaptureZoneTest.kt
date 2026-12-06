@@ -8,8 +8,13 @@ import kotlin.test.assertNull
 import kotlin.uuid.Uuid
 
 class CaptureZoneTest {
-    private fun square(name: String, from: Double, to: Double) = Zone(
-        Uuid.random(), name,
+    private fun square(
+        name: String,
+        from: Double,
+        to: Double,
+    ) = Zone(
+        Uuid.random(),
+        name,
         listOf(GeoLocation(from, from), GeoLocation(from, to), GeoLocation(to, to), GeoLocation(to, from)),
         null,
     )
@@ -17,7 +22,7 @@ class CaptureZoneTest {
     @Test
     fun smallestZoneHoldingThePointWins() {
         val zones = listOf(square("Campus", 0.0, 10.0), square("Labtek V", 1.0, 2.0))
-        
+
         assertEquals("Labtek V", captureZone(GeoLocation(1.5, 1.5), zones)!!.name)
     }
 

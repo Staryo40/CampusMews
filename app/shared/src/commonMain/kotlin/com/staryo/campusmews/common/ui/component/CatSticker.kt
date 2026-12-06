@@ -74,24 +74,37 @@ fun CatSticker(
 }
 
 @Composable
-private fun RegularSticker(name: String, photo: Painter?, tint: Color, met: Boolean, modifier: Modifier = Modifier) {
+private fun RegularSticker(
+    name: String,
+    photo: Painter?,
+    tint: Color,
+    met: Boolean,
+    modifier: Modifier = Modifier,
+) {
     val colors = CampusTheme.colors
     val ink = colors.ink
-    val tile = if (met) {
-        Modifier.paperShadow(RegularShape).background(tint, RegularShape)
-    } else {
-        Modifier.background(colors.card, RegularShape).drawBehind {
-            val radius = 18.dp.toPx()
-            drawRoundRect(
-                ink,
-                cornerRadius = CornerRadius(radius),
-                style = Stroke(1.8.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx()))),
-            )
+    val tile =
+        if (met) {
+            Modifier.paperShadow(RegularShape).background(tint, RegularShape)
+        } else {
+            Modifier.background(colors.card, RegularShape).drawBehind {
+                val radius = 18.dp.toPx()
+                drawRoundRect(
+                    ink,
+                    cornerRadius = CornerRadius(radius),
+                    style = Stroke(1.8.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx()))),
+                )
+            }
         }
-    }
-    
+
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.fillMaxWidth().aspectRatio(1f).then(tile).padding(4.dp)) {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .aspectRatio(1f)
+                .then(tile)
+                .padding(4.dp),
+        ) {
             StickerPhoto(photo, RegularPhotoShape, if (met) 2.5.dp else 0.dp, if (met) null else NotMetFilter, if (met) 1f else 0.85f)
         }
         Text(
@@ -108,16 +121,32 @@ private fun RegularSticker(name: String, photo: Painter?, tint: Color, met: Bool
 }
 
 @Composable
-private fun SmallSticker(name: String, photo: Painter?, tint: Color, active: Boolean, modifier: Modifier = Modifier) {
+private fun SmallSticker(
+    name: String,
+    photo: Painter?,
+    tint: Color,
+    active: Boolean,
+    modifier: Modifier = Modifier,
+) {
     val colors = CampusTheme.colors
     val shapes = CampusTheme.shapes
-    val tile = if (active) {
-        Modifier.tilt(ACTIVE_TILT).hardShadow(SmallShape, colors.ink, shapes.hardShadow).background(tint, SmallShape).border(shapes.outline, colors.ink, SmallShape)
-    } else {
-        Modifier.paperShadow(SmallShape).background(tint, SmallShape)
-    }
-    
-    Column(modifier.width(SmallTile + 8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    val tile =
+        if (active) {
+            Modifier
+                .tilt(
+                    ACTIVE_TILT,
+                ).hardShadow(SmallShape, colors.ink, shapes.hardShadow)
+                .background(tint, SmallShape)
+                .border(shapes.outline, colors.ink, SmallShape)
+        } else {
+            Modifier.paperShadow(SmallShape).background(tint, SmallShape)
+        }
+
+    Column(
+        modifier.width(SmallTile + 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
         Box(Modifier.size(SmallTile).then(tile).padding(4.dp)) {
             StickerPhoto(photo, SmallPhotoShape, 0.dp, null, 1f)
         }
@@ -132,17 +161,24 @@ private fun SmallSticker(name: String, photo: Painter?, tint: Color, active: Boo
 }
 
 @Composable
-private fun StickerPhoto(photo: Painter?, shape: RoundedCornerShape, rim: Dp, filter: ColorFilter?, alpha: Float) {
+private fun StickerPhoto(
+    photo: Painter?,
+    shape: RoundedCornerShape,
+    rim: Dp,
+    filter: ColorFilter?,
+    alpha: Float,
+) {
     Image(
         photo ?: ColorPainter(CampusTheme.colors.line),
         contentDescription = null,
         contentScale = ContentScale.Crop,
         colorFilter = filter,
         alpha = alpha,
-        modifier = Modifier
-            .fillMaxSize()
-            .clip(shape)
-            .then(if (rim > 0.dp) Modifier.border(rim, Color.White, shape) else Modifier),
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .clip(shape)
+                .then(if (rim > 0.dp) Modifier.border(rim, Color.White, shape) else Modifier),
     )
 }
 

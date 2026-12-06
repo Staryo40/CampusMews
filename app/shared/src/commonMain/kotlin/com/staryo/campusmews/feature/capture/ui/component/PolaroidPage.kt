@@ -4,8 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -49,8 +49,9 @@ fun PolaroidPage(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = CampusTheme.colors
-    val painter = remember(photo) { runCatching { BitmapPainter(photo.decodeToImageBitmap()) }.getOrElse { ColorPainter(Color.Transparent) } }
-    
+    val painter =
+        remember(photo) { runCatching { BitmapPainter(photo.decodeToImageBitmap()) }.getOrElse { ColorPainter(Color.Transparent) } }
+
     GraphPaperZone(modifier.fillMaxSize()) {
         if (windowLayout() == WindowLayout.Landscape) {
             Row(Modifier.fillMaxSize().padding(horizontal = 24.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -58,7 +59,11 @@ fun PolaroidPage(
                     Polaroid(painter, Modifier.width(SidewaysPolaroidWidth).tilt(tilt), caption = caption, milky = true)
                 }
                 Column(
-                    Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(vertical = 24.dp),
+                    Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .verticalScroll(rememberScrollState())
+                        .padding(vertical = 24.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {

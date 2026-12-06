@@ -32,6 +32,7 @@ class Session(
     private val _state = MutableStateFlow<SessionState>(SessionState.Restoring)
     val state: StateFlow<SessionState> = _state.asStateFlow()
     private val _ended = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
     // the server refused the token; signing out yourself never fires it
     val ended: SharedFlow<Unit> = _ended.asSharedFlow()
 
@@ -43,27 +44,28 @@ class Session(
                     _state.value = SessionState.Guest
                     _ended.tryEmit(Unit)
                 }
-            }
-            .launchIn(scope)
+            }.launchIn(scope)
     }
 
     suspend fun restore() {
         if (tokens.current() == null) {
-            _state.value = signups?.read()?.let { SessionState.NeedsUsername(it.signupToken, it.playerId, it.username) } ?: SessionState.Guest
+            _state.value =
+                signups?.read()?.let { SessionState.NeedsUsername(it.signupToken, it.playerId, it.username) } ?: SessionState.Guest
             return
         }
-        
+
         _state.value = SessionState.Restoring
-        _state.value = try {
-            accountApi.me().let { SessionState.SignedIn(it.player, it.providers) }
-        } catch (e: ApiException) {
-            when {
-                e.code == ErrorCode.APP_TOO_OLD -> SessionState.TooOld
-                e.status == HttpStatusCode.Unauthorized.value -> SessionState.Guest
-                e.status == null && !connectivity.isOnline() -> SessionState.Offline
-                else -> SessionState.Unreachable
+        _state.value =
+            try {
+                accountApi.me().let { SessionState.SignedIn(it.player, it.providers) }
+            } catch (e: ApiException) {
+                when {
+                    e.code == ErrorCode.APP_TOO_OLD -> SessionState.TooOld
+                    e.status == HttpStatusCode.Unauthorized.value -> SessionState.Guest
+                    e.status == null && !connectivity.isOnline() -> SessionState.Offline
+                    else -> SessionState.Unreachable
+                }
             }
-        }
     }
 
     suspend fun signIn(
@@ -79,16 +81,17 @@ class Session(
     suspend fun completeSignup(username: String) {
         val current = _state.value
         check(current is SessionState.NeedsUsername) { "No sign-up in progress" }
-        val response = try {
-            accountApi.completeSignup(current.signupToken, username)
-        } catch (e: ApiException) {
-            if (e.status == HttpStatusCode.Unauthorized.value) {
-                // it waited too long to be finished
-                cancelSignup()
-                _ended.tryEmit(Unit)
+        val response =
+            try {
+                accountApi.completeSignup(current.signupToken, username)
+            } catch (e: ApiException) {
+                if (e.status == HttpStatusCode.Unauthorized.value) {
+                    // it waited too long to be finished
+                    cancelSignup()
+                    _ended.tryEmit(Unit)
+                }
+                throw e
             }
-            throw e
-        }
         accept(response)
     }
 
@@ -118,16 +121,18 @@ class Session(
     }
 
     private fun accept(response: SignInResponse) {
-        _state.value = when (response) {
-            is SignInResponse.SignedIn -> {
-                signups?.clear()
-                tokens.save(response.accessToken)
-                SessionState.SignedIn(response.me.player, response.me.providers)
+        _state.value =
+            when (response) {
+                is SignInResponse.SignedIn -> {
+                    signups?.clear()
+                    tokens.save(response.accessToken)
+                    SessionState.SignedIn(response.me.player, response.me.providers)
+                }
+
+                is SignInResponse.NeedsUsername -> {
+                    signups?.save(SignupDraft(response.signupToken, response.playerId))
+                    SessionState.NeedsUsername(response.signupToken, response.playerId)
+                }
             }
-            is SignInResponse.NeedsUsername -> {
-                signups?.save(SignupDraft(response.signupToken, response.playerId))
-                SessionState.NeedsUsername(response.signupToken, response.playerId)
-            }
-        }
     }
 }

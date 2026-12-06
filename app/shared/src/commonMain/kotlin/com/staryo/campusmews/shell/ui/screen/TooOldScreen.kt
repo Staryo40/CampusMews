@@ -17,7 +17,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun TooOldScreen() {
     val uriHandler = LocalUriHandler.current
-    
+
     BlockedPage(
         title = stringResource(Res.string.too_old_title),
         line = stringResource(Res.string.too_old_line),

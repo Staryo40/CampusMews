@@ -54,13 +54,21 @@ internal val NotMetFilter = ColorFilter.colorMatrix(ColorMatrix().apply { setToS
 
 // the pin's ink dot sits this far below its top; the dot is the cat's spot
 val PinDotFromTop = 58.5.dp
+
 // the sticker's middle, above the spot: where a pin or a cluster is tapped
 val PinTapLift = 35.5.dp
 
 // a cat's sticker on a tail, an ink dot on its spot, the name under it; not met is dashed and greyed (never for guests);
 // the picked one grows, tilts and gets a hard shadow
 @Composable
-fun CatPin(name: String, photo: Painter?, tint: Color, met: Boolean, modifier: Modifier = Modifier, picked: Boolean = false) {
+fun CatPin(
+    name: String,
+    photo: Painter?,
+    tint: Color,
+    met: Boolean,
+    modifier: Modifier = Modifier,
+    picked: Boolean = false,
+) {
     val colors = CampusTheme.colors
     val fill = if (met) tint else colors.card
 
@@ -68,29 +76,45 @@ fun CatPin(name: String, photo: Painter?, tint: Color, met: Boolean, modifier: M
         Box(
             Modifier
                 .size(StickerSide)
-                .then(if (picked) Modifier.tilt(PICKED_TILT).scale(PICKED_SCALE).hardShadow(StickerShape, colors.ink, 2.5.dp) else if (met) Modifier.paperShadow(StickerShape) else Modifier)
-                .drawBehind {
+                .then(
+                    if (picked) {
+                        Modifier.tilt(PICKED_TILT).scale(PICKED_SCALE).hardShadow(StickerShape, colors.ink, 2.5.dp)
+                    } else if (met) {
+                        Modifier.paperShadow(StickerShape)
+                    } else {
+                        Modifier
+                    },
+                ).drawBehind {
                     val stroke = 1.8.dp.toPx()
                     val effect = if (met) null else PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 3.5.dp.toPx()))
-                    val tail = Path().apply {
-                        moveTo(size.width / 2 - 6.5.dp.toPx(), size.height - stroke)
-                        lineTo(size.width / 2, size.height + 7.dp.toPx())
-                        lineTo(size.width / 2 + 6.5.dp.toPx(), size.height - stroke)
-                        close()
-                    }
+                    val tail =
+                        Path().apply {
+                            moveTo(size.width / 2 - 6.5.dp.toPx(), size.height - stroke)
+                            lineTo(size.width / 2, size.height + 7.dp.toPx())
+                            lineTo(size.width / 2 + 6.5.dp.toPx(), size.height - stroke)
+                            close()
+                        }
                     drawPath(tail, fill)
                     drawRoundRect(fill, cornerRadius = CornerRadius(14.dp.toPx()))
                     drawRoundRect(colors.ink, cornerRadius = CornerRadius(14.dp.toPx()), style = Stroke(stroke, pathEffect = effect))
-                    val sides = Path().apply {
-                        moveTo(size.width / 2 - 6.5.dp.toPx(), size.height)
-                        lineTo(size.width / 2, size.height + 7.dp.toPx())
-                        lineTo(size.width / 2 + 6.5.dp.toPx(), size.height)
-                    }
+                    val sides =
+                        Path().apply {
+                            moveTo(size.width / 2 - 6.5.dp.toPx(), size.height)
+                            lineTo(size.width / 2, size.height + 7.dp.toPx())
+                            lineTo(size.width / 2 + 6.5.dp.toPx(), size.height)
+                        }
                     drawPath(sides, colors.ink, style = Stroke(stroke, pathEffect = effect))
                     // the tail's mouth, so the sticker's edge doesn't cut across it
-                    drawLine(fill, Offset(size.width / 2 - 5.dp.toPx(), size.height - stroke / 2), Offset(size.width / 2 + 5.dp.toPx(), size.height - stroke / 2), stroke * 1.2f)
-                }
-                .padding(4.dp),
+                    drawLine(
+                        fill,
+                        Offset(size.width / 2 - 5.dp.toPx(), size.height - stroke / 2),
+                        Offset(
+                            size.width / 2 + 5.dp.toPx(),
+                            size.height - stroke / 2,
+                        ),
+                        stroke * 1.2f,
+                    )
+                }.padding(4.dp),
         ) {
             Image(
                 photo ?: ColorPainter(colors.line),
@@ -123,7 +147,10 @@ fun CatPin(name: String, photo: Painter?, tint: Color, met: Boolean, modifier: M
 
 // several cats too close to tell apart at this zoom: a sun sticker with how many
 @Composable
-fun ClusterBadge(count: Int, modifier: Modifier = Modifier) {
+fun ClusterBadge(
+    count: Int,
+    modifier: Modifier = Modifier,
+) {
     val colors = CampusTheme.colors
 
     Box(
@@ -141,7 +168,10 @@ fun ClusterBadge(count: Int, modifier: Modifier = Modifier) {
 
 // a pin moved off its spot so it can be tapped: a thin line back to a small dot where the cat really is
 @Composable
-fun LeaderLines(lines: () -> List<Pair<Offset, Offset>>, modifier: Modifier = Modifier) {
+fun LeaderLines(
+    lines: () -> List<Pair<Offset, Offset>>,
+    modifier: Modifier = Modifier,
+) {
     val colors = CampusTheme.colors
 
     Canvas(modifier.fillMaxSize()) {

@@ -18,9 +18,12 @@ import org.koin.compose.viewmodel.koinViewModel
 
 // the Profile tab for a guest
 @Composable
-fun SignInPrompt(modifier: Modifier = Modifier, viewModel: SignInViewModel = koinViewModel()) {
+fun SignInPrompt(
+    modifier: Modifier = Modifier,
+    viewModel: SignInViewModel = koinViewModel(),
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    
+
     SignInSupport()
     BlockedPage(
         modifier = modifier,

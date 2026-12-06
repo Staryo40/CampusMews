@@ -31,11 +31,14 @@ class SignInViewModel(
     private val _state = MutableStateFlow(SignInUiState())
     val state: StateFlow<SignInUiState> = _state.asStateFlow()
     private val _failed = Channel<SignInProvider>(Channel.CONFLATED)
+
     // the provider that couldn't sign you in
     val failed: Flow<SignInProvider> = _failed.receiveAsFlow()
     private var provider = SignInProvider.Google
+
     // what the last try sent, so trying again doesn't ask who to be again
     private var credential: String? = null
+
     // the screen's way to ask Google or GitHub; only while it's shown
     private var launcher: ProviderLauncher? = null
 

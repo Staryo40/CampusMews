@@ -17,15 +17,18 @@ private const val INPUT_SIZE = 640
 private const val NUM_CLASSES = 80
 private const val TOP_K = 300
 
-private val Settings = DetectionSettings(
-    detectConf = 0.25f,
-    catClass = 15,
-    rescueClasses = setOf(16, 17, 18, 19, 20, 21, 22, 23, 77),
-    partContain = 0.5f,
-    relConf = 0.5f,
-)
+private val Settings =
+    DetectionSettings(
+        detectConf = 0.25f,
+        catClass = 15,
+        rescueClasses = setOf(16, 17, 18, 19, 20, 21, 22, 23, 77),
+        partContain = 0.5f,
+        relConf = 0.5f,
+    )
 
-class CatDetector private constructor(context: Context) {
+class CatDetector private constructor(
+    context: Context,
+) {
     private val env = OrtEnvironment.getEnvironment()
     private val session = env.createSession(context.assets.open(MODEL_ASSET).use { it.readBytes() }, OrtSession.SessionOptions())
     private val inputName = session.inputNames.first()
@@ -45,13 +48,18 @@ class CatDetector private constructor(context: Context) {
             input[2 * plane + i] = (p and 0xFF) / 255f
         }
 
-        return OnnxTensor.createTensor(env, FloatBuffer.wrap(input), longArrayOf(1, 3, INPUT_SIZE.toLong(), INPUT_SIZE.toLong())).use { tensor ->
-            session.run(mapOf(inputName to tensor)).use { out ->
-                val logits = out.floats("logits")
-                val boxes = out.floats("pred_boxes")
-                countDetections(acceptDetections(decodeDetections(logits, boxes, NUM_CLASSES, TOP_K), Settings), Settings)
+        return OnnxTensor
+            .createTensor(
+                env,
+                FloatBuffer.wrap(input),
+                longArrayOf(1, 3, INPUT_SIZE.toLong(), INPUT_SIZE.toLong()),
+            ).use { tensor ->
+                session.run(mapOf(inputName to tensor)).use { out ->
+                    val logits = out.floats("logits")
+                    val boxes = out.floats("pred_boxes")
+                    countDetections(acceptDetections(decodeDetections(logits, boxes, NUM_CLASSES, TOP_K), Settings), Settings)
+                }
             }
-        }
     }
 
     private fun OrtSession.Result.floats(name: String): FloatArray {
@@ -63,8 +71,9 @@ class CatDetector private constructor(context: Context) {
         @Volatile
         private var shared: CatDetector? = null
 
-        fun of(context: Context): CatDetector = shared ?: synchronized(this) {
-            shared ?: CatDetector(context.applicationContext).also { shared = it }
-        }
+        fun of(context: Context): CatDetector =
+            shared ?: synchronized(this) {
+                shared ?: CatDetector(context.applicationContext).also { shared = it }
+            }
     }
 }

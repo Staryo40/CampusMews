@@ -57,13 +57,14 @@ class ProfileViewModel(
     // the sheet opens without them; a failure only leaves out the areas
     fun loadZones() {
         if (_state.value.zones.isNotEmpty() || zonesJob?.isActive == true) return
-        zonesJob = viewModelScope.launch {
-            try {
-                val zones = maps.mapData().zones
-                _state.update { it.copy(zones = zones) }
-            } catch (_: ApiException) {
+        zonesJob =
+            viewModelScope.launch {
+                try {
+                    val zones = maps.mapData().zones
+                    _state.update { it.copy(zones = zones) }
+                } catch (_: ApiException) {
+                }
             }
-        }
     }
 
     fun refresh() {
@@ -80,7 +81,10 @@ class ProfileViewModel(
         _state.update { it.copy(problem = null, nameTaken = null, notSaved = false, pictureFailed = false, deleteFailed = false) }
     }
 
-    fun rename(username: String, onSaved: () -> Unit = {}) {
+    fun rename(
+        username: String,
+        onSaved: () -> Unit = {},
+    ) {
         val name = normalizeUsername(username)
         val problem = usernameFormatProblemOf(username)
         if (_state.value.saving) return
@@ -116,7 +120,10 @@ class ProfileViewModel(
         }
     }
 
-    fun deleteAccount(withPhotos: Boolean, onLeft: () -> Unit = {}) {
+    fun deleteAccount(
+        withPhotos: Boolean,
+        onLeft: () -> Unit = {},
+    ) {
         if (_state.value.deleting) return
         _state.update { it.copy(deleting = true, deleteFailed = false) }
         viewModelScope.launch {
@@ -146,20 +153,21 @@ class ProfileViewModel(
     private fun load() {
         loadJob?.cancel()
         _state.update { it.copy(loading = true, loadFailure = null) }
-        loadJob = viewModelScope.launch {
-            try {
-                coroutineScope {
-                    val stats = async { repository.stats() }
-                    val history = async { repository.history() }
-                    val cats = async { repository.collection() }
-                    val loadedStats = stats.await()
-                    val loadedHistory = history.await()
-                    val loadedCats = cats.await()
-                    _state.update { it.copy(stats = loadedStats, history = loadedHistory, cats = loadedCats, loading = false) }
+        loadJob =
+            viewModelScope.launch {
+                try {
+                    coroutineScope {
+                        val stats = async { repository.stats() }
+                        val history = async { repository.history() }
+                        val cats = async { repository.collection() }
+                        val loadedStats = stats.await()
+                        val loadedHistory = history.await()
+                        val loadedCats = cats.await()
+                        _state.update { it.copy(stats = loadedStats, history = loadedHistory, cats = loadedCats, loading = false) }
+                    }
+                } catch (e: ApiException) {
+                    _state.update { it.copy(loading = false, loadFailure = failureOf(e)) }
                 }
-            } catch (e: ApiException) {
-                _state.update { it.copy(loading = false, loadFailure = failureOf(e)) }
             }
-        }
     }
 }

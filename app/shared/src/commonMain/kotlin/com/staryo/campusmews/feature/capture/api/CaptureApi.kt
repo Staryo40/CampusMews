@@ -11,15 +11,24 @@ import io.ktor.client.request.forms.submitFormWithBinaryData
 import io.ktor.client.request.get
 import kotlin.uuid.Uuid
 
-class CaptureApi(private val client: HttpClient) {
-    suspend fun upload(photo: ByteArray, location: GeoLocation, uploadId: Uuid): CaptureSummary = client.submitFormWithBinaryData(
-        url = "api/captures",
-        formData = formData {
-            append("lat", location.lat.toString())
-            append("lon", location.lon.toString())
-            append("uploadId", uploadId.toString())
-        } + photoPart(photo),
-    ).body()
+class CaptureApi(
+    private val client: HttpClient,
+) {
+    suspend fun upload(
+        photo: ByteArray,
+        location: GeoLocation,
+        uploadId: Uuid,
+    ): CaptureSummary =
+        client
+            .submitFormWithBinaryData(
+                url = "api/captures",
+                formData =
+                    formData {
+                        append("lat", location.lat.toString())
+                        append("lon", location.lon.toString())
+                        append("uploadId", uploadId.toString())
+                    } + photoPart(photo),
+            ).body()
 
     suspend fun summary(id: Uuid): CaptureSummary = client.get("api/captures/$id").body()
 

@@ -14,33 +14,49 @@ import org.jetbrains.exposed.v1.jdbc.update
 import kotlin.uuid.Uuid
 
 class AccountRepository {
-    fun user(id: Uuid): UserRow? = Users
-        .selectAll()
-        .where { Users.id eq id }
-        .singleOrNull()
-        ?.let { toUserRow(it) }
+    fun user(id: Uuid): UserRow? =
+        Users
+            .selectAll()
+            .where { Users.id eq id }
+            .singleOrNull()
+            ?.let { toUserRow(it) }
 
-    fun userByOauth(provider: String, providerAccountId: String): UserRow? = Users
-        .innerJoin(OauthAccounts)
-        .selectAll()
-        .where { (OauthAccounts.provider eq provider) and (OauthAccounts.providerAccountId eq providerAccountId) }
-        .singleOrNull()
-        ?.let { toUserRow(it) }
+    fun userByOauth(
+        provider: String,
+        providerAccountId: String,
+    ): UserRow? =
+        Users
+            .innerJoin(OauthAccounts)
+            .selectAll()
+            .where { (OauthAccounts.provider eq provider) and (OauthAccounts.providerAccountId eq providerAccountId) }
+            .singleOrNull()
+            ?.let { toUserRow(it) }
 
-    fun usernameKeyTaken(usernameKey: String, exceptUserId: Uuid? = null): Boolean = Users
-        .selectAll()
-        .where { Users.username.lowerCase() eq usernameKey }
-        .any { it[Users.id] != exceptUserId }
+    fun usernameKeyTaken(
+        usernameKey: String,
+        exceptUserId: Uuid? = null,
+    ): Boolean =
+        Users
+            .selectAll()
+            .where { Users.username.lowerCase() eq usernameKey }
+            .any { it[Users.id] != exceptUserId }
 
     // without an id the database picks one
-    fun createUser(username: String, id: Uuid? = null): Uuid = Users
-        .insertReturning(listOf(Users.id)) {
-            id?.let { id -> it[Users.id] = id }
-            it[Users.username] = username
-        }
-        .single()[Users.id]
+    fun createUser(
+        username: String,
+        id: Uuid? = null,
+    ): Uuid =
+        Users
+            .insertReturning(listOf(Users.id)) {
+                id?.let { id -> it[Users.id] = id }
+                it[Users.username] = username
+            }.single()[Users.id]
 
-    fun linkOauth(userId: Uuid, provider: String, providerAccountId: String) {
+    fun linkOauth(
+        userId: Uuid,
+        provider: String,
+        providerAccountId: String,
+    ) {
         OauthAccounts.insert {
             it[OauthAccounts.userId] = userId
             it[OauthAccounts.provider] = provider
@@ -48,17 +64,24 @@ class AccountRepository {
         }
     }
 
-    fun providersOf(userId: Uuid): List<String> = OauthAccounts
-        .selectAll()
-        .where { OauthAccounts.userId eq userId }
-        .map { it[OauthAccounts.provider] }
-        .sorted()
+    fun providersOf(userId: Uuid): List<String> =
+        OauthAccounts
+            .selectAll()
+            .where { OauthAccounts.userId eq userId }
+            .map { it[OauthAccounts.provider] }
+            .sorted()
 
-    fun rename(userId: Uuid, username: String) {
+    fun rename(
+        userId: Uuid,
+        username: String,
+    ) {
         Users.update({ Users.id eq userId }) { it[Users.username] = username }
     }
 
-    fun setAvatar(userId: Uuid, avatarKey: String?) {
+    fun setAvatar(
+        userId: Uuid,
+        avatarKey: String?,
+    ) {
         Users.update({ Users.id eq userId }) { it[Users.avatarKey] = avatarKey }
     }
 
@@ -70,10 +93,11 @@ class AccountRepository {
         OauthAccounts.deleteWhere { OauthAccounts.userId eq userId }
     }
 
-    private fun toUserRow(row: ResultRow) = UserRow(
-        id = row[Users.id],
-        username = row[Users.username],
-        avatarKey = row[Users.avatarKey],
-        createdAt = row[Users.createdAt],
-    )
+    private fun toUserRow(row: ResultRow) =
+        UserRow(
+            id = row[Users.id],
+            username = row[Users.username],
+            avatarKey = row[Users.avatarKey],
+            createdAt = row[Users.createdAt],
+        )
 }

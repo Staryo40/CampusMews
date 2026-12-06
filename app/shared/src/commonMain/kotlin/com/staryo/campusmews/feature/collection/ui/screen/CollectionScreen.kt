@@ -55,9 +55,9 @@ fun CollectionScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val signIn by signInViewModel.state.collectAsStateWithLifecycle()
-    
+
     LaunchedEffect(viewModel) { viewModel.onShown() }
-    
+
     SignInSupport()
     CollectionContent(
         state = state,
@@ -91,15 +91,15 @@ fun CollectionContent(
 ) {
     var zonesOpen by remember { mutableStateOf(false) }
     val shown = staleLast(state.shown, Clock.System.now())
-    
+
     val wide = isWide()
-    
+
     PaperBackground(modifier.fillMaxSize()) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val across = acrossFor(wide, maxWidth)
             // the header's graph paper runs edge to edge; everything under it stays in the centred column
             val column = Modifier.widthIn(max = WideContentWidth)
-        
+
             LazyColumn(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
                 item {
                     CollectionHeader(state, onSelectMode, onToggleNotMetOnly, { zonesOpen = true }, onRemoveZone, onSelectView)
@@ -107,13 +107,37 @@ fun CollectionContent(
                 }
                 val mine = state.mode == CollectionMode.Mine
                 when {
-                    state.cats.isEmpty() && state.loading -> items(3) { SkeletonRow(column.padding(bottom = 14.dp)) }
-                    state.cats.isEmpty() && state.failure != null -> item { LoadFailedNote(onRetry, column) }
-                    mine && !state.signedIn -> item { GuestNote(onSignIn, column, busy = signingIn) }
-                    mine && state.met.isEmpty() -> item { EmptyMineNote(canCapture, onOpenCamera, column) }
-                    shown.isEmpty() && state.ticked.isNotEmpty() -> item { NoMatchNote({ onApplyZones(emptySet()) }, column) }
-                    state.view == CollectionView.Grid -> items(shown.chunked(across)) { row -> StickerRow(row, onOpenCat, column.padding(bottom = 16.dp), across) }
-                    else -> items(placesOf(state, shown)) { (zone, cats) -> PlaceRow(zone, cats, state.signedIn, onOpenCat, column, wrap = wide) }
+                    state.cats.isEmpty() && state.loading -> {
+                        items(3) { SkeletonRow(column.padding(bottom = 14.dp)) }
+                    }
+
+                    state.cats.isEmpty() && state.failure != null -> {
+                        item { LoadFailedNote(onRetry, column) }
+                    }
+
+                    mine && !state.signedIn -> {
+                        item { GuestNote(onSignIn, column, busy = signingIn) }
+                    }
+
+                    mine && state.met.isEmpty() -> {
+                        item { EmptyMineNote(canCapture, onOpenCamera, column) }
+                    }
+
+                    shown.isEmpty() && state.ticked.isNotEmpty() -> {
+                        item { NoMatchNote({ onApplyZones(emptySet()) }, column) }
+                    }
+
+                    state.view == CollectionView.Grid -> {
+                        items(
+                            shown.chunked(across),
+                        ) { row -> StickerRow(row, onOpenCat, column.padding(bottom = 16.dp), across) }
+                    }
+
+                    else -> {
+                        items(
+                            placesOf(state, shown),
+                        ) { (zone, cats) -> PlaceRow(zone, cats, state.signedIn, onOpenCat, column, wrap = wide) }
+                    }
                 }
                 item { Spacer(Modifier.height(24.dp)) }
             }
@@ -134,15 +158,20 @@ fun CollectionContent(
 }
 
 // 3 on a phone; wide: 6, or 4 when the window is only tablet-wide
-private fun acrossFor(wide: Boolean, width: Dp) = when {
+private fun acrossFor(
+    wide: Boolean,
+    width: Dp,
+) = when {
     !wide -> 3
     width >= 1100.dp -> 6
     else -> 4
 }
 
 // by place: the ticked zones, or every zone with a cat shown, south to north
-private fun placesOf(state: CollectionUiState, shown: List<CatSummary>) =
-    zoneGroupsOf(state.zones, shown)
-        .flatMap { it.zones }
-        .filter { if (state.ticked.isEmpty()) it.cats > 0 else it.name in state.ticked }
-        .map { zone -> zone.name to shown.filter { zone.name in it.zoneNames } }
+private fun placesOf(
+    state: CollectionUiState,
+    shown: List<CatSummary>,
+) = zoneGroupsOf(state.zones, shown)
+    .flatMap { it.zones }
+    .filter { if (state.ticked.isEmpty()) it.cats > 0 else it.name in state.ticked }
+    .map { zone -> zone.name to shown.filter { zone.name in it.zoneNames } }

@@ -37,44 +37,49 @@ class SecurityTest {
     }
 
     @Test
-    fun validTokenReachesTheRouteAsItsPlayer() = testApplication {
-        application { signedInApp() }
-        
-        val response = client.get("/me") { bearerAuth(TestServer.tokens.issueAccessToken(staryo)) }
-        
-        assertEquals(HttpStatusCode.OK, response.status)
-        assertEquals(staryo.toString(), response.bodyAsText())
-    }
+    fun validTokenReachesTheRouteAsItsPlayer() =
+        testApplication {
+            application { signedInApp() }
+
+            val response = client.get("/me") { bearerAuth(TestServer.tokens.issueAccessToken(staryo)) }
+
+            assertEquals(HttpStatusCode.OK, response.status)
+            assertEquals(staryo.toString(), response.bodyAsText())
+        }
 
     @Test
-    fun missingTokenIsNotSignedIn() = testApplication {
-        application { signedInApp() }
-        
-        assertNotSignedIn(client.get("/me"))
-    }
+    fun missingTokenIsNotSignedIn() =
+        testApplication {
+            application { signedInApp() }
+
+            assertNotSignedIn(client.get("/me"))
+        }
 
     @Test
-    fun badTokenIsNotSignedIn() = testApplication {
-        application { signedInApp() }
-        
-        assertNotSignedIn(client.get("/me") { bearerAuth("not-a-token") })
-    }
+    fun badTokenIsNotSignedIn() =
+        testApplication {
+            application { signedInApp() }
+
+            assertNotSignedIn(client.get("/me") { bearerAuth("not-a-token") })
+        }
 
     @Test
-    fun deletedPlayersTokenIsNotSignedIn() = testApplication {
-        application { signedInApp() }
-        val token = TestServer.tokens.issueAccessToken(staryo)
-        transaction(database) { AccountRepository().anonymise(staryo) }
-        
-        assertNotSignedIn(client.get("/me") { bearerAuth(token) })
-    }
+    fun deletedPlayersTokenIsNotSignedIn() =
+        testApplication {
+            application { signedInApp() }
+            val token = TestServer.tokens.issueAccessToken(staryo)
+            transaction(database) { AccountRepository().anonymise(staryo) }
+
+            assertNotSignedIn(client.get("/me") { bearerAuth(token) })
+        }
 
     @Test
-    fun tokenOfUnknownPlayerIsNotSignedIn() = testApplication {
-        application { signedInApp() }
-        
-        assertNotSignedIn(client.get("/me") { bearerAuth(TestServer.tokens.issueAccessToken(Uuid.random())) })
-    }
+    fun tokenOfUnknownPlayerIsNotSignedIn() =
+        testApplication {
+            application { signedInApp() }
+
+            assertNotSignedIn(client.get("/me") { bearerAuth(TestServer.tokens.issueAccessToken(Uuid.random())) })
+        }
 
     private fun io.ktor.server.application.Application.signedInApp() {
         module(TestServer.modules(database))

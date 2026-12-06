@@ -20,15 +20,16 @@ data class IdentifierSettings(
             val detect = json["detect"]!!.jsonObject
             val count = json["count"]!!.jsonObject
             val crop = json["crop"]!!.jsonObject
-            
+
             return IdentifierSettings(
-                detection = DetectionSettings(
-                    detectConf = detect["conf"]!!.jsonPrimitive.float,
-                    catClass = detect["cat_class"]!!.jsonPrimitive.int,
-                    rescueClasses = detect["rescue_classes"]!!.jsonArray.map { it.jsonPrimitive.int }.toSet(),
-                    partContain = count["part_contain"]!!.jsonPrimitive.float,
-                    relConf = count["rel_conf"]!!.jsonPrimitive.float,
-                ),
+                detection =
+                    DetectionSettings(
+                        detectConf = detect["conf"]!!.jsonPrimitive.float,
+                        catClass = detect["cat_class"]!!.jsonPrimitive.int,
+                        rescueClasses = detect["rescue_classes"]!!.jsonArray.map { it.jsonPrimitive.int }.toSet(),
+                        partContain = count["part_contain"]!!.jsonPrimitive.float,
+                        relConf = count["rel_conf"]!!.jsonPrimitive.float,
+                    ),
                 cropMargin = crop["margin"]!!.jsonPrimitive.float,
             )
         }

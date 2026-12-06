@@ -7,7 +7,10 @@ import kotlin.test.assertEquals
 import kotlin.uuid.Uuid
 
 class WalkedZonesTest {
-    private fun zone(name: String, band: Int?) = Zone(Uuid.random(), name, emptyList(), band)
+    private fun zone(
+        name: String,
+        band: Int?,
+    ) = Zone(Uuid.random(), name, emptyList(), band)
 
     @Test
     fun bandsGoNorthToSouthAndTheUnbandedLast() {

@@ -18,20 +18,27 @@ import org.jetbrains.compose.resources.stringResource
 
 // the filters leave no pin: say why, and offer the way back
 @Composable
-fun NoMatchCard(state: MapUiState, onClearFilters: () -> Unit, onShowAll: () -> Unit, modifier: Modifier = Modifier) {
-    val place = when (state.ticked.size) {
-        0 -> null
-        1 -> state.ticked.first()
-        else -> stringResource(Res.string.map_ticked_zones)
-    }
+fun NoMatchCard(
+    state: MapUiState,
+    onClearFilters: () -> Unit,
+    onShowAll: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val place =
+        when (state.ticked.size) {
+            0 -> null
+            1 -> state.ticked.first()
+            else -> stringResource(Res.string.map_ticked_zones)
+        }
     val mine = state.signedIn && state.mode == MapMode.Mine
-    val line = when {
-        place == null && mine -> stringResource(Res.string.map_none_met)
-        place == null -> stringResource(Res.string.map_all_met)
-        mine -> stringResource(Res.string.map_no_match_mine, place)
-        state.notMetOnly -> stringResource(Res.string.map_no_match_not_met, place)
-        else -> stringResource(Res.string.map_no_match_all, place)
-    }
+    val line =
+        when {
+            place == null && mine -> stringResource(Res.string.map_none_met)
+            place == null -> stringResource(Res.string.map_all_met)
+            mine -> stringResource(Res.string.map_no_match_mine, place)
+            state.notMetOnly -> stringResource(Res.string.map_no_match_not_met, place)
+            else -> stringResource(Res.string.map_no_match_all, place)
+        }
 
     MapNote(
         title = stringResource(Res.string.map_no_match_title),

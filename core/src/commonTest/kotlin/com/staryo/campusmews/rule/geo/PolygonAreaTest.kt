@@ -19,14 +19,15 @@ class PolygonAreaTest {
 
     @Test
     fun lShapeHasAreaThree() {
-        val lShape = listOf(
-            GeoLocation(0.0, 0.0),
-            GeoLocation(0.0, 2.0),
-            GeoLocation(1.0, 2.0),
-            GeoLocation(1.0, 1.0),
-            GeoLocation(2.0, 1.0),
-            GeoLocation(2.0, 0.0),
-        )
+        val lShape =
+            listOf(
+                GeoLocation(0.0, 0.0),
+                GeoLocation(0.0, 2.0),
+                GeoLocation(1.0, 2.0),
+                GeoLocation(1.0, 1.0),
+                GeoLocation(2.0, 1.0),
+                GeoLocation(2.0, 0.0),
+            )
         assertEquals(3.0, polygonArea(lShape), 1e-9)
     }
 }

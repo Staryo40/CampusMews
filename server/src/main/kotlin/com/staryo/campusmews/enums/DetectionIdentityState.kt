@@ -4,5 +4,5 @@ enum class DetectionIdentityState {
     WILD,
     SUSPECTED,
     MATCHED,
-    CONFIRMED
+    CONFIRMED,
 }

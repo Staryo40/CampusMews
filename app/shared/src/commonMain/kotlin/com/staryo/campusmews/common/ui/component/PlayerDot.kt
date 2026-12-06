@@ -19,6 +19,12 @@ fun PlayerDot(modifier: Modifier = Modifier) {
     val blue = CampusTheme.colors.blue
 
     Box(modifier.size(44.dp).background(blue.copy(alpha = 0.18f), CircleShape), contentAlignment = Alignment.Center) {
-        Box(Modifier.size(20.dp).paperShadow(CircleShape).background(blue, CircleShape).border(3.dp, Color.White, CircleShape))
+        Box(
+            Modifier
+                .size(20.dp)
+                .paperShadow(CircleShape)
+                .background(blue, CircleShape)
+                .border(3.dp, Color.White, CircleShape),
+        )
     }
 }

@@ -79,27 +79,33 @@ actual fun rememberLiveCamera(active: Boolean): LiveCamera? {
     return camera
 }
 
-private class AndroidLiveCamera(private val context: Context) : LiveCamera {
+private class AndroidLiveCamera(
+    private val context: Context,
+) : LiveCamera {
     private val prefs = context.getSharedPreferences("camera_permission", Context.MODE_PRIVATE)
     private val preview = Preview.Builder().build()
-    private val capture = ImageCapture.Builder()
-        .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
-        .setResolutionSelector(
-            ResolutionSelector.Builder()
-                .setResolutionStrategy(ResolutionStrategy(PHOTO_SIZE, ResolutionStrategy.FALLBACK_RULE_CLOSEST_LOWER_THEN_HIGHER))
-                .build(),
-        )
-        .build()
-    private val analysis = ImageAnalysis.Builder()
-        .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
-        .setOutputImageFormat(ImageAnalysis.OUTPUT_IMAGE_FORMAT_RGBA_8888)
-        .setResolutionSelector(
-            ResolutionSelector.Builder()
-                .setAspectRatioStrategy(AspectRatioStrategy.RATIO_4_3_FALLBACK_AUTO_STRATEGY)
-                .setResolutionStrategy(ResolutionStrategy(FRAME_SIZE, ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER))
-                .build(),
-        )
-        .build()
+    private val capture =
+        ImageCapture
+            .Builder()
+            .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
+            .setResolutionSelector(
+                ResolutionSelector
+                    .Builder()
+                    .setResolutionStrategy(ResolutionStrategy(PHOTO_SIZE, ResolutionStrategy.FALLBACK_RULE_CLOSEST_LOWER_THEN_HIGHER))
+                    .build(),
+            ).build()
+    private val analysis =
+        ImageAnalysis
+            .Builder()
+            .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+            .setOutputImageFormat(ImageAnalysis.OUTPUT_IMAGE_FORMAT_RGBA_8888)
+            .setResolutionSelector(
+                ResolutionSelector
+                    .Builder()
+                    .setAspectRatioStrategy(AspectRatioStrategy.RATIO_4_3_FALLBACK_AUTO_STRATEGY)
+                    .setResolutionStrategy(ResolutionStrategy(FRAME_SIZE, ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER))
+                    .build(),
+            ).build()
     private val detector by lazy {
         runCatching { CatDetector.of(context) }.onFailure { Log.w("CatDetector", "couldn't load the detector", it) }.getOrNull()
     }
@@ -119,12 +125,13 @@ private class AndroidLiveCamera(private val context: Context) : LiveCamera {
     }
 
     override val access: CameraAccess
-        get() = when {
-            !hasCamera -> CameraAccess.NoCamera
-            !allowed && asked -> CameraAccess.NotAllowed
-            streaming -> CameraAccess.Ready
-            else -> CameraAccess.Starting
-        }
+        get() =
+            when {
+                !hasCamera -> CameraAccess.NoCamera
+                !allowed && asked -> CameraAccess.NotAllowed
+                streaming -> CameraAccess.Ready
+                else -> CameraAccess.Starting
+            }
 
     fun recheck() {
         allowed = isAllowed()
@@ -147,7 +154,15 @@ private class AndroidLiveCamera(private val context: Context) : LiveCamera {
         val future = ProcessCameraProvider.getInstance(context)
         future.addListener({
             val cameras = future.get().also { provider = it }
-            val selector = if (cameras.hasCamera(CameraSelector.DEFAULT_BACK_CAMERA)) CameraSelector.DEFAULT_BACK_CAMERA else CameraSelector.DEFAULT_FRONT_CAMERA
+            val selector =
+                if (cameras.hasCamera(
+                        CameraSelector.DEFAULT_BACK_CAMERA,
+                    )
+                ) {
+                    CameraSelector.DEFAULT_BACK_CAMERA
+                } else {
+                    CameraSelector.DEFAULT_FRONT_CAMERA
+                }
             cameras.unbindAll()
             cameras.bindToLifecycle(owner, selector, preview, capture, analysis)
         }, ContextCompat.getMainExecutor(context))
@@ -160,36 +175,40 @@ private class AndroidLiveCamera(private val context: Context) : LiveCamera {
     }
 
     override fun useFlash(mode: FlashMode) {
-        capture.flashMode = when (mode) {
-            FlashMode.Auto -> ImageCapture.FLASH_MODE_AUTO
-            FlashMode.On -> ImageCapture.FLASH_MODE_ON
-            FlashMode.Off -> ImageCapture.FLASH_MODE_OFF
-        }
+        capture.flashMode =
+            when (mode) {
+                FlashMode.Auto -> ImageCapture.FLASH_MODE_AUTO
+                FlashMode.On -> ImageCapture.FLASH_MODE_ON
+                FlashMode.Off -> ImageCapture.FLASH_MODE_OFF
+            }
     }
 
     private fun look(image: ImageProxy): SeenCats? {
         val found = detector ?: return null
         val frame = upright(image)
-        val cats = runCatching { found.detect(frame) }.onFailure { Log.w("CatDetector", "couldn't look at a frame", it) }.getOrNull() ?: return null
+        val cats =
+            runCatching { found.detect(frame) }.onFailure { Log.w("CatDetector", "couldn't look at a frame", it) }.getOrNull()
+                ?: return null
 
         return SeenCats(cats, frame.width, frame.height)
     }
 
     override suspend fun takePhoto(): ByteArray? {
-        val image = suspendCancellableCoroutine<ImageProxy?> { done ->
-            capture.takePicture(
-                ContextCompat.getMainExecutor(context),
-                object : ImageCapture.OnImageCapturedCallback() {
-                    override fun onCaptureSuccess(image: ImageProxy) {
-                        done.resume(image)
-                    }
+        val image =
+            suspendCancellableCoroutine<ImageProxy?> { done ->
+                capture.takePicture(
+                    ContextCompat.getMainExecutor(context),
+                    object : ImageCapture.OnImageCapturedCallback() {
+                        override fun onCaptureSuccess(image: ImageProxy) {
+                            done.resume(image)
+                        }
 
-                    override fun onError(exception: ImageCaptureException) {
-                        done.resume(null)
-                    }
-                },
-            )
-        } ?: return null
+                        override fun onError(exception: ImageCaptureException) {
+                            done.resume(null)
+                        }
+                    },
+                )
+            } ?: return null
 
         return withContext(Dispatchers.Default) { image.use { uprightJpeg(it) } }
     }
@@ -213,10 +232,11 @@ private class AndroidLiveCamera(private val context: Context) : LiveCamera {
 }
 
 // the waiting and reveal pages draw the bytes as they are, so the photo is turned upright here instead of by EXIF
-private fun uprightJpeg(image: ImageProxy): ByteArray = ByteArrayOutputStream().use {
-    upright(image).compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, it)
-    it.toByteArray()
-}
+private fun uprightJpeg(image: ImageProxy): ByteArray =
+    ByteArrayOutputStream().use {
+        upright(image).compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, it)
+        it.toByteArray()
+    }
 
 private fun upright(image: ImageProxy): Bitmap {
     val bitmap = image.toBitmap()
@@ -226,8 +246,9 @@ private fun upright(image: ImageProxy): Bitmap {
     return Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, Matrix().apply { postRotate(turn.toFloat()) }, true)
 }
 
-private fun Context.findActivity(): Activity? = when (this) {
-    is Activity -> this
-    is ContextWrapper -> baseContext.findActivity()
-    else -> null
-}
+private fun Context.findActivity(): Activity? =
+    when (this) {
+        is Activity -> this
+        is ContextWrapper -> baseContext.findActivity()
+        else -> null
+    }

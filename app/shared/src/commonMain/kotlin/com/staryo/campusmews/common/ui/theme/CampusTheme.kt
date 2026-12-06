@@ -17,16 +17,20 @@ private val LocalReducedMotion = staticCompositionLocalOf { false }
 
 object CampusTheme {
     val colors: CampusColors
-        @Composable @ReadOnlyComposable get() = LocalCampusColors.current
+        @Composable @ReadOnlyComposable
+        get() = LocalCampusColors.current
 
     val shapes: CampusShapes
-        @Composable @ReadOnlyComposable get() = LocalCampusShapes.current
+        @Composable @ReadOnlyComposable
+        get() = LocalCampusShapes.current
 
     val type: CampusType
-        @Composable @ReadOnlyComposable get() = LocalCampusType.current
+        @Composable @ReadOnlyComposable
+        get() = LocalCampusType.current
 
     val reducedMotion: Boolean
-        @Composable @ReadOnlyComposable get() = LocalReducedMotion.current
+        @Composable @ReadOnlyComposable
+        get() = LocalReducedMotion.current
 }
 
 @Composable
@@ -37,7 +41,7 @@ fun CampusTheme(
     val colors = CampusColors()
     val shapes = CampusShapes()
     val type = campusType()
-    
+
     CompositionLocalProvider(
         LocalCampusColors provides colors,
         LocalCampusShapes provides shapes,
@@ -53,40 +57,42 @@ fun CampusTheme(
     }
 }
 
-private fun materialColorsOf(colors: CampusColors) = lightColorScheme(
-    primary = colors.terraDeep,
-    onPrimary = Color.White,
-    secondary = colors.sage,
-    onSecondary = colors.ink,
-    tertiary = colors.blue,
-    onTertiary = Color.White,
-    background = colors.paper,
-    onBackground = colors.ink,
-    surface = colors.card,
-    onSurface = colors.ink,
-    surfaceVariant = colors.paper,
-    onSurfaceVariant = colors.soft,
-    surfaceContainerLow = colors.paper,
-    surfaceContainer = colors.card,
-    surfaceContainerHigh = colors.card,
-    outline = colors.ink,
-    outlineVariant = colors.line,
-    error = colors.terraDeep,
-    onError = Color.White,
-    inverseSurface = colors.ink,
-    inverseOnSurface = colors.card,
-    scrim = colors.ink,
-)
+private fun materialColorsOf(colors: CampusColors) =
+    lightColorScheme(
+        primary = colors.terraDeep,
+        onPrimary = Color.White,
+        secondary = colors.sage,
+        onSecondary = colors.ink,
+        tertiary = colors.blue,
+        onTertiary = Color.White,
+        background = colors.paper,
+        onBackground = colors.ink,
+        surface = colors.card,
+        onSurface = colors.ink,
+        surfaceVariant = colors.paper,
+        onSurfaceVariant = colors.soft,
+        surfaceContainerLow = colors.paper,
+        surfaceContainer = colors.card,
+        surfaceContainerHigh = colors.card,
+        outline = colors.ink,
+        outlineVariant = colors.line,
+        error = colors.terraDeep,
+        onError = Color.White,
+        inverseSurface = colors.ink,
+        inverseOnSurface = colors.card,
+        scrim = colors.ink,
+    )
 
-private fun materialTypographyOf(type: CampusType) = Typography(
-    displayLarge = type.display,
-    headlineLarge = type.title,
-    headlineMedium = type.heading,
-    titleLarge = type.subheading,
-    titleMedium = type.bodyStrong,
-    bodyLarge = type.body,
-    bodyMedium = type.bodySmall,
-    labelLarge = type.bodyStrong,
-    labelMedium = type.label,
-    labelSmall = type.caption,
-)
+private fun materialTypographyOf(type: CampusType) =
+    Typography(
+        displayLarge = type.display,
+        headlineLarge = type.title,
+        headlineMedium = type.heading,
+        titleLarge = type.subheading,
+        titleMedium = type.bodyStrong,
+        bodyLarge = type.body,
+        bodyMedium = type.bodySmall,
+        labelLarge = type.bodyStrong,
+        labelMedium = type.label,
+        labelSmall = type.caption,
+    )

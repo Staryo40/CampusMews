@@ -48,8 +48,8 @@ import com.staryo.campusmews.feature.map.ui.component.MapNote
 import com.staryo.campusmews.feature.map.ui.component.SightingCard
 import com.staryo.campusmews.feature.map.ui.component.SightingDot
 import com.staryo.campusmews.feature.map.ui.component.ZoneLayer
-import com.staryo.campusmews.feature.map.ui.component.placeAt
 import com.staryo.campusmews.feature.map.ui.component.fit
+import com.staryo.campusmews.feature.map.ui.component.placeAt
 import com.staryo.campusmews.model.cat.CatPhoto
 import com.staryo.campusmews.model.common.GeoLocation
 import kotlinx.coroutines.launch
@@ -61,8 +61,10 @@ import kotlin.math.hypot
 import kotlin.uuid.Uuid
 
 private val CampusMiddle = GeoLocation(-6.8904, 107.6100)
+
 // a tap this close to a sighting dot picks it; the nearest one wins
 private const val DOT_TAP_RADIUS_DP = 24f
+
 // room the header and the card take, kept clear when the map fits the sightings
 private const val FIT_TOP_DP = 140f
 private const val FIT_BOTTOM_DP = 130f
@@ -123,29 +125,45 @@ fun CatMapContent(
             Modifier.fillMaxSize(),
             bare = state.showBorders,
             onTap = { screen, projection ->
-                val nearest = sightings
-                    .map { it to projection.toScreen(it.location) }
-                    .map { (photo, at) -> photo to hypot(at.x - screen.x, at.y - screen.y) }
-                    .filter { it.second <= DOT_TAP_RADIUS_DP }
-                    .minByOrNull { it.second }
+                val nearest =
+                    sightings
+                        .map { it to projection.toScreen(it.location) }
+                        .map { (photo, at) -> photo to hypot(at.x - screen.x, at.y - screen.y) }
+                        .filter { it.second <= DOT_TAP_RADIUS_DP }
+                        .minByOrNull { it.second }
                 onSelectPhoto(nearest?.first?.captureId)
             },
         ) { projection ->
             if (state.showBorders) {
-                ZoneLayer(state.map?.zones.orEmpty(), state.zoneTints, projection, showNames = MapLevels.forScale(camera.scale) != MapLevels.Far)
+                ZoneLayer(
+                    state.map?.zones.orEmpty(),
+                    state.zoneTints,
+                    projection,
+                    showNames =
+                        MapLevels.forScale(camera.scale) != MapLevels.Far,
+                )
             }
             state.player?.let { player -> PlayerDot(Modifier.placeAt({ projection.toScreen(player) })) }
             sightings.sortedBy { it.captureId == state.selectedPhoto }.forEach { photo ->
-                val label = stringResource(Res.string.map_sighting, photo.locationName, stringResource(Res.string.when_date, dayMonthOf(photo.takenAt), hourMinuteOf(photo.takenAt)))
+                val label =
+                    stringResource(
+                        Res.string.map_sighting,
+                        photo.locationName,
+                        stringResource(Res.string.when_date, dayMonthOf(photo.takenAt), hourMinuteOf(photo.takenAt)),
+                    )
                 key(photo.captureId) {
                     SightingDot(
                         picked = photo.captureId == state.selectedPhoto,
-                        modifier = Modifier
-                            .placeAt({ projection.toScreen(photo.location) })
-                            .semantics {
-                                contentDescription = label
-                                onClick { onSelectPhoto(photo.captureId); true }
-                            },
+                        modifier =
+                            Modifier
+                                .placeAt({ projection.toScreen(photo.location) })
+                                .semantics {
+                                    contentDescription = label
+                                    onClick {
+                                        onSelectPhoto(photo.captureId)
+                                        true
+                                    }
+                                },
                     )
                 }
             }

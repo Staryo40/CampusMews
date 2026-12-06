@@ -18,28 +18,35 @@ import kotlin.test.assertEquals
 
 class AppVersionCheckTest {
     @Test
-    fun appAtTheMinimumPasses() = ping(version = "3") { response ->
-        assertEquals(HttpStatusCode.OK, response.status)
-        assertEquals("pong", response.bodyAsText())
-    }
+    fun appAtTheMinimumPasses() =
+        ping(version = "3") { response ->
+            assertEquals(HttpStatusCode.OK, response.status)
+            assertEquals("pong", response.bodyAsText())
+        }
 
     @Test
-    fun appBelowTheMinimumIsRefusedAsTooOld() = ping(version = "2") { response ->
-        assertEquals(HttpStatusCode.UpgradeRequired, response.status)
-        assertEquals(ErrorCode.APP_TOO_OLD, ApiJson.decodeFromString<ApiError>(response.bodyAsText()).code)
-    }
+    fun appBelowTheMinimumIsRefusedAsTooOld() =
+        ping(version = "2") { response ->
+            assertEquals(HttpStatusCode.UpgradeRequired, response.status)
+            assertEquals(ErrorCode.APP_TOO_OLD, ApiJson.decodeFromString<ApiError>(response.bodyAsText()).code)
+        }
 
     @Test
-    fun callWithoutAVersionPasses() = ping(version = null) { response ->
-        assertEquals(HttpStatusCode.OK, response.status)
-    }
+    fun callWithoutAVersionPasses() =
+        ping(version = null) { response ->
+            assertEquals(HttpStatusCode.OK, response.status)
+        }
 
     @Test
-    fun unreadableVersionPasses() = ping(version = "beta") { response ->
-        assertEquals(HttpStatusCode.OK, response.status)
-    }
+    fun unreadableVersionPasses() =
+        ping(version = "beta") { response ->
+            assertEquals(HttpStatusCode.OK, response.status)
+        }
 
-    private fun ping(version: String?, check: suspend (HttpResponse) -> Unit) = testApplication {
+    private fun ping(
+        version: String?,
+        check: suspend (HttpResponse) -> Unit,
+    ) = testApplication {
         application {
             configureSerialization()
             configureAppVersionCheck(minimum = 3)

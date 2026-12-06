@@ -18,9 +18,13 @@ private val LocateShape = RoundedCornerShape(14.dp)
 
 // back to your dot; off (greyed) with no location
 @Composable
-fun LocateButton(enabled: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun LocateButton(
+    enabled: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val colors = CampusTheme.colors
-    
+
     InkSurface(onClick, LocateShape, if (enabled) colors.card else colors.paperShade, modifier.size(46.dp), enabled) {
         Icon(
             painterResource(Res.drawable.ic_locate),

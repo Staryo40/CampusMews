@@ -54,22 +54,23 @@ class CatMapViewModel(
         val knownMap = _state.value.map
         loadJob?.cancel()
         _state.update { it.copy(loading = true, failure = null) }
-        loadJob = viewModelScope.launch {
-            try {
-                coroutineScope {
-                    val map = if (knownMap == null) async { repository.mapData() } else null
-                    val detail = async { repository.detail(catId) }
-                    val loadedMap = map?.await()
-                    if (loadedMap != null) {
-                        val tints = withContext(Dispatchers.Default) { zoneColours(loadedMap.zones, ZONE_TINTS) }
-                        _state.update { it.copy(map = loadedMap, zoneTints = tints) }
+        loadJob =
+            viewModelScope.launch {
+                try {
+                    coroutineScope {
+                        val map = if (knownMap == null) async { repository.mapData() } else null
+                        val detail = async { repository.detail(catId) }
+                        val loadedMap = map?.await()
+                        if (loadedMap != null) {
+                            val tints = withContext(Dispatchers.Default) { zoneColours(loadedMap.zones, ZONE_TINTS) }
+                            _state.update { it.copy(map = loadedMap, zoneTints = tints) }
+                        }
+                        val loadedDetail = detail.await()
+                        _state.update { it.copy(detail = loadedDetail, loading = false) }
                     }
-                    val loadedDetail = detail.await()
-                    _state.update { it.copy(detail = loadedDetail, loading = false) }
+                } catch (e: ApiException) {
+                    _state.update { it.copy(loading = false, failure = failureOf(e)) }
                 }
-            } catch (e: ApiException) {
-                _state.update { it.copy(loading = false, failure = failureOf(e)) }
             }
-        }
     }
 }

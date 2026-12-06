@@ -25,13 +25,17 @@ class ProviderRedirects(
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
 ) {
     private val _busy = MutableStateFlow<SignInProvider?>(null)
+
     // signing in with a code that came back
     val busy: StateFlow<SignInProvider?> = _busy.asStateFlow()
     private val _failed = Channel<SignInProvider>(Channel.CONFLATED)
     val failed: Flow<SignInProvider> = _failed.receiveAsFlow()
 
     // a fresh state for a sign-in about to leave; only its answer is taken
-    fun expect(provider: SignInProvider, target: String): String {
+    fun expect(
+        provider: SignInProvider,
+        target: String,
+    ): String {
         val state = "$target.${Uuid.random().toHexString()}"
         pending.write("${provider.id}\n$state")
 
@@ -40,11 +44,12 @@ class ProviderRedirects(
 
     // true when the address was the answer to the waiting sign-in: a code signs in, anything else was a cancel
     fun deliver(address: String): Boolean {
-        val query = try {
-            Url(address).parameters
-        } catch (_: IllegalArgumentException) {
-            return false
-        }
+        val query =
+            try {
+                Url(address).parameters
+            } catch (_: IllegalArgumentException) {
+                return false
+            }
         val (providerId, expected) = pending.read()?.split('\n', limit = 2)?.takeIf { it.size == 2 } ?: return false
         if (query["state"] != expected) return false
         pending.clear()

@@ -36,14 +36,22 @@ fun InkControl(
 ) {
     val colors = CampusTheme.colors
     val ink = if (enabled) colors.ink else colors.soft
-    
+
     InkSurface(
         onClick = { if (!busy) onClick() },
         shape = CampusTheme.shapes.control,
-        color = if (active && enabled) activeTint else if (enabled) colors.card else colors.paper,
-        modifier = modifier
-            .then(if (active && enabled) Modifier.tilt(ACTIVE_TILT) else Modifier)
-            .then(if (contentDescription != null) Modifier.semantics { this.contentDescription = contentDescription } else Modifier),
+        color =
+            if (active && enabled) {
+                activeTint
+            } else if (enabled) {
+                colors.card
+            } else {
+                colors.paper
+            },
+        modifier =
+            modifier
+                .then(if (active && enabled) Modifier.tilt(ACTIVE_TILT) else Modifier)
+                .then(if (contentDescription != null) Modifier.semantics { this.contentDescription = contentDescription } else Modifier),
         enabled = enabled,
     ) {
         Row(

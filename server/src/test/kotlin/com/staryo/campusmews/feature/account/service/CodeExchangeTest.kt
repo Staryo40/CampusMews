@@ -13,20 +13,32 @@ import kotlin.test.assertTrue
 // the providers' token and user endpoints, played by a local server
 class CodeExchangeTest {
     private val forms = mutableListOf<String>()
-    private val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0).apply {
-        createContext("/token") { exchange ->
-            val form = exchange.requestBody.readBytes().decodeToString().also { forms += it }
-            val (status, body) = if ("code=good" in form) 200 to """{"access_token":"gh-token","id_token":"not-a-jwt"}""" else 200 to """{"error":"bad_verification_code"}"""
-            exchange.sendResponseHeaders(status, 0)
-            exchange.responseBody.use { it.write(body.encodeToByteArray()) }
+    private val server =
+        HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0).apply {
+            createContext("/token") { exchange ->
+                val form =
+                    exchange.requestBody
+                        .readBytes()
+                        .decodeToString()
+                        .also { forms += it }
+                val (status, body) =
+                    if ("code=good" in
+                        form
+                    ) {
+                        200 to """{"access_token":"gh-token","id_token":"not-a-jwt"}"""
+                    } else {
+                        200 to """{"error":"bad_verification_code"}"""
+                    }
+                exchange.sendResponseHeaders(status, 0)
+                exchange.responseBody.use { it.write(body.encodeToByteArray()) }
+            }
+            createContext("/user") { exchange ->
+                val signedIn = exchange.requestHeaders.getFirst("Authorization") == "Bearer gh-token"
+                exchange.sendResponseHeaders(if (signedIn) 200 else 401, 0)
+                exchange.responseBody.use { it.write((if (signedIn) """{"id":583231,"login":"octocat"}""" else "{}").encodeToByteArray()) }
+            }
+            start()
         }
-        createContext("/user") { exchange ->
-            val signedIn = exchange.requestHeaders.getFirst("Authorization") == "Bearer gh-token"
-            exchange.sendResponseHeaders(if (signedIn) 200 else 401, 0)
-            exchange.responseBody.use { it.write((if (signedIn) """{"id":583231,"login":"octocat"}""" else "{}").encodeToByteArray()) }
-        }
-        start()
-    }
     private val base = "http://127.0.0.1:${server.address.port}"
     private val client = OAuthClient("client-id", "client-secret")
 
@@ -37,7 +49,8 @@ class CodeExchangeTest {
 
     @Test
     fun aGitHubCodeBecomesTheAccountId() {
-        val verifier = GitHubIdentityVerifier(client, "http://localhost:8080/auth/github/callback", tokenUrl = "$base/token", userUrl = "$base/user")
+        val verifier =
+            GitHubIdentityVerifier(client, "http://localhost:8080/auth/github/callback", tokenUrl = "$base/token", userUrl = "$base/user")
 
         assertEquals("583231", verifier.accountIdOf("good", CredentialKind.CODE))
         assertEquals(true, forms.single().contains("client_secret=client-secret"))
@@ -70,7 +83,8 @@ class CodeExchangeTest {
     @Test
     fun aDesktopGoogleCodeIsExchangedWithTheDesktopClientAndItsVerifier() {
         val desktop = OAuthClient("desktop-id", "desktop-secret")
-        val verifier = GoogleIdentityVerifier(listOf("desktop-id"), web = client, desktop = desktop, redirectUri = "unused", tokenUrl = "$base/token")
+        val verifier =
+            GoogleIdentityVerifier(listOf("desktop-id"), web = client, desktop = desktop, redirectUri = "unused", tokenUrl = "$base/token")
 
         verifier.accountIdOf("good", CredentialKind.CODE, Loopback("http://127.0.0.1:5123/", "pkce-verifier"))
 
@@ -81,7 +95,8 @@ class CodeExchangeTest {
 
     @Test
     fun aDesktopGitHubCodeGoesBackToItsOwnAddress() {
-        val verifier = GitHubIdentityVerifier(client, "http://localhost:8080/auth/github/callback", tokenUrl = "$base/token", userUrl = "$base/user")
+        val verifier =
+            GitHubIdentityVerifier(client, "http://localhost:8080/auth/github/callback", tokenUrl = "$base/token", userUrl = "$base/user")
 
         assertEquals("583231", verifier.accountIdOf("good", CredentialKind.CODE, Loopback("http://127.0.0.1:5123/", "pkce-verifier")))
         assertTrue("redirect_uri=http%3A%2F%2F127.0.0.1%3A5123%2F" in forms.single())

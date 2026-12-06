@@ -42,46 +42,50 @@ class CollectionRoutesTest {
     }
 
     @Test
-    fun collectionHoldsOnlyOwnCatches() = testApplication {
-        application { module(TestServer.modules(database)) }
-        
-        val mine = client.get("/api/me/collection") { bearerAuth(TestServer.tokens.issueAccessToken(staryo)) }
-        val theirs = client.get("/api/me/collection") { bearerAuth(TestServer.tokens.issueAccessToken(randy)) }
-        
-        assertEquals(listOf(gary), ApiJson.decodeFromString<List<CatSummary>>(mine.bodyAsText()).map { it.id })
-        assertEquals(emptyList(), ApiJson.decodeFromString<List<CatSummary>>(theirs.bodyAsText()))
-    }
+    fun collectionHoldsOnlyOwnCatches() =
+        testApplication {
+            application { module(TestServer.modules(database)) }
 
-    @Test
-    fun statsCountCatsAndPhotos() = testApplication {
-        application { module(TestServer.modules(database)) }
-        rows.detect(rows.capture(staryo, "gary-again.jpg"), gary, MATCHED, revealed = true)
-        
-        val response = client.get("/api/me/stats") { bearerAuth(TestServer.tokens.issueAccessToken(staryo)) }
-        val stats = ApiJson.decodeFromString<PlayerStats>(response.bodyAsText())
-        
-        assertEquals(1, stats.catsMet)
-        assertEquals(2, stats.photosThisWeek)
-        assertEquals(gary, stats.metMost!!.catId)
-    }
+            val mine = client.get("/api/me/collection") { bearerAuth(TestServer.tokens.issueAccessToken(staryo)) }
+            val theirs = client.get("/api/me/collection") { bearerAuth(TestServer.tokens.issueAccessToken(randy)) }
 
-    @Test
-    fun historyListsOwnCaptures() = testApplication {
-        application { module(TestServer.modules(database)) }
-        
-        val response = client.get("/api/me/captures") { bearerAuth(TestServer.tokens.issueAccessToken(staryo)) }
-        val entry = ApiJson.decodeFromString<List<CaptureHistoryEntry>>(response.bodyAsText()).single()
-        
-        assertEquals(garyCapture, entry.captureId)
-        assertEquals("Gary", entry.mainCatName)
-    }
-
-    @Test
-    fun guestIsNotSignedIn() = testApplication {
-        application { module(TestServer.modules(database)) }
-        
-        for (path in listOf("/api/me/collection", "/api/me/stats", "/api/me/captures")) {
-            assertError(HttpStatusCode.Unauthorized, ErrorCode.NOT_SIGNED_IN, client.get(path))
+            assertEquals(listOf(gary), ApiJson.decodeFromString<List<CatSummary>>(mine.bodyAsText()).map { it.id })
+            assertEquals(emptyList(), ApiJson.decodeFromString<List<CatSummary>>(theirs.bodyAsText()))
         }
-    }
+
+    @Test
+    fun statsCountCatsAndPhotos() =
+        testApplication {
+            application { module(TestServer.modules(database)) }
+            rows.detect(rows.capture(staryo, "gary-again.jpg"), gary, MATCHED, revealed = true)
+
+            val response = client.get("/api/me/stats") { bearerAuth(TestServer.tokens.issueAccessToken(staryo)) }
+            val stats = ApiJson.decodeFromString<PlayerStats>(response.bodyAsText())
+
+            assertEquals(1, stats.catsMet)
+            assertEquals(2, stats.photosThisWeek)
+            assertEquals(gary, stats.metMost!!.catId)
+        }
+
+    @Test
+    fun historyListsOwnCaptures() =
+        testApplication {
+            application { module(TestServer.modules(database)) }
+
+            val response = client.get("/api/me/captures") { bearerAuth(TestServer.tokens.issueAccessToken(staryo)) }
+            val entry = ApiJson.decodeFromString<List<CaptureHistoryEntry>>(response.bodyAsText()).single()
+
+            assertEquals(garyCapture, entry.captureId)
+            assertEquals("Gary", entry.mainCatName)
+        }
+
+    @Test
+    fun guestIsNotSignedIn() =
+        testApplication {
+            application { module(TestServer.modules(database)) }
+
+            for (path in listOf("/api/me/collection", "/api/me/stats", "/api/me/captures")) {
+                assertError(HttpStatusCode.Unauthorized, ErrorCode.NOT_SIGNED_IN, client.get(path))
+            }
+        }
 }

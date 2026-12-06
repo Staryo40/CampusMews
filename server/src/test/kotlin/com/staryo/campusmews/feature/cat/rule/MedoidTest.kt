@@ -1,7 +1,7 @@
 package com.staryo.campusmews.feature.cat.rule
 
-import com.staryo.campusmews.rule.geo.haversineM
 import com.staryo.campusmews.model.common.GeoLocation
+import com.staryo.campusmews.rule.geo.haversineM
 import kotlin.test.Test
 import kotlin.test.assertNull
 import kotlin.test.assertTrue

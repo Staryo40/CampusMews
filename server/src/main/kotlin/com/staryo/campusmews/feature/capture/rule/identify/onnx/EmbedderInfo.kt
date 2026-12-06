@@ -21,7 +21,7 @@ data class EmbedderInfo(
         fun read(folder: Path): EmbedderInfo {
             val json = Json.parseToJsonElement(folder.resolve("model.json").readText()).jsonObject
             val input = json["input"]!!.jsonObject
-            
+
             return EmbedderInfo(
                 name = json["name"]!!.jsonPrimitive.content,
                 inputName = input["name"]!!.jsonPrimitive.content,

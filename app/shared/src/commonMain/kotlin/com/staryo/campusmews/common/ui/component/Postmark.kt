@@ -51,17 +51,22 @@ fun Postmark(
 ) {
     val measurer = rememberTextMeasurer()
     val font = CampusTheme.type.bodyStrong.fontFamily
-    
+
     Canvas(modifier.size(size)) {
         val unit = this.size.minDimension / BOARD
-        fun style(units: Float, weight: FontWeight, spacing: Float = 0f) = TextStyle(
+
+        fun style(
+            units: Float,
+            weight: FontWeight,
+            spacing: Float = 0f,
+        ) = TextStyle(
             fontFamily = font,
             fontWeight = weight,
             fontSize = (units * unit).toSp(),
             letterSpacing = (spacing * unit).toSp(),
             color = color,
         )
-        
+
         drawCircle(color, 55f * unit, Offset(CENTRE * unit, CENTRE * unit), style = Stroke(2.6f * unit))
         drawCircle(color, 33f * unit, Offset(CENTRE * unit, CENTRE * unit), style = Stroke(1.6f * unit))
         drawCircle(color, 2.2f * unit, Offset(16f * unit, 73.4f * unit))
@@ -73,13 +78,25 @@ fun Postmark(
     }
 }
 
-private fun DrawScope.drawCentred(measurer: TextMeasurer, text: String, style: TextStyle, baseline: Float) {
+private fun DrawScope.drawCentred(
+    measurer: TextMeasurer,
+    text: String,
+    style: TextStyle,
+    baseline: Float,
+) {
     val layout = measurer.measure(text, style)
     drawText(layout, topLeft = Offset(size.width / 2 - layout.size.width / 2, baseline - layout.firstBaseline))
 }
 
 // letters sit with their baseline on the arc, centred on its top (or bottom) point, reading left to right
-private fun DrawScope.drawArcText(measurer: TextMeasurer, text: String, style: TextStyle, radius: Float, unit: Float, onTop: Boolean) {
+private fun DrawScope.drawArcText(
+    measurer: TextMeasurer,
+    text: String,
+    style: TextStyle,
+    radius: Float,
+    unit: Float,
+    onTop: Boolean,
+) {
     val letters = text.map { measurer.measure(it.toString(), style) }
     val total = letters.sumOf { it.size.width.toDouble() }.toFloat()
     val centre = Offset(CENTRE * unit, CENTRE * unit)

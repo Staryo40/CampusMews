@@ -81,11 +81,11 @@ fun SummaryHero(
     val size = photo?.intrinsicSize?.let { IntSize(it.width.roundToInt(), it.height.roundToInt()) }
     val aspect = size?.let(::heroAspectOf) ?: (3f / 4f)
     val date = dayMonthOf(summary.takenAt)
-    
+
     val zone: @Composable (@Composable () -> Unit) -> Unit = { body ->
         if (paper) GraphPaperZone(modifier.fillMaxWidth(), bottomEdge = true) { body() } else Box(modifier.fillMaxWidth()) { body() }
     }
-    
+
     zone {
         Column(
             Modifier.fillMaxWidth().padding(top = topInset + 28.dp, bottom = 14.dp),
@@ -95,11 +95,12 @@ fun SummaryHero(
                 Polaroid(
                     cropOf(photo, size, selected, aspect),
                     Modifier.width(width).tilt(-2f),
-                    caption = if (selected == null) {
-                        stringResource(Res.string.summary_whole_photo)
-                    } else {
-                        stringResource(Res.string.summary_caption, selected.cat.displayName, date)
-                    },
+                    caption =
+                        if (selected == null) {
+                            stringResource(Res.string.summary_whole_photo)
+                        } else {
+                            stringResource(Res.string.summary_caption, selected.cat.displayName, date)
+                        },
                     wide = aspect > 1f,
                 )
                 Postmark(
@@ -107,7 +108,12 @@ fun SummaryHero(
                     line1 = date.uppercase(),
                     line2 = hourMinuteOf(summary.takenAt),
                     size = 92.dp,
-                    modifier = Modifier.align(Alignment.BottomEnd).offset(x = 18.dp, y = (-16).dp).graphicsLayer { rotationZ = -12f; alpha = 0.92f },
+                    modifier =
+                        Modifier.align(Alignment.BottomEnd).offset(x = 18.dp, y = (-16).dp).graphicsLayer {
+                            rotationZ = -12f
+                            alpha =
+                                0.92f
+                        },
                 )
             }
             Row(
@@ -132,30 +138,54 @@ fun SummaryHero(
     }
 }
 
-private fun cropOf(photo: Painter?, size: IntSize?, selected: CatReveal?, aspect: Float): Painter {
+private fun cropOf(
+    photo: Painter?,
+    size: IntSize?,
+    selected: CatReveal?,
+    aspect: Float,
+): Painter {
     if (photo == null || size == null) return ColorPainter(Color.Transparent)
-    
+
     return CropPainter(photo, if (selected == null) centreCropOf(size, aspect) else paddedCropOf(selected.box, size, aspect))
 }
 
 // the switcher's first tile: a tiny polaroid of the whole photo
 @Composable
-private fun WholePhotoThumb(photo: Painter?, active: Boolean, aspect: Float, onClick: () -> Unit) {
+private fun WholePhotoThumb(
+    photo: Painter?,
+    active: Boolean,
+    aspect: Float,
+    onClick: () -> Unit,
+) {
     val colors = CampusTheme.colors
-    val frame = if (active) {
-        Modifier.tilt(-4f).hardShadow(ThumbShape, colors.ink, CampusTheme.shapes.hardShadow).background(colors.polaroid, ThumbShape).border(CampusTheme.shapes.outline, colors.ink, ThumbShape)
-    } else {
-        Modifier.paperShadow(ThumbShape).background(colors.polaroid, ThumbShape)
-    }
+    val frame =
+        if (active) {
+            Modifier
+                .tilt(
+                    -4f,
+                ).hardShadow(
+                    ThumbShape,
+                    colors.ink,
+                    CampusTheme.shapes.hardShadow,
+                ).background(colors.polaroid, ThumbShape)
+                .border(CampusTheme.shapes.outline, colors.ink, ThumbShape)
+        } else {
+            Modifier.paperShadow(ThumbShape).background(colors.polaroid, ThumbShape)
+        }
     val (width, height) = if (aspect > 1f) 58.dp to 46.dp else 44.dp to 58.dp
-    
+
     Column(
         Modifier.clickable(role = Role.Button, onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Box(Modifier.size(width, height).then(frame).padding(start = 3.dp, end = 3.dp, top = 3.dp, bottom = 9.dp)) {
-            Image(photo ?: ColorPainter(colors.line), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxWidth().fillMaxHeight())
+            Image(
+                photo ?: ColorPainter(colors.line),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxWidth().fillMaxHeight(),
+            )
         }
         Text(
             stringResource(Res.string.summary_photo),

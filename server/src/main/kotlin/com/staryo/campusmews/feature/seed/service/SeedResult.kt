@@ -5,7 +5,14 @@ sealed interface SeedResult {
 
     data object AlreadySeeded : SeedResult
 
-    data class Seeded(val cats: Int, val photos: Int, val skipped: List<SkippedPhoto>) : SeedResult
+    data class Seeded(
+        val cats: Int,
+        val photos: Int,
+        val skipped: List<SkippedPhoto>,
+    ) : SeedResult
 }
 
-data class SkippedPhoto(val path: String, val reason: String)
+data class SkippedPhoto(
+    val path: String,
+    val reason: String,
+)

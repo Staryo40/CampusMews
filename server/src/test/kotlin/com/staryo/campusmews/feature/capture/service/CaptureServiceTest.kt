@@ -8,15 +8,15 @@ import com.staryo.campusmews.db.table.Captures
 import com.staryo.campusmews.db.table.CatProfiles
 import com.staryo.campusmews.db.table.Detections
 import com.staryo.campusmews.enums.DetectionIdentityState
-import com.staryo.campusmews.feature.cat.repository.CatRepository
-import com.staryo.campusmews.feature.cat.service.CatService
 import com.staryo.campusmews.feature.capture.repository.CaptureRepository
-import com.staryo.campusmews.feature.common.rule.TestImages.image
-import com.staryo.campusmews.feature.common.rule.TestImages.jpeg
 import com.staryo.campusmews.feature.capture.rule.identify.IdentifiedCat
 import com.staryo.campusmews.feature.capture.rule.match.MatchFixtures
 import com.staryo.campusmews.feature.capture.rule.match.score.FloorPenaltyFormula
+import com.staryo.campusmews.feature.cat.repository.CatRepository
+import com.staryo.campusmews.feature.cat.service.CatService
 import com.staryo.campusmews.feature.collection.repository.CollectionRepository
+import com.staryo.campusmews.feature.common.rule.TestImages.image
+import com.staryo.campusmews.feature.common.rule.TestImages.jpeg
 import com.staryo.campusmews.feature.common.service.CleanupService
 import com.staryo.campusmews.feature.zone.repository.ZoneRepository
 import com.staryo.campusmews.model.capture.RevealTier
@@ -24,8 +24,6 @@ import com.staryo.campusmews.model.common.Box
 import com.staryo.campusmews.model.common.GeoLocation
 import com.staryo.campusmews.protocol.error.ErrorCode
 import com.staryo.campusmews.storage.LocalImageUrls
-import kotlin.test.assertFalse
-import kotlin.test.assertNotNull
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.jdbc.Database
 import org.jetbrains.exposed.v1.jdbc.selectAll
@@ -36,6 +34,8 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.uuid.Uuid
@@ -83,16 +83,24 @@ class CaptureServiceTest {
 
     private fun vector(cosine: Float) = floatArrayOf(cosine, sqrt(1 - cosine * cosine), 0f)
 
-    private fun cat(vector: FloatArray, score: Float = 0.9f, at: Box = box) = IdentifiedCat(at, 15, score, vector, "test")
+    private fun cat(
+        vector: FloatArray,
+        score: Float = 0.9f,
+        at: Box = box,
+    ) = IdentifiedCat(at, 15, score, vector, "test")
 
-    private fun knownCat(name: String, state: DetectionIdentityState = DetectionIdentityState.MATCHED): Uuid = transaction(database) {
-        val repository = CaptureRepository()
-        val profile = CatRepository().createProfile()
-        val capture = repository.insertCapture(rows.user("seed-$name"), "seed-$name.jpg", onCampus)
-        val detection = repository.insertDetection(capture, box, profile, state, isRevealed = true)
-        repository.insertEmbedding(detection, "test", vector(1f))
-        profile
-    }
+    private fun knownCat(
+        name: String,
+        state: DetectionIdentityState = DetectionIdentityState.MATCHED,
+    ): Uuid =
+        transaction(database) {
+            val repository = CaptureRepository()
+            val profile = CatRepository().createProfile()
+            val capture = repository.insertCapture(rows.user("seed-$name"), "seed-$name.jpg", onCampus)
+            val detection = repository.insertDetection(capture, box, profile, state, isRevealed = true)
+            repository.insertEmbedding(detection, "test", vector(1f))
+            profile
+        }
 
     private fun captureCount(): Long = transaction(database) { Captures.selectAll().count() }
 
@@ -133,16 +141,18 @@ class CaptureServiceTest {
     @Test
     fun matchedCatIsRevealedAndOtherWildCatIsHidden() {
         val gary = knownCat("gary")
-        identifier.cats = listOf(
-            cat(floatArrayOf(0f, 0f, 1f), score = 0.99f, at = Box(0, 0, 10, 10)),
-            cat(vector(1f), score = 0.5f, at = Box(20, 0, 30, 10)),
-        )
+        identifier.cats =
+            listOf(
+                cat(floatArrayOf(0f, 0f, 1f), score = 0.99f, at = Box(0, 0, 10, 10)),
+                cat(vector(1f), score = 0.5f, at = Box(20, 0, 30, 10)),
+            )
         val summary = service().upload(me, photo, onCampus)
         assertEquals(gary, summary.main.cat.id)
         assertTrue(summary.others.isEmpty())
-        val revealed = transaction(database) {
-            Detections.selectAll().where { Detections.captureId eq summary.captureId }.map { it[Detections.isRevealed] }
-        }
+        val revealed =
+            transaction(database) {
+                Detections.selectAll().where { Detections.captureId eq summary.captureId }.map { it[Detections.isRevealed] }
+            }
         assertEquals(listOf(false, true), revealed.sorted())
     }
 
@@ -287,7 +297,7 @@ class CaptureServiceTest {
         identifier.cats = listOf(cat(vector(1f)))
         val upload = service().upload(me, photo, onCampus)
         val imageKey = images.photos.single()
-        
+
         assertTrue(service().delete(upload.captureId, me))
         assertEquals(0, captureCount())
         assertEquals(listOf(imageKey), images.deletedPhotos)
@@ -297,7 +307,7 @@ class CaptureServiceTest {
     fun someoneElsesPhotoCannotBeDeleted() {
         identifier.cats = listOf(cat(vector(1f)))
         val upload = service().upload(me, photo, onCampus)
-        
+
         assertFalse(service().delete(upload.captureId, rows.user("other")))
         assertFalse(service().delete(Uuid.random(), me))
         assertEquals(1, captureCount())
@@ -308,7 +318,7 @@ class CaptureServiceTest {
     fun catWhoseOnlyPhotoItWasDisappears() {
         identifier.cats = listOf(cat(vector(1f)))
         val upload = service().upload(me, photo, onCampus)
-        
+
         service().delete(upload.captureId, me)
         assertNull(transaction(database) { CatRepository().profile(upload.main.cat.id) })
     }
@@ -319,7 +329,7 @@ class CaptureServiceTest {
         identifier.cats = listOf(cat(vector(1f)))
         val upload = service().upload(me, photo, onCampus)
         transaction(database) { CatProfiles.update({ CatProfiles.id eq gary }) { it[coverCaptureId] = upload.captureId } }
-        
+
         service().delete(upload.captureId, me)
         val profile = transaction(database) { CatRepository().profile(gary) }
         assertNotNull(profile)

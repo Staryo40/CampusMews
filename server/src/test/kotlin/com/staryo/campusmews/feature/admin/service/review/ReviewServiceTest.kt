@@ -4,10 +4,10 @@ import com.staryo.campusmews.db.TestDatabase
 import com.staryo.campusmews.enums.DetectionIdentityState
 import com.staryo.campusmews.feature.admin.AdminRows
 import com.staryo.campusmews.feature.admin.repository.AdminRepository
-import com.staryo.campusmews.feature.cat.repository.CatRepository
 import com.staryo.campusmews.feature.capture.rule.match.MatchFixtures
 import com.staryo.campusmews.feature.capture.rule.match.score.FloorPenaltyFormula
 import com.staryo.campusmews.feature.capture.service.FakeIdentifier
+import com.staryo.campusmews.feature.cat.repository.CatRepository
 import com.staryo.campusmews.feature.zone.repository.ZoneRepository
 import com.staryo.campusmews.storage.LocalImageUrls
 import kotlin.test.BeforeTest
@@ -24,16 +24,17 @@ class ReviewServiceTest {
         val database = TestDatabase.fresh()
         val settings = MatchFixtures.settings()
         rows = AdminRows(database)
-        service = ReviewService(
-            database = database,
-            adminRepository = AdminRepository(),
-            catRepository = CatRepository(),
-            zoneRepository = ZoneRepository(),
-            identifier = FakeIdentifier(),
-            imageUrls = LocalImageUrls("http://test"),
-            matchSettings = settings,
-            formula = FloorPenaltyFormula(settings.locationFloorM, settings.locationWeightPer100m),
-        )
+        service =
+            ReviewService(
+                database = database,
+                adminRepository = AdminRepository(),
+                catRepository = CatRepository(),
+                zoneRepository = ZoneRepository(),
+                identifier = FakeIdentifier(),
+                imageUrls = LocalImageUrls("http://test"),
+                matchSettings = settings,
+                formula = FloorPenaltyFormula(settings.locationFloorM, settings.locationWeightPer100m),
+            )
     }
 
     @Test
@@ -64,7 +65,12 @@ class ReviewServiceTest {
         rows.photo(duplicate, DetectionIdentityState.CONFIRMED, rows.vector(0.99f))
         rows.photo(rows.profile(), DetectionIdentityState.WILD, rows.vector(1f))
 
-        val top = service.queue().single().suggestions.first()
+        val top =
+            service
+                .queue()
+                .single()
+                .suggestions
+                .first()
         assertEquals(established, top.profileId)
         assertEquals(5, top.sightings)
         assertEquals("Gary", top.name)

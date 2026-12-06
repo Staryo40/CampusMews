@@ -16,12 +16,13 @@ internal class RecordingEngine(
     private val answers: List<Pair<HttpStatusCode, String>> = emptyList(),
 ) {
     val requests = mutableListOf<HttpRequestData>()
-    
-    val engine = MockEngine { request ->
-        val (answerStatus, answerBody) = answers.getOrElse(requests.size) { status to answer }
-        requests += request
-        respond(answerBody, answerStatus, headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()))
-    }
+
+    val engine =
+        MockEngine { request ->
+            val (answerStatus, answerBody) = answers.getOrElse(requests.size) { status to answer }
+            requests += request
+            respond(answerBody, answerStatus, headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()))
+        }
 
     val request: HttpRequestData get() = requests.single()
 

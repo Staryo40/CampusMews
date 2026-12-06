@@ -29,63 +29,72 @@ import kotlin.test.assertEquals
 
 class ErrorResponsesTest {
     @Test
-    fun accountRejectionKeepsItsCode() = testApplication {
-        application { failingApp() }
-        
-        assertError(HttpStatusCode.Conflict, ErrorCode.USERNAME_TAKEN, client.get("/taken"))
-    }
+    fun accountRejectionKeepsItsCode() =
+        testApplication {
+            application { failingApp() }
 
-    @Test
-    fun captureRejectionKeepsItsCode() = testApplication {
-        application { failingApp() }
-        
-        assertError(HttpStatusCode.Forbidden, ErrorCode.OUTSIDE_CAMPUS, client.get("/outside"))
-    }
-
-    @Test
-    fun malformedBodyIsAnInvalidRequest() = testApplication {
-        application { failingApp() }
-        
-        val response = client.post("/username") {
-            contentType(ContentType.Application.Json)
-            setBody("""{"name": "Staryo"}""")
+            assertError(HttpStatusCode.Conflict, ErrorCode.USERNAME_TAKEN, client.get("/taken"))
         }
-        
-        assertError(HttpStatusCode.BadRequest, ErrorCode.INVALID_REQUEST, response)
-    }
 
     @Test
-    fun wellFormedBodyIsAccepted() = testApplication {
-        application { failingApp() }
-        
-        val response = client.post("/username") {
-            contentType(ContentType.Application.Json)
-            setBody("""{"username": "Staryo", "extra": 1}""")
+    fun captureRejectionKeepsItsCode() =
+        testApplication {
+            application { failingApp() }
+
+            assertError(HttpStatusCode.Forbidden, ErrorCode.OUTSIDE_CAMPUS, client.get("/outside"))
         }
-        
-        assertEquals(HttpStatusCode.OK, response.status)
-    }
 
     @Test
-    fun missingThingIsNotFound() = testApplication {
-        application { failingApp() }
-        
-        assertError(HttpStatusCode.NotFound, ErrorCode.NOT_FOUND, client.get("/missing"))
-    }
+    fun malformedBodyIsAnInvalidRequest() =
+        testApplication {
+            application { failingApp() }
+
+            val response =
+                client.post("/username") {
+                    contentType(ContentType.Application.Json)
+                    setBody("""{"name": "Staryo"}""")
+                }
+
+            assertError(HttpStatusCode.BadRequest, ErrorCode.INVALID_REQUEST, response)
+        }
 
     @Test
-    fun unknownUrlIsNotFound() = testApplication {
-        application { failingApp() }
-        
-        assertError(HttpStatusCode.NotFound, ErrorCode.NOT_FOUND, client.get("/no-such-route"))
-    }
+    fun wellFormedBodyIsAccepted() =
+        testApplication {
+            application { failingApp() }
+
+            val response =
+                client.post("/username") {
+                    contentType(ContentType.Application.Json)
+                    setBody("""{"username": "Staryo", "extra": 1}""")
+                }
+
+            assertEquals(HttpStatusCode.OK, response.status)
+        }
 
     @Test
-    fun crashIsAServerErrorWithoutDetails() = testApplication {
-        application { failingApp() }
-        
-        assertError(HttpStatusCode.InternalServerError, ErrorCode.SERVER_ERROR, client.get("/crash"))
-    }
+    fun missingThingIsNotFound() =
+        testApplication {
+            application { failingApp() }
+
+            assertError(HttpStatusCode.NotFound, ErrorCode.NOT_FOUND, client.get("/missing"))
+        }
+
+    @Test
+    fun unknownUrlIsNotFound() =
+        testApplication {
+            application { failingApp() }
+
+            assertError(HttpStatusCode.NotFound, ErrorCode.NOT_FOUND, client.get("/no-such-route"))
+        }
+
+    @Test
+    fun crashIsAServerErrorWithoutDetails() =
+        testApplication {
+            application { failingApp() }
+
+            assertError(HttpStatusCode.InternalServerError, ErrorCode.SERVER_ERROR, client.get("/crash"))
+        }
 
     private fun Application.failingApp() {
         module(TestServer.modules(TestDatabase.fresh()))
@@ -101,7 +110,11 @@ class ErrorResponsesTest {
         }
     }
 
-    private suspend fun assertError(status: HttpStatusCode, code: ErrorCode, response: HttpResponse) {
+    private suspend fun assertError(
+        status: HttpStatusCode,
+        code: ErrorCode,
+        response: HttpResponse,
+    ) {
         assertEquals(status, response.status)
         assertEquals(ApiError(code), ApiJson.decodeFromString<ApiError>(response.bodyAsText()))
     }

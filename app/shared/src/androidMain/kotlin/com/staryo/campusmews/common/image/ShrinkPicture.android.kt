@@ -7,6 +7,6 @@ import java.io.ByteArrayOutputStream
 
 actual fun Image.toJpeg(): ByteArray? {
     val out = ByteArrayOutputStream()
-    
+
     return if (toBitmap().compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, out)) out.toByteArray() else null
 }

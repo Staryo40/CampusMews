@@ -77,7 +77,12 @@ internal fun Toast(
             .padding(start = 15.dp, end = if (action == null) 15.dp else 3.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(message, style = CampusTheme.type.bodyStrong, color = colors.card, modifier = Modifier.padding(vertical = 10.dp).weight(1f, fill = false))
+        Text(
+            message,
+            style = CampusTheme.type.bodyStrong,
+            color = colors.card,
+            modifier = Modifier.padding(vertical = 10.dp).weight(1f, fill = false),
+        )
         action?.let {
             Box(
                 Modifier

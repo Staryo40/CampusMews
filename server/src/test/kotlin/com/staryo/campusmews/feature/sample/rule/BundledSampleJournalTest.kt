@@ -23,7 +23,7 @@ class BundledSampleJournalTest {
     fun everyPhotoNamesKnownPlayersAndCats() {
         val players = journal.players.map { it.key }.toSet()
         val cats = journal.cats.map { it.key }.toSet()
-        
+
         assertTrue(journal.photos.all { it.player in players })
         assertTrue(journal.photos.flatMap { it.cats }.all { it.cat in cats && (it.firstGuess?.cat ?: it.cat) in cats })
     }

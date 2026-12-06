@@ -21,7 +21,7 @@ class SampleCatVectorTest {
     @Test
     fun vectorHasUnitLength() {
         val length = sqrt(sampleCatVector("cat87", 1024).sumOf { (it * it).toDouble() })
-        
+
         assertTrue(abs(length - 1.0) < 1e-4)
     }
 }

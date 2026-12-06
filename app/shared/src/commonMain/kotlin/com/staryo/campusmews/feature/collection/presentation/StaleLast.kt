@@ -8,8 +8,11 @@ import kotlin.time.Instant
 private val STALE_AFTER = 30.days
 
 // cats seen lately first, then the ones not seen in a while; each part keeps its order
-fun staleLast(cats: List<CatSummary>, now: Instant): List<CatSummary> {
+fun staleLast(
+    cats: List<CatSummary>,
+    now: Instant,
+): List<CatSummary> {
     val (recent, stale) = cats.partition { now - it.lastSeenAt <= STALE_AFTER }
-    
+
     return recent + stale
 }

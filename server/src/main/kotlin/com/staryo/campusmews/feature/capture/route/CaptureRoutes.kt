@@ -44,11 +44,13 @@ fun Route.captureRoutes() {
             val id = idOf(call, "id")
             val deleted = blocking { captureService.delete(id, playerIdOf(call)) }
             if (!deleted) throw NotFoundException()
-            
+
             call.respond(HttpStatusCode.NoContent)
         }
     }
 }
 
-private fun coordinateOf(form: PhotoForm, name: String): Double =
-    form.fields[name]?.toDoubleOrNull() ?: throw BadRequestException("Missing or invalid $name")
+private fun coordinateOf(
+    form: PhotoForm,
+    name: String,
+): Double = form.fields[name]?.toDoubleOrNull() ?: throw BadRequestException("Missing or invalid $name")

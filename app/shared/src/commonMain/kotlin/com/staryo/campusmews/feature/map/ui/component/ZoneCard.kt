@@ -53,8 +53,11 @@ fun ZoneCard(
     modifier: Modifier = Modifier,
 ) {
     val colors = CampusTheme.colors
-    val metFirst = cats.sortedWith(compareByDescending<CatSummary> { !signedIn || it.caughtByMe == true }.thenBy { it.displayName.lowercase() })
-    
+    val metFirst =
+        cats.sortedWith(
+            compareByDescending<CatSummary> { !signedIn || it.caughtByMe == true }.thenBy { it.displayName.lowercase() },
+        )
+
     Column(
         modifier
             .fillMaxWidth()
@@ -87,26 +90,45 @@ fun ZoneCard(
                 }
             }
         }
-        onShowOnly?.let { CampusButton(stringResource(Res.string.map_zone_show_only, zone), it, Modifier.fillMaxWidth().padding(top = 8.dp)) }
+        onShowOnly?.let {
+            CampusButton(
+                stringResource(Res.string.map_zone_show_only, zone),
+                it,
+                Modifier.fillMaxWidth().padding(top = 8.dp),
+            )
+        }
     }
 }
 
 // "2 cats usually here · 1 met, 1 to meet"; guests have no met state
 @Composable
-private fun CountLine(cats: List<CatSummary>, signedIn: Boolean, modifier: Modifier = Modifier) {
+private fun CountLine(
+    cats: List<CatSummary>,
+    signedIn: Boolean,
+    modifier: Modifier = Modifier,
+) {
     val colors = CampusTheme.colors
     val strong = CampusTheme.type.bodyStrong
     val met = cats.count { it.caughtByMe == true }
-    val here = if (cats.isEmpty()) stringResource(Res.string.map_zone_no_cats) else pluralStringResource(Res.plurals.map_zone_cats, cats.size, cats.size)
+    val here =
+        if (cats.isEmpty()) {
+            stringResource(
+                Res.string.map_zone_no_cats,
+            )
+        } else {
+            pluralStringResource(Res.plurals.map_zone_cats, cats.size, cats.size)
+        }
     val metText = stringResource(Res.string.map_zone_met, met)
     val toMeet = stringResource(Res.string.map_zone_to_meet, cats.size - met)
-    
+
     Text(
         buildAnnotatedString {
             append(here)
             if (signedIn && cats.isNotEmpty()) {
                 append(" · ")
-                withStyle(SpanStyle(fontFamily = strong.fontFamily, fontWeight = strong.fontWeight, fontSize = 13.sp, color = colors.ink)) { append(metText) }
+                withStyle(SpanStyle(fontFamily = strong.fontFamily, fontWeight = strong.fontWeight, fontSize = 13.sp, color = colors.ink)) {
+                    append(metText)
+                }
                 append(", $toMeet")
             }
         },

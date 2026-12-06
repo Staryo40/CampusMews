@@ -3,9 +3,14 @@ package com.staryo.campusmews.rule.detection
 import com.staryo.campusmews.model.detection.Detection
 import kotlin.math.exp
 
-fun decodeDetections(logits: FloatArray, boxes: FloatArray, numClasses: Int, topK: Int): List<Detection> {
+fun decodeDetections(
+    logits: FloatArray,
+    boxes: FloatArray,
+    numClasses: Int,
+    topK: Int,
+): List<Detection> {
     val scores = FloatArray(logits.size) { 1f / (1f + exp(-logits[it])) }
-    
+
     return scores.indices
         .sortedByDescending { scores[it] }
         .take(topK)

@@ -27,11 +27,20 @@ import org.jetbrains.compose.resources.stringResource
 
 // where the cat's been: a paper map with a dot per photo; the map or Show sightings opens the one-cat map
 @Composable
-fun CatMapCard(detail: CatDetail, onOpenMap: () -> Unit, modifier: Modifier = Modifier, mapHeight: Dp = 170.dp) {
+fun CatMapCard(
+    detail: CatDetail,
+    onOpenMap: () -> Unit,
+    modifier: Modifier = Modifier,
+    mapHeight: Dp = 170.dp,
+) {
     val shape = CampusTheme.shapes.card
-    
+
     Column(modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
-        Text(stringResource(Res.string.cat_where_been, detail.cat.displayName), style = CampusTheme.type.subheading, color = CampusTheme.colors.ink)
+        Text(
+            stringResource(Res.string.cat_where_been, detail.cat.displayName),
+            style = CampusTheme.type.subheading,
+            color = CampusTheme.colors.ink,
+        )
         Box(
             Modifier
                 .padding(top = 12.dp)

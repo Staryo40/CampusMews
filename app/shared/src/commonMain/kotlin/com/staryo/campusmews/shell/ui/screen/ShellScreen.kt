@@ -28,9 +28,9 @@ import campusmews.app.shared.generated.resources.account_deleted
 import campusmews.app.shared.generated.resources.photo_deleted
 import campusmews.app.shared.generated.resources.sign_in
 import campusmews.app.shared.generated.resources.signed_out
+import com.staryo.campusmews.common.ui.WindowLayout
 import com.staryo.campusmews.common.ui.component.CampusToastHost
 import com.staryo.campusmews.common.ui.component.LocalToasts
-import com.staryo.campusmews.common.ui.WindowLayout
 import com.staryo.campusmews.common.ui.windowLayout
 import com.staryo.campusmews.feature.account.ui.component.RedirectSignIn
 import com.staryo.campusmews.feature.account.ui.component.SignInPrompt
@@ -61,7 +61,10 @@ import kotlin.uuid.Uuid
 
 @Suppress("ktlint:compose:vm-forwarding-check")
 @Composable
-fun ShellScreen(viewModel: ShellViewModel, modifier: Modifier = Modifier) {
+fun ShellScreen(
+    viewModel: ShellViewModel,
+    modifier: Modifier = Modifier,
+) {
     val toasts = remember { SnackbarHostState() }
     val signedOut = stringResource(Res.string.signed_out)
     val signIn = stringResource(Res.string.sign_in)
@@ -87,7 +90,10 @@ fun ShellScreen(viewModel: ShellViewModel, modifier: Modifier = Modifier) {
 
 @Suppress("ktlint:compose:vm-forwarding-check")
 @Composable
-private fun ShellLayout(viewModel: ShellViewModel, toasts: SnackbarHostState) {
+private fun ShellLayout(
+    viewModel: ShellViewModel,
+    toasts: SnackbarHostState,
+) {
     val layout = windowLayout()
 
     if (layout != WindowLayout.Phone) {
@@ -135,68 +141,71 @@ private fun ShellContent(viewModel: ShellViewModel) {
         viewModel.select(Tab.Profile)
         scope.launch { toasts.showSnackbar(photoDeleted) }
     }
-    
+
     // the parked tabs are only kept, never shown: their entries sit before the visible stack's
-    val entries = rememberDecoratedNavEntries(
-        backStack = viewModel.parkedTabs + viewModel.backStack,
-        entryDecorators = listOf(
-            rememberSaveableStateHolderNavEntryDecorator(),
-            rememberViewModelStoreNavEntryDecorator(),
-        ),
-        entryProvider = entryProvider {
-            entry<Tab> { tab ->
-                val session by viewModel.state.collectAsStateWithLifecycle()
-                TabContent(
-                    tab = tab,
-                    // a photo mid-flight keeps the camera even when you're signed out
-                    needsSignIn = viewModel.needsSignIn(tab, session) && !(tab == Tab.Camera && viewModel.barHidden),
-                    onOpenCat = { id, from -> viewModel.open(CatRoute(id, from)) },
-                    onOpenCapture = { id, from -> viewModel.open(CaptureRoute(id, from)) },
-                    onOpenCatMap = { viewModel.open(CatMapRoute(it)) },
-                    onSelect = viewModel::select,
-                    focusZone = viewModel.focusZone,
-                    onZoneFocus = viewModel::onZoneFocused,
-                    onOpenZone = viewModel::openZone,
-                    onLeftAccount = { deleted ->
-                        viewModel.select(Tab.Collection)
-                        if (deleted) scope.launch { toasts.showSnackbar(accountDeleted) }
-                    },
-                    onFullScreen = { viewModel.barHidden = it },
-                )
-            }
-            entry<CatRoute> {
-                CatScreen(
-                    id = it.id,
-                    from = it.from,
-                    onBack = { viewModel.backStack.removeLastOrNull() },
-                    onOpenMap = { photo -> viewModel.open(CatMapRoute(it.id, photo)) },
-                    onPhotoDeleteFinish = onPhotoDeleteFinish,
-                )
-            }
-            entry<CatMapRoute> {
-                CatMapScreen(
-                    catId = it.catId,
-                    photoId = it.photoId,
-                    // back to all cats; system back still goes to whatever opened it
-                    onClose = { viewModel.select(Tab.Map) },
-                    onOpenCat = { id -> viewModel.open(CatRoute(id, CatFrom.Map)) },
-                    onPhotoDeleteFinish = onPhotoDeleteFinish,
-                )
-            }
-            entry<CaptureRoute> {
-                CaptureSummaryScreen(
-                    captureId = it.captureId,
-                    from = it.from,
-                    onBack = { viewModel.backStack.removeLastOrNull() },
-                    onBackToCamera = { viewModel.select(Tab.Camera) },
-                    onOpenCat = { id -> viewModel.open(CatRoute(id, CatFrom.Photo)) },
-                    onOpenCollection = { viewModel.select(Tab.Collection) },
-                    onOpenMap = { id -> viewModel.open(CatMapRoute(id, it.captureId)) },
-                    onDeleteFinish = onPhotoDeleteFinish,
-                )
-            }
-        },
-    )
+    val entries =
+        rememberDecoratedNavEntries(
+            backStack = viewModel.parkedTabs + viewModel.backStack,
+            entryDecorators =
+                listOf(
+                    rememberSaveableStateHolderNavEntryDecorator(),
+                    rememberViewModelStoreNavEntryDecorator(),
+                ),
+            entryProvider =
+                entryProvider {
+                    entry<Tab> { tab ->
+                        val session by viewModel.state.collectAsStateWithLifecycle()
+                        TabContent(
+                            tab = tab,
+                            // a photo mid-flight keeps the camera even when you're signed out
+                            needsSignIn = viewModel.needsSignIn(tab, session) && !(tab == Tab.Camera && viewModel.barHidden),
+                            onOpenCat = { id, from -> viewModel.open(CatRoute(id, from)) },
+                            onOpenCapture = { id, from -> viewModel.open(CaptureRoute(id, from)) },
+                            onOpenCatMap = { viewModel.open(CatMapRoute(it)) },
+                            onSelect = viewModel::select,
+                            focusZone = viewModel.focusZone,
+                            onZoneFocus = viewModel::onZoneFocused,
+                            onOpenZone = viewModel::openZone,
+                            onLeftAccount = { deleted ->
+                                viewModel.select(Tab.Collection)
+                                if (deleted) scope.launch { toasts.showSnackbar(accountDeleted) }
+                            },
+                            onFullScreen = { viewModel.barHidden = it },
+                        )
+                    }
+                    entry<CatRoute> {
+                        CatScreen(
+                            id = it.id,
+                            from = it.from,
+                            onBack = { viewModel.backStack.removeLastOrNull() },
+                            onOpenMap = { photo -> viewModel.open(CatMapRoute(it.id, photo)) },
+                            onPhotoDeleteFinish = onPhotoDeleteFinish,
+                        )
+                    }
+                    entry<CatMapRoute> {
+                        CatMapScreen(
+                            catId = it.catId,
+                            photoId = it.photoId,
+                            // back to all cats; system back still goes to whatever opened it
+                            onClose = { viewModel.select(Tab.Map) },
+                            onOpenCat = { id -> viewModel.open(CatRoute(id, CatFrom.Map)) },
+                            onPhotoDeleteFinish = onPhotoDeleteFinish,
+                        )
+                    }
+                    entry<CaptureRoute> {
+                        CaptureSummaryScreen(
+                            captureId = it.captureId,
+                            from = it.from,
+                            onBack = { viewModel.backStack.removeLastOrNull() },
+                            onBackToCamera = { viewModel.select(Tab.Camera) },
+                            onOpenCat = { id -> viewModel.open(CatRoute(id, CatFrom.Photo)) },
+                            onOpenCollection = { viewModel.select(Tab.Collection) },
+                            onOpenMap = { id -> viewModel.open(CatMapRoute(id, it.captureId)) },
+                            onDeleteFinish = onPhotoDeleteFinish,
+                        )
+                    }
+                },
+        )
     NavDisplay(
         entries = entries.takeLast(viewModel.backStack.size),
         onBack = { viewModel.backStack.removeLastOrNull() },
@@ -228,20 +237,36 @@ private fun TabContent(
         return
     }
     when (tab) {
-        Tab.Camera -> CameraScreen(
-            onOpenCapture = onOpenCapture,
-            onOpenMap = { onSelect(Tab.Map) },
-            onBrowseCats = { onSelect(Tab.Collection) },
-            onFullScreen = onFullScreen,
-        )
-        Tab.Collection -> CollectionScreen({ onOpenCat(it, CatFrom.Collection) }, onOpenCamera = { onSelect(Tab.Camera) })
-        Tab.Map -> MapScreen(onOpenCat = { onOpenCat(it, CatFrom.Map) }, onOpenCatMap = onOpenCatMap, focusZone = focusZone, onZoneFocus = onZoneFocus)
-        Tab.Profile -> ProfileScreen(
-            onOpenCapture = { onOpenCapture(it, SummaryFrom.History) },
-            onOpenCamera = { onSelect(Tab.Camera) },
-            onOpenZone = onOpenZone,
-            onLeft = onLeftAccount,
-        )
+        Tab.Camera -> {
+            CameraScreen(
+                onOpenCapture = onOpenCapture,
+                onOpenMap = { onSelect(Tab.Map) },
+                onBrowseCats = { onSelect(Tab.Collection) },
+                onFullScreen = onFullScreen,
+            )
+        }
+
+        Tab.Collection -> {
+            CollectionScreen({ onOpenCat(it, CatFrom.Collection) }, onOpenCamera = { onSelect(Tab.Camera) })
+        }
+
+        Tab.Map -> {
+            MapScreen(
+                onOpenCat = { onOpenCat(it, CatFrom.Map) },
+                onOpenCatMap = onOpenCatMap,
+                focusZone = focusZone,
+                onZoneFocus = onZoneFocus,
+            )
+        }
+
+        Tab.Profile -> {
+            ProfileScreen(
+                onOpenCapture = { onOpenCapture(it, SummaryFrom.History) },
+                onOpenCamera = { onSelect(Tab.Camera) },
+                onOpenZone = onOpenZone,
+                onLeft = onLeftAccount,
+            )
+        }
     }
 }
 

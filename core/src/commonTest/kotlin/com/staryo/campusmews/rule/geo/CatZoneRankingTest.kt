@@ -13,20 +13,22 @@ import kotlin.test.assertTrue
 class CatZoneRankingTest {
     @Test
     fun mostSeenZoneWins() {
-        val sightings = listOf(
-                sighting(10.5, 10.5, t1), 
-                sighting(10.5, 10.5, t2), 
-                sighting(3.0, 3.0, t3)
+        val sightings =
+            listOf(
+                sighting(10.5, 10.5, t1),
+                sighting(10.5, 10.5, t2),
+                sighting(3.0, 3.0, t3),
             )
         assertEquals("CC Barat", catPlaceholderZone(sightings, all))
     }
 
     @Test
     fun sightingInOverlapCountsForBothZones() {
-        val sightings = listOf(
-                sighting(1.5, 1.5, t1), 
-                sighting(1.5, 1.5, t2), 
-                sighting(3.0, 3.0, t3)
+        val sightings =
+            listOf(
+                sighting(1.5, 1.5, t1),
+                sighting(1.5, 1.5, t2),
+                sighting(3.0, 3.0, t3),
             )
         assertEquals("Science area", catPlaceholderZone(sightings, all))
     }
@@ -49,21 +51,23 @@ class CatZoneRankingTest {
 
     @Test
     fun tagsAreOrderedBySightingCount() {
-        val sightings = listOf(
-            sighting(1.5, 1.5, t1),
-            sighting(1.5, 1.5, t2),
-            sighting(3.0, 3.0, t3),
-            sighting(10.5, 10.5, t4),
-        )
+        val sightings =
+            listOf(
+                sighting(1.5, 1.5, t1),
+                sighting(1.5, 1.5, t2),
+                sighting(3.0, 3.0, t3),
+                sighting(10.5, 10.5, t4),
+            )
         assertEquals(listOf("Science area", "Labtek V", "CC Barat"), catLocationTags(sightings, all))
     }
 
     @Test
     fun eachZoneAppearsOnce() {
-        val sightings = listOf(
-                sighting(10.5, 10.5, t1), 
-                sighting(10.5, 10.5, t2), 
-                sighting(10.5, 10.5, t3)
+        val sightings =
+            listOf(
+                sighting(10.5, 10.5, t1),
+                sighting(10.5, 10.5, t2),
+                sighting(10.5, 10.5, t3),
             )
         assertEquals(listOf("CC Barat"), catLocationTags(sightings, all))
     }

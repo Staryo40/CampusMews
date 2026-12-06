@@ -8,15 +8,24 @@ import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
 class SeedRepository {
-    fun setTakenAt(captureId: Uuid, at: Instant) {
+    fun setTakenAt(
+        captureId: Uuid,
+        at: Instant,
+    ) {
         Captures.update({ Captures.id eq captureId }) { it[takenAt] = at }
     }
 
-    fun nameCat(profileId: Uuid, name: String) {
+    fun nameCat(
+        profileId: Uuid,
+        name: String,
+    ) {
         CatProfiles.update({ CatProfiles.id eq profileId }) { it[CatProfiles.name] = name }
     }
 
-    fun setCover(profileId: Uuid, captureId: Uuid) {
+    fun setCover(
+        profileId: Uuid,
+        captureId: Uuid,
+    ) {
         CatProfiles.update({ CatProfiles.id eq profileId }) { it[coverCaptureId] = captureId }
     }
 }

@@ -62,114 +62,124 @@ class SignInViewModelTest {
     }
 
     @Test
-    fun localModeAsksWhoToBeAndSignsNobodyInYet() = runTest {
-        val viewModel = startSignIn()
+    fun localModeAsksWhoToBeAndSignsNobodyInYet() =
+        runTest {
+            val viewModel = startSignIn()
 
-        viewModel.signIn(SignInProvider.GitHub)
-        assertEquals(SignInProvider.GitHub, viewModel.state.value.busy)
+            viewModel.signIn(SignInProvider.GitHub)
+            assertEquals(SignInProvider.GitHub, viewModel.state.value.busy)
 
-        val asked = viewModel.state.first { it.choosing && it.busy == null }
-        assertEquals(player, asked.samplePlayer)
-        assertEquals(listOf("/api/auth"), paths)
-    }
-
-    @Test
-    fun theSamplePlayerSignsInThroughTheTappedProvider() = runTest {
-        val viewModel = startSignIn()
-        viewModel.signIn(SignInProvider.GitHub)
-        viewModel.state.first { it.choosing && it.busy == null }
-
-        viewModel.beSamplePlayer()
-
-        assertEquals(SessionState.SignedIn(player, listOf("mock")), session.state.first { it is SessionState.SignedIn })
-        assertFalse(viewModel.state.first { it.busy == null }.choosing)
-        assertEquals("/api/auth/github", paths.last())
-        assertEquals("sample", credentials.single())
-    }
+            val asked = viewModel.state.first { it.choosing && it.busy == null }
+            assertEquals(player, asked.samplePlayer)
+            assertEquals(listOf("/api/auth"), paths)
+        }
 
     @Test
-    fun everyNewPlayerIsADifferentOne() = runTest {
-        val viewModel = startSignIn()
-        repeat(2) {
+    fun theSamplePlayerSignsInThroughTheTappedProvider() =
+        runTest {
+            val viewModel = startSignIn()
+            viewModel.signIn(SignInProvider.GitHub)
+            viewModel.state.first { it.choosing && it.busy == null }
+
+            viewModel.beSamplePlayer()
+
+            assertEquals(SessionState.SignedIn(player, listOf("mock")), session.state.first { it is SessionState.SignedIn })
+            assertFalse(viewModel.state.first { it.busy == null }.choosing)
+            assertEquals("/api/auth/github", paths.last())
+            assertEquals("sample", credentials.single())
+        }
+
+    @Test
+    fun everyNewPlayerIsADifferentOne() =
+        runTest {
+            val viewModel = startSignIn()
+            repeat(2) {
+                viewModel.signIn(SignInProvider.Google)
+                viewModel.state.first { it.choosing && it.busy == null }
+                viewModel.beNewPlayer()
+                viewModel.state.first { !it.choosing && it.busy == null }
+            }
+
+            assertEquals(2, credentials.toSet().size)
+        }
+
+    @Test
+    fun tryingAgainSendsTheSameChoiceWithoutAsking() =
+        runTest {
+            failedSignIns = 1
+            val viewModel = startSignIn()
             viewModel.signIn(SignInProvider.Google)
             viewModel.state.first { it.choosing && it.busy == null }
             viewModel.beNewPlayer()
-            viewModel.state.first { !it.choosing && it.busy == null }
+            assertEquals(SignInProvider.Google, viewModel.failed.first())
+            viewModel.state.first { it.busy == null }
+
+            viewModel.tryAgain()
+
+            session.state.first { it is SessionState.SignedIn }
+            assertEquals(1, credentials.toSet().size)
+            assertEquals(1, paths.count { it == "/api/auth" })
         }
 
-        assertEquals(2, credentials.toSet().size)
-    }
+    @Test
+    fun unreachableServerFailsTheTappedProvider() =
+        runTest {
+            reachable = false
+            val viewModel = startSignIn()
+
+            viewModel.signIn(SignInProvider.GitHub)
+
+            assertEquals(SignInProvider.GitHub, viewModel.failed.first())
+            assertFalse(viewModel.state.first { it.busy == null }.choosing)
+        }
 
     @Test
-    fun tryingAgainSendsTheSameChoiceWithoutAsking() = runTest {
-        failedSignIns = 1
-        val viewModel = startSignIn()
-        viewModel.signIn(SignInProvider.Google)
-        viewModel.state.first { it.choosing && it.busy == null }
-        viewModel.beNewPlayer()
-        assertEquals(SignInProvider.Google, viewModel.failed.first())
-        viewModel.state.first { it.busy == null }
+    fun realGoogleSignsInWithTheTokenTheLauncherGot() =
+        runTest {
+            mock = false
+            val launcher = FakeLauncher(ProviderResult.Credential("id-token", CredentialKind.ID_TOKEN))
+            val viewModel = startSignIn().also { it.attach(launcher) }
 
-        viewModel.tryAgain()
+            viewModel.signIn(SignInProvider.Google)
 
-        session.state.first { it is SessionState.SignedIn }
-        assertEquals(1, credentials.toSet().size)
-        assertEquals(1, paths.count { it == "/api/auth" })
-    }
-
-    @Test
-    fun unreachableServerFailsTheTappedProvider() = runTest {
-        reachable = false
-        val viewModel = startSignIn()
-
-        viewModel.signIn(SignInProvider.GitHub)
-
-        assertEquals(SignInProvider.GitHub, viewModel.failed.first())
-        assertFalse(viewModel.state.first { it.busy == null }.choosing)
-    }
+            session.state.first { it is SessionState.SignedIn }
+            assertEquals(listOf("id-token"), credentials)
+            val request = launcher.requests.single()
+            assertEquals("google-web-id", request.clientId)
+            assertEquals("http://server/auth/google/callback", request.callbackUrl)
+            assertTrue(request.state.startsWith("test."))
+        }
 
     @Test
-    fun realGoogleSignsInWithTheTokenTheLauncherGot() = runTest {
-        mock = false
-        val launcher = FakeLauncher(ProviderResult.Credential("id-token", CredentialKind.ID_TOKEN))
-        val viewModel = startSignIn().also { it.attach(launcher) }
+    fun aCancelledProviderIsNoFailure() =
+        runTest {
+            mock = false
+            val viewModel = startSignIn().also { it.attach(FakeLauncher(ProviderResult.Cancelled)) }
 
-        viewModel.signIn(SignInProvider.Google)
+            viewModel.signIn(SignInProvider.GitHub)
+            viewModel.state.first { it.busy == null && "/api/auth" in paths }
 
-        session.state.first { it is SessionState.SignedIn }
-        assertEquals(listOf("id-token"), credentials)
-        val request = launcher.requests.single()
-        assertEquals("google-web-id", request.clientId)
-        assertEquals("http://server/auth/google/callback", request.callbackUrl)
-        assertTrue(request.state.startsWith("test."))
-    }
+            assertTrue(credentials.isEmpty())
+            assertFalse(session.state.value is SessionState.SignedIn)
+        }
 
     @Test
-    fun aCancelledProviderIsNoFailure() = runTest {
-        mock = false
-        val viewModel = startSignIn().also { it.attach(FakeLauncher(ProviderResult.Cancelled)) }
+    fun withoutTheScreenItFails() =
+        runTest {
+            mock = false
+            val viewModel = startSignIn()
+            val launcher = FakeLauncher(ProviderResult.Cancelled)
+            viewModel.attach(launcher)
+            viewModel.detach(launcher)
 
-        viewModel.signIn(SignInProvider.GitHub)
-        viewModel.state.first { it.busy == null && "/api/auth" in paths }
+            viewModel.signIn(SignInProvider.Google)
 
-        assertTrue(credentials.isEmpty())
-        assertFalse(session.state.value is SessionState.SignedIn)
-    }
+            assertEquals(SignInProvider.Google, viewModel.failed.first())
+        }
 
-    @Test
-    fun withoutTheScreenItFails() = runTest {
-        mock = false
-        val viewModel = startSignIn()
-        val launcher = FakeLauncher(ProviderResult.Cancelled)
-        viewModel.attach(launcher)
-        viewModel.detach(launcher)
-
-        viewModel.signIn(SignInProvider.Google)
-
-        assertEquals(SignInProvider.Google, viewModel.failed.first())
-    }
-
-    private class FakeLauncher(private val result: ProviderResult) : ProviderLauncher {
+    private class FakeLauncher(
+        private val result: ProviderResult,
+    ) : ProviderLauncher {
         val requests = mutableListOf<ProviderRequest>()
         override val target: String = "test"
 
@@ -177,18 +187,24 @@ class SignInViewModelTest {
     }
 
     private fun TestScope.startSignIn(): SignInViewModel {
-        val engine = MockEngine { request ->
-            if (!reachable) error("connection refused")
-            val path = request.url.encodedPath
-            paths += path
-            if (path != "/api/auth") credentials += ApiJson.decodeFromString<SignIn>(request.body.toByteArray().decodeToString()).credential
-            val (status, body) = when {
-                path == "/api/auth" -> HttpStatusCode.OK to ApiJson.encodeToString(options())
-                credentials.size <= failedSignIns -> HttpStatusCode.ServiceUnavailable to "{}"
-                else -> HttpStatusCode.OK to signedInJson
+        val engine =
+            MockEngine { request ->
+                if (!reachable) error("connection refused")
+                val path = request.url.encodedPath
+                paths += path
+                if (path !=
+                    "/api/auth"
+                ) {
+                    credentials += ApiJson.decodeFromString<SignIn>(request.body.toByteArray().decodeToString()).credential
+                }
+                val (status, body) =
+                    when {
+                        path == "/api/auth" -> HttpStatusCode.OK to ApiJson.encodeToString(options())
+                        credentials.size <= failedSignIns -> HttpStatusCode.ServiceUnavailable to "{}"
+                        else -> HttpStatusCode.OK to signedInJson
+                    }
+                respond(body, status, headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()))
             }
-            respond(body, status, headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()))
-        }
         val tokens = TokenStore(InMemoryTokenStorage())
         val api = AccountApi(createHttpClient(engine, SERVER_URL, tokens, tokens::clear))
         session = Session(api, tokens, { true }, backgroundScope)
@@ -196,9 +212,10 @@ class SignInViewModelTest {
         return SignInViewModel(session, api, ProviderRedirects(InMemoryTokenStorage(), session, backgroundScope))
     }
 
-    private fun options() = if (mock) {
-        AuthOptions(true, player)
-    } else {
-        AuthOptions(false, null, googleClientId = "google-web-id", githubClientId = "github-id", publicUrl = "http://server")
-    }
+    private fun options() =
+        if (mock) {
+            AuthOptions(true, player)
+        } else {
+            AuthOptions(false, null, googleClientId = "google-web-id", githubClientId = "github-id", publicUrl = "http://server")
+        }
 }

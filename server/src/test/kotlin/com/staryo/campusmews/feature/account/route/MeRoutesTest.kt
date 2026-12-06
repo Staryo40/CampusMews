@@ -32,111 +32,125 @@ class MeRoutesTest {
     private val photo = TestImages.jpeg(TestImages.redTopLeftQuadrant())
 
     @Test
-    fun meReturnsThePlayerAndItsLogins() = testApplication {
-        application { accountApp() }
-        val signedUp = client.signUp("account-1", "Staryo")
-        
-        val response = client.get("/api/me") { bearerAuth(signedUp.accessToken) }
-        
-        val me = ApiJson.decodeFromString<Me>(response.bodyAsText())
-        assertEquals(signedUp.me, me)
-        assertEquals(listOf("google"), me.providers)
-    }
+    fun meReturnsThePlayerAndItsLogins() =
+        testApplication {
+            application { accountApp() }
+            val signedUp = client.signUp("account-1", "Staryo")
 
-    @Test
-    fun meNeedsSignIn() = testApplication {
-        application { accountApp() }
-        
-        assertError(HttpStatusCode.Unauthorized, ErrorCode.NOT_SIGNED_IN, client.get("/api/me"))
-    }
+            val response = client.get("/api/me") { bearerAuth(signedUp.accessToken) }
 
-    @Test
-    fun renameChangesTheUsername() = testApplication {
-        application { accountApp() }
-        val token = client.signUp("account-1", "Staryo").accessToken
-        
-        val response = client.put("/api/me/username") {
-            bearerAuth(token)
-            contentType(ContentType.Application.Json)
-            setBody("""{"username": "Star Yo"}""")
+            val me = ApiJson.decodeFromString<Me>(response.bodyAsText())
+            assertEquals(signedUp.me, me)
+            assertEquals(listOf("google"), me.providers)
         }
-        
-        assertEquals("Star Yo", playerOf(response).username)
-    }
 
     @Test
-    fun avatarCanBeSetAndCleared() = testApplication {
-        application { accountApp() }
-        val token = client.signUp("account-1", "Staryo").accessToken
-        
-        val set = client.put("/api/me/avatar") {
-            bearerAuth(token)
-            setBody(photoForm("photo", photo))
+    fun meNeedsSignIn() =
+        testApplication {
+            application { accountApp() }
+
+            assertError(HttpStatusCode.Unauthorized, ErrorCode.NOT_SIGNED_IN, client.get("/api/me"))
         }
-        val cleared = client.delete("/api/me/avatar") { bearerAuth(token) }
-        
-        assertNotNull(playerOf(set).avatarUrl)
-        assertNull(playerOf(cleared).avatarUrl)
-    }
 
     @Test
-    fun avatarWithoutPhotoPartIsAnInvalidRequest() = testApplication {
-        application { accountApp() }
-        val token = client.signUp("account-1", "Staryo").accessToken
-        
-        val response = client.put("/api/me/avatar") {
-            bearerAuth(token)
-            setBody(photoForm("picture", photo))
+    fun renameChangesTheUsername() =
+        testApplication {
+            application { accountApp() }
+            val token = client.signUp("account-1", "Staryo").accessToken
+
+            val response =
+                client.put("/api/me/username") {
+                    bearerAuth(token)
+                    contentType(ContentType.Application.Json)
+                    setBody("""{"username": "Star Yo"}""")
+                }
+
+            assertEquals("Star Yo", playerOf(response).username)
         }
-        
-        assertError(HttpStatusCode.BadRequest, ErrorCode.INVALID_REQUEST, response)
-    }
 
     @Test
-    fun avatarThatIsNotAnImageIsRejected() = testApplication {
-        application { accountApp() }
-        val token = client.signUp("account-1", "Staryo").accessToken
-        
-        val response = client.put("/api/me/avatar") {
-            bearerAuth(token)
-            setBody(photoForm("photo", "not a photo".toByteArray()))
+    fun avatarCanBeSetAndCleared() =
+        testApplication {
+            application { accountApp() }
+            val token = client.signUp("account-1", "Staryo").accessToken
+
+            val set =
+                client.put("/api/me/avatar") {
+                    bearerAuth(token)
+                    setBody(photoForm("photo", photo))
+                }
+            val cleared = client.delete("/api/me/avatar") { bearerAuth(token) }
+
+            assertNotNull(playerOf(set).avatarUrl)
+            assertNull(playerOf(cleared).avatarUrl)
         }
-        
-        assertError(HttpStatusCode.UnprocessableEntity, ErrorCode.IMAGE_INVALID, response)
-    }
 
     @Test
-    fun avatarOverTheLimitIsTooLarge() = testApplication {
-        application { accountApp() }
-        val token = client.signUp("account-1", "Staryo").accessToken
-        
-        val response = client.put("/api/me/avatar") {
-            bearerAuth(token)
-            setBody(photoForm("photo", ByteArray(16 * 1024 * 1024)))
+    fun avatarWithoutPhotoPartIsAnInvalidRequest() =
+        testApplication {
+            application { accountApp() }
+            val token = client.signUp("account-1", "Staryo").accessToken
+
+            val response =
+                client.put("/api/me/avatar") {
+                    bearerAuth(token)
+                    setBody(photoForm("picture", photo))
+                }
+
+            assertError(HttpStatusCode.BadRequest, ErrorCode.INVALID_REQUEST, response)
         }
-        
-        assertError(HttpStatusCode.PayloadTooLarge, ErrorCode.PHOTO_TOO_LARGE, response)
-    }
 
     @Test
-    fun deletedAccountsTokenStopsWorking() = testApplication {
-        application { accountApp() }
-        val token = client.signUp("account-1", "Staryo").accessToken
-        
-        val deleted = client.delete("/api/me") { bearerAuth(token) }
-        
-        assertEquals(HttpStatusCode.NoContent, deleted.status)
-        assertError(HttpStatusCode.Unauthorized, ErrorCode.NOT_SIGNED_IN, client.get("/api/me") { bearerAuth(token) })
-    }
+    fun avatarThatIsNotAnImageIsRejected() =
+        testApplication {
+            application { accountApp() }
+            val token = client.signUp("account-1", "Staryo").accessToken
+
+            val response =
+                client.put("/api/me/avatar") {
+                    bearerAuth(token)
+                    setBody(photoForm("photo", "not a photo".toByteArray()))
+                }
+
+            assertError(HttpStatusCode.UnprocessableEntity, ErrorCode.IMAGE_INVALID, response)
+        }
 
     @Test
-    fun deleteAccountTakesOnlyTheDeleteFlagForPhotos() = testApplication {
-        application { accountApp() }
-        val token = client.signUp("account-1", "Staryo").accessToken
-        
-        assertError(HttpStatusCode.BadRequest, ErrorCode.INVALID_REQUEST, client.delete("/api/me?photos=all") { bearerAuth(token) })
-        assertEquals(HttpStatusCode.NoContent, client.delete("/api/me?photos=delete") { bearerAuth(token) }.status)
-    }
+    fun avatarOverTheLimitIsTooLarge() =
+        testApplication {
+            application { accountApp() }
+            val token = client.signUp("account-1", "Staryo").accessToken
+
+            val response =
+                client.put("/api/me/avatar") {
+                    bearerAuth(token)
+                    setBody(photoForm("photo", ByteArray(16 * 1024 * 1024)))
+                }
+
+            assertError(HttpStatusCode.PayloadTooLarge, ErrorCode.PHOTO_TOO_LARGE, response)
+        }
+
+    @Test
+    fun deletedAccountsTokenStopsWorking() =
+        testApplication {
+            application { accountApp() }
+            val token = client.signUp("account-1", "Staryo").accessToken
+
+            val deleted = client.delete("/api/me") { bearerAuth(token) }
+
+            assertEquals(HttpStatusCode.NoContent, deleted.status)
+            assertError(HttpStatusCode.Unauthorized, ErrorCode.NOT_SIGNED_IN, client.get("/api/me") { bearerAuth(token) })
+        }
+
+    @Test
+    fun deleteAccountTakesOnlyTheDeleteFlagForPhotos() =
+        testApplication {
+            application { accountApp() }
+            val token = client.signUp("account-1", "Staryo").accessToken
+
+            assertError(HttpStatusCode.BadRequest, ErrorCode.INVALID_REQUEST, client.delete("/api/me?photos=all") { bearerAuth(token) })
+            assertEquals(HttpStatusCode.NoContent, client.delete("/api/me?photos=delete") { bearerAuth(token) }.status)
+        }
 
     private fun Application.accountApp() {
         module(TestServer.modules(TestDatabase.fresh()))

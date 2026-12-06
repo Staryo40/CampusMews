@@ -10,12 +10,17 @@ import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import kotlin.math.sqrt
 import kotlin.uuid.Uuid
 
-internal class AdminRows(private val database: Database) {
+internal class AdminRows(
+    private val database: Database,
+) {
     private val rows = TestRows(database)
     private val captures = CaptureRepository()
     private val shooter = rows.user("shooter")
 
-    data class Photo(val detectionId: Uuid, val captureId: Uuid)
+    data class Photo(
+        val detectionId: Uuid,
+        val captureId: Uuid,
+    )
 
     fun profile(name: String? = null): Uuid = rows.profile(name)
 
@@ -26,10 +31,11 @@ internal class AdminRows(private val database: Database) {
         state: DetectionIdentityState = DetectionIdentityState.MATCHED,
         vector: FloatArray = vector(1f),
         captureId: Uuid? = null,
-    ): Photo = transaction(database) {
-        val capture = captureId ?: captures.insertCapture(shooter, "captures/${Uuid.random()}.jpg", GeoLocation(-6.8915, 107.6107))
-        val detection = captures.insertDetection(capture, Box(0, 0, 10, 10), profile, state, isRevealed = true)
-        captures.insertEmbedding(detection, "test", vector)
-        Photo(detection, capture)
-    }
+    ): Photo =
+        transaction(database) {
+            val capture = captureId ?: captures.insertCapture(shooter, "captures/${Uuid.random()}.jpg", GeoLocation(-6.8915, 107.6107))
+            val detection = captures.insertDetection(capture, Box(0, 0, 10, 10), profile, state, isRevealed = true)
+            captures.insertEmbedding(detection, "test", vector)
+            Photo(detection, capture)
+        }
 }

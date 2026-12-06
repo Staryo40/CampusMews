@@ -18,12 +18,13 @@ data class StorageConfig(
             )
         }
 
-        private fun r2FromEnvironment(): R2Config = R2Config(
-            accountId = required("R2_ACCOUNT_ID"),
-            accessKeyId = required("R2_ACCESS_KEY_ID"),
-            secretAccessKey = required("R2_SECRET_ACCESS_KEY"),
-            bucket = required("R2_BUCKET"),
-        )
+        private fun r2FromEnvironment(): R2Config =
+            R2Config(
+                accountId = required("R2_ACCOUNT_ID"),
+                accessKeyId = required("R2_ACCESS_KEY_ID"),
+                secretAccessKey = required("R2_SECRET_ACCESS_KEY"),
+                bucket = required("R2_BUCKET"),
+            )
 
         private fun required(name: String): String = requireNotNull(env(name)) { "IMAGE_STORE=r2 needs $name" }
 

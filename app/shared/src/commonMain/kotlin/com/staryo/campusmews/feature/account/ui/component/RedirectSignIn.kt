@@ -16,9 +16,12 @@ import org.koin.compose.viewmodel.koinViewModel
 // a sign-in that came back from the browser fails wherever you are; Try again asks the provider again
 @Suppress("ktlint:compose:vm-forwarding-check")
 @Composable
-fun RedirectSignIn(redirects: ProviderRedirects = koinInject(), retry: SignInViewModel = koinViewModel(key = "redirect")) {
+fun RedirectSignIn(
+    redirects: ProviderRedirects = koinInject(),
+    retry: SignInViewModel = koinViewModel(key = "redirect"),
+) {
     val toasts = LocalToasts.current
-    
+
     SignInSupport(retry)
     LaunchedEffect(redirects) {
         redirects.failed.collect { provider ->

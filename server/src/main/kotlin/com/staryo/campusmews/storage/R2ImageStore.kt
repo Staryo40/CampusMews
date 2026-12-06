@@ -11,18 +11,41 @@ class R2ImageStore(
     private val client: S3Client,
     private val bucket: String,
 ) : ImageStore {
-    override fun save(imageKey: String, bytes: ByteArray) {
-        val request = PutObjectRequest.builder().bucket(bucket).key(imageKey).contentType("image/jpeg").build()
+    override fun save(
+        imageKey: String,
+        bytes: ByteArray,
+    ) {
+        val request =
+            PutObjectRequest
+                .builder()
+                .bucket(bucket)
+                .key(imageKey)
+                .contentType("image/jpeg")
+                .build()
         client.putObject(request, RequestBody.fromBytes(bytes))
     }
 
     override fun delete(imageKey: String) {
-        client.deleteObject(DeleteObjectRequest.builder().bucket(bucket).key(imageKey).build())
+        client.deleteObject(
+            DeleteObjectRequest
+                .builder()
+                .bucket(bucket)
+                .key(imageKey)
+                .build(),
+        )
     }
 
-    override fun load(imageKey: String): ByteArray? = try {
-        client.getObjectAsBytes(GetObjectRequest.builder().bucket(bucket).key(imageKey).build()).asByteArray()
-    } catch (_: NoSuchKeyException) {
-        null
-    }
+    override fun load(imageKey: String): ByteArray? =
+        try {
+            client
+                .getObjectAsBytes(
+                    GetObjectRequest
+                        .builder()
+                        .bucket(bucket)
+                        .key(imageKey)
+                        .build(),
+                ).asByteArray()
+        } catch (_: NoSuchKeyException) {
+            null
+        }
 }

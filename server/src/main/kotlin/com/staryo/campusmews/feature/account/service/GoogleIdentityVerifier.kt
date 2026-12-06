@@ -20,36 +20,48 @@ class GoogleIdentityVerifier(
 ) : IdentityVerifier {
     override val provider: String = "google"
 
-    private val verifier = GoogleIdTokenVerifier.Builder(NetHttpTransport(), GsonFactory.getDefaultInstance())
-        .setAudience(clientIds)
-        .build()
+    private val verifier =
+        GoogleIdTokenVerifier
+            .Builder(NetHttpTransport(), GsonFactory.getDefaultInstance())
+            .setAudience(clientIds)
+            .build()
 
-    override fun accountIdOf(credential: String, kind: CredentialKind, loopback: Loopback?): String? = when (kind) {
-        CredentialKind.ID_TOKEN -> subjectOf(credential)
-        CredentialKind.CODE -> idTokenFor(credential, loopback)?.let { subjectOf(it) }
-    }
+    override fun accountIdOf(
+        credential: String,
+        kind: CredentialKind,
+        loopback: Loopback?,
+    ): String? =
+        when (kind) {
+            CredentialKind.ID_TOKEN -> subjectOf(credential)
+            CredentialKind.CODE -> idTokenFor(credential, loopback)?.let { subjectOf(it) }
+        }
 
-    private fun idTokenFor(code: String, loopback: Loopback?): String? {
+    private fun idTokenFor(
+        code: String,
+        loopback: Loopback?,
+    ): String? {
         val client = (if (loopback == null) web else desktop) ?: return null
-        val fields = mapOf(
-            "code" to code,
-            "client_id" to client.id,
-            "client_secret" to client.secret,
-            "redirect_uri" to (loopback?.redirectUri ?: redirectUri),
-            "grant_type" to "authorization_code",
-        ) + listOfNotNull(loopback?.codeVerifier?.let { "code_verifier" to it })
+        val fields =
+            mapOf(
+                "code" to code,
+                "client_id" to client.id,
+                "client_secret" to client.secret,
+                "redirect_uri" to (loopback?.redirectUri ?: redirectUri),
+                "grant_type" to "authorization_code",
+            ) + listOfNotNull(loopback?.codeVerifier?.let { "code_verifier" to it })
         val answer = http.postForm(tokenUrl, fields)
 
         return (answer?.get("id_token") as? JsonPrimitive)?.content
     }
 
-    private fun subjectOf(idToken: String): String? = try {
-        verifier.verify(idToken)?.payload?.subject
-    } catch (e: GeneralSecurityException) {
-        null
-    } catch (e: IOException) {
-        null
-    } catch (e: IllegalArgumentException) {
-        null
-    }
+    private fun subjectOf(idToken: String): String? =
+        try {
+            verifier.verify(idToken)?.payload?.subject
+        } catch (e: GeneralSecurityException) {
+            null
+        } catch (e: IOException) {
+            null
+        } catch (e: IllegalArgumentException) {
+            null
+        }
 }

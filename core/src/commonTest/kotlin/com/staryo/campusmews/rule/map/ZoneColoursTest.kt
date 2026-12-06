@@ -48,8 +48,10 @@ class ZoneColoursTest {
 
         val colours = zoneColours(zones, colours = 5)
 
-        for (a in zones) for (b in zones) {
-            if (a !== b && areNeighbours(a.shape, b.shape)) assertNotEquals(colours[a.id], colours[b.id], "${a.name} / ${b.name}")
+        for (a in zones) {
+            for (b in zones) {
+                if (a !== b && areNeighbours(a.shape, b.shape)) assertNotEquals(colours[a.id], colours[b.id], "${a.name} / ${b.name}")
+            }
         }
         assertTrue(colours.values.toSet().size <= 4)
     }
@@ -71,10 +73,17 @@ class ZoneColoursTest {
         assertTrue(colours.values.all { it in 0 until 3 })
     }
 
-    private fun zone(n: Int, shape: List<GeoLocation>) = Zone(Uuid.fromLongs(0, n.toLong()), "zone $n", shape, null)
+    private fun zone(
+        n: Int,
+        shape: List<GeoLocation>,
+    ) = Zone(Uuid.fromLongs(0, n.toLong()), "zone $n", shape, null)
 
     // a square of the given side in metres, its south-west corner x/y metres from a campus point
-    private fun square(x: Double, y: Double, side: Double): List<GeoLocation> =
+    private fun square(
+        x: Double,
+        y: Double,
+        side: Double,
+    ): List<GeoLocation> =
         listOf(x to y, x + side to y, x + side to y + side, x to y + side).map { (east, north) ->
             GeoLocation(LAT + north / METRES, LON + east / (METRES * cos(LAT * PI / 180)))
         }

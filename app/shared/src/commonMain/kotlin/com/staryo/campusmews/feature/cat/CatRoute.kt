@@ -6,4 +6,7 @@ import kotlin.uuid.Uuid
 // where the cat page was opened from; its Back says so
 enum class CatFrom { Collection, Photo, Map }
 
-data class CatRoute(val id: Uuid, val from: CatFrom) : Route
+data class CatRoute(
+    val id: Uuid,
+    val from: CatFrom,
+) : Route

@@ -15,7 +15,7 @@ fun isPointInsidePolygon(
 
     if (n < 3) return false
 
-    for (i in 0 until n) {
+    for (i in 0..<n) {
         val v1 = polygon[i]
         val v2 = polygon[(i + 1) % n]
         if (isOnSegment(point, v1, v2)) return true

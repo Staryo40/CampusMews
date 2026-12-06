@@ -36,7 +36,7 @@ private fun polygonJson(shape: List<GeoLocation>): JsonElement =
         put("type", "Polygon")
         putJsonArray("coordinates") {
             addJsonArray {
-                (shape + shape.first()).forEach { point ->
+                for (point in shape + shape.first()) {
                     addJsonArray {
                         add(point.lon)
                         add(point.lat)

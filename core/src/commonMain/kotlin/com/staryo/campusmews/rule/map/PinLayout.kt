@@ -70,7 +70,7 @@ private fun mergeCloseGroups(
         var closest: Pair<Int, Int>? = null
         var closestDistance = gap
         for (i in groups.indices) {
-            for (j in i + 1 until groups.size) {
+            for (j in i + 1..<groups.size) {
                 val d = distance(groups[i].centre, groups[j].centre)
                 if (d < closestDistance) {
                     closestDistance = d
@@ -123,7 +123,9 @@ private fun fittingRings(
             }
             groups[groups.indexOf(group)] = grown
             groups.removeAll(touched)
-            touched.forEach { rings.remove(it) }
+            for (touchedGroup in touched) {
+                rings.remove(touchedGroup)
+            }
             group = grown
         }
     }

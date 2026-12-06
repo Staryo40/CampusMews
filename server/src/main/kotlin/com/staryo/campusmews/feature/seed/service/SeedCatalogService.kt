@@ -58,7 +58,9 @@ class SeedCatalogService(
         try {
             transaction(database) { store(catalog, prepared) }
         } catch (e: Exception) {
-            prepared.forEach { imageStore.deletePhoto(it.imageKey) }
+            for (photo in prepared) {
+                imageStore.deletePhoto(photo.imageKey)
+            }
             throw e
         }
 

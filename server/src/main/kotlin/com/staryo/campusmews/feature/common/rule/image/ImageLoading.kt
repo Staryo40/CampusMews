@@ -48,8 +48,8 @@ private fun applyOrientation(
     val out = BufferedImage(if (swapsSides) h else w, if (swapsSides) w else h, BufferedImage.TYPE_INT_RGB)
     val pixels = image.getRGB(0, 0, w, h, null, 0, w)
 
-    for (sy in 0 until h) {
-        for (sx in 0 until w) {
+    for (sy in 0..<h) {
+        for (sx in 0..<w) {
             val (dx, dy) =
                 when (orientation) {
                     2 -> (w - 1 - sx) to sy

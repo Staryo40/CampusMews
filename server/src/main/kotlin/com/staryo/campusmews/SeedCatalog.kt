@@ -34,7 +34,9 @@ fun main(args: Array<String>) {
         }
 
         is SeedResult.Seeded -> {
-            result.skipped.forEach { println("skipped ${it.path}: ${it.reason}") }
+            for (skip in result.skipped) {
+                println("skipped ${skip.path}: ${skip.reason}")
+            }
             println("Seeded ${result.cats} cats from ${result.photos} photos; skipped ${result.skipped.size}")
         }
     }

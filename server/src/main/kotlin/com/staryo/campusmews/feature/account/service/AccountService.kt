@@ -144,7 +144,9 @@ class AccountService(
                 accountRepository.anonymise(userId)
                 photoKeys to user.avatarKey
             }
-        imageKeys.first.forEach { imageStore.deletePhoto(it) }
+        for (key in imageKeys.first) {
+            imageStore.deletePhoto(key)
+        }
         imageKeys.second?.let { imageStore.delete(it) }
     }
 

@@ -45,12 +45,12 @@ fun LiveBoxes(
         val dx = (viewWidth - seen.frameWidth * scale) / 2
         val dy = (viewHeight - seen.frameHeight * scale) / 2
 
-        seen.cats.forEach { cat ->
+        for (cat in seen.cats) {
             val left = (dx + cat.x1 * seen.frameWidth * scale).coerceIn(0f, viewWidth)
             val top = (dy + cat.y1 * seen.frameHeight * scale).coerceIn(0f, viewHeight)
             val right = (dx + cat.x2 * seen.frameWidth * scale).coerceIn(0f, viewWidth)
             val bottom = (dy + cat.y2 * seen.frameHeight * scale).coerceIn(0f, viewHeight)
-            if (right <= left || bottom <= top) return@forEach
+            if (right <= left || bottom <= top) continue
             val label = if (withScore) stringResource(Res.string.box_cat_score, (cat.score * 100).roundToInt()) else plain
 
             with(density) {

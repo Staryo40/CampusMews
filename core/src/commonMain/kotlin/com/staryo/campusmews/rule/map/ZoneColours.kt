@@ -29,8 +29,8 @@ fun zoneColours(
     val colourOf = mutableMapOf<Int, Int>()
     for (i in removal.asReversed()) {
         val used = neighbours[i].mapNotNull { colourOf[it] }
-        colourOf[i] = (0 until colours).firstOrNull { it !in used }
-            ?: (0 until colours).minWith(compareBy<Int> { colour -> used.count { it == colour } }.thenBy { it })
+        colourOf[i] = (0..<colours).firstOrNull { it !in used }
+            ?: (0..<colours).minWith(compareBy<Int> { colour -> used.count { it == colour } }.thenBy { it })
     }
     return zones.indices.associate { zones[it].id to colourOf.getValue(it) }
 }
@@ -55,7 +55,7 @@ internal fun areNeighbours(
 private fun neighboursOf(zones: List<Zone>): List<Set<Int>> {
     val neighbours = List(zones.size) { mutableSetOf<Int>() }
     for (i in zones.indices) {
-        for (j in i + 1 until zones.size) {
+        for (j in i + 1..<zones.size) {
             if (areNeighbours(zones[i].shape, zones[j].shape)) {
                 neighbours[i] += j
                 neighbours[j] += i

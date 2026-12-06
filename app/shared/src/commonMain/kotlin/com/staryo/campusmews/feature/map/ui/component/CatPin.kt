@@ -175,7 +175,7 @@ fun LeaderLines(
     val colors = CampusTheme.colors
 
     Canvas(modifier.fillMaxSize()) {
-        lines().forEach { (from, to) ->
+        for ((from, to) in lines()) {
             drawLine(colors.soft, from * density, to * density, 1.4.dp.toPx())
             drawCircle(colors.ink, 3.dp.toPx(), to * density)
         }

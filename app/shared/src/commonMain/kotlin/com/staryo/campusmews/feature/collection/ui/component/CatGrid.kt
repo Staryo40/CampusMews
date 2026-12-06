@@ -64,7 +64,9 @@ fun StickerRow(
     across: Int = ACROSS,
 ) {
     Row(modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-        cats.forEach { CollectionSticker(it, onOpen, Modifier.weight(1f)) }
+        for (cat in cats) {
+            CollectionSticker(cat, onOpen, Modifier.weight(1f))
+        }
         repeat(across - cats.size) { Spacer(Modifier.weight(1f)) }
     }
 }
@@ -102,14 +104,18 @@ fun PlaceRow(
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                cats.forEach { CollectionSticker(it, onOpen, Modifier.width(100.dp)) }
+                for (cat in cats) {
+                    CollectionSticker(cat, onOpen, Modifier.width(100.dp))
+                }
             }
         } else {
             Row(
                 Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, top = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                cats.forEach { CollectionSticker(it, onOpen, Modifier.width(100.dp)) }
+                for (cat in cats) {
+                    CollectionSticker(cat, onOpen, Modifier.width(100.dp))
+                }
             }
         }
         HorizontalDivider(Modifier.padding(start = 20.dp, end = 20.dp, top = 14.dp), thickness = 1.5.dp, color = colors.line)

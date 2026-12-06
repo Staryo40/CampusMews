@@ -8,7 +8,7 @@ import kotlin.test.assertTrue
 
 class MedoidTest {
     private val home = GeoLocation(-6.8904, 107.6090)
-    private val homeSightings = (0 until 4).map { GeoLocation(home.lat + it * 0.00005, home.lon + it * 0.00005) }
+    private val homeSightings = (0..<4).map { GeoLocation(home.lat + it * 0.00005, home.lon + it * 0.00005) }
     private val farAway = GeoLocation(home.lat, home.lon + 300 / 110_000.0)
 
     @Test

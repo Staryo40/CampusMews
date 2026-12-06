@@ -46,7 +46,9 @@ internal fun photoForm(
     fields: Map<String, String> = emptyMap(),
 ) = MultiPartFormDataContent(
     formData {
-        fields.forEach { (name, value) -> append(name, value) }
+        for ((name, value) in fields) {
+            append(name, value)
+        }
         append(
             partName,
             bytes,

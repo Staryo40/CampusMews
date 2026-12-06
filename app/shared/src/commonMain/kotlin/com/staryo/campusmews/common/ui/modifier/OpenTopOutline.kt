@@ -23,9 +23,9 @@ fun Modifier.openTopOutline(
             Path().apply {
                 moveTo(half, size.height)
                 lineTo(half, half + r)
-                arcTo(Rect(half, half, half + 2 * r, half + 2 * r), 180f, 90f, false)
+                arcTo(Rect(half, half, half + 2 * r, half + 2 * r), 180f, 90f, forceMoveTo = false)
                 lineTo(right - r, half)
-                arcTo(Rect(right - 2 * r, half, right, half + 2 * r), 270f, 90f, false)
+                arcTo(Rect(right - 2 * r, half, right, half + 2 * r), 270f, 90f, forceMoveTo = false)
                 lineTo(right, size.height)
             }
         drawPath(path, color, style = Stroke(width.toPx()))

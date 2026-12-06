@@ -21,7 +21,9 @@ class CleanupService(
         val profileIds = captureRepository.detectionsOf(captureId).map { it.profileId }.toSet()
 
         captureRepository.deleteCapture(captureId)
-        profileIds.forEach { cleanUpProfile(it) }
+        for (profileId in profileIds) {
+            cleanUpProfile(profileId)
+        }
         return capture.imageKey
     }
 

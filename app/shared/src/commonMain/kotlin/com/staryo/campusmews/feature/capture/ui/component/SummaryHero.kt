@@ -123,7 +123,7 @@ fun SummaryHero(
             ) {
                 WholePhotoThumb(photo?.let { CropPainter(it, centreCropOf(size!!, aspect)) }, selected == null, aspect, onSelectWhole)
                 Spacer(Modifier.width(1.5.dp).height(58.dp).background(CampusTheme.colors.line))
-                reveals.forEach { reveal ->
+                for (reveal in reveals) {
                     CatSticker(
                         reveal.cat.displayName,
                         photo?.let { CropPainter(it, paddedCropOf(reveal.box, size!!, 1f)) },

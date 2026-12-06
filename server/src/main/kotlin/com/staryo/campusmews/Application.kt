@@ -12,9 +12,10 @@ import com.staryo.campusmews.plugin.configureErrorResponses
 import com.staryo.campusmews.plugin.configureRouting
 import com.staryo.campusmews.plugin.configureSecurity
 import com.staryo.campusmews.plugin.configureSerialization
-import io.ktor.server.application.*
-import io.ktor.server.engine.*
-import io.ktor.server.netty.*
+import io.ktor.server.application.Application
+import io.ktor.server.application.install
+import io.ktor.server.engine.embeddedServer
+import io.ktor.server.netty.Netty
 import org.koin.core.module.Module
 import org.koin.ktor.ext.get
 import org.koin.ktor.ext.inject

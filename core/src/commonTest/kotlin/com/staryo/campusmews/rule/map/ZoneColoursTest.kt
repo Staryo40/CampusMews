@@ -44,7 +44,7 @@ class ZoneColoursTest {
 
     @Test
     fun aGridOfTouchingZonesNeverRepeatsAColourNextToItself() {
-        val zones = (0 until 25).map { zone(it, square((it % 5) * 10.0, (it / 5) * 10.0, 10.0)) }
+        val zones = (0..<25).map { zone(it, square((it % 5) * 10.0, (it / 5) * 10.0, 10.0)) }
 
         val colours = zoneColours(zones, colours = 5)
 
@@ -65,12 +65,12 @@ class ZoneColoursTest {
 
     @Test
     fun moreNeighboursThanColoursStillStayInThePalette() {
-        val zones = (0 until 4).map { zone(it, square(it * 2.0, 0.0, 10.0)) }
+        val zones = (0..<4).map { zone(it, square(it * 2.0, 0.0, 10.0)) }
 
         val colours = zoneColours(zones, colours = 3)
 
         assertEquals(zones.map { it.id }.toSet(), colours.keys)
-        assertTrue(colours.values.all { it in 0 until 3 })
+        assertTrue(colours.values.all { it in 0..<3 })
     }
 
     private fun zone(

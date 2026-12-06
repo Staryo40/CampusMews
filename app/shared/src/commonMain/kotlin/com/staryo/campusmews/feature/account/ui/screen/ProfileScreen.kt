@@ -201,7 +201,7 @@ fun ProfileContent(
 
             else -> {
                 item { HistoryTitle(state, { pickingCat = true }, { onShowPhotosOf(null) }, RowPadding.padding(top = 10.dp)) }
-                sections.forEach { section ->
+                for (section in sections) {
                     item { HistoryHeading(section.header, Modifier.padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 4.dp)) }
                     itemsIndexed(section.entries, key = { _, entry -> entry.captureId.toString() }) { index, entry ->
                         HistoryRow(

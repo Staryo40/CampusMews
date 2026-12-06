@@ -10,6 +10,8 @@ fun main() {
     val result = koin.get<ThumbBackfillService>().backfill(::println)
     stopKoin()
 
-    result.missing.forEach { println("missing original: $it") }
+    for (path in result.missing) {
+        println("missing original: $path")
+    }
     println("Made ${result.made} thumbnails; ${result.existing} already there; ${result.missing.size} originals missing")
 }

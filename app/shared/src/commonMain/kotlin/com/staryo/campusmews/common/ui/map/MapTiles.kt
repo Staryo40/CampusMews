@@ -89,4 +89,4 @@ fun rememberTileCache(bare: Boolean): TileCache {
 fun allTiles(
     level: MapLevel,
     bare: Boolean,
-): List<TileKey> = (0 until level.rows).flatMap { row -> (0 until level.columns).map { TileKey(level.folder(bare), row, it) } }
+): List<TileKey> = (0..<level.rows).flatMap { row -> (0..<level.columns).map { TileKey(level.folder(bare), row, it) } }

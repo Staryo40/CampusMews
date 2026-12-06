@@ -160,7 +160,7 @@ private fun Surfaces() {
 @Composable
 private fun Buttons() {
     Section("Buttons") {
-        ButtonStyle.entries.forEach { style ->
+        for (style in ButtonStyle.entries) {
             Labelled(style.name) { CampusButton(style.name, {}, Modifier.width(180.dp), style = style) }
         }
         Labelled("disabled") { CampusButton("Disabled", {}, Modifier.width(180.dp), enabled = false) }

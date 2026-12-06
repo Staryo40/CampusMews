@@ -75,7 +75,9 @@ private fun colorsOf(
 private fun CampusButtonPreview() {
     CampusTheme {
         Column(Modifier.width(320.dp).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            ButtonStyle.entries.forEach { CampusButton(it.name, {}, Modifier.fillMaxWidth(), style = it) }
+            for (style in ButtonStyle.entries) {
+                CampusButton(style.name, {}, Modifier.fillMaxWidth(), style = style)
+            }
             CampusButton("Disabled", {}, Modifier.fillMaxWidth(), enabled = false)
             CampusButton("Busy", {}, Modifier.fillMaxWidth(), busy = true)
         }

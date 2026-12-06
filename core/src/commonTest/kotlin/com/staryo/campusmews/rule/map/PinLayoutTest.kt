@@ -28,7 +28,7 @@ class PinLayoutTest {
 
     @Test
     fun aChainOfClosePinsKeepsMergingUntilMarksAreApart() {
-        val points = (0 until 4).map { pin(it, it * 40.0, 0.0) }
+        val points = (0..<4).map { pin(it, it * 40.0, 0.0) }
 
         val marks = layoutPins(points, atMaxZoom = false)
 
@@ -43,7 +43,9 @@ class PinLayoutTest {
         val marks = layoutPins(points, atMaxZoom = true)
 
         assertEquals(3, marks.size)
-        marks.forEach { assertEquals(Spot(50.0, 50.0), assertIs<PinMark.Single>(it).trueSpot) }
+        for (mark in marks) {
+            assertEquals(Spot(50.0, 50.0), assertIs<PinMark.Single>(mark).trueSpot)
+        }
         assertMarksApart(marks)
     }
 
@@ -108,12 +110,14 @@ class PinLayoutTest {
 
     @Test
     fun atMaxZoomEveryCatIsTappableInWorstCasePiles() {
-        val onOneSpot = (0 until 40).map { pin(it, 0.0, 0.0) }
-        val tightGrid = (0 until 49).map { pin(it, (it % 7) * 10.0, (it / 7) * 10.0) }
-        val pilesSideBySide = (0 until 24).map { pin(it, (it % 3) * 70.0, 0.0) }
-        val pilesInALine = (0 until 30).map { pin(it, (it / 2) * 47.0, 0.0) }
+        val onOneSpot = (0..<40).map { pin(it, 0.0, 0.0) }
+        val tightGrid = (0..<49).map { pin(it, (it % 7) * 10.0, (it / 7) * 10.0) }
+        val pilesSideBySide = (0..<24).map { pin(it, (it % 3) * 70.0, 0.0) }
+        val pilesInALine = (0..<30).map { pin(it, (it / 2) * 47.0, 0.0) }
 
-        listOf(onOneSpot, tightGrid, pilesSideBySide, pilesInALine).forEach { assertTappable(it) }
+        for (layout in listOf(onOneSpot, tightGrid, pilesSideBySide, pilesInALine)) {
+            assertTappable(layout)
+        }
     }
 
     private fun assertTappable(points: List<PinPoint>) {
@@ -138,7 +142,7 @@ class PinLayoutTest {
 
     private fun assertMarksApart(marks: List<PinMark>) {
         for (i in marks.indices) {
-            for (j in i + 1 until marks.size) {
+            for (j in i + 1..<marks.size) {
                 val d = distance(marks[i].spot, marks[j].spot)
                 assertTrue(d >= PIN_GAP_DP - 1e-6, "marks $i and $j are $d dp apart")
             }
@@ -149,7 +153,7 @@ class PinLayoutTest {
         random: Random,
         count: Int,
         size: Double,
-    ): List<PinPoint> = (0 until count).map { pin(it, random.nextDouble(size), random.nextDouble(size)) }
+    ): List<PinPoint> = (0..<count).map { pin(it, random.nextDouble(size), random.nextDouble(size)) }
 
     private fun pin(
         n: Int,

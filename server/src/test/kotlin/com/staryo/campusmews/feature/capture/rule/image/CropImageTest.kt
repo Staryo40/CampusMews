@@ -12,7 +12,7 @@ import kotlin.test.assertTrue
 class CropImageTest {
     @Test
     fun cropsToBoxAndResizesToSquare() {
-        val photo = image(40, 20) { x, y -> if (x in 10 until 30 && y in 5 until 15) RED else BLUE }
+        val photo = image(40, 20) { x, y -> if (x in 10..<30 && y in 5..<15) RED else BLUE }
         val crop = cropAndResize(photo, Box(10, 5, 30, 15), 4)
         assertEquals(4, crop.width)
         assertEquals(4, crop.height)

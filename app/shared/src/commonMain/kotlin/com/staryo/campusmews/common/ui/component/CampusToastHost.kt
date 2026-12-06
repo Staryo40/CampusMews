@@ -48,7 +48,15 @@ fun CampusToastHost(
     LaunchedEffect(current) {
         current ?: return@LaunchedEffect
         val hasAction = current.visuals.actionLabel != null
-        delay(accessibility?.calculateRecommendedTimeoutMillis(TOAST_MILLIS, false, true, hasAction) ?: TOAST_MILLIS)
+        delay(
+            accessibility?.calculateRecommendedTimeoutMillis(
+                TOAST_MILLIS,
+                containsIcons = false,
+                containsText = true,
+                containsControls = hasAction,
+            )
+                ?: TOAST_MILLIS,
+        )
         current.dismiss()
     }
 

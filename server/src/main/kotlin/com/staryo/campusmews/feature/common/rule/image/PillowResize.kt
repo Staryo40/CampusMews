@@ -48,8 +48,8 @@ private fun resampleRows(
 ): IntArray {
     val c = coefficients(inWidth, outWidth, filter)
     val out = IntArray(outWidth * height)
-    for (y in 0 until height) {
-        for (x in 0 until outWidth) {
+    for (y in 0..<height) {
+        for (x in 0..<outWidth) {
             val min = c.bounds[x * 2]
             val count = c.bounds[x * 2 + 1]
             out[y * outWidth + x] = weightedPixel(count) { i -> pixels[y * inWidth + min + i] to c.weights[x * c.kernelSize + i] }
@@ -67,10 +67,10 @@ private fun resampleColumns(
 ): IntArray {
     val c = coefficients(inHeight, outHeight, filter)
     val out = IntArray(width * outHeight)
-    for (y in 0 until outHeight) {
+    for (y in 0..<outHeight) {
         val min = c.bounds[y * 2]
         val count = c.bounds[y * 2 + 1]
-        for (x in 0 until width) {
+        for (x in 0..<width) {
             out[y * width + x] = weightedPixel(count) { i -> pixels[(min + i) * width + x] to c.weights[y * c.kernelSize + i] }
         }
     }
@@ -84,7 +84,7 @@ private inline fun weightedPixel(
     var r = 1 shl (PRECISION_BITS - 1)
     var g = r
     var b = r
-    for (i in 0 until count) {
+    for (i in 0..<count) {
         val (rgb, k) = sample(i)
         r += ((rgb shr 16) and 0xFF) * k
         g += ((rgb shr 8) and 0xFF) * k
@@ -106,13 +106,13 @@ private fun coefficients(
     val kernelSize = ceil(support).toInt() * 2 + 1
     val bounds = IntArray(outSize * 2)
     val weights = IntArray(outSize * kernelSize)
-    for (xx in 0 until outSize) {
+    for (xx in 0..<outSize) {
         val center = (xx + 0.5) * scale
         val min = maxOf((center - support + 0.5).toInt(), 0)
         val max = minOf((center + support + 0.5).toInt(), inSize) - min
         val raw = DoubleArray(max) { x -> kernel(filter, (x + min - center + 0.5) / filterScale) }
         val total = raw.sum()
-        for (x in 0 until max) {
+        for (x in 0..<max) {
             val w = if (total != 0.0) raw[x] / total else raw[x]
             weights[xx * kernelSize + x] = (if (w < 0) -0.5 else 0.5).plus(w * (1 shl PRECISION_BITS)).toInt()
         }

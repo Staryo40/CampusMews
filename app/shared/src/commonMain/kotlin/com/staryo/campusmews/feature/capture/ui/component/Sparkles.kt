@@ -34,12 +34,12 @@ private class Star(
 
 private val Stars =
     listOf(
-        Star(-29f, 80f, 24f, false, 0f),
-        Star(271f, 0f, 18f, true, 0.6f),
-        Star(279f, 410f, 20f, false, 1.2f),
-        Star(-19f, 270f, 16f, true, 1.7f),
-        Star(241f, -44f, 14f, false, 2.0f),
-        Star(11f, 410f, 14f, true, 0.9f),
+        Star(-29f, 80f, 24f, white = false, delay = 0f),
+        Star(271f, 0f, 18f, white = true, delay = 0.6f),
+        Star(279f, 410f, 20f, white = false, delay = 1.2f),
+        Star(-19f, 270f, 16f, white = true, delay = 1.7f),
+        Star(241f, -44f, 14f, white = false, delay = 2.0f),
+        Star(11f, 410f, 14f, white = true, delay = 0.9f),
     )
 
 // four-point sparkles twinkling round the revealed polaroid; none with reduced motion
@@ -51,7 +51,7 @@ fun Sparkles(modifier: Modifier = Modifier) {
     val time by transition.animateFloat(0f, CYCLE_MILLIS.toFloat(), infiniteRepeatable(tween(CYCLE_MILLIS, easing = LinearEasing)))
 
     Canvas(modifier) {
-        Stars.forEach { star ->
+        for (star in Stars) {
             val phase = ((time / CYCLE_MILLIS - star.delay * 1000 / CYCLE_MILLIS) % 1f + 1f) % 1f
             drawStar(star, twinkleOf(phase), if (star.white) colors.card else colors.sun, colors.ink)
         }

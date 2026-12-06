@@ -265,7 +265,9 @@ private fun ZonesPart(
             ZonesLink(onOpenZones)
         } else {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                state.ticked.forEach { CampusChip(it, { onRemoveZone(it) }) }
+                for (zone in state.ticked) {
+                    CampusChip(zone, { onRemoveZone(zone) })
+                }
             }
         }
     }
@@ -336,8 +338,8 @@ private fun GridIcon(tint: Color) {
     Canvas(Modifier.size(16.dp)) {
         val cell = size.width * 0.4f
         val gap = size.width * 0.2f
-        listOf(Offset(0f, 0f), Offset(cell + gap, 0f), Offset(0f, cell + gap), Offset(cell + gap, cell + gap)).forEach {
-            drawRoundRect(tint, it, Size(cell, cell), CornerRadius(1.5.dp.toPx()), style = Stroke(1.6.dp.toPx()))
+        for (corner in listOf(Offset(0f, 0f), Offset(cell + gap, 0f), Offset(0f, cell + gap), Offset(cell + gap, cell + gap))) {
+            drawRoundRect(tint, corner, Size(cell, cell), CornerRadius(1.5.dp.toPx()), style = Stroke(1.6.dp.toPx()))
         }
     }
 }

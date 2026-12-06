@@ -44,7 +44,7 @@ fun BottomBar(
         horizontalArrangement = Arrangement.SpaceAround,
         verticalAlignment = Alignment.Top,
     ) {
-        Tab.entries.forEach { tab ->
+        for (tab in Tab.entries) {
             StickerTab(tab, selected = tab == selected, onClick = { onSelect(tab) }, off = isOff(tab))
         }
     }

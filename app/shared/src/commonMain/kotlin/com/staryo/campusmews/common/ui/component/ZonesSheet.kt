@@ -125,7 +125,7 @@ fun ZonesSheet(
                 .verticalScroll(rememberScrollState())
                 .padding(bottom = 12.dp),
         ) {
-            groups.forEach { group ->
+            for (group in groups) {
                 Group(group, draft, reveal, toggle, onTickAll = { draft = draft + group.zones.map { it.name } })
             }
         }

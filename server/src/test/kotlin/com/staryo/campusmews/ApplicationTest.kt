@@ -5,13 +5,13 @@ import com.staryo.campusmews.config.AuthConfig
 import com.staryo.campusmews.config.ImageStoreKind
 import com.staryo.campusmews.config.StorageConfig
 import com.staryo.campusmews.feature.account.service.TokenService
-import io.ktor.client.request.*
-import io.ktor.client.statement.*
-import io.ktor.http.*
-import io.ktor.server.testing.*
+import io.ktor.client.request.get
+import io.ktor.http.HttpStatusCode
+import io.ktor.server.testing.testApplication
 import org.koin.dsl.module
 import java.nio.file.Path
-import kotlin.test.*
+import kotlin.test.Test
+import kotlin.test.assertEquals
 
 private val testModule =
     module {

@@ -55,7 +55,7 @@ fun AreaMap(
             translate(shift.x.dp.toPx(), shift.y.dp.toPx()) {
                 with(map) { draw(Size(BaseMap.AREA_WIDTH_DP * scale * density, BaseMap.AREA_HEIGHT_DP * scale * density)) }
             }
-            spots.forEach { spot ->
+            for (spot in spots) {
                 val centre = Offset((spot.x * scale + shift.x).dp.toPx(), (spot.y * scale + shift.y).dp.toPx())
                 drawCircle(colors.card, 7.dp.toPx(), centre)
                 drawCircle(dot, max(5.dp.toPx(), 1f), centre)

@@ -160,8 +160,8 @@ private fun DrawScope.drawLevel(
             ((metresY - camera.centre.y) * camera.scale + heightDp / 2) * density,
         )
     }
-    keys.forEach { key ->
-        val image = cache[key] ?: return@forEach
+    for (key in keys) {
+        val image = cache[key] ?: continue
         val metresPerPixel = 1f / (level.density * level.dpPerMetre)
         val left = key.column * level.tileMetres
         val top = key.row * level.tileMetres

@@ -211,7 +211,7 @@ private fun PageDots(
     val first = (current - DOTS / 2).coerceIn(0, (count - DOTS).coerceAtLeast(0))
 
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-        (first until minOf(count, first + DOTS)).forEach { index ->
+        for (index in first..<minOf(count, first + DOTS)) {
             val on = index == current
             Box(
                 Modifier

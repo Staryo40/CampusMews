@@ -64,7 +64,7 @@ fun SideRail(
                 modifier = Modifier.padding(bottom = 8.dp),
             )
         }
-        Tab.entries.forEach { tab ->
+        for (tab in Tab.entries) {
             StickerTab(tab, selected = tab == selected, onClick = { onSelect(tab) }, off = isOff(tab))
         }
     }

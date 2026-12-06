@@ -56,7 +56,7 @@ fun WalkedZonesSheet(
     CampusSheet(visible, onDismiss, stringResource(Res.string.walked_title), modifier = modifier) {
         Text(pluralStringResource(Res.plurals.walked_line, walked.size, walked.size), style = CampusTheme.type.hand, color = colors.soft)
         Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
-            walkedBandsOf(walked, zones).forEach { group ->
+            for (group in walkedBandsOf(walked, zones)) {
                 if (zones.isNotEmpty()) {
                     // just the area; the buildings in brackets are for the Zones filter
                     Text(

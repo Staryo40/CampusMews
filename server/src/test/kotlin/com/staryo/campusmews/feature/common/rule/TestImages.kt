@@ -14,8 +14,8 @@ internal object TestImages {
         pixel: (x: Int, y: Int) -> Int,
     ): BufferedImage {
         val image = BufferedImage(width, height, BufferedImage.TYPE_INT_RGB)
-        for (y in 0 until height) {
-            for (x in 0 until width) {
+        for (y in 0..<height) {
+            for (x in 0..<width) {
                 image.setRGB(x, y, pixel(x, y))
             }
         }

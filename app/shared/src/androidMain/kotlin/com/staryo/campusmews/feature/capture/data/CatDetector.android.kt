@@ -41,7 +41,7 @@ class CatDetector private constructor(
         if (scaled !== frame) scaled.recycle()
 
         val plane = INPUT_SIZE * INPUT_SIZE
-        for (i in 0 until plane) {
+        for (i in 0..<plane) {
             val p = pixels[i]
             input[i] = ((p shr 16) and 0xFF) / 255f
             input[plane + i] = ((p shr 8) and 0xFF) / 255f

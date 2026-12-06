@@ -1,3 +1,5 @@
+@file:Suppress("ktlint:compose:multiple-emitters-check")
+
 package com.staryo.campusmews.feature.map.ui.component
 
 import androidx.compose.foundation.Canvas
@@ -37,10 +39,7 @@ private class ZoneShape(
 @Composable
 fun ZoneLayer(
     zones: List<Zone>,
-    tints: Map<
-        Uuid,
-        Int,
-    >,
+    tints: Map<Uuid, Int>,
     projection: MapProjection,
     showNames: Boolean,
     modifier: Modifier = Modifier,
@@ -75,7 +74,7 @@ fun ZoneLayer(
     }
     if (!showNames) return
     val style = CampusTheme.type.label.copy(fontSize = 11.sp, fontWeight = FontWeight.Black, shadow = Shadow(colors.paper, blurRadius = 6f))
-    shapes.forEach { shape ->
+    for (shape in shapes) {
         Text(
             shape.zone.name,
             style = style,

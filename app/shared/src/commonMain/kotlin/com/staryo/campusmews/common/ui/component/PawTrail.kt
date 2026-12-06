@@ -84,7 +84,9 @@ private fun DrawScope.drawPrint(
     color: Color,
 ) {
     drawEllipse(pad, 6.8f, 7.6f, scale, color)
-    Toes.forEach { drawEllipse(pad + Offset(-it.y, it.x), 4.5f, 3.6f, scale, color) }
+    for (toe in Toes) {
+        drawEllipse(pad + Offset(-toe.y, toe.x), 4.5f, 3.6f, scale, color)
+    }
 }
 
 private fun DrawScope.drawEllipse(

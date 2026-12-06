@@ -78,7 +78,7 @@ fun ZoneCard(
         if (cats.isEmpty()) return@Column
         // 40 dp stickers in 48 dp targets
         Row(Modifier.padding(top = 6.dp).horizontalScroll(rememberScrollState())) {
-            metFirst.forEach { cat ->
+            for (cat in metFirst) {
                 Box(
                     Modifier
                         .size(48.dp)

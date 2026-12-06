@@ -177,7 +177,9 @@ class ShellViewModelTest {
             val viewModel = startShell(RecordingEngine(playerJson), storedToken = "access-1")
             viewModel.state.first { it != SessionState.Restoring }
 
-            Tab.entries.forEach { assertFalse(viewModel.needsSignIn(it)) }
+            for (tab in Tab.entries) {
+                assertFalse(viewModel.needsSignIn(tab))
+            }
         }
 
     @Test

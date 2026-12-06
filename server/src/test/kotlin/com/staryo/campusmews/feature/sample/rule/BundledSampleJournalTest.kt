@@ -16,7 +16,9 @@ class BundledSampleJournalTest {
 
     @Test
     fun everyPhotoFileIsBundled() {
-        journal.photos.forEach { assertNotNull(javaClass.classLoader.getResource("sample/${it.file}"), it.file) }
+        for (photo in journal.photos) {
+            assertNotNull(javaClass.classLoader.getResource("sample/${photo.file}"), photo.file)
+        }
     }
 
     @Test

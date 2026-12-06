@@ -38,8 +38,8 @@ private fun DrawScope.drawGrain(
     grain: ImageBitmap,
     tile: Int,
 ) {
-    for (x in 0 until size.width.roundToInt() step tile) {
-        for (y in 0 until size.height.roundToInt() step tile) {
+    for (x in 0..<size.width.roundToInt() step tile) {
+        for (y in 0..<size.height.roundToInt() step tile) {
             drawImage(grain, dstOffset = IntOffset(x, y), dstSize = IntSize(tile, tile))
         }
     }

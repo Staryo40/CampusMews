@@ -101,7 +101,7 @@ private fun DrawScope.drawArcText(
     val total = letters.sumOf { it.size.width.toDouble() }.toFloat()
     val centre = Offset(CENTRE * unit, CENTRE * unit)
     var run = 0f
-    letters.forEach { letter ->
+    for (letter in letters) {
         val middle = run + letter.size.width / 2f
         val angle = if (onTop) -PI / 2 + (middle - total / 2) / radius else PI / 2 - (middle - total / 2) / radius
         val point = Offset(centre.x + radius * cos(angle).toFloat(), centre.y + radius * sin(angle).toFloat())

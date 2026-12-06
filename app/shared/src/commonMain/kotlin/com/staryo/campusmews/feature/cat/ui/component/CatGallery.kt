@@ -59,7 +59,7 @@ fun GalleryRow(
     across: Int = GALLERY_ACROSS,
 ) {
     Row(modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        photos.forEach { (index, photo) ->
+        for ((index, photo) in photos) {
             Polaroid(
                 rememberAsyncImagePainter(photo.imageUrl),
                 Modifier.weight(1f).clickable(role = Role.Button) { onOpenPhoto(index) },

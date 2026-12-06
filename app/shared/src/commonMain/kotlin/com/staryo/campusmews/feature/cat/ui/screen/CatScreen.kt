@@ -79,12 +79,12 @@ fun CatScreen(
     from: CatFrom,
     onBack: () -> Unit,
     onOpenMap: (photoId: Uuid?) -> Unit,
-    onPhotoDeleted: () -> Unit,
+    onPhotoDeleteFinish: () -> Unit,
     viewModel: CatViewModel = koinViewModel { parametersOf(id) },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     
-    CatContent(state, from, onBack = onBack, onOpenMap = onOpenMap, onRetry = viewModel::refresh, onPhotoDeleted = onPhotoDeleted)
+    CatContent(state, from, onBack = onBack, onOpenMap = onOpenMap, onRetry = viewModel::refresh, onPhotoDeleteFinish = onPhotoDeleteFinish)
 }
 
 @Composable
@@ -95,14 +95,14 @@ fun CatContent(
     onBack: () -> Unit = {},
     onOpenMap: (photoId: Uuid?) -> Unit = {},
     onRetry: () -> Unit = {},
-    onPhotoDeleted: () -> Unit = {},
+    onPhotoDeleteFinish: () -> Unit = {},
 ) {
     val detail = state.detail
     val failure = state.failure
     
     Box(modifier.fillMaxSize()) {
         when {
-            detail != null -> CatPage(detail, onOpenMap, onPhotoDeleted)
+            detail != null -> CatPage(detail, onOpenMap, onPhotoDeleteFinish)
             failure is Failure.Rejected && failure.code == ErrorCode.NOT_FOUND -> BlockedPage(
                 title = stringResource(Res.string.cat_removed_title),
                 line = stringResource(Res.string.cat_removed_line),
@@ -137,7 +137,7 @@ fun CatContent(
 }
 
 @Composable
-private fun CatPage(detail: CatDetail, onOpenMap: (photoId: Uuid?) -> Unit, onPhotoDeleted: () -> Unit) {
+private fun CatPage(detail: CatDetail, onOpenMap: (photoId: Uuid?) -> Unit, onPhotoDeleteFinish: () -> Unit) {
     var expanded by rememberSaveable { mutableStateOf(false) }
     var viewing by rememberSaveable { mutableStateOf<Int?>(null) }
     val onOpenPhoto = { index: Int -> viewing = index }
@@ -193,7 +193,7 @@ private fun CatPage(detail: CatDetail, onOpenMap: (photoId: Uuid?) -> Unit, onPh
         }
     }
     viewing?.let { index ->
-        PhotoViewer(detail.photos, index, onClose = { viewing = null }, onOpenZone = { onOpenMap(it.captureId) }, onDeleted = onPhotoDeleted)
+        PhotoViewer(detail.photos, index, onClose = { viewing = null }, onOpenZone = { onOpenMap(it.captureId) }, onDeleteFinish = onPhotoDeleteFinish)
     }
 }
 

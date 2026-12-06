@@ -84,7 +84,7 @@ fun CaptureSummaryScreen(
     onOpenCat: (Uuid) -> Unit,
     onOpenCollection: () -> Unit,
     onOpenMap: (Uuid) -> Unit,
-    onDeleted: () -> Unit,
+    onDeleteFinish: () -> Unit,
     viewModel: CaptureSummaryViewModel = koinViewModel { parametersOf(captureId) },
     deletion: DeletePhotoViewModel = koinViewModel(),
 ) {
@@ -116,7 +116,7 @@ fun CaptureSummaryScreen(
             imageUrl = summary.imageUrl,
             placeName = summary.locationName,
             takenAt = summary.takenAt,
-            onDelete = { deletion.delete(onDeleted) },
+            onDelete = { deletion.delete(onDeleteFinish) },
             onDismiss = { confirming = false },
         )
     }

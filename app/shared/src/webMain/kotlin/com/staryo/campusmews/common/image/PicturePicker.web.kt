@@ -6,8 +6,8 @@ import androidx.compose.runtime.rememberUpdatedState
 import kotlin.io.encoding.Base64
 
 @Composable
-actual fun rememberPicturePicker(onPicked: (ByteArray) -> Unit): () -> Unit {
-    val latest by rememberUpdatedState(onPicked)
+actual fun rememberPicturePicker(onPick: (ByteArray) -> Unit): () -> Unit {
+    val latest by rememberUpdatedState(onPick)
     
     return { pickPicture { dataUrl -> latest(Base64.decode(dataUrl.substringAfter(',', ""))) } }
 }

@@ -58,7 +58,7 @@ fun MapControls(
     state: MapUiState,
     zonesOpen: Boolean,
     onSelectMode: (MapMode) -> Unit,
-    onToggleOnlyNotMet: () -> Unit,
+    onToggleNotMetOnly: () -> Unit,
     onOpenZones: () -> Unit,
     onClearFilters: () -> Unit,
     modifier: Modifier = Modifier,
@@ -78,7 +78,7 @@ fun MapControls(
                 )
                 if (state.mode == MapMode.All) {
                     InkControl(
-                        onToggleOnlyNotMet,
+                        onToggleNotMetOnly,
                         text = stringResource(if (state.onlyNotMet) Res.string.map_not_met_only_on else Res.string.map_not_met_only),
                         active = state.onlyNotMet,
                         activeTint = colors.sageTint,

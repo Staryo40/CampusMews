@@ -75,7 +75,7 @@ fun PhotoViewer(
     startIndex: Int,
     onClose: () -> Unit,
     onOpenZone: (CatPhoto) -> Unit,
-    onDeleted: () -> Unit,
+    onDeleteFinish: () -> Unit,
     deletion: DeletePhotoViewModel = koinViewModel(),
 ) {
     val colors = CampusTheme.colors
@@ -149,7 +149,7 @@ fun PhotoViewer(
         imageUrl = photo.imageUrl,
         placeName = photo.locationName,
         takenAt = photo.takenAt,
-        onDelete = { deletion.delete(onDeleted) },
+        onDelete = { deletion.delete(onDeleteFinish) },
         onDismiss = { confirming = false },
     )
 }

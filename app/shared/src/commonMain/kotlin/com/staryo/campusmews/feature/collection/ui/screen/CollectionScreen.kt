@@ -62,7 +62,7 @@ fun CollectionScreen(
     CollectionContent(
         state = state,
         onSelectMode = viewModel::selectMode,
-        onToggleOnlyNotMet = viewModel::toggleOnlyNotMet,
+        onToggleNotMetOnly = viewModel::toggleOnlyNotMet,
         onApplyZones = viewModel::applyZones,
         onRemoveZone = viewModel::removeZone,
         onSelectView = viewModel::selectView,
@@ -79,7 +79,7 @@ fun CollectionContent(
     state: CollectionUiState,
     modifier: Modifier = Modifier,
     onSelectMode: (CollectionMode) -> Unit = {},
-    onToggleOnlyNotMet: () -> Unit = {},
+    onToggleNotMetOnly: () -> Unit = {},
     onApplyZones: (Set<String>) -> Unit = {},
     onRemoveZone: (String) -> Unit = {},
     onSelectView: (CollectionView) -> Unit = {},
@@ -102,7 +102,7 @@ fun CollectionContent(
         
             LazyColumn(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
                 item {
-                    CollectionHeader(state, onSelectMode, onToggleOnlyNotMet, { zonesOpen = true }, onRemoveZone, onSelectView)
+                    CollectionHeader(state, onSelectMode, onToggleNotMetOnly, { zonesOpen = true }, onRemoveZone, onSelectView)
                     Spacer(Modifier.height(16.dp))
                 }
                 val mine = state.mode == CollectionMode.Mine

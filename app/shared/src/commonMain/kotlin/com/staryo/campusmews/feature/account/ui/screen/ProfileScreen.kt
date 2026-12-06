@@ -146,7 +146,7 @@ fun ProfileScreen(
         visible = sheet == ProfileSheet.Edit,
         state = state,
         onPickPicture = pickPicture,
-        onUseGenerated = viewModel::clearAvatar,
+        onUseGeneratedPicture = viewModel::clearAvatar,
         onNameChange = viewModel::clearNotices,
         onSave = { viewModel.rename(it, onSaved = close) },
         onDismissNotice = viewModel::clearNotices,

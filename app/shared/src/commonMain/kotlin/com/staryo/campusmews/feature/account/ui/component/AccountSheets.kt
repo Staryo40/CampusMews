@@ -120,7 +120,7 @@ fun EditSheet(
     visible: Boolean,
     state: ProfileUiState,
     onPickPicture: () -> Unit,
-    onUseGenerated: () -> Unit,
+    onUseGeneratedPicture: () -> Unit,
     onNameChange: () -> Unit,
     onSave: (String) -> Unit,
     onDismissNotice: () -> Unit,
@@ -153,7 +153,7 @@ fun EditSheet(
                         busy = state.savingPicture,
                     )
                     if (player.avatarUrl != null) {
-                        Box(Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onUseGenerated), contentAlignment = Alignment.CenterStart) {
+                        Box(Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onUseGeneratedPicture), contentAlignment = Alignment.CenterStart) {
                             Text(
                                 stringResource(Res.string.edit_generated),
                                 style = CampusTheme.type.bodySmall.copy(fontSize = 13.sp),

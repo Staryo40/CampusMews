@@ -131,7 +131,7 @@ private fun ShellContent(viewModel: ShellViewModel) {
     val scope = rememberCoroutineScope()
     val accountDeleted = stringResource(Res.string.account_deleted)
     val photoDeleted = stringResource(Res.string.photo_deleted)
-    val onPhotoDeleted: () -> Unit = {
+    val onPhotoDeleteFinish: () -> Unit = {
         viewModel.select(Tab.Profile)
         scope.launch { toasts.showSnackbar(photoDeleted) }
     }
@@ -155,7 +155,7 @@ private fun ShellContent(viewModel: ShellViewModel) {
                     onOpenCatMap = { viewModel.open(CatMapRoute(it)) },
                     onSelect = viewModel::select,
                     focusZone = viewModel.focusZone,
-                    onZoneFocused = viewModel::onZoneFocused,
+                    onZoneFocus = viewModel::onZoneFocused,
                     onOpenZone = viewModel::openZone,
                     onLeftAccount = { deleted ->
                         viewModel.select(Tab.Collection)
@@ -170,7 +170,7 @@ private fun ShellContent(viewModel: ShellViewModel) {
                     from = it.from,
                     onBack = { viewModel.backStack.removeLastOrNull() },
                     onOpenMap = { photo -> viewModel.open(CatMapRoute(it.id, photo)) },
-                    onPhotoDeleted = onPhotoDeleted,
+                    onPhotoDeleteFinish = onPhotoDeleteFinish,
                 )
             }
             entry<CatMapRoute> {
@@ -180,7 +180,7 @@ private fun ShellContent(viewModel: ShellViewModel) {
                     // back to all cats; system back still goes to whatever opened it
                     onClose = { viewModel.select(Tab.Map) },
                     onOpenCat = { id -> viewModel.open(CatRoute(id, CatFrom.Map)) },
-                    onPhotoDeleted = onPhotoDeleted,
+                    onPhotoDeleteFinish = onPhotoDeleteFinish,
                 )
             }
             entry<CaptureRoute> {
@@ -192,7 +192,7 @@ private fun ShellContent(viewModel: ShellViewModel) {
                     onOpenCat = { id -> viewModel.open(CatRoute(id, CatFrom.Photo)) },
                     onOpenCollection = { viewModel.select(Tab.Collection) },
                     onOpenMap = { id -> viewModel.open(CatMapRoute(id, it.captureId)) },
-                    onDeleted = onPhotoDeleted,
+                    onDeleteFinish = onPhotoDeleteFinish,
                 )
             }
         },
@@ -212,7 +212,7 @@ private fun TabContent(
     onOpenCatMap: (Uuid) -> Unit,
     onSelect: (Tab) -> Unit,
     focusZone: String?,
-    onZoneFocused: () -> Unit,
+    onZoneFocus: () -> Unit,
     onOpenZone: (String) -> Unit,
     onLeftAccount: (deleted: Boolean) -> Unit,
     onFullScreen: (Boolean) -> Unit,
@@ -235,7 +235,7 @@ private fun TabContent(
             onFullScreen = onFullScreen,
         )
         Tab.Collection -> CollectionScreen({ onOpenCat(it, CatFrom.Collection) }, onOpenCamera = { onSelect(Tab.Camera) })
-        Tab.Map -> MapScreen(onOpenCat = { onOpenCat(it, CatFrom.Map) }, onOpenCatMap = onOpenCatMap, focusZone = focusZone, onZoneFocused = onZoneFocused)
+        Tab.Map -> MapScreen(onOpenCat = { onOpenCat(it, CatFrom.Map) }, onOpenCatMap = onOpenCatMap, focusZone = focusZone, onZoneFocus = onZoneFocus)
         Tab.Profile -> ProfileScreen(
             onOpenCapture = { onOpenCapture(it, SummaryFrom.History) },
             onOpenCamera = { onSelect(Tab.Camera) },

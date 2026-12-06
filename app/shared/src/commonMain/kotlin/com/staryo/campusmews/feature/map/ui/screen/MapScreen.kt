@@ -99,12 +99,12 @@ fun MapScreen(
     onOpenCat: (Uuid) -> Unit,
     onOpenCatMap: (Uuid) -> Unit,
     focusZone: String?,
-    onZoneFocused: () -> Unit,
+    onZoneFocus: () -> Unit,
     viewModel: MapViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
-    val zoneFocused by rememberUpdatedState(onZoneFocused)
+    val zoneFocused by rememberUpdatedState(onZoneFocus)
 
     LaunchedEffect(viewModel) { viewModel.onShown() }
     LaunchedEffect(focusZone) {
@@ -117,13 +117,13 @@ fun MapScreen(
     MapContent(
         state = state,
         onSelectMode = viewModel::selectMode,
-        onToggleOnlyNotMet = viewModel::toggleOnlyNotMet,
+        onToggleNotMetOnly = viewModel::toggleOnlyNotMet,
         onApplyZones = viewModel::applyZones,
         onClearFilters = viewModel::clearFilters,
         onToggleBorders = viewModel::toggleBorders,
         onOpenCat = onOpenCat,
         onOpenCatMap = onOpenCatMap,
-        onFocusShown = viewModel::onFocusShown,
+        onFocusShow = viewModel::onFocusShown,
     )
 }
 
@@ -132,16 +132,16 @@ fun MapContent(
     state: MapUiState,
     modifier: Modifier = Modifier,
     onSelectMode: (MapMode) -> Unit = {},
-    onToggleOnlyNotMet: () -> Unit = {},
+    onToggleNotMetOnly: () -> Unit = {},
     onApplyZones: (Set<String>) -> Unit = {},
     onClearFilters: () -> Unit = {},
     onToggleBorders: () -> Unit = {},
     onOpenCat: (Uuid) -> Unit = {},
     onOpenCatMap: (Uuid) -> Unit = {},
-    onFocusShown: () -> Unit = {},
+    onFocusShow: () -> Unit = {},
     camera: MapCamera = rememberMapCamera(CampusMiddle, START_SCALE),
 ) {
-    val focusShown by rememberUpdatedState(onFocusShown)
+    val focusShown by rememberUpdatedState(onFocusShow)
     val scope = rememberCoroutineScope()
     val wide = isWide()
     var zonesOpen by remember { mutableStateOf(false) }
@@ -226,7 +226,7 @@ fun MapContent(
             state,
             zonesOpen,
             onSelectMode,
-            onToggleOnlyNotMet,
+            onToggleNotMetOnly,
             onOpenZones = { zonesOpen = true },
             onClearFilters = onClearFilters,
             modifier = Modifier.align(Alignment.TopStart),

@@ -38,6 +38,7 @@
     <string name="camera_opens_by_itself">the camera opens by itself</string>
     <string name="desktop_camera_title">Snapping cats needs a phone</string>
     <string name="desktop_camera_line">Open CampusMews on Android or a phone browser. The cats you meet there show up here too.</string>
+    <string name="desktop_camera_local">Local mode: open the web app on phone or the Android app to snap demo photos.</string>
     <string name="guest_camera_title">Sign in to meet campus cats</string>
     <string name="guest_camera_line">Your own journal of the cats you meet on campus.</string>
     <string name="continue_with_google">Continue with Google</string>

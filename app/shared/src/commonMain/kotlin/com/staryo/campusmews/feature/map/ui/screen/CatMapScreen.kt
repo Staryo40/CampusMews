@@ -73,7 +73,7 @@ fun CatMapScreen(
     photoId: Uuid?,
     onClose: () -> Unit,
     onOpenCat: (Uuid) -> Unit,
-    onPhotoDeleted: () -> Unit,
+    onPhotoDeleteFinish: () -> Unit,
     viewModel: CatMapViewModel = koinViewModel { parametersOf(catId, photoId) },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -82,7 +82,7 @@ fun CatMapScreen(
         state = state,
         onClose = onClose,
         onOpenCat = { onOpenCat(catId) },
-        onPhotoDeleted = onPhotoDeleted,
+        onPhotoDeleteFinish = onPhotoDeleteFinish,
         onSelectPhoto = viewModel::selectPhoto,
         onToggleBorders = viewModel::toggleBorders,
         onRetry = viewModel::refresh,
@@ -95,7 +95,7 @@ fun CatMapContent(
     modifier: Modifier = Modifier,
     onClose: () -> Unit = {},
     onOpenCat: () -> Unit = {},
-    onPhotoDeleted: () -> Unit = {},
+    onPhotoDeleteFinish: () -> Unit = {},
     onSelectPhoto: (Uuid?) -> Unit = {},
     onToggleBorders: () -> Unit = {},
     onRetry: () -> Unit = {},
@@ -190,7 +190,7 @@ fun CatMapContent(
                 onSelectPhoto(photo.captureId)
                 scope.launch { camera.animateTo(photo.location) }
             },
-            onDeleted = onPhotoDeleted,
+            onDeleteFinish = onPhotoDeleteFinish,
         )
     }
 }

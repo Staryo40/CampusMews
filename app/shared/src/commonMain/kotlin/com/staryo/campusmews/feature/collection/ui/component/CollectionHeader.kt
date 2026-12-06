@@ -84,7 +84,7 @@ private val ToggleShape = RoundedCornerShape(10.dp)
 fun CollectionHeader(
     state: CollectionUiState,
     onSelectMode: (CollectionMode) -> Unit,
-    onToggleOnlyNotMet: () -> Unit,
+    onToggleNotMetOnly: () -> Unit,
     onOpenZones: () -> Unit,
     onRemoveZone: (String) -> Unit,
     onSelectView: (CollectionView) -> Unit,
@@ -126,14 +126,14 @@ fun CollectionHeader(
                 Row(Modifier.fillMaxWidth().padding(top = 18.dp), verticalAlignment = Alignment.CenterVertically) {
                     Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
                         switch(Modifier.width(240.dp))
-                        if (hunts) HuntNote(state, onToggleOnlyNotMet, Modifier.weight(1f, fill = false).width(IntrinsicSize.Max))
+                        if (hunts) HuntNote(state, onToggleNotMetOnly, Modifier.weight(1f, fill = false).width(IntrinsicSize.Max))
                         ZonesPart(state, onOpenZones, onRemoveZone, Modifier.widthIn(max = 320.dp))
                     }
                     ViewToggle(state.view, onSelectView)
                 }
             } else {
                 switch(Modifier.fillMaxWidth().padding(top = 14.dp))
-                if (hunts) HuntNote(state, onToggleOnlyNotMet, Modifier.padding(top = 12.dp).fillMaxWidth())
+                if (hunts) HuntNote(state, onToggleNotMetOnly, Modifier.padding(top = 12.dp).fillMaxWidth())
                 QuietRow(state, onOpenZones, onRemoveZone, onSelectView, Modifier.padding(top = 10.dp))
             }
         }

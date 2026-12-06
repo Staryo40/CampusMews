@@ -13,10 +13,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Composable
-actual fun rememberPicturePicker(onPicked: (ByteArray) -> Unit): () -> Unit {
+actual fun rememberPicturePicker(onPick: (ByteArray) -> Unit): () -> Unit {
     val resolver = LocalContext.current.contentResolver
     val scope = rememberCoroutineScope()
-    val latest by rememberUpdatedState(onPicked)
+    val latest by rememberUpdatedState(onPick)
     val launcher = rememberLauncherForActivityResult(PickVisualMedia()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {

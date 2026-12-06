@@ -9,8 +9,8 @@ import java.awt.Frame
 private val PictureEndings = listOf(".jpg", ".jpeg", ".png", ".webp")
 
 @Composable
-actual fun rememberPicturePicker(onPicked: (ByteArray) -> Unit): () -> Unit {
-    val latest by rememberUpdatedState(onPicked)
+actual fun rememberPicturePicker(onPick: (ByteArray) -> Unit): () -> Unit {
+    val latest by rememberUpdatedState(onPick)
     
     return {
         val dialog = FileDialog(null as Frame?, "", FileDialog.LOAD)

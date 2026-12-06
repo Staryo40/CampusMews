@@ -1,5 +1,7 @@
 package com.staryo.campusmews.feature.seed.service
 
+import kotlin.uuid.Uuid
+
 sealed interface SeedResult {
     data object NeedsModel : SeedResult
 
@@ -9,6 +11,7 @@ sealed interface SeedResult {
         val cats: Int,
         val photos: Int,
         val skipped: List<SkippedPhoto>,
+        val userId: Uuid,
     ) : SeedResult
 }
 

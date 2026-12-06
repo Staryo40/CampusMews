@@ -1,6 +1,7 @@
 package com.staryo.campusmews
 
 import com.staryo.campusmews.di.serverModule
+import com.staryo.campusmews.feature.account.service.AccountService
 import com.staryo.campusmews.feature.seed.rule.seedCatalogOf
 import com.staryo.campusmews.feature.seed.service.SeedCatalogService
 import com.staryo.campusmews.feature.seed.service.SeedResult
@@ -11,15 +12,20 @@ import kotlin.io.path.readBytes
 import kotlin.io.path.readText
 import kotlin.system.exitProcess
 
-// ./gradlew :server:seedCatalog --args="<seed.json> <Data folder>", with the server's .env
+// ./gradlew :server:seedCatalog --args="<seed.json> <Data folder> [avatar image]", with the server's .env
 fun main(args: Array<String>) {
-    if (args.size != 2) {
-        System.err.println("Usage: seedCatalog <seed.json> <Data folder>")
+    if (args.size !in 2..3) {
+        System.err.println("Usage: seedCatalog <seed.json> <Data folder> [avatar image]")
         exitProcess(2)
     }
-    val (catalogFile, dataDir) = args.map { Path.of(it) }
+    val paths = args.map { Path.of(it) }
+    val (catalogFile, dataDir) = paths
+    val avatar = paths.getOrNull(2)?.readBytes()
     val koin = startKoin { modules(serverModule) }.koin
     val result = koin.get<SeedCatalogService>().seed(seedCatalogOf(catalogFile.readText()), { dataDir.resolve(it).readBytes() }, ::println)
+    if (result is SeedResult.Seeded && avatar != null) {
+        koin.get<AccountService>().setAvatar(result.userId, avatar)
+    }
     stopKoin()
 
     when (result) {

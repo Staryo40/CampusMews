@@ -145,6 +145,24 @@ class SeedCatalogServiceTest {
     }
 
     @Test
+    fun seedsAsCampusMews() {
+        val result = seed(SeedCatalog(listOf(SeedCat(1)), listOf(photo("one.jpg", 1, -6.1))), QueueIdentifier(listOf(box())))
+
+        assertIs<SeedResult.Seeded>(result)
+        assertEquals("CampusMews", transaction(database) { AccountRepository().user(result.userId) }?.username)
+    }
+
+    @Test
+    fun anEarlierLowercaseSeedCountsAsSeeded() {
+        transaction(database) { AccountRepository().createUser("campusmews") }
+
+        val result = seed(SeedCatalog(listOf(SeedCat(1)), listOf(photo("one.jpg", 1, -6.1))), QueueIdentifier(listOf(box())))
+
+        assertEquals(SeedResult.AlreadySeeded, result)
+        assertTrue(images.saved.isEmpty())
+    }
+
+    @Test
     fun needsTheRealModel() {
         val catalog = SeedCatalog(listOf(SeedCat(1)), listOf(photo("one.jpg", 1, -6.1)))
 

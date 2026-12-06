@@ -17,6 +17,7 @@ import com.staryo.campusmews.feature.seed.rule.SeedCatalog
 import com.staryo.campusmews.feature.seed.rule.SeedPhoto
 import com.staryo.campusmews.feature.seed.rule.coverOf
 import com.staryo.campusmews.model.common.GeoLocation
+import com.staryo.campusmews.rule.username.usernameKey
 import com.staryo.campusmews.storage.ImageStore
 import com.staryo.campusmews.storage.deletePhoto
 import com.staryo.campusmews.storage.savePhoto
@@ -25,7 +26,7 @@ import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
-const val SEED_USERNAME = "campusmews"
+const val SEED_USERNAME = "CampusMews"
 const val SEED_MAX_SIDE = 2048
 private const val PROGRESS_EVERY = 50
 
@@ -46,7 +47,7 @@ class SeedCatalogService(
         log: (String) -> Unit = {},
     ): SeedResult {
         if (identifier is MockIdentifier) return SeedResult.NeedsModel
-        if (transaction(database) { accountRepository.usernameKeyTaken(SEED_USERNAME) }) return SeedResult.AlreadySeeded
+        if (transaction(database) { accountRepository.usernameKeyTaken(usernameKey(SEED_USERNAME)) }) return SeedResult.AlreadySeeded
 
         val skipped = mutableListOf<SkippedPhoto>()
         val prepared = mutableListOf<PreparedPhoto>()
@@ -55,16 +56,17 @@ class SeedCatalogService(
             if ((index + 1) % PROGRESS_EVERY == 0) log("${index + 1} / ${catalog.photos.size} photos, ${skipped.size} skipped")
         }
 
-        try {
-            transaction(database) { store(catalog, prepared) }
-        } catch (e: Exception) {
-            for (photo in prepared) {
-                imageStore.deletePhoto(photo.imageKey)
+        val userId =
+            try {
+                transaction(database) { store(catalog, prepared) }
+            } catch (e: Exception) {
+                for (photo in prepared) {
+                    imageStore.deletePhoto(photo.imageKey)
+                }
+                throw e
             }
-            throw e
-        }
 
-        return SeedResult.Seeded(prepared.map { it.photo.cat }.toSet().size, prepared.size, skipped)
+        return SeedResult.Seeded(prepared.map { it.photo.cat }.toSet().size, prepared.size, skipped, userId)
     }
 
     // the photo is stored shrunk, so the box is found on the same pixels the app will show
@@ -85,7 +87,7 @@ class SeedCatalogService(
     private fun store(
         catalog: SeedCatalog,
         prepared: List<PreparedPhoto>,
-    ) {
+    ): Uuid {
         val userId = accountRepository.createUser(SEED_USERNAME)
         val byCat = prepared.sortedBy { it.takenAt }.groupBy { it.photo.cat }
         val cats = catalog.cats.associateBy { it.key }
@@ -118,6 +120,7 @@ class SeedCatalogService(
         for ((detectionId, profileId) in detections) {
             captureRepository.setRevealedName(detectionId, catService.summary(profileId, userId)?.displayName)
         }
+        return userId
     }
 }
 

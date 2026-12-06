@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -157,8 +158,9 @@ fun MapContent(
     val catsById = remember(state.cats) { state.cats.associateBy { it.id } }
     val pickedCat = picked?.let { id -> state.pins.firstOrNull { it.id.toString() == id } }
     val liftedZone = if (state.showBorders && pickedCat == null) state.zones.firstOrNull { it.id == zoneCard } else null
-    val layoutScale = layoutScaleOf(camera.scale)
-    val atMaxZoom = camera.atMaxZoom
+    val layoutScale by remember(camera) { derivedStateOf { layoutScaleOf(camera.scale) } }
+    val atMaxZoom by remember(camera) { derivedStateOf { camera.atMaxZoom } }
+    val showZoneNames by remember(camera) { derivedStateOf { MapLevels.forScale(camera.scale) != MapLevels.Far } }
     val marks = remember(state.pins, layoutScale, atMaxZoom) { pinMarksAt(state.pins, layoutScale, atMaxZoom) }
     val pinAlpha by animateFloatAsState(
         if (state.cats.isEmpty()) 0f else 1f,
@@ -227,7 +229,7 @@ fun MapContent(
                     state.zones,
                     state.zoneTints,
                     projection,
-                    showNames = MapLevels.forScale(camera.scale) != MapLevels.Far,
+                    showNames = showZoneNames,
                     lifted = liftedZone?.id,
                 )
             }

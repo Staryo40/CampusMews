@@ -6,6 +6,9 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.ImageBitmap
 import campusmews.app.shared.generated.resources.Res
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.yield
 import org.jetbrains.compose.resources.MissingResourceException
 import org.jetbrains.compose.resources.decodeToImageBitmap
 
@@ -59,15 +62,19 @@ class TileCache {
     operator fun get(key: TileKey): ImageBitmap? = tiles[key]
 
     suspend fun load(keys: List<TileKey>) {
-        keys.filter { it !in tiles }.forEach { key ->
+        for (key in keys) {
+            if (key in tiles) continue
             val tile =
                 try {
-                    Res.readBytes(key.path).decodeToImageBitmap()
+                    withContext(Dispatchers.Default) { Res.readBytes(key.path).decodeToImageBitmap() }
                 } catch (_: MissingResourceException) {
-                    return@forEach
+                    continue
                 }
-            tiles[key] = tile
-            order.addLast(key)
+            if (key !in tiles) {
+                tiles[key] = tile
+                order.addLast(key)
+            }
+            yield()
         }
         while (order.size > CACHE_TILES) {
             val oldest = order.firstOrNull { !it.level.startsWith(MapLevels.Far.name) } ?: break

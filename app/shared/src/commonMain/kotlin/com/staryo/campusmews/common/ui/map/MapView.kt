@@ -12,7 +12,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
@@ -70,9 +72,11 @@ fun MapView(
     BoxWithConstraints(modifier.clipToBounds().background(colors.mapGround)) {
         val widthDp = maxWidth.value
         val heightDp = maxHeight.value
-        val level = MapLevels.forScale(camera.scale)
-        val visible = visibleTiles(level, bare, camera, widthDp, heightDp)
-        val projection = MapProjection(camera, widthDp, heightDp)
+        val level by remember(camera) { derivedStateOf { MapLevels.forScale(camera.scale) } }
+        val visible by remember(camera, bare, widthDp, heightDp) {
+            derivedStateOf { visibleTiles(MapLevels.forScale(camera.scale), bare, camera, widthDp, heightDp) }
+        }
+        val projection = remember(camera, widthDp, heightDp) { MapProjection(camera, widthDp, heightDp) }
 
         // the gesture blocks outlive recompositions, so they read the latest of these
         val latestTap by rememberUpdatedState(onTap)

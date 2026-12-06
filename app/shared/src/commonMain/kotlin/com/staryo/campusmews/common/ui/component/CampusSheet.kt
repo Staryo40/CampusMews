@@ -52,7 +52,7 @@ private val SheetRadius = 24.dp
 private val CentredShape = RoundedCornerShape(SheetRadius)
 private val CentredWidth = 480.dp
 val SidePanelWidth = 340.dp
-private const val FadeMillis = 150
+private const val FADE_MILLIS = 150
 
 // a bottom sheet on phones, a centred card over the same dim on wide windows; turning visible off animates it out
 @Composable
@@ -82,7 +82,7 @@ private fun BottomSheet(
     onDismiss: () -> Unit,
     title: String,
     tag: String?,
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = CampusTheme.colors
@@ -115,17 +115,18 @@ private fun BottomSheet(
 }
 
 // a focusable popup draws its own dim, since a dialog's scrim colour can't be set on every platform
+@Suppress("ktlint:compose:modifier-not-used-at-root")
 @Composable
 private fun CentredSheet(
     visible: Boolean,
     onDismiss: () -> Unit,
     title: String,
     tag: String?,
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val transition = remember { MutableTransitionState(false) }
-    val fade = if (CampusTheme.reducedMotion) snap() else tween<Float>(FadeMillis)
+    val fade = if (CampusTheme.reducedMotion) snap() else tween<Float>(FADE_MILLIS)
     transition.targetState = visible
 
     if (transition.currentState || transition.targetState) {
@@ -153,16 +154,17 @@ private fun CentredSheet(
 }
 
 // no dim: a tap outside closes it
+@Suppress("ktlint:compose:modifier-not-used-at-root")
 @Composable
 private fun SidePanelSheet(
     visible: Boolean,
     onDismiss: () -> Unit,
     title: String,
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val transition = remember { MutableTransitionState(false) }
-    val fade = if (CampusTheme.reducedMotion) snap() else tween<Float>(FadeMillis)
+    val fade = if (CampusTheme.reducedMotion) snap() else tween<Float>(FADE_MILLIS)
     transition.targetState = visible
 
     if (transition.currentState || transition.targetState) {
@@ -176,6 +178,7 @@ private fun SidePanelSheet(
     }
 }
 
+@Suppress("ktlint:compose:modifier-not-used-at-root")
 @Composable
 private fun SheetBody(
     title: String,
@@ -222,7 +225,7 @@ private fun SheetBody(
 }
 
 @Composable
-private fun SheetTag(text: String, modifier: Modifier) {
+private fun SheetTag(text: String, modifier: Modifier = Modifier) {
     val colors = CampusTheme.colors
     val shape = RoundedCornerShape(8.dp)
 

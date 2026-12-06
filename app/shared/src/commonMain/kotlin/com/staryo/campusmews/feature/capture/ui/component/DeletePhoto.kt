@@ -150,12 +150,13 @@ fun DeletePhotoSheet(
     takenAt: Instant,
     onDelete: () -> Unit,
     onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val colors = CampusTheme.colors
     val type = CampusTheme.type
     val dismiss = { if (!state.deleting) onDismiss() }
     
-    CampusSheet(visible, dismiss, stringResource(Res.string.delete_photo_title)) {
+    CampusSheet(visible, dismiss, stringResource(Res.string.delete_photo_title), modifier = modifier) {
         Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
             if (state.failed) Toast(stringResource(Res.string.delete_photo_failed), stringResource(Res.string.try_again), onDelete, Modifier.padding(top = 8.dp))
             Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {

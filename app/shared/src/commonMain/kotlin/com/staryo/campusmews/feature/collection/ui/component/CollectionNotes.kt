@@ -78,7 +78,6 @@ fun NoMatchNote(onClear: () -> Unit, modifier: Modifier = Modifier) {
     )
 }
 
-// TODO: no mock covers a failed load of the cats; a plain note with Try again until there is one
 @Composable
 fun LoadFailedNote(onRetry: () -> Unit, modifier: Modifier = Modifier) {
     InlineNote(
@@ -90,7 +89,7 @@ fun LoadFailedNote(onRetry: () -> Unit, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun BigNote(caption: String, title: String, line: String, modifier: Modifier, content: @Composable () -> Unit) {
+private fun BigNote(caption: String, title: String, line: String, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     val colors = CampusTheme.colors
     
     Column(

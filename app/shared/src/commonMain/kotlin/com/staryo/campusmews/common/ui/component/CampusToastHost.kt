@@ -29,8 +29,8 @@ import com.staryo.campusmews.common.ui.modifier.tilt
 import com.staryo.campusmews.common.ui.theme.CampusTheme
 import kotlinx.coroutines.delay
 
-private const val ToastMillis = 3000L
-private const val ToastTilt = -1f
+private const val TOAST_MILLIS = 3000L
+private const val TOAST_TILT = -1f
 private val ToastShadowColor = Color(0x8C000000)
 
 // the shell's one toast host, for any screen that shows a toast
@@ -48,7 +48,7 @@ fun CampusToastHost(
     LaunchedEffect(current) {
         current ?: return@LaunchedEffect
         val hasAction = current.visuals.actionLabel != null
-        delay(accessibility?.calculateRecommendedTimeoutMillis(ToastMillis, false, true, hasAction) ?: ToastMillis)
+        delay(accessibility?.calculateRecommendedTimeoutMillis(TOAST_MILLIS, false, true, hasAction) ?: TOAST_MILLIS)
         current.dismiss()
     }
 
@@ -71,7 +71,7 @@ internal fun Toast(
     Row(
         modifier
             .padding(horizontal = 16.dp)
-            .tilt(ToastTilt)
+            .tilt(TOAST_TILT)
             .dropShadow(shape, Shadow(radius = 18.dp, spread = (-8).dp, color = ToastShadowColor, offset = DpOffset(0.dp, 10.dp)))
             .background(colors.ink, shape)
             .padding(start = 15.dp, end = if (action == null) 15.dp else 3.dp),

@@ -118,7 +118,7 @@ fun PinPanel(cat: CatSummary, onShowSightings: () -> Unit, onOpenCat: () -> Unit
 }
 
 @Composable
-private fun CoverSticker(cat: CatSummary, modifier: Modifier) {
+private fun CoverSticker(cat: CatSummary, modifier: Modifier = Modifier) {
     val colors = CampusTheme.colors
     
     Box(

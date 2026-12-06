@@ -34,8 +34,9 @@ fun DemoPickerSheet(
     photos: List<DemoPhoto>,
     onPick: (DemoPhoto) -> Unit,
     onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    CampusSheet(visible, onDismiss, stringResource(Res.string.demo_sheet_title)) {
+    CampusSheet(visible, onDismiss, stringResource(Res.string.demo_sheet_title), modifier = modifier) {
         FlowRow(
             Modifier.fillMaxWidth().padding(top = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp),

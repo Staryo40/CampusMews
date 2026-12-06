@@ -21,7 +21,7 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.unit.dp
 import com.staryo.campusmews.common.ui.theme.CampusTheme
 
-private const val CycleMillis = 2400
+private const val CYCLE_MILLIS = 2400
 
 // x, y (dp from the polaroid's top left), size, paper white (else sun), delay in seconds; from the reveal mock
 private class Star(val x: Float, val y: Float, val size: Float, val white: Boolean, val delay: Float)
@@ -41,11 +41,11 @@ fun Sparkles(modifier: Modifier = Modifier) {
     if (CampusTheme.reducedMotion) return
     val colors = CampusTheme.colors
     val transition = rememberInfiniteTransition()
-    val time by transition.animateFloat(0f, CycleMillis.toFloat(), infiniteRepeatable(tween(CycleMillis, easing = LinearEasing)))
+    val time by transition.animateFloat(0f, CYCLE_MILLIS.toFloat(), infiniteRepeatable(tween(CYCLE_MILLIS, easing = LinearEasing)))
     
     Canvas(modifier) {
         Stars.forEach { star ->
-            val phase = ((time / CycleMillis - star.delay * 1000 / CycleMillis) % 1f + 1f) % 1f
+            val phase = ((time / CYCLE_MILLIS - star.delay * 1000 / CYCLE_MILLIS) % 1f + 1f) % 1f
             drawStar(star, twinkleOf(phase), if (star.white) colors.card else colors.sun, colors.ink)
         }
     }

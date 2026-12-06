@@ -48,12 +48,13 @@ import com.staryo.campusmews.model.player.Player
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.viewmodel.koinViewModel
 
 private val FaceSize = 38.dp
 
 // what every screen with sign-in buttons needs beside them: local mode's choice, and the toast when it fails
 @Composable
-fun SignInSupport(viewModel: SignInViewModel) {
+fun SignInSupport(viewModel: SignInViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val toasts = LocalToasts.current
     val launcher = rememberProviderLauncher()
@@ -72,10 +73,10 @@ fun SignInSupport(viewModel: SignInViewModel) {
 }
 
 @Composable
-fun WhoToBeSheet(state: SignInUiState, onSample: () -> Unit, onNew: () -> Unit, onDismiss: () -> Unit) {
+fun WhoToBeSheet(state: SignInUiState, onSample: () -> Unit, onNew: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
     val colors = CampusTheme.colors
     
-    CampusSheet(state.choosing, onDismiss, stringResource(Res.string.be_title), tag = stringResource(Res.string.be_tag)) {
+    CampusSheet(state.choosing, onDismiss, stringResource(Res.string.be_title), tag = stringResource(Res.string.be_tag), modifier = modifier) {
         Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(stringResource(Res.string.be_why), style = CampusTheme.type.bodySmall, color = colors.soft, modifier = Modifier.padding(top = 2.dp))
             state.samplePlayer?.let { player ->

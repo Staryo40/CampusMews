@@ -8,6 +8,7 @@ import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -94,6 +95,7 @@ fun ZonesSheet(
     ticked: Set<String>,
     onApply: (Set<String>) -> Unit,
     onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
     yourZone: String? = null,
     showBorders: Boolean? = null,
     onToggleBorders: () -> Unit = {},
@@ -105,7 +107,7 @@ fun ZonesSheet(
     val groups = zoneGroupsOf(zones, cats, search)
     val toggle = { name: String -> draft = if (name in draft) draft - name else draft + name }
     
-    CampusSheet(visible, onDismiss, stringResource(Res.string.zones_title), sidePanel = sidePanel) {
+    CampusSheet(visible, onDismiss, stringResource(Res.string.zones_title), sidePanel = sidePanel, modifier = modifier) {
         showBorders?.let { BordersSwitch(it, onToggleBorders, Modifier.padding(top = 10.dp, bottom = 12.dp)) }
         Text(stringResource(Res.string.zones_note), style = CampusTheme.type.handSmall, color = CampusTheme.colors.soft)
         SearchField(search, { search = it }, stringResource(Res.string.zones_search, zones.size), Modifier.padding(top = 10.dp))
@@ -125,8 +127,8 @@ fun ZonesSheet(
 
 // one cat's map: the Zones control only switches the borders, since filtering one cat by zone means nothing
 @Composable
-fun ZoneBordersSheet(visible: Boolean, showBorders: Boolean, onToggleBorders: () -> Unit, onDismiss: () -> Unit) {
-    CampusSheet(visible, onDismiss, stringResource(Res.string.zones_title)) {
+fun ZoneBordersSheet(visible: Boolean, showBorders: Boolean, onToggleBorders: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+    CampusSheet(visible, onDismiss, stringResource(Res.string.zones_title), modifier = modifier) {
         BordersSwitch(showBorders, onToggleBorders, Modifier.padding(top = 10.dp, bottom = 8.dp))
     }
 }
@@ -228,7 +230,7 @@ private fun YourZone(name: String, onTick: () -> Unit, modifier: Modifier = Modi
 }
 
 @Composable
-private fun Group(group: ZoneGroup, ticked: Set<String>, reveal: String?, onToggle: (String) -> Unit, onTickAll: () -> Unit) {
+private fun ColumnScope.Group(group: ZoneGroup, ticked: Set<String>, reveal: String?, onToggle: (String) -> Unit, onTickAll: () -> Unit) {
     val colors = CampusTheme.colors
     val header = CampusTheme.type.label.copy(fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 0.5.sp)
     

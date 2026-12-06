@@ -70,9 +70,9 @@ import org.jetbrains.compose.resources.decodeToImageBitmap
 import org.jetbrains.compose.resources.stringResource
 
 private val PolaroidWidth = 272.dp
-private const val IntroMillis = 1800L
-private const val ZoomMillis = 900
-private const val StampMillis = 260
+private const val INTRO_MILLIS = 1800L
+private const val ZOOM_MILLIS = 900
+private const val STAMP_MILLIS = 260
 
 // the result: the photo zooms into the main cat, the postmark stamps, the name and pill; tap anywhere to go on
 @Composable
@@ -87,7 +87,7 @@ fun RevealPage(
     
     LaunchedEffect(intro) {
         if (intro) {
-            delay(IntroMillis)
+            delay(INTRO_MILLIS)
             intro = false
         }
     }
@@ -118,9 +118,9 @@ private fun MainReveal(summary: CaptureSummary, image: ImageBitmap, sideways: Bo
     val date = dayMonthOf(summary.takenAt)
     
     LaunchedEffect(Unit) {
-        zoom.animateTo(1f, tween(ZoomMillis, easing = FastOutSlowInEasing))
+        zoom.animateTo(1f, tween(ZOOM_MILLIS, easing = FastOutSlowInEasing))
         launch { words.animateTo(1f, tween(400)) }
-        stamp.animateTo(1f, tween(StampMillis, easing = FastOutSlowInEasing))
+        stamp.animateTo(1f, tween(STAMP_MILLIS, easing = FastOutSlowInEasing))
     }
     // sideways the polaroid shrinks to fit the short screen
     val width = if (sideways) 210.dp else PolaroidWidth

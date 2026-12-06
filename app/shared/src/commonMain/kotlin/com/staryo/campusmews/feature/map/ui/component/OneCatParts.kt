@@ -58,7 +58,7 @@ private val StickerShape = RoundedCornerShape(11.dp)
 private val StickerPhotoShape = RoundedCornerShape(8.dp)
 private val CloseShape = RoundedCornerShape(9.dp)
 private val CardShape = RoundedCornerShape(18.dp)
-private const val PrintTilt = -3f
+private const val PRINT_TILT = -3f
 
 // the one-cat header: the cat's sticker, name and sightings (opens its page); ✕ goes to all cats
 @Composable
@@ -152,7 +152,7 @@ fun SightingCard(photo: CatPhoto, onOpenPhoto: () -> Unit, modifier: Modifier = 
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Polaroid(rememberAsyncImagePainter(photo.imageUrl), Modifier.width(66.dp).tilt(PrintTilt), tape = false)
+        Polaroid(rememberAsyncImagePainter(photo.imageUrl), Modifier.width(66.dp).tilt(PRINT_TILT), tape = false)
         Column(Modifier.weight(1f)) {
             Text(photo.locationName, style = CampusTheme.type.bodyStrong.copy(fontSize = 15.sp), color = colors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(line, style = CampusTheme.type.handSmall, color = colors.soft, maxLines = 2, overflow = TextOverflow.Ellipsis)

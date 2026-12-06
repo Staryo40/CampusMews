@@ -47,8 +47,8 @@ private val PhotoShape = RoundedCornerShape(10.dp)
 private val ClusterShape = RoundedCornerShape(13.dp)
 private val StickerSide = 46.dp
 private val PinWidth = 64.dp
-private const val ClusterTilt = 4f
-private const val PickedTilt = -5f
+private const val CLUSTER_TILT = 4f
+private const val PICKED_TILT = -5f
 private const val PICKED_SCALE = 1.12f
 internal val NotMetFilter = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0.15f) })
 
@@ -68,7 +68,7 @@ fun CatPin(name: String, photo: Painter?, tint: Color, met: Boolean, modifier: M
         Box(
             Modifier
                 .size(StickerSide)
-                .then(if (picked) Modifier.tilt(PickedTilt).scale(PICKED_SCALE).hardShadow(StickerShape, colors.ink, 2.5.dp) else if (met) Modifier.paperShadow(StickerShape) else Modifier)
+                .then(if (picked) Modifier.tilt(PICKED_TILT).scale(PICKED_SCALE).hardShadow(StickerShape, colors.ink, 2.5.dp) else if (met) Modifier.paperShadow(StickerShape) else Modifier)
                 .drawBehind {
                     val stroke = 1.8.dp.toPx()
                     val effect = if (met) null else PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 3.5.dp.toPx()))
@@ -129,7 +129,7 @@ fun ClusterBadge(count: Int, modifier: Modifier = Modifier) {
     Box(
         modifier
             .size(44.dp)
-            .tilt(ClusterTilt)
+            .tilt(CLUSTER_TILT)
             .paperShadow(ClusterShape)
             .background(colors.sunSticker, ClusterShape)
             .border(CampusTheme.shapes.outline, colors.ink, ClusterShape),

@@ -56,11 +56,11 @@ private val ChipPhotoShape = RoundedCornerShape(6.dp)
 
 // the cats in your photos, most photographed first; picking one narrows the history to it
 @Composable
-fun PhotosOfSheet(visible: Boolean, cats: List<PhotoCat>, onPick: (Uuid) -> Unit, onDismiss: () -> Unit) {
+fun PhotosOfSheet(visible: Boolean, cats: List<PhotoCat>, onPick: (Uuid) -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
     var search by remember(visible) { mutableStateOf("") }
     val found = cats.filter { it.cat.displayName.contains(search.trim(), ignoreCase = true) }
     
-    CampusSheet(visible, onDismiss, stringResource(Res.string.photos_of)) {
+    CampusSheet(visible, onDismiss, stringResource(Res.string.photos_of), modifier = modifier) {
         SearchField(search, { search = it }, stringResource(Res.string.photos_of_search), Modifier.padding(top = 10.dp), icon = false)
         Column(
             Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(top = 14.dp),
@@ -78,7 +78,7 @@ fun PhotosOfSheet(visible: Boolean, cats: List<PhotoCat>, onPick: (Uuid) -> Unit
 
 // only the first count spells out "photos"
 @Composable
-private fun CatTile(item: PhotoCat, spelled: Boolean, onClick: () -> Unit, modifier: Modifier) {
+private fun CatTile(item: PhotoCat, spelled: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val colors = CampusTheme.colors
     
     Column(modifier.clickable(role = Role.Button, onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally) {

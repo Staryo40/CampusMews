@@ -73,7 +73,7 @@ import org.koin.core.parameter.parametersOf
 import kotlin.uuid.Uuid
 
 // how far below its place the hero starts when it arrives from the reveal
-private const val HeroRiseDp = 140f
+private const val HERO_RISE_DP = 140f
 
 @Composable
 fun CaptureSummaryScreen(
@@ -126,6 +126,7 @@ fun CaptureSummaryScreen(
 fun CaptureSummaryContent(
     state: CaptureSummaryUiState,
     from: SummaryFrom,
+    modifier: Modifier = Modifier,
     onSelectWhole: () -> Unit = {},
     onSelectCat: (CatReveal) -> Unit = {},
     onRetry: () -> Unit = {},
@@ -155,8 +156,10 @@ fun CaptureSummaryContent(
             onOpenCollection = onOpenCollection,
             onOpenMap = onOpenMap,
             onDelete = onDelete,
+            modifier = modifier,
         )
         state.failure != null -> BlockedPage(
+            modifier = modifier,
             title = stringResource(Res.string.summary_error_title),
             line = stringResource(Res.string.summary_error_line),
             action = stringResource(Res.string.try_again),
@@ -164,7 +167,7 @@ fun CaptureSummaryContent(
         ) {
             Polaroid(null, Modifier.width(190.dp).tilt(-3f), caption = "…")
         }
-        else -> SummaryLoading()
+        else -> SummaryLoading(modifier)
     }
 }
 
@@ -182,6 +185,7 @@ private fun SummaryContent(
     onOpenCollection: () -> Unit,
     onOpenMap: (Uuid) -> Unit,
     onDelete: (() -> Unit)?,
+    modifier: Modifier = Modifier,
 ) {
     val photo = rememberPhoto(summary.imageUrl)
     val selected = if (wholePhoto) null else main
@@ -189,7 +193,7 @@ private fun SummaryContent(
     val layout = windowLayout()
     val rising = from == SummaryFrom.Reveal && !CampusTheme.reducedMotion
     val slides = rising && layout == WindowLayout.Phone
-    val lift = remember { Animatable(if (slides) HeroRiseDp else 0f) }
+    val lift = remember { Animatable(if (slides) HERO_RISE_DP else 0f) }
     val rest = remember { Animatable(if (rising) 0f else 1f) }
     
     LaunchedEffect(Unit) {
@@ -232,7 +236,7 @@ private fun SummaryContent(
         )
     }
     
-    PaperBackground(Modifier.fillMaxSize()) {
+    PaperBackground(modifier.fillMaxSize()) {
         if (layout == WindowLayout.Phone) {
             Column(Modifier.fillMaxSize()) {
                 Box(Modifier.weight(1f)) {
@@ -280,10 +284,10 @@ private fun BoxScope.SummaryTopControls(from: SummaryFrom, onBack: () -> Unit, o
 
 // the page's shapes while the capture loads; nothing shows for the first second
 @Composable
-private fun SummaryLoading() {
+private fun SummaryLoading(modifier: Modifier = Modifier) {
     val layout = windowLayout()
 
-    PaperBackground(Modifier.fillMaxSize()) {
+    PaperBackground(modifier.fillMaxSize()) {
         if (layout == WindowLayout.Phone) {
             Column(Modifier.fillMaxWidth().statusBarsPadding().padding(top = 28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Skeleton(Modifier.size(300.dp, 390.dp))

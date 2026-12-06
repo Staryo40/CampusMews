@@ -51,7 +51,7 @@ private val RegularPhotoShape = RoundedCornerShape(14.dp)
 private val SmallShape = RoundedCornerShape(15.dp)
 private val SmallPhotoShape = RoundedCornerShape(10.dp)
 private val SmallTile = 54.dp
-private const val ActiveTilt = -4f
+private const val ACTIVE_TILT = -4f
 private val NotMetFilter = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0.15f) })
 
 // a cat on its own colour backing; not met is dashed and greyed; small is the summary switcher's tile
@@ -74,7 +74,7 @@ fun CatSticker(
 }
 
 @Composable
-private fun RegularSticker(name: String, photo: Painter?, tint: Color, met: Boolean, modifier: Modifier) {
+private fun RegularSticker(name: String, photo: Painter?, tint: Color, met: Boolean, modifier: Modifier = Modifier) {
     val colors = CampusTheme.colors
     val ink = colors.ink
     val tile = if (met) {
@@ -108,11 +108,11 @@ private fun RegularSticker(name: String, photo: Painter?, tint: Color, met: Bool
 }
 
 @Composable
-private fun SmallSticker(name: String, photo: Painter?, tint: Color, active: Boolean, modifier: Modifier) {
+private fun SmallSticker(name: String, photo: Painter?, tint: Color, active: Boolean, modifier: Modifier = Modifier) {
     val colors = CampusTheme.colors
     val shapes = CampusTheme.shapes
     val tile = if (active) {
-        Modifier.tilt(ActiveTilt).hardShadow(SmallShape, colors.ink, shapes.hardShadow).background(tint, SmallShape).border(shapes.outline, colors.ink, SmallShape)
+        Modifier.tilt(ACTIVE_TILT).hardShadow(SmallShape, colors.ink, shapes.hardShadow).background(tint, SmallShape).border(shapes.outline, colors.ink, SmallShape)
     } else {
         Modifier.paperShadow(SmallShape).background(tint, SmallShape)
     }

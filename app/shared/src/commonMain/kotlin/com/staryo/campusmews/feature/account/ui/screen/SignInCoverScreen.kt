@@ -78,14 +78,15 @@ import org.koin.compose.viewmodel.koinViewModel
 fun SignInCoverScreen(fromCamera: Boolean, onClose: () -> Unit, viewModel: SignInViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
-    SignInSupport(viewModel)
+    SignInSupport()
     NavigationBackHandler(rememberNavigationEventState(NavigationEventInfo.None)) { onClose() }
-    SignInCoverContent(fromCamera, state.busy, viewModel::signIn, onClose)
+    SignInCoverContent(fromCamera, busy = state.busy, onSignIn = viewModel::signIn, onNotNow = onClose)
 }
 
 @Composable
 fun SignInCoverContent(
     fromCamera: Boolean,
+    modifier: Modifier = Modifier,
     busy: SignInProvider? = null,
     onSignIn: (SignInProvider) -> Unit = {},
     onNotNow: () -> Unit = {},
@@ -93,7 +94,7 @@ fun SignInCoverContent(
     val colors = CampusTheme.colors
 
     // taps stay on this page
-    PaperBackground(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { } }) {
+    PaperBackground(modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { } }) {
         GraphPaperZone(Modifier.fillMaxSize()) {
             Box(Modifier.align(Alignment.TopCenter).widthIn(max = 480.dp).fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {

@@ -38,6 +38,7 @@ private val PolaroidWidth = 272.dp
 private val SidewaysPolaroidWidth = 210.dp
 
 // the photo you just took, milky, on full graph paper with its place: waiting and couldn't process
+@Suppress("ktlint:compose:content-slot-reused")
 @Composable
 fun PolaroidPage(
     photo: ByteArray,

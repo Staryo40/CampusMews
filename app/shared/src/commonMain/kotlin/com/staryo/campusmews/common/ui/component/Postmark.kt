@@ -31,10 +31,10 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 // geometry from the mocks' 120 × 120 stamp
-private const val Board = 120f
-private const val Centre = 60f
-private const val TopArc = 43f
-private const val BottomArc = 51f
+private const val BOARD = 120f
+private const val CENTRE = 60f
+private const val TOP_ARC = 43f
+private const val BOTTOM_ARC = 51f
 
 // the meeting stamp: zone on the top arc, campus on the bottom one, date and time in the middle
 @Composable
@@ -53,7 +53,7 @@ fun Postmark(
     val font = CampusTheme.type.bodyStrong.fontFamily
     
     Canvas(modifier.size(size)) {
-        val unit = this.size.minDimension / Board
+        val unit = this.size.minDimension / BOARD
         fun style(units: Float, weight: FontWeight, spacing: Float = 0f) = TextStyle(
             fontFamily = font,
             fontWeight = weight,
@@ -62,12 +62,12 @@ fun Postmark(
             color = color,
         )
         
-        drawCircle(color, 55f * unit, Offset(Centre * unit, Centre * unit), style = Stroke(2.6f * unit))
-        drawCircle(color, 33f * unit, Offset(Centre * unit, Centre * unit), style = Stroke(1.6f * unit))
+        drawCircle(color, 55f * unit, Offset(CENTRE * unit, CENTRE * unit), style = Stroke(2.6f * unit))
+        drawCircle(color, 33f * unit, Offset(CENTRE * unit, CENTRE * unit), style = Stroke(1.6f * unit))
         drawCircle(color, 2.2f * unit, Offset(16f * unit, 73.4f * unit))
         drawCircle(color, 2.2f * unit, Offset(104f * unit, 73.4f * unit))
-        drawArcText(measurer, top, style(11.5f, FontWeight.Black, 2f), TopArc * unit, unit, onTop = true)
-        drawArcText(measurer, bottom, style(9.5f, FontWeight.Black, 1.5f), BottomArc * unit, unit, onTop = false)
+        drawArcText(measurer, top, style(11.5f, FontWeight.Black, 2f), TOP_ARC * unit, unit, onTop = true)
+        drawArcText(measurer, bottom, style(9.5f, FontWeight.Black, 1.5f), BOTTOM_ARC * unit, unit, onTop = false)
         drawCentred(measurer, line1, style(14f * middleScale, FontWeight.Black), 58f * unit)
         drawCentred(measurer, line2, style(10f * middleScale, FontWeight.Bold), 73f * unit)
     }
@@ -82,7 +82,7 @@ private fun DrawScope.drawCentred(measurer: TextMeasurer, text: String, style: T
 private fun DrawScope.drawArcText(measurer: TextMeasurer, text: String, style: TextStyle, radius: Float, unit: Float, onTop: Boolean) {
     val letters = text.map { measurer.measure(it.toString(), style) }
     val total = letters.sumOf { it.size.width.toDouble() }.toFloat()
-    val centre = Offset(Centre * unit, Centre * unit)
+    val centre = Offset(CENTRE * unit, CENTRE * unit)
     var run = 0f
     letters.forEach { letter ->
         val middle = run + letter.size.width / 2f

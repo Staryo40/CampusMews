@@ -2,6 +2,7 @@ package com.staryo.campusmews.feature.account.ui.screen
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
@@ -88,7 +89,6 @@ fun SetupScreen(viewModel: SetupViewModel = koinViewModel()) {
             NavigationBackHandler(rememberNavigationEventState(NavigationEventInfo.None)) { viewModel.cancel() }
             SetupContent(state, onPickPicture = pickPicture, onNameChange = viewModel::change, onContinue = viewModel::submit)
         }
-        // TODO: Turn on location asks for the permission
         askingLocation -> {
             NavigationBackHandler(rememberNavigationEventState(NavigationEventInfo.None)) { viewModel.leaveLocation() }
             LocationAskContent(
@@ -105,12 +105,14 @@ fun SetupScreen(viewModel: SetupViewModel = koinViewModel()) {
 @Composable
 fun SetupContent(
     state: SetupUiState,
+    modifier: Modifier = Modifier,
     today: Instant = Clock.System.now(),
     onPickPicture: () -> Unit = {},
     onNameChange: (String) -> Unit = {},
     onContinue: () -> Unit = {},
 ) {
     SetupPage(
+        modifier = modifier,
         title = stringResource(Res.string.setup_title),
         line = stringResource(Res.string.setup_line),
         step = if (canCapture) stringResource(Res.string.setup_step, 1) else null,
@@ -144,7 +146,7 @@ private fun PictureRow(state: SetupUiState, onPickPicture: () -> Unit) {
 }
 
 @Composable
-private fun NameField(state: SetupUiState, onChange: (String) -> Unit) {
+private fun ColumnScope.NameField(state: SetupUiState, onChange: (String) -> Unit) {
     val colors = CampusTheme.colors
     val error = when {
         state.nameTaken != null -> stringResource(Res.string.name_taken, state.nameTaken)

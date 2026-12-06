@@ -59,8 +59,9 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import kotlin.uuid.Uuid
 
+@Suppress("ktlint:compose:vm-forwarding-check")
 @Composable
-fun ShellScreen(viewModel: ShellViewModel) {
+fun ShellScreen(viewModel: ShellViewModel, modifier: Modifier = Modifier) {
     val toasts = remember { SnackbarHostState() }
     val signedOut = stringResource(Res.string.signed_out)
     val signIn = stringResource(Res.string.sign_in)
@@ -75,7 +76,7 @@ fun ShellScreen(viewModel: ShellViewModel) {
     }
 
     CompositionLocalProvider(LocalToasts provides toasts) {
-        Box(Modifier.fillMaxSize()) {
+        Box(modifier.fillMaxSize()) {
             ShellLayout(viewModel, toasts)
             viewModel.cover?.let { tab -> SignInCoverScreen(fromCamera = tab == Tab.Camera, onClose = viewModel::closeCover) }
             SetupScreen()
@@ -84,6 +85,7 @@ fun ShellScreen(viewModel: ShellViewModel) {
     }
 }
 
+@Suppress("ktlint:compose:vm-forwarding-check")
 @Composable
 private fun ShellLayout(viewModel: ShellViewModel, toasts: SnackbarHostState) {
     val layout = windowLayout()

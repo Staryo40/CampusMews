@@ -33,7 +33,7 @@ import com.staryo.campusmews.common.ui.theme.CampusTheme
 import org.jetbrains.compose.resources.painterResource
 
 private val DrawingShape = RoundedCornerShape(40.dp)
-private const val DrawingTilt = -4f
+private const val DRAWING_TILT = -4f
 private val PictureTop = 70.dp
 private val PictureHeight = 330.dp
 
@@ -106,7 +106,7 @@ fun BlockedDrawing(
     Box(
         modifier
             .size(190.dp)
-            .tilt(DrawingTilt)
+            .tilt(DRAWING_TILT)
             .paperShadow(DrawingShape)
             .background(colors.card, DrawingShape)
             .inkOutline(DrawingShape, colors.ink, CampusTheme.shapes.heroOutline),

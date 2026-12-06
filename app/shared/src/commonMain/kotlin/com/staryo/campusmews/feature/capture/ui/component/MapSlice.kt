@@ -63,16 +63,13 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 
 private val SliceSize = 260.dp
-private const val SliceHalf = 130f
+private const val SLICE_HALF = 130f
 
-private const val NearWidthDp = BaseMap.NEAR_WIDTH_DP
-private const val NearHeightDp = BaseMap.NEAR_HEIGHT_DP
-private const val NearDpPerMetre = BaseMap.NEAR_DP_PER_METRE
 // the slice shows at least 520 m across, more when you're further out so both ends fit
-private const val NearMinMetres = 520.0
-private const val NearPaddingMetres = 220.0
+private const val NEAR_MIN_METRES = 520.0
+private const val NEAR_PADDING_METRES = 220.0
 
-private const val RimRadius = 112f
+private const val RIM_RADIUS = 112f
 
 // a round slice of the base map, as the camera blocked pages show it
 @Composable
@@ -117,7 +114,7 @@ fun TownSlice(
         Image(painterResource(Res.drawable.map_town), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         bearingDegrees?.let { bearing ->
             val angle = bearing * PI / 180
-            val dot = Offset(SliceHalf + RimRadius * sin(angle).toFloat(), SliceHalf - RimRadius * cos(angle).toFloat())
+            val dot = Offset(SLICE_HALF + RIM_RADIUS * sin(angle).toFloat(), SLICE_HALF - RIM_RADIUS * cos(angle).toFloat())
             Canvas(Modifier.fillMaxSize()) { drawWayOut(angle, colors.blue) }
             YouDot(dot, haloAlpha = 0.22f, haloRadius = 19.dp, dotRadius = 9.dp)
             ThisWayNote(dot)
@@ -136,18 +133,18 @@ fun NearSlice(
 ) {
     val colors = CampusTheme.colors
     val map = painterResource(Res.drawable.map_near)
-    val scale = (SliceSize.value / max(NearMinMetres, distanceM + NearPaddingMetres) / NearDpPerMetre).toFloat()
+    val scale = (SliceSize.value / max(NEAR_MIN_METRES, distanceM + NEAR_PADDING_METRES) / BaseMap.NEAR_DP_PER_METRE).toFloat()
     val youAt = nearPoint(you)
     val gateAt = nearPoint(entrance.location)
     val centre = Offset((youAt.x + gateAt.x) / 2, (youAt.y + gateAt.y) / 2)
-    val shift = Offset(SliceHalf, SliceHalf) - centre * scale
+    val shift = Offset(SLICE_HALF, SLICE_HALF) - centre * scale
     val youDot = youAt * scale + shift
     val gate = gateAt * scale + shift
     
     MapSlice(modifier) {
         Canvas(Modifier.fillMaxSize()) {
             translate(shift.x.dp.toPx(), shift.y.dp.toPx()) {
-                with(map) { draw(Size(NearWidthDp * scale * density, NearHeightDp * scale * density)) }
+                with(map) { draw(Size(BaseMap.NEAR_WIDTH_DP * scale * density, BaseMap.NEAR_HEIGHT_DP * scale * density)) }
             }
             drawLine(
                 colors.blue,
@@ -160,7 +157,7 @@ fun NearSlice(
             drawGate(gate.toPx(this), colors.card, colors.ink)
         }
         YouDot(youDot, haloAlpha = 0.18f, haloRadius = 18.dp, dotRadius = 8.dp)
-        Placed(gate, alignEnd = gate.x > SliceHalf, gap = 12.dp) { MapTag(entrance.name) }
+        Placed(gate, alignEnd = gate.x > SLICE_HALF, gap = 12.dp) { MapTag(entrance.name) }
         DistanceNote(
             stringResource(Res.string.slice_distance, roundedMetres(distanceM)),
             Offset((youDot.x + gate.x) / 2 + 10, (youDot.y + gate.y) / 2 - 10),
@@ -170,7 +167,7 @@ fun NearSlice(
 
 fun roundedMetres(distanceM: Double): Int = (distanceM / 10).roundToInt() * 10
 
-private fun nearPoint(location: GeoLocation): Offset = BaseMap.fractionOf(location).let { Offset(it.x * NearWidthDp, it.y * NearHeightDp) }
+private fun nearPoint(location: GeoLocation): Offset = BaseMap.fractionOf(location).let { Offset(it.x * BaseMap.NEAR_WIDTH_DP, it.y * BaseMap.NEAR_HEIGHT_DP) }
 
 private fun Offset.toPx(scope: DrawScope): Offset = with(scope) { Offset(x.dp.toPx(), y.dp.toPx()) }
 
@@ -187,8 +184,8 @@ private fun DrawScope.drawGate(at: Offset, fill: Color, ink: Color) {
 // a short dashed way from the campus toward your dot
 private fun DrawScope.drawWayOut(angle: Double, color: Color) {
     fun at(radius: Float, sideways: Float = 0f) = Offset(
-        (SliceHalf + radius * sin(angle) + sideways * cos(angle)).toFloat(),
-        (SliceHalf - radius * cos(angle) + sideways * sin(angle)).toFloat(),
+        (SLICE_HALF + radius * sin(angle) + sideways * cos(angle)).toFloat(),
+        (SLICE_HALF - radius * cos(angle) + sideways * sin(angle)).toFloat(),
     ).toPx(this)
     val start = at(66f)
     val bend = at(86f, 4f)
@@ -298,7 +295,7 @@ private fun DistanceNote(text: String, at: Offset) {
 
 @Composable
 private fun ThisWayNote(dot: Offset) {
-    val left = dot.x > SliceHalf
+    val left = dot.x > SLICE_HALF
     
     Placed(Offset(dot.x, dot.y - 8), alignEnd = left, gap = 20.dp) {
         Text(

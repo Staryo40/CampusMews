@@ -18,7 +18,7 @@ import androidx.compose.ui.unit.dp
 import com.staryo.campusmews.common.ui.modifier.tilt
 import com.staryo.campusmews.common.ui.theme.CampusTheme
 
-private const val ActiveTilt = -3f
+private const val ACTIVE_TILT = -3f
 
 // the small ink-outlined control (Back, Zones, Account, Edit, ⋯, Flash); active takes the section's tint and tilts
 @Composable
@@ -42,7 +42,7 @@ fun InkControl(
         shape = CampusTheme.shapes.control,
         color = if (active && enabled) activeTint else if (enabled) colors.card else colors.paper,
         modifier = modifier
-            .then(if (active && enabled) Modifier.tilt(ActiveTilt) else Modifier)
+            .then(if (active && enabled) Modifier.tilt(ACTIVE_TILT) else Modifier)
             .then(if (contentDescription != null) Modifier.semantics { this.contentDescription = contentDescription } else Modifier),
         enabled = enabled,
     ) {

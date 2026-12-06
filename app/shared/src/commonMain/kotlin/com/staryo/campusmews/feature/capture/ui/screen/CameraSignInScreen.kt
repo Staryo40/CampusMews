@@ -19,11 +19,12 @@ import org.koin.compose.viewmodel.koinViewModel
 
 // the Camera tab as a guest: the sign-in cover's stack and both providers right here
 @Composable
-fun CameraSignInScreen(viewModel: SignInViewModel = koinViewModel()) {
+fun CameraSignInScreen(modifier: Modifier = Modifier, viewModel: SignInViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     
-    SignInSupport(viewModel)
+    SignInSupport()
     BlockedPage(
+        modifier = modifier,
         title = stringResource(Res.string.guest_camera_title),
         line = stringResource(Res.string.guest_camera_line),
         extra = {

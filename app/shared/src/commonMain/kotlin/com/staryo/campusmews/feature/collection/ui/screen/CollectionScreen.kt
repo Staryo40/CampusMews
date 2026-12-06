@@ -58,7 +58,7 @@ fun CollectionScreen(
     
     LaunchedEffect(viewModel) { viewModel.onShown() }
     
-    SignInSupport(signInViewModel)
+    SignInSupport()
     CollectionContent(
         state = state,
         onSelectMode = viewModel::selectMode,
@@ -77,6 +77,7 @@ fun CollectionScreen(
 @Composable
 fun CollectionContent(
     state: CollectionUiState,
+    modifier: Modifier = Modifier,
     onSelectMode: (CollectionMode) -> Unit = {},
     onToggleOnlyNotMet: () -> Unit = {},
     onApplyZones: (Set<String>) -> Unit = {},
@@ -93,7 +94,7 @@ fun CollectionContent(
     
     val wide = isWide()
     
-    PaperBackground(Modifier.fillMaxSize()) {
+    PaperBackground(modifier.fillMaxSize()) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val across = acrossFor(wide, maxWidth)
             // the header's graph paper runs edge to edge; everything under it stays in the centred column

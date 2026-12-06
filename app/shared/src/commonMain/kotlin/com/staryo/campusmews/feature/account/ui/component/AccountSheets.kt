@@ -89,12 +89,12 @@ private val ProviderNames = mapOf("google" to "Google", "github" to "GitHub")
 private fun loginsOf(providers: List<String>): String? = providers.mapNotNull { ProviderNames[it] }.takeIf { it.isNotEmpty() }?.joinToString(" + ")
 
 @Composable
-fun AccountSheet(visible: Boolean, state: ProfileUiState, onSignOut: () -> Unit, onDelete: () -> Unit, onDismiss: () -> Unit) {
+fun AccountSheet(visible: Boolean, state: ProfileUiState, onSignOut: () -> Unit, onDelete: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
     val colors = CampusTheme.colors
     val name = state.player?.username.orEmpty()
     val logins = loginsOf(state.providers)
     
-    CampusSheet(visible, onDismiss, stringResource(Res.string.account)) {
+    CampusSheet(visible, onDismiss, stringResource(Res.string.account), modifier = modifier) {
         Text(
             if (logins == null) stringResource(Res.string.account_signed_in_as, name) else stringResource(Res.string.account_signed_in_with, logins, name),
             style = CampusTheme.type.bodySmall.copy(fontSize = 13.sp),
@@ -125,6 +125,7 @@ fun EditSheet(
     onSave: (String) -> Unit,
     onDismissNotice: () -> Unit,
     onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val player = state.player ?: return
     val colors = CampusTheme.colors
@@ -136,7 +137,7 @@ fun EditSheet(
         else -> null
     }
     
-    CampusSheet(visible, onDismiss, stringResource(Res.string.edit_title)) {
+    CampusSheet(visible, onDismiss, stringResource(Res.string.edit_title), modifier = modifier) {
         Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
             when {
                 state.notSaved -> Toast(stringResource(Res.string.edit_not_saved), stringResource(Res.string.try_again), { onSave(name) }, Modifier.padding(top = 8.dp))
@@ -186,7 +187,7 @@ fun EditSheet(
 
 // nothing goes until the name is typed exactly
 @Composable
-fun DeleteAccountSheet(visible: Boolean, state: ProfileUiState, onDelete: (withPhotos: Boolean) -> Unit, onDismiss: () -> Unit) {
+fun DeleteAccountSheet(visible: Boolean, state: ProfileUiState, onDelete: (withPhotos: Boolean) -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
     val player = state.player ?: return
     val colors = CampusTheme.colors
     val photos = state.history.orEmpty().size
@@ -195,7 +196,7 @@ fun DeleteAccountSheet(visible: Boolean, state: ProfileUiState, onDelete: (withP
     var withPhotos by remember(visible) { mutableStateOf(false) }
     val dismiss = { if (!state.deleting) onDismiss() }
     
-    CampusSheet(visible, dismiss, stringResource(Res.string.delete_title)) {
+    CampusSheet(visible, dismiss, stringResource(Res.string.delete_title), modifier = modifier) {
         Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
             if (state.deleteFailed) Toast(stringResource(Res.string.delete_failed), stringResource(Res.string.try_again), { onDelete(withPhotos) }, Modifier.padding(top = 8.dp))
             Column(Modifier.padding(top = 12.dp).fillMaxWidth().background(colors.card, NoteShape).padding(horizontal = 14.dp)) {
@@ -250,7 +251,7 @@ private fun ConsequenceRow(label: String, what: String, color: Color) {
 
 // "type Raden Wijaya to confirm", the name in print
 @Composable
-private fun TypeLine(name: String, modifier: Modifier) {
+private fun TypeLine(name: String, modifier: Modifier = Modifier) {
     val line = stringResource(Res.string.delete_type, name)
     val strong = CampusTheme.type.bodyStrong
     val at = line.indexOf(name)

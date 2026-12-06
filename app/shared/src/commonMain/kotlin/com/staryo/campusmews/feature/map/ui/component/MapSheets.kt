@@ -57,6 +57,7 @@ fun ClusterSheet(
     signedIn: Boolean,
     onOpenCat: (Uuid) -> Unit,
     onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val colors = CampusTheme.colors
     val title = if (place == null) {
@@ -65,7 +66,7 @@ fun ClusterSheet(
         pluralStringResource(Res.plurals.map_cluster_at, cats.size, cats.size, place)
     }
     
-    CampusSheet(visible, onDismiss, title) {
+    CampusSheet(visible, onDismiss, title, modifier = modifier) {
         Column(
             Modifier
                 .weight(1f, fill = false)

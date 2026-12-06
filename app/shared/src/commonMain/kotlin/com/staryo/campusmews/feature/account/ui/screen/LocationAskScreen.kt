@@ -52,11 +52,12 @@ private val SAMPLE_SPOT = GeoLocation(-6.89055, 107.6106)
 
 // the second page of a sign-up, asking for location
 @Composable
-fun LocationAskContent(onTurnOn: () -> Unit = {}, onNotNow: () -> Unit = {}) {
+fun LocationAskContent(modifier: Modifier = Modifier, onTurnOn: () -> Unit = {}, onNotNow: () -> Unit = {}) {
     val colors = CampusTheme.colors
     val shape = CampusTheme.shapes.card
 
     SetupPage(
+        modifier = modifier,
         title = stringResource(Res.string.turn_on_location),
         line = stringResource(Res.string.location_ask_line),
         step = stringResource(Res.string.setup_step, 2),

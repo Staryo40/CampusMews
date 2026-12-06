@@ -20,10 +20,10 @@ import com.staryo.campusmews.common.ui.theme.CampusTheme
 import com.staryo.campusmews.model.map.Zone
 import kotlin.uuid.Uuid
 
-private const val TintAlpha = 0.42f
-private const val LiftedAlpha = 0.75f
+private const val TINT_ALPHA = 0.42f
+private const val LIFTED_ALPHA = 0.75f
 // the other zones while one is lifted
-private const val SoftenedAlpha = 0.35f
+private const val SOFTENED_ALPHA = 0.35f
 
 private class ZoneShape(val zone: Zone, val metres: List<Offset>) {
     val middle = Offset(metres.sumOf { it.x.toDouble() }.toFloat() / metres.size, metres.sumOf { it.y.toDouble() }.toFloat() / metres.size)
@@ -33,15 +33,17 @@ private class ZoneShape(val zone: Zone, val metres: List<Offset>) {
 @Composable
 fun ZoneLayer(
     zones: List<Zone>,
-    tints: Map<Uuid, Int>,
+    tints: Map<Uuid,
+    Int>,
     projection: MapProjection,
     showNames: Boolean,
+    modifier: Modifier = Modifier,
     lifted: Uuid? = null,
 ) {
     val colors = CampusTheme.colors
     val shapes = remember(zones) { zones.filter { it.shape.size >= 3 }.map { zone -> ZoneShape(zone, zone.shape.map(BaseMap::metresOf)) } }
 
-    Canvas(Modifier.fillMaxSize()) {
+    Canvas(modifier.fillMaxSize()) {
         shapes.sortedBy { it.zone.id == lifted }.forEach { shape ->
             val index = tints[shape.zone.id] ?: 0
             val tint = colors.zoneTints[index % colors.zoneTints.size]
@@ -50,7 +52,7 @@ fun ZoneLayer(
             val alpha = when {
                 lifted == null -> 1f
                 isLifted -> 1f
-                else -> SoftenedAlpha
+                else -> SOFTENED_ALPHA
             }
             val path = Path().apply {
                 shape.metres.forEachIndexed { i, metres ->
@@ -59,7 +61,7 @@ fun ZoneLayer(
                 }
                 close()
             }
-            drawPath(path, tint, alpha = (if (isLifted) LiftedAlpha else TintAlpha) * alpha)
+            drawPath(path, tint, alpha = (if (isLifted) LIFTED_ALPHA else TINT_ALPHA) * alpha)
             drawPath(path, ink, alpha = alpha, style = Stroke((if (isLifted) 3.dp else 1.8.dp).toPx(), join = StrokeJoin.Round))
         }
     }
@@ -69,7 +71,7 @@ fun ZoneLayer(
         Text(
             shape.zone.name,
             style = style,
-            color = colors.ink.copy(alpha = if (lifted == null || lifted == shape.zone.id) 1f else SoftenedAlpha),
+            color = colors.ink.copy(alpha = if (lifted == null || lifted == shape.zone.id) 1f else SOFTENED_ALPHA),
             maxLines = 1,
             modifier = Modifier.placeAt({ projection.toScreen(shape.middle) }),
         )

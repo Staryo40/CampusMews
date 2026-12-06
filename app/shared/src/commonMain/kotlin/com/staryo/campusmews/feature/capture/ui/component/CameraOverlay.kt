@@ -51,7 +51,6 @@ import org.jetbrains.compose.resources.stringResource
 private val SideColumnWidth = 96.dp
 
 // the camera: the preview full bleed, the zone chip and flash on top, the status tag and the shutter row below
-// TODO: the live preview and the detector's boxes come with the real camera
 @Composable
 fun CameraOverlay(
     state: CaptureUiState,

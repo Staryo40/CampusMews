@@ -29,11 +29,11 @@ import androidx.compose.ui.unit.dp
 import com.staryo.campusmews.common.ui.theme.CampusTheme
 import kotlinx.coroutines.delay
 
-private const val ShowAfterMillis = 1000L
-private const val SweepMillis = 1800
-private const val RestMillis = 700
-private const val BandWidth = 0.6f
-private const val BandAlpha = 0.55f
+private const val SHOW_AFTER_MILLIS = 1000L
+private const val SWEEP_MILLIS = 1800
+private const val REST_MILLIS = 700
+private const val BAND_WIDTH = 0.6f
+private const val BAND_ALPHA = 0.55f
 
 // blank for the first second, so quick loads never flash; blocks shown together shimmer together
 @Composable
@@ -51,16 +51,16 @@ fun Skeleton(
             targetValue = 1f,
             animationSpec = infiniteRepeatable(
                 keyframes {
-                    durationMillis = SweepMillis + RestMillis
+                    durationMillis = SWEEP_MILLIS + REST_MILLIS
                     0f at 0 using LinearEasing
-                    1f at SweepMillis
+                    1f at SWEEP_MILLIS
                 },
             ),
         )
     }
 
     LaunchedEffect(Unit) {
-        delay(ShowAfterMillis)
+        delay(SHOW_AFTER_MILLIS)
         shown = true
     }
 
@@ -76,11 +76,11 @@ fun Skeleton(
 
 // the light band enters from the left edge and leaves past the right one
 private fun bandAt(progress: Float, width: Float, light: Color): Brush {
-    val band = width * BandWidth
+    val band = width * BAND_WIDTH
     val start = -band + progress * (width + band)
 
     return Brush.linearGradient(
-        colors = listOf(Color.Transparent, light.copy(alpha = BandAlpha), Color.Transparent),
+        colors = listOf(Color.Transparent, light.copy(alpha = BAND_ALPHA), Color.Transparent),
         start = Offset(start, 0f),
         end = Offset(start + band, 0f),
     )

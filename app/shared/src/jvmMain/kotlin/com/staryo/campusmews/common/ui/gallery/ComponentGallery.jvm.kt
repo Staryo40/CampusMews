@@ -66,14 +66,14 @@ private val DemoPhotos = listOf("siti", "calico", "new-cat", "look-alike", "fami
 
 // every design-system component in its states, on one scrolling page; desktop only, never shipped
 @Composable
-fun ComponentGallery() {
+fun ComponentGallery(modifier: Modifier = Modifier) {
     var reducedMotion by remember { mutableStateOf(false) }
 
     CampusTheme(reducedMotion = reducedMotion) {
         val photos = rememberDemoPhotos()
         val toasts = remember { SnackbarHostState() }
 
-        PaperBackground(Modifier.fillMaxSize()) {
+        PaperBackground(modifier.fillMaxSize()) {
             Column(
                 Modifier
                     .fillMaxSize()

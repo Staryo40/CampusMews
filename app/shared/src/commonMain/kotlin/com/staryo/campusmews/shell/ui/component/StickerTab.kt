@@ -51,8 +51,8 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-private const val LiftMillis = 180
-private const val OffAlpha = 0.45f
+private const val LIFT_MILLIS = 180
+private const val OFF_ALPHA = 0.45f
 
 private class TabLook(val icon: DrawableResource, val label: StringResource, val tilt: Float)
 
@@ -91,14 +91,14 @@ fun StickerTab(
     val lifted = !off && (selected || hovered)
     val lift by animateFloatAsState(
         targetValue = if (lifted) 1f else 0f,
-        animationSpec = if (CampusTheme.reducedMotion) snap() else tween(LiftMillis, easing = FastOutSlowInEasing),
+        animationSpec = if (CampusTheme.reducedMotion) snap() else tween(LIFT_MILLIS, easing = FastOutSlowInEasing),
     )
     val ink = if (lifted) colors.ink else colors.soft
 
     Column(
         modifier
             .width(if (labelled) 78.dp else 56.dp)
-            .then(if (off) Modifier.alpha(OffAlpha) else Modifier)
+            .then(if (off) Modifier.alpha(OFF_ALPHA) else Modifier)
             .hoverable(interaction)
             .selectable(selected, interaction, indication = null, role = Role.Tab, onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally,

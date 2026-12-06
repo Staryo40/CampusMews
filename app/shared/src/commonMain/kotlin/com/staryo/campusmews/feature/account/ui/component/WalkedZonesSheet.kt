@@ -48,11 +48,12 @@ fun WalkedZonesSheet(
     zones: List<Zone>,
     onOpenZone: (String) -> Unit,
     onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val colors = CampusTheme.colors
     val header = CampusTheme.type.label.copy(fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 0.5.sp)
     
-    CampusSheet(visible, onDismiss, stringResource(Res.string.walked_title)) {
+    CampusSheet(visible, onDismiss, stringResource(Res.string.walked_title), modifier = modifier) {
         Text(pluralStringResource(Res.plurals.walked_line, walked.size, walked.size), style = CampusTheme.type.hand, color = colors.soft)
         Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
             walkedBandsOf(walked, zones).forEach { group ->

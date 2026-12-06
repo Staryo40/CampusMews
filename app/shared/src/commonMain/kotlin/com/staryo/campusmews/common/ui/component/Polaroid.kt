@@ -34,13 +34,13 @@ import com.staryo.campusmews.common.ui.modifier.tilt
 import com.staryo.campusmews.common.ui.theme.CampusTheme
 
 // the mocks' frame, proportional to the polaroid's width (262 dp: 12 dp sides, 48 dp strip, 86 dp tape)
-private const val SideRatio = 0.046f
-private const val StripRatio = 0.183f
-private const val CaptionRatio = 0.085f
-private const val TapeWidthRatio = 0.33f
-private const val TapeHeightRatio = 0.092f
-private const val TapeTilt = 3f
-private const val MinCaptionSp = 15f
+private const val SIDE_RATIO = 0.046f
+private const val STRIP_RATIO = 0.183f
+private const val CAPTION_RATIO = 0.085f
+private const val TAPE_WIDTH_RATIO = 0.33f
+private const val TAPE_HEIGHT_RATIO = 0.092f
+private const val TAPE_TILT = 3f
+private const val MIN_CAPTION_SP = 15f
 
 // sepia .55 · saturate .45 · contrast .55 · brightness 1.12, folded into one matrix
 internal val MilkyFilter = ColorFilter.colorMatrix(
@@ -75,9 +75,9 @@ fun Polaroid(
     
     BoxWithConstraints(modifier) {
         val width = maxWidth
-        val side = width * SideRatio
-        val strip = width * StripRatio
-        val captionSp = with(LocalDensity.current) { (width * CaptionRatio).toSp() }.value.coerceAtLeast(MinCaptionSp).sp
+        val side = width * SIDE_RATIO
+        val strip = width * STRIP_RATIO
+        val captionSp = with(LocalDensity.current) { (width * CAPTION_RATIO).toSp() }.value.coerceAtLeast(MIN_CAPTION_SP).sp
         
         Box {
             Column(
@@ -122,9 +122,9 @@ fun Polaroid(
                 Box(
                     Modifier
                         .align(Alignment.TopCenter)
-                        .offset(y = -(width * TapeHeightRatio) / 2)
-                        .size(width * TapeWidthRatio, width * TapeHeightRatio)
-                        .tilt(TapeTilt)
+                        .offset(y = -(width * TAPE_HEIGHT_RATIO) / 2)
+                        .size(width * TAPE_WIDTH_RATIO, width * TAPE_HEIGHT_RATIO)
+                        .tilt(TAPE_TILT)
                         .background(colors.tape),
                 )
             }

@@ -165,6 +165,7 @@ private enum class ProfileSheet { Account, Edit, Delete, Zones }
 @Composable
 fun ProfileContent(
     state: ProfileUiState,
+    modifier: Modifier = Modifier,
     now: Instant = Clock.System.now(),
     onOpenCapture: (Uuid) -> Unit = {},
     onOpenCamera: () -> Unit = {},
@@ -223,7 +224,7 @@ fun ProfileContent(
         }
     }
     
-    PaperBackground(Modifier.fillMaxSize()) {
+    PaperBackground(modifier.fillMaxSize()) {
         if (isWide()) {
             // the card and stats stay put on the left; only the history scrolls
             GraphPaperZone(Modifier.fillMaxWidth().height(WideTopHeight), bottomEdge = true)
@@ -270,12 +271,12 @@ private fun Top(player: Player, stats: PlayerStats?, onOpenAccount: () -> Unit, 
 }
 
 @Composable
-private fun AccountControl(onOpenAccount: () -> Unit, modifier: Modifier) {
+private fun AccountControl(onOpenAccount: () -> Unit, modifier: Modifier = Modifier) {
     InkControl(onOpenAccount, modifier, text = stringResource(Res.string.account), icon = painterResource(Res.drawable.ic_person))
 }
 
 @Composable
-private fun HistoryTitle(state: ProfileUiState, onPickCat: () -> Unit, onClear: () -> Unit, modifier: Modifier) {
+private fun HistoryTitle(state: ProfileUiState, onPickCat: () -> Unit, onClear: () -> Unit, modifier: Modifier = Modifier) {
     val cat = state.filterCat
     
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -293,7 +294,7 @@ private fun HistoryTitle(state: ProfileUiState, onPickCat: () -> Unit, onClear: 
 }
 
 @Composable
-private fun EmptyNote(onOpenCamera: () -> Unit, modifier: Modifier) {
+private fun EmptyNote(onOpenCamera: () -> Unit, modifier: Modifier = Modifier) {
     val colors = CampusTheme.colors
     
     Column(
@@ -313,7 +314,7 @@ private fun EmptyNote(onOpenCamera: () -> Unit, modifier: Modifier) {
 }
 
 @Composable
-private fun Loading(modifier: Modifier) {
+private fun Loading(modifier: Modifier = Modifier) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Skeleton(Modifier.fillMaxWidth().height(200.dp), shape = CampusTheme.shapes.control)
         Skeleton(Modifier.fillMaxWidth().height(66.dp), shape = CampusTheme.shapes.control)
@@ -321,8 +322,7 @@ private fun Loading(modifier: Modifier) {
     }
 }
 
-// TODO: no mock covers a failed load here; a plain note with Try again until there is one
 @Composable
-private fun LoadFailed(onRetry: () -> Unit, modifier: Modifier) {
+private fun LoadFailed(onRetry: () -> Unit, modifier: Modifier = Modifier) {
     InlineNote(AnnotatedString(stringResource(Res.string.profile_error)), modifier.fillMaxWidth(), action = stringResource(Res.string.try_again), onAction = onRetry)
 }

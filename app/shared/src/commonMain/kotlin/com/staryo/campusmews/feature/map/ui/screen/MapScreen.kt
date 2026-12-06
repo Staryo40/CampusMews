@@ -17,6 +17,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -84,14 +85,14 @@ import kotlin.uuid.Uuid
 
 // between Labtek V and Plaza Widya Nusantara
 private val CampusMiddle = GeoLocation(-6.8904, 107.6100)
-private const val StartScale = 1f
+private const val START_SCALE = 1f
 // a tap this close to a pin's sticker (or a cluster) opens it; marks are 48 dp apart, so the nearest one wins
-private const val TapRadiusDp = 34f
-private const val PinFadeMillis = 400
+private const val TAP_RADIUS_DP = 34f
+private const val PIN_FADE_MILLIS = 400
 // what the controls and the zone's card cover, kept clear when the map frames a zone
-private const val FocusTopDp = 140f
-private const val FocusBottomDp = 230f
-private const val FadedPin = 0.35f
+private const val FOCUS_TOP_DP = 140f
+private const val FOCUS_BOTTOM_DP = 230f
+private const val FADED_PIN = 0.35f
 
 @Composable
 fun MapScreen(
@@ -103,11 +104,13 @@ fun MapScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
+    val zoneFocused by rememberUpdatedState(onZoneFocused)
+
     LaunchedEffect(viewModel) { viewModel.onShown() }
     LaunchedEffect(focusZone) {
         focusZone?.let {
             viewModel.focusOn(it)
-            onZoneFocused()
+            zoneFocused()
         }
     }
 
@@ -127,6 +130,7 @@ fun MapScreen(
 @Composable
 fun MapContent(
     state: MapUiState,
+    modifier: Modifier = Modifier,
     onSelectMode: (MapMode) -> Unit = {},
     onToggleOnlyNotMet: () -> Unit = {},
     onApplyZones: (Set<String>) -> Unit = {},
@@ -135,8 +139,9 @@ fun MapContent(
     onOpenCat: (Uuid) -> Unit = {},
     onOpenCatMap: (Uuid) -> Unit = {},
     onFocusShown: () -> Unit = {},
-    camera: MapCamera = rememberMapCamera(CampusMiddle, StartScale),
+    camera: MapCamera = rememberMapCamera(CampusMiddle, START_SCALE),
 ) {
+    val focusShown by rememberUpdatedState(onFocusShown)
     val scope = rememberCoroutineScope()
     val wide = isWide()
     var zonesOpen by remember { mutableStateOf(false) }
@@ -155,7 +160,7 @@ fun MapContent(
     val marks = remember(state.pins, layoutScale, atMaxZoom) { pinMarksAt(state.pins, layoutScale, atMaxZoom) }
     val pinAlpha by animateFloatAsState(
         if (state.cats.isEmpty()) 0f else 1f,
-        if (CampusTheme.reducedMotion) snap() else tween(PinFadeMillis),
+        if (CampusTheme.reducedMotion) snap() else tween(PIN_FADE_MILLIS),
     )
 
     // the first time you're known to be on campus, the map opens on you
@@ -176,7 +181,7 @@ fun MapContent(
         }
     }
     
-    BoxWithConstraints(Modifier.fillMaxSize()) {
+    BoxWithConstraints(modifier.fillMaxSize()) {
         val width = maxWidth.value
         val height = maxHeight.value
 
@@ -185,8 +190,8 @@ fun MapContent(
             placed = true
             picked = null
             zoneCard = zone.id
-            camera.fit(zone.shape, width, height, FocusTopDp, FocusBottomDp)
-            onFocusShown()
+            camera.fit(zone.shape, width, height, FOCUS_TOP_DP, FOCUS_BOTTOM_DP)
+            focusShown()
         }
         MapView(
             camera,
@@ -319,7 +324,7 @@ private fun PinLayer(
     marks.sortedWith(compareBy({ (it as? PinMark.Single)?.catId == picked && picked != null }, { it.spot.y })).forEach { mark ->
         val catIds = if (mark is PinMark.Cluster) mark.catIds else listOf((mark as PinMark.Single).catId)
         val faded = onlyZone != null && catIds.none { id -> catsById[id]?.zoneNames.orEmpty().contains(onlyZone) }
-        val fade = Modifier.alpha(if (faded) FadedPin else 1f)
+        val fade = Modifier.alpha(if (faded) FADED_PIN else 1f)
         when (mark) {
             is PinMark.Cluster -> {
                 val label = pluralStringResource(Res.plurals.map_cluster, mark.catIds.size, mark.catIds.size)
@@ -363,7 +368,7 @@ private fun PinLayer(
 private fun nearestMark(marks: List<PinMark>, screen: Offset, projection: MapProjection): PinMark? = marks
     .map { mark -> mark to projection.toScreen(mark.spot.toOffset()).let { Offset(it.x, it.y - PinTapLift.value) } }
     .map { (mark, centre) -> mark to hypot(centre.x - screen.x, centre.y - screen.y) }
-    .filter { it.second <= TapRadiusDp }
+    .filter { it.second <= TAP_RADIUS_DP }
     .minByOrNull { it.second }
     ?.first
 

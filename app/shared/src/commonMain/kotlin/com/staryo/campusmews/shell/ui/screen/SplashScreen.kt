@@ -25,8 +25,8 @@ import org.jetbrains.compose.resources.stringResource
 
 // nothing moves; it stays until the start screen is ready. The logo is a picture so it shows before the fonts arrive
 @Composable
-fun SplashScreen(fontsReady: Boolean = true) {
-    GraphPaperZone(Modifier.fillMaxSize()) {
+fun SplashScreen(modifier: Modifier = Modifier, fontsReady: Boolean = true) {
+    GraphPaperZone(modifier.fillMaxSize()) {
         Image(
             painterResource(Res.drawable.logo),
             contentDescription = stringResource(Res.string.logo_description),

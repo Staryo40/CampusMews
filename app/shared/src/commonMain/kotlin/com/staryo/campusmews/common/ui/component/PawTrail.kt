@@ -24,10 +24,10 @@ import com.staryo.campusmews.common.ui.theme.CampusTheme
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.min
 
-private const val CycleMillis = 2400
-private const val StepMillis = 300
-private const val ViewWidth = 220f
-private const val ViewHeight = 46f
+private const val CYCLE_MILLIS = 2400
+private const val STEP_MILLIS = 300
+private const val VIEW_WIDTH = 220f
+private const val VIEW_HEIGHT = 46f
 // pad centres in the mocks' 220 × 46 trail; toes are offsets from the pad before the print turns to face right
 private val Pads = listOf(Offset(30f, 30f), Offset(70f, 16f), Offset(110f, 30f), Offset(150f, 16f), Offset(190f, 30f))
 private val Toes = listOf(Offset(-8f, -9f), Offset(-3f, -13f), Offset(3f, -13f), Offset(8f, -9f))
@@ -42,13 +42,13 @@ fun PawTrail(
     val time = if (CampusTheme.reducedMotion) {
         null
     } else {
-        rememberInfiniteTransition().animateFloat(0f, CycleMillis.toFloat(), infiniteRepeatable(tween(CycleMillis, easing = LinearEasing)))
+        rememberInfiniteTransition().animateFloat(0f, CYCLE_MILLIS.toFloat(), infiniteRepeatable(tween(CYCLE_MILLIS, easing = LinearEasing)))
     }
     
     Canvas(modifier.size(110.dp, 23.dp).semantics { contentDescription = description }) {
-        val scale = min(size.width / ViewWidth, size.height / ViewHeight)
+        val scale = min(size.width / VIEW_WIDTH, size.height / VIEW_HEIGHT)
         Pads.forEachIndexed { i, pad ->
-            val alpha = time?.let { opacityAt((it.value - i * StepMillis).mod(CycleMillis.toFloat())) } ?: RestingOpacity[i]
+            val alpha = time?.let { opacityAt((it.value - i * STEP_MILLIS).mod(CYCLE_MILLIS.toFloat())) } ?: RestingOpacity[i]
             drawPrint(pad, scale, color.copy(alpha = alpha))
         }
     }
@@ -56,7 +56,7 @@ fun PawTrail(
 
 // the mocks' keyframes: faint, lit at 12 %, fading through 60 %, faint again
 private fun opacityAt(millis: Float): Float {
-    val p = millis / CycleMillis
+    val p = millis / CYCLE_MILLIS
     
     return when {
         p < 0.12f -> lerp(0.12f, 0.75f, p / 0.12f)

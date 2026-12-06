@@ -88,7 +88,7 @@ private fun OutsidePage(
     block: ShutterBlock.OutsideCampus,
     onOpenMap: () -> Unit,
     onBrowseCats: () -> Unit,
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
 ) {
     when (val tier = block.tier) {
         is OutsideTier.Near -> BlockedPage(

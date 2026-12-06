@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigationevent.NavigationEventInfo
@@ -61,17 +62,19 @@ fun CameraScreen(
     val block = state.block
     val camera = rememberLiveCamera(active = state.phase == CapturePhase.Ready && !(state.showsBlockedPage && block != null))
     var shooting by remember { mutableStateOf(false) }
+    val openCapture by rememberUpdatedState(onOpenCapture)
+    val setFullScreen by rememberUpdatedState(onFullScreen)
 
     LaunchedEffect(camera, state.flash) { camera?.useFlash(state.flash) }
     LaunchedEffect(viewModel) {
-        viewModel.revealed.collect { onOpenCapture(it, SummaryFrom.Reveal) }
+        viewModel.revealed.collect { openCapture(it, SummaryFrom.Reveal) }
     }
     DisposableEffect(viewModel) {
         onDispose { viewModel.leaveReveal() }
     }
     DisposableEffect(fullScreen) {
-        onFullScreen(fullScreen)
-        onDispose { onFullScreen(false) }
+        setFullScreen(fullScreen)
+        onDispose { setFullScreen(false) }
     }
 
     // the device comes before the location: nothing fixes a missing camera
@@ -95,7 +98,7 @@ fun CameraScreen(
             return
         }
         is CapturePhase.Failed -> {
-            SignInSupport(signInViewModel)
+            SignInSupport()
             WaitingPage(
                 phase.upload.photo,
                 phase.placeName,

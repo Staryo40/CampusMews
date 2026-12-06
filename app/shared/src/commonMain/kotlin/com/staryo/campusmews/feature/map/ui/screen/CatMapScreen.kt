@@ -62,10 +62,10 @@ import kotlin.uuid.Uuid
 
 private val CampusMiddle = GeoLocation(-6.8904, 107.6100)
 // a tap this close to a sighting dot picks it; the nearest one wins
-private const val DotTapRadiusDp = 24f
+private const val DOT_TAP_RADIUS_DP = 24f
 // room the header and the card take, kept clear when the map fits the sightings
-private const val FitTopDp = 140f
-private const val FitBottomDp = 130f
+private const val FIT_TOP_DP = 140f
+private const val FIT_BOTTOM_DP = 130f
 
 @Composable
 fun CatMapScreen(
@@ -92,6 +92,7 @@ fun CatMapScreen(
 @Composable
 fun CatMapContent(
     state: CatMapUiState,
+    modifier: Modifier = Modifier,
     onClose: () -> Unit = {},
     onOpenCat: () -> Unit = {},
     onPhotoDeleted: () -> Unit = {},
@@ -107,7 +108,7 @@ fun CatMapContent(
     val detail = state.detail
     val sightings = state.sightings
 
-    BoxWithConstraints(Modifier.fillMaxSize()) {
+    BoxWithConstraints(modifier.fillMaxSize()) {
         val width = maxWidth.value
         val height = maxHeight.value
 
@@ -115,7 +116,7 @@ fun CatMapContent(
         LaunchedEffect(sightings) {
             if (fitted || sightings.isEmpty()) return@LaunchedEffect
             fitted = true
-            camera.fit(sightings.map { it.location }, width, height, FitTopDp, FitBottomDp)
+            camera.fit(sightings.map { it.location }, width, height, FIT_TOP_DP, FIT_BOTTOM_DP)
         }
         MapView(
             camera,
@@ -125,7 +126,7 @@ fun CatMapContent(
                 val nearest = sightings
                     .map { it to projection.toScreen(it.location) }
                     .map { (photo, at) -> photo to hypot(at.x - screen.x, at.y - screen.y) }
-                    .filter { it.second <= DotTapRadiusDp }
+                    .filter { it.second <= DOT_TAP_RADIUS_DP }
                     .minByOrNull { it.second }
                 onSelectPhoto(nearest?.first?.captureId)
             },

@@ -84,13 +84,14 @@ fun CatScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     
-    CatContent(state, from, onBack, onOpenMap, viewModel::refresh, onPhotoDeleted)
+    CatContent(state, from, onBack = onBack, onOpenMap = onOpenMap, onRetry = viewModel::refresh, onPhotoDeleted = onPhotoDeleted)
 }
 
 @Composable
 fun CatContent(
     state: CatUiState,
     from: CatFrom,
+    modifier: Modifier = Modifier,
     onBack: () -> Unit = {},
     onOpenMap: (photoId: Uuid?) -> Unit = {},
     onRetry: () -> Unit = {},
@@ -99,7 +100,7 @@ fun CatContent(
     val detail = state.detail
     val failure = state.failure
     
-    Box(Modifier.fillMaxSize()) {
+    Box(modifier.fillMaxSize()) {
         when {
             detail != null -> CatPage(detail, onOpenMap, onPhotoDeleted)
             failure is Failure.Rejected && failure.code == ErrorCode.NOT_FOUND -> BlockedPage(

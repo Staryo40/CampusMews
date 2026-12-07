@@ -8,6 +8,7 @@ import com.staryo.campusmews.common.network.ApiException
 import com.staryo.campusmews.common.network.failureOf
 import com.staryo.campusmews.feature.map.data.MapRepository
 import com.staryo.campusmews.rule.map.zoneColours
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
@@ -25,6 +26,7 @@ class CatMapViewModel(
     photoId: Uuid?,
     private val repository: MapRepository,
     private val locationSource: LocationSource,
+    private val workDispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : ViewModel() {
     private val _state = MutableStateFlow(CatMapUiState(selectedPhoto = photoId))
     val state: StateFlow<CatMapUiState> = _state.asStateFlow()
@@ -62,7 +64,7 @@ class CatMapViewModel(
                         val detail = async { repository.detail(catId) }
                         val loadedMap = map?.await()
                         if (loadedMap != null) {
-                            val tints = withContext(Dispatchers.Default) { zoneColours(loadedMap.zones, ZONE_TINTS) }
+                            val tints = withContext(workDispatcher) { zoneColours(loadedMap.zones, ZONE_TINTS) }
                             _state.update { it.copy(map = loadedMap, zoneTints = tints) }
                         }
                         val loadedDetail = detail.await()

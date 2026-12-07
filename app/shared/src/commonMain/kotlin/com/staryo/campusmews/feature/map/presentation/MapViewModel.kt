@@ -11,6 +11,7 @@ import com.staryo.campusmews.common.session.SessionState
 import com.staryo.campusmews.feature.map.data.MapRepository
 import com.staryo.campusmews.rule.geo.captureZone
 import com.staryo.campusmews.rule.map.zoneColours
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
@@ -30,6 +31,7 @@ class MapViewModel(
     private val repository: MapRepository,
     private val session: Session,
     private val locationSource: LocationSource,
+    private val workDispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : ViewModel() {
     private val _state = MutableStateFlow(MapUiState())
     val state: StateFlow<MapUiState> = _state.asStateFlow()
@@ -106,7 +108,7 @@ class MapViewModel(
                         val cats = async { repository.cats() }
                         val loadedMap = map?.await()
                         if (loadedMap != null) {
-                            val tints = withContext(Dispatchers.Default) { zoneColours(loadedMap.zones, ZONE_TINTS) }
+                            val tints = withContext(workDispatcher) { zoneColours(loadedMap.zones, ZONE_TINTS) }
                             _state.update { it.copy(map = loadedMap, zoneTints = tints) }
                         }
                         val loadedCats = cats.await()

@@ -1,2 +1,18 @@
 CampusMews
 Copyright 2026 Staryo40
+
+This product includes third-party material:
+
+Fonts (app/shared/src/commonMain/composeResources/font/)
+  Fraunces, Copyright 2020 The Fraunces Project Authors
+  Gaegu, Copyright 2018 The Gaegu Project Authors
+  Zen Maru Gothic, Copyright 2021 The Zen Maru Gothic Authors
+  Licensed under the SIL Open Font License 1.1, see licenses/OFL.txt
+
+D-FINE-N object detector (app/androidApp/src/main/assets/detector/model.onnx)
+  ustc-community/dfine-nano-coco, https://huggingface.co/ustc-community/dfine-nano-coco
+  Licensed under the Apache License 2.0, trained on COCO
+
+Map data
+  (c) OpenStreetMap contributors, available under the Open Database License (ODbL)
+  https://www.openstreetmap.org/copyright

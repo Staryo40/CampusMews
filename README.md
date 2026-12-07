@@ -343,4 +343,5 @@ CampusMews is licensed under the [Apache License 2.0](LICENSE).
   Apache 2.0, trained on COCO
 - **DINOv2** ([facebook/dinov2-large](https://huggingface.co/facebook/dinov2-large)), Apache 2.0
 - **Map data** © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors
+- **Fonts**: Fraunces, Gaegu and Zen Maru Gothic, SIL Open Font License 1.1 (see [licenses/OFL.txt](licenses/OFL.txt))
 - The cat photos are the creator's own, taken on the ITB Ganesha campus

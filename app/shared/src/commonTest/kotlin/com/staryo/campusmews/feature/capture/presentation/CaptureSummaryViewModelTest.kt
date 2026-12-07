@@ -2,6 +2,7 @@ package com.staryo.campusmews.feature.capture.presentation
 
 import com.staryo.campusmews.common.network.Failure
 import com.staryo.campusmews.common.network.RecordingEngine
+import com.staryo.campusmews.common.network.recordingEngine
 import com.staryo.campusmews.feature.account.api.AccountApi
 import com.staryo.campusmews.feature.capture.api.CaptureApi
 import com.staryo.campusmews.feature.capture.data.CaptureRepository
@@ -40,7 +41,7 @@ class CaptureSummaryViewModelTest {
     @Test
     fun loadsTheCaptureOnStart() =
         runTest {
-            val engine = RecordingEngine(ApiJson.encodeToString(sampleSummary()))
+            val engine = recordingEngine(ApiJson.encodeToString(sampleSummary()))
             val viewModel = startSummary(engine)
 
             val loaded = viewModel.state.first { it.summary != null }
@@ -52,7 +53,7 @@ class CaptureSummaryViewModelTest {
     @Test
     fun failedLoadSetsFailure() =
         runTest {
-            val viewModel = startSummary(RecordingEngine(status = HttpStatusCode.NotFound))
+            val viewModel = startSummary(recordingEngine(status = HttpStatusCode.NotFound))
 
             val failed = viewModel.state.first { it.failure != null }
 
@@ -63,7 +64,7 @@ class CaptureSummaryViewModelTest {
     @Test
     fun selectMainMakesThatCatTheMainOne() =
         runTest {
-            val viewModel = startSummary(RecordingEngine(ApiJson.encodeToString(sampleSummary())))
+            val viewModel = startSummary(recordingEngine(ApiJson.encodeToString(sampleSummary())))
             viewModel.state.first { it.summary != null && !it.loading }
 
             viewModel.selectMain(suspectedReveal.cat.id)
@@ -74,7 +75,7 @@ class CaptureSummaryViewModelTest {
     @Test
     fun wholePhotoIsSelectedUntilACatIsPicked() =
         runTest {
-            val viewModel = startSummary(RecordingEngine(ApiJson.encodeToString(sampleSummary())))
+            val viewModel = startSummary(recordingEngine(ApiJson.encodeToString(sampleSummary())))
             viewModel.state.first { it.summary != null && !it.loading }
 
             viewModel.selectWholePhoto()

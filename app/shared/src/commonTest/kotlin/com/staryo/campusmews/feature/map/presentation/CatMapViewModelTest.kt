@@ -5,6 +5,7 @@ import com.staryo.campusmews.common.location.LocationFix
 import com.staryo.campusmews.common.network.RecordingEngine.Companion.SERVER_URL
 import com.staryo.campusmews.common.network.TokenSource
 import com.staryo.campusmews.common.network.createHttpClient
+import com.staryo.campusmews.common.network.mockEngine
 import com.staryo.campusmews.feature.cat.api.CatApi
 import com.staryo.campusmews.feature.cat.api.sampleCat
 import com.staryo.campusmews.feature.cat.api.sampleCatId
@@ -14,7 +15,6 @@ import com.staryo.campusmews.model.cat.CatDetail
 import com.staryo.campusmews.model.cat.CatPhoto
 import com.staryo.campusmews.model.common.GeoLocation
 import com.staryo.campusmews.protocol.ApiJson
-import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -156,12 +157,12 @@ class CatMapViewModelTest {
             assertEquals(2, paths.count { it == "/api/cats/$sampleCatId" })
         }
 
-    private fun startCatMap(
+    private fun TestScope.startCatMap(
         failedDetails: Int = 0,
         photoId: Uuid? = null,
     ): CatMapViewModel {
         val engine =
-            MockEngine { request ->
+            mockEngine { request ->
                 val path = request.url.encodedPath
                 val detailsSoFar =
                     pathsLock.withLock {
@@ -183,6 +184,7 @@ class CatMapViewModelTest {
             photoId,
             MapRepository(MapApi(client), CatApi(client)),
             FixedLocationSource(LocationFix.At(onCampus)),
+            StandardTestDispatcher(testScheduler),
         )
     }
 }

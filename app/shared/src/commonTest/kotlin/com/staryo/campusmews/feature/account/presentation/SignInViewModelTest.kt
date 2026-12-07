@@ -2,6 +2,7 @@ package com.staryo.campusmews.feature.account.presentation
 
 import com.staryo.campusmews.common.network.RecordingEngine.Companion.SERVER_URL
 import com.staryo.campusmews.common.network.createHttpClient
+import com.staryo.campusmews.common.network.mockEngine
 import com.staryo.campusmews.common.session.InMemoryTokenStorage
 import com.staryo.campusmews.common.session.Session
 import com.staryo.campusmews.common.session.SessionState
@@ -19,7 +20,6 @@ import com.staryo.campusmews.protocol.request.CredentialKind
 import com.staryo.campusmews.protocol.request.SignIn
 import com.staryo.campusmews.protocol.response.AuthOptions
 import com.staryo.campusmews.protocol.response.SignInResponse
-import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.engine.mock.toByteArray
 import io.ktor.http.ContentType
@@ -188,7 +188,7 @@ class SignInViewModelTest {
 
     private fun TestScope.startSignIn(): SignInViewModel {
         val engine =
-            MockEngine { request ->
+            mockEngine { request ->
                 if (!reachable) error("connection refused")
                 val path = request.url.encodedPath
                 paths += path

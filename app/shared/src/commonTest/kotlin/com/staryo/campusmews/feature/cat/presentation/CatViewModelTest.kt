@@ -2,6 +2,7 @@ package com.staryo.campusmews.feature.cat.presentation
 
 import com.staryo.campusmews.common.network.Failure
 import com.staryo.campusmews.common.network.RecordingEngine
+import com.staryo.campusmews.common.network.recordingEngine
 import com.staryo.campusmews.feature.cat.api.CatApi
 import com.staryo.campusmews.feature.cat.api.sampleCat
 import com.staryo.campusmews.feature.cat.api.sampleCatId
@@ -39,7 +40,7 @@ class CatViewModelTest {
     @Test
     fun loadsTheCatOnStart() =
         runTest {
-            val engine = RecordingEngine(detailJson)
+            val engine = recordingEngine(detailJson)
             val viewModel = startCat(engine)
 
             val loaded = viewModel.state.first { it.detail != null }
@@ -51,7 +52,7 @@ class CatViewModelTest {
     @Test
     fun failedLoadSetsFailure() =
         runTest {
-            val viewModel = startCat(RecordingEngine(status = HttpStatusCode.NotFound))
+            val viewModel = startCat(recordingEngine(status = HttpStatusCode.NotFound))
 
             val failed = viewModel.state.first { it.failure != null }
 
@@ -62,7 +63,7 @@ class CatViewModelTest {
     @Test
     fun refreshAfterFailureLoadsTheCat() =
         runTest {
-            val engine = RecordingEngine(answers = listOf(HttpStatusCode.ServiceUnavailable to "{}", HttpStatusCode.OK to detailJson))
+            val engine = recordingEngine(answers = listOf(HttpStatusCode.ServiceUnavailable to "{}", HttpStatusCode.OK to detailJson))
             val viewModel = startCat(engine)
             viewModel.state.first { it.failure != null }
 

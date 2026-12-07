@@ -3,6 +3,7 @@ package com.staryo.campusmews.feature.account.presentation
 import com.staryo.campusmews.common.network.RecordingEngine
 import com.staryo.campusmews.common.network.RecordingEngine.Companion.SERVER_URL
 import com.staryo.campusmews.common.network.createHttpClient
+import com.staryo.campusmews.common.network.recordingEngine
 import com.staryo.campusmews.common.session.InMemoryTokenStorage
 import com.staryo.campusmews.common.session.Session
 import com.staryo.campusmews.common.session.SessionState
@@ -62,7 +63,7 @@ class SetupViewModelTest {
     @Test
     fun startsEmptyWithThePromisedIdAndContinueOff() =
         runTest {
-            val state = startSetup(RecordingEngine(answers = listOf(needsUsername))).state.value
+            val state = startSetup(recordingEngine(answers = listOf(needsUsername))).state.value
 
             assertEquals(player.id, state.playerId)
             assertEquals("", state.username)
@@ -72,7 +73,7 @@ class SetupViewModelTest {
     @Test
     fun wrongCharacterShowsWhileTypingAndTurnsContinueOff() =
         runTest {
-            val viewModel = startSetup(RecordingEngine(answers = listOf(needsUsername)))
+            val viewModel = startSetup(recordingEngine(answers = listOf(needsUsername)))
 
             viewModel.change("Raden!")
 
@@ -83,7 +84,7 @@ class SetupViewModelTest {
     @Test
     fun shortNameIsOnlyAProblemOnContinueAndNothingIsSent() =
         runTest {
-            val engine = RecordingEngine(answers = listOf(needsUsername))
+            val engine = recordingEngine(answers = listOf(needsUsername))
             val viewModel = startSetup(engine)
 
             viewModel.change("ab")
@@ -97,7 +98,7 @@ class SetupViewModelTest {
     @Test
     fun theNameStopsAtTwentyCharacters() =
         runTest {
-            val viewModel = startSetup(RecordingEngine(answers = listOf(needsUsername)))
+            val viewModel = startSetup(recordingEngine(answers = listOf(needsUsername)))
 
             viewModel.change("a".repeat(25))
 
@@ -107,7 +108,7 @@ class SetupViewModelTest {
     @Test
     fun validNameIsSentCleanedUpAndSignsIn() =
         runTest {
-            val engine = RecordingEngine(answers = listOf(needsUsername, signedIn))
+            val engine = recordingEngine(answers = listOf(needsUsername, signedIn))
             val viewModel = startSetup(engine)
 
             viewModel.change("  Staryo   Cat ")
@@ -131,7 +132,7 @@ class SetupViewModelTest {
     fun takenNameSaysSoUntilItChanges() =
         runTest {
             val taken = HttpStatusCode.Conflict to ApiJson.encodeToString(ApiError(ErrorCode.USERNAME_TAKEN))
-            val viewModel = startSetup(RecordingEngine(answers = listOf(needsUsername, taken)))
+            val viewModel = startSetup(recordingEngine(answers = listOf(needsUsername, taken)))
 
             viewModel.change("Gajah Mada")
             viewModel.submit()
@@ -146,7 +147,7 @@ class SetupViewModelTest {
     @Test
     fun aServerProblemKeepsWhatWasTyped() =
         runTest {
-            val viewModel = startSetup(RecordingEngine(answers = listOf(needsUsername, down)))
+            val viewModel = startSetup(recordingEngine(answers = listOf(needsUsername, down)))
 
             viewModel.change("Staryo")
             viewModel.submit()
@@ -159,7 +160,7 @@ class SetupViewModelTest {
     @Test
     fun aPictureThatWontUploadIsSaidAfterSigningIn() =
         runTest {
-            val viewModel = startSetup(RecordingEngine(answers = listOf(needsUsername, signedIn, down)))
+            val viewModel = startSetup(recordingEngine(answers = listOf(needsUsername, signedIn, down)))
 
             viewModel.change("Staryo")
             viewModel.setPicture(byteArrayOf(1))
@@ -172,7 +173,7 @@ class SetupViewModelTest {
     @Test
     fun anUnreadablePictureGoesBackToTheOneMadeForYou() =
         runTest {
-            val viewModel = startSetup(RecordingEngine(answers = listOf(needsUsername)))
+            val viewModel = startSetup(recordingEngine(answers = listOf(needsUsername)))
             viewModel.setPicture(byteArrayOf(1))
 
             viewModel.setPicture(null)
@@ -184,7 +185,7 @@ class SetupViewModelTest {
     @Test
     fun cancellingGoesBackToGuestAndForgetsTheSignup() =
         runTest {
-            val viewModel = startSetup(RecordingEngine(answers = listOf(needsUsername)))
+            val viewModel = startSetup(recordingEngine(answers = listOf(needsUsername)))
             viewModel.change("Staryo")
 
             viewModel.cancel()
@@ -197,7 +198,7 @@ class SetupViewModelTest {
     @Test
     fun locationIsAskedOnceAfterTheJournalStarts() =
         runTest {
-            val viewModel = startSetup(RecordingEngine(answers = listOf(needsUsername, signedIn)))
+            val viewModel = startSetup(recordingEngine(answers = listOf(needsUsername, signedIn)))
 
             viewModel.change("Staryo")
             viewModel.submit()
@@ -213,7 +214,7 @@ class SetupViewModelTest {
     fun aDeviceThatAskedBeforeSkipsTheLocationPage() =
         runTest {
             locationAsk.markAsked()
-            val viewModel = startSetup(RecordingEngine(answers = listOf(needsUsername, signedIn)))
+            val viewModel = startSetup(recordingEngine(answers = listOf(needsUsername, signedIn)))
 
             viewModel.change("Staryo")
             viewModel.submit()
@@ -225,7 +226,7 @@ class SetupViewModelTest {
     @Test
     fun aFailedContinueDoesNotAskForLocation() =
         runTest {
-            val viewModel = startSetup(RecordingEngine(answers = listOf(needsUsername, down)))
+            val viewModel = startSetup(recordingEngine(answers = listOf(needsUsername, down)))
 
             viewModel.change("Staryo")
             viewModel.submit()

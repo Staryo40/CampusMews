@@ -5,6 +5,7 @@ import com.staryo.campusmews.common.location.LocationFix
 import com.staryo.campusmews.common.network.Failure
 import com.staryo.campusmews.common.network.RecordingEngine.Companion.SERVER_URL
 import com.staryo.campusmews.common.network.createHttpClient
+import com.staryo.campusmews.common.network.mockEngine
 import com.staryo.campusmews.common.session.InMemoryTokenStorage
 import com.staryo.campusmews.common.session.Session
 import com.staryo.campusmews.common.session.TokenStore
@@ -17,7 +18,6 @@ import com.staryo.campusmews.model.common.GeoLocation
 import com.staryo.campusmews.model.player.Me
 import com.staryo.campusmews.model.player.Player
 import com.staryo.campusmews.protocol.ApiJson
-import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
@@ -218,7 +218,7 @@ class MapViewModelTest {
         storedToken?.let(storage::write)
         val tokens = TokenStore(storage)
         val engine =
-            MockEngine { request ->
+            mockEngine { request ->
                 val path = request.url.encodedPath
                 pathsLock.withLock { paths += path }
                 val (status, body) =
@@ -233,6 +233,11 @@ class MapViewModelTest {
         session = Session(AccountApi(client), tokens, { true }, backgroundScope)
         session.restore()
 
-        return MapViewModel(MapRepository(MapApi(client), CatApi(client)), session, FixedLocationSource(fix))
+        return MapViewModel(
+            MapRepository(MapApi(client), CatApi(client)),
+            session,
+            FixedLocationSource(fix),
+            StandardTestDispatcher(testScheduler),
+        )
     }
 }

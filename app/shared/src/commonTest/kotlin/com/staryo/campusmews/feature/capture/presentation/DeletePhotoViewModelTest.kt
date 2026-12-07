@@ -2,6 +2,7 @@ package com.staryo.campusmews.feature.capture.presentation
 
 import com.staryo.campusmews.common.network.RecordingEngine.Companion.SERVER_URL
 import com.staryo.campusmews.common.network.createHttpClient
+import com.staryo.campusmews.common.network.mockEngine
 import com.staryo.campusmews.common.session.InMemoryTokenStorage
 import com.staryo.campusmews.common.session.Session
 import com.staryo.campusmews.common.session.TokenStore
@@ -16,7 +17,6 @@ import com.staryo.campusmews.feature.map.api.MapApi
 import com.staryo.campusmews.protocol.ApiJson
 import com.staryo.campusmews.protocol.error.ApiError
 import com.staryo.campusmews.protocol.error.ErrorCode
-import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
@@ -133,7 +133,7 @@ class DeletePhotoViewModelTest {
 
     private fun TestScope.startDelete(): DeletePhotoViewModel {
         val engine =
-            MockEngine { request ->
+            mockEngine { request ->
                 val (status, body) =
                     when {
                         request.method == HttpMethod.Delete -> deleteAnswer

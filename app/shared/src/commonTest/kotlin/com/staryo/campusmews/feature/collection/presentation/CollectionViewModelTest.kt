@@ -5,6 +5,7 @@ import com.staryo.campusmews.common.location.LocationFix
 import com.staryo.campusmews.common.network.Failure
 import com.staryo.campusmews.common.network.RecordingEngine.Companion.SERVER_URL
 import com.staryo.campusmews.common.network.createHttpClient
+import com.staryo.campusmews.common.network.mockEngine
 import com.staryo.campusmews.common.session.InMemoryTokenStorage
 import com.staryo.campusmews.common.session.Session
 import com.staryo.campusmews.common.session.TokenStore
@@ -20,7 +21,6 @@ import com.staryo.campusmews.model.player.Me
 import com.staryo.campusmews.model.player.Player
 import com.staryo.campusmews.protocol.ApiJson
 import com.staryo.campusmews.protocol.response.MapData
-import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
@@ -178,7 +178,7 @@ class CollectionViewModelTest {
 
         val tokens = TokenStore(storage)
         val engine =
-            MockEngine { request ->
+            mockEngine { request ->
                 val path = request.url.encodedPath
                 pathsLock.withLock { paths += path }
                 val (status, body) =

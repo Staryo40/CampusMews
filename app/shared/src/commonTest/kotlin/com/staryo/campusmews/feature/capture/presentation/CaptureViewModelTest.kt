@@ -5,6 +5,7 @@ import com.staryo.campusmews.common.location.LocationFix
 import com.staryo.campusmews.common.location.LocationSource
 import com.staryo.campusmews.common.network.RecordingEngine.Companion.SERVER_URL
 import com.staryo.campusmews.common.network.createHttpClient
+import com.staryo.campusmews.common.network.mockEngine
 import com.staryo.campusmews.common.session.InMemoryTokenStorage
 import com.staryo.campusmews.common.session.Session
 import com.staryo.campusmews.common.session.TokenStore
@@ -25,7 +26,6 @@ import com.staryo.campusmews.protocol.error.ApiError
 import com.staryo.campusmews.protocol.error.ErrorCode
 import com.staryo.campusmews.protocol.response.AuthOptions
 import com.staryo.campusmews.protocol.response.MapData
-import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.engine.mock.toByteArray
 import io.ktor.http.ContentType
@@ -488,7 +488,7 @@ class CaptureViewModelTest {
         mockServer: Boolean = true,
     ): CaptureViewModel {
         val engine =
-            MockEngine { request ->
+            mockEngine { request ->
                 val path = request.url.encodedPath
                 val sent = if (path == "/api/captures") request.body.toByteArray().decodeToString() else null
                 val (mapsSoFar, capturesSoFar) =

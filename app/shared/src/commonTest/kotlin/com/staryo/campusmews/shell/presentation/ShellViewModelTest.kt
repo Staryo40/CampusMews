@@ -3,6 +3,7 @@ package com.staryo.campusmews.shell.presentation
 import com.staryo.campusmews.common.network.RecordingEngine
 import com.staryo.campusmews.common.network.RecordingEngine.Companion.SERVER_URL
 import com.staryo.campusmews.common.network.createHttpClient
+import com.staryo.campusmews.common.network.recordingEngine
 import com.staryo.campusmews.common.session.InMemoryTokenStorage
 import com.staryo.campusmews.common.session.Session
 import com.staryo.campusmews.common.session.SessionState
@@ -53,7 +54,7 @@ class ShellViewModelTest {
     @Test
     fun startWithoutTokenIsGuest() =
         runTest {
-            val viewModel = startShell(RecordingEngine())
+            val viewModel = startShell(recordingEngine())
             runCurrent()
 
             assertEquals(SessionState.Guest, viewModel.state.value)
@@ -62,7 +63,7 @@ class ShellViewModelTest {
     @Test
     fun startWithValidTokenIsSignedIn() =
         runTest {
-            val viewModel = startShell(RecordingEngine(playerJson), storedToken = "access-1")
+            val viewModel = startShell(recordingEngine(playerJson), storedToken = "access-1")
 
             assertEquals(SessionState.SignedIn(player, listOf("google")), viewModel.state.first { it != SessionState.Restoring })
         }
@@ -70,7 +71,7 @@ class ShellViewModelTest {
     @Test
     fun startsOnCollection() =
         runTest {
-            val viewModel = startShell(RecordingEngine())
+            val viewModel = startShell(recordingEngine())
 
             assertEquals(Tab.Collection, viewModel.selectedTab)
             assertEquals(listOf<Route>(Tab.Collection), viewModel.backStack.toList())
@@ -79,7 +80,7 @@ class ShellViewModelTest {
     @Test
     fun selectResetsTheStackToThatTab() =
         runTest {
-            val viewModel = startShell(RecordingEngine())
+            val viewModel = startShell(recordingEngine())
 
             viewModel.select(Tab.Map)
 
@@ -90,7 +91,7 @@ class ShellViewModelTest {
     @Test
     fun openingAZoneSelectsTheMapAndCarriesItOnce() =
         runTest {
-            val viewModel = startShell(RecordingEngine())
+            val viewModel = startShell(recordingEngine())
 
             viewModel.openZone("Labtek V")
 
@@ -103,7 +104,7 @@ class ShellViewModelTest {
     @Test
     fun openPushesTheRouteOnTopOfTheTab() =
         runTest {
-            val viewModel = startShell(RecordingEngine())
+            val viewModel = startShell(recordingEngine())
             val catRoute = CatRoute(player.id, CatFrom.Collection)
 
             viewModel.open(catRoute)
@@ -115,7 +116,7 @@ class ShellViewModelTest {
     @Test
     fun selectAfterOpenDropsTheOpenedRoute() =
         runTest {
-            val viewModel = startShell(RecordingEngine())
+            val viewModel = startShell(recordingEngine())
             viewModel.open(CatRoute(player.id, CatFrom.Collection))
 
             viewModel.select(Tab.Collection)
@@ -126,7 +127,7 @@ class ShellViewModelTest {
     @Test
     fun leavingATabParksItUntilYouComeBack() =
         runTest {
-            val viewModel = startShell(RecordingEngine())
+            val viewModel = startShell(recordingEngine())
 
             viewModel.select(Tab.Map)
             assertEquals(listOf(Tab.Collection), viewModel.parkedTabs.toList())
@@ -140,7 +141,7 @@ class ShellViewModelTest {
     @Test
     fun theCameraIsNeverParked() =
         runTest {
-            val viewModel = startShell(RecordingEngine())
+            val viewModel = startShell(recordingEngine())
 
             viewModel.select(Tab.Camera)
             viewModel.select(Tab.Map)
@@ -151,7 +152,7 @@ class ShellViewModelTest {
     @Test
     fun selectingTheSameTabParksNothing() =
         runTest {
-            val viewModel = startShell(RecordingEngine())
+            val viewModel = startShell(recordingEngine())
             viewModel.open(CatRoute(player.id, CatFrom.Collection))
 
             viewModel.select(Tab.Collection)
@@ -162,7 +163,7 @@ class ShellViewModelTest {
     @Test
     fun guestNeedsSignInOnlyForAccountTabs() =
         runTest {
-            val viewModel = startShell(RecordingEngine())
+            val viewModel = startShell(recordingEngine())
             runCurrent()
 
             assertTrue(viewModel.needsSignIn(Tab.Camera))
@@ -174,7 +175,7 @@ class ShellViewModelTest {
     @Test
     fun signedInPlayerNeedsSignInNowhere() =
         runTest {
-            val viewModel = startShell(RecordingEngine(playerJson), storedToken = "access-1")
+            val viewModel = startShell(recordingEngine(playerJson), storedToken = "access-1")
             viewModel.state.first { it != SessionState.Restoring }
 
             for (tab in Tab.entries) {
@@ -185,7 +186,7 @@ class ShellViewModelTest {
     @Test
     fun retryAfterUnreachableIsSignedIn() =
         runTest {
-            val engine = RecordingEngine(answers = listOf(HttpStatusCode.ServiceUnavailable to "{}", HttpStatusCode.OK to playerJson))
+            val engine = recordingEngine(answers = listOf(HttpStatusCode.ServiceUnavailable to "{}", HttpStatusCode.OK to playerJson))
             val viewModel = startShell(engine, storedToken = "access-1")
             assertEquals(SessionState.Unreachable, viewModel.state.first { it != SessionState.Restoring })
 
@@ -197,7 +198,7 @@ class ShellViewModelTest {
     @Test
     fun aGuestOpensTheAppOnTheCover() =
         runTest {
-            val viewModel = startShell(RecordingEngine())
+            val viewModel = startShell(recordingEngine())
             runCurrent()
 
             assertEquals(Tab.Collection, viewModel.cover)
@@ -206,7 +207,7 @@ class ShellViewModelTest {
     @Test
     fun aSignedInPlayerOpensTheAppWithoutTheCover() =
         runTest {
-            val viewModel = startShell(RecordingEngine(playerJson), storedToken = "access-1")
+            val viewModel = startShell(recordingEngine(playerJson), storedToken = "access-1")
             viewModel.state.first { it is SessionState.SignedIn }
             runCurrent()
 
@@ -216,7 +217,7 @@ class ShellViewModelTest {
     @Test
     fun theCoverOpensOverTheTabYouAreOn() =
         runTest {
-            val viewModel = startShell(RecordingEngine())
+            val viewModel = startShell(recordingEngine())
             viewModel.select(Tab.Camera)
 
             viewModel.openCover()
@@ -230,7 +231,7 @@ class ShellViewModelTest {
     fun signingInClosesTheCover() =
         runTest {
             val signedIn = ApiJson.encodeToString<SignInResponse>(SignInResponse.SignedIn("access-1", Me(player, listOf("google"))))
-            val viewModel = startShell(RecordingEngine(answers = listOf(HttpStatusCode.OK to signedIn)))
+            val viewModel = startShell(recordingEngine(answers = listOf(HttpStatusCode.OK to signedIn)))
             viewModel.state.first { it == SessionState.Guest }
             viewModel.openCover()
 

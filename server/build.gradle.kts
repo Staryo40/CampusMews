@@ -11,10 +11,10 @@ application {
     applicationDefaultJvmArgs = listOf("-Duser.timezone=UTC")
 }
 
-// the server and its tools read the same .env from the repo root
-fun JavaExec.useDotEnv() {
+// the server and its tools read the same .env from the repo root; runMock reads .env.mock instead
+fun JavaExec.useDotEnv(fileName: String = ".env") {
     workingDir = rootProject.projectDir
-    val envFile = rootProject.file(".env")
+    val envFile = rootProject.file(fileName)
     if (envFile.exists()) {
         envFile
             .readLines()
@@ -29,6 +29,15 @@ fun JavaExec.useDotEnv() {
 
 tasks.named<JavaExec>("run") {
     useDotEnv()
+}
+
+tasks.register<JavaExec>("runMock") {
+    group = "application"
+    description = "Runs the server with the mock setup in .env.mock: no accounts, keys or models needed."
+    mainClass = application.mainClass
+    classpath = sourceSets["main"].runtimeClasspath
+    jvmArgs(application.applicationDefaultJvmArgs)
+    useDotEnv(".env.mock")
 }
 
 tasks.register<JavaExec>("seedCatalog") {

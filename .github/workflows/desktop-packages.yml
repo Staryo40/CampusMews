@@ -1,0 +1,60 @@
+name: Desktop packages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows (msi)
+            os: windows-latest
+            tasks: :app:desktopApp:packageMsi
+          - name: macOS Apple silicon (dmg)
+            os: macos-latest
+            tasks: :app:desktopApp:packageDmg
+          - name: macOS Intel (dmg)
+            os: macos-15-intel
+            tasks: :app:desktopApp:packageDmg
+          - name: Linux (deb, rpm)
+            os: ubuntu-latest
+            tasks: :app:desktopApp:packageDeb :app:desktopApp:packageRpm
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: rpm tools
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y rpm
+
+      - name: Package
+        shell: bash
+        run: |
+          chmod +x gradlew
+          ./gradlew ${{ matrix.tasks }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CampusMews ${{ matrix.name }}
+          path: |
+            app/desktopApp/build/compose/binaries/main/msi/*.msi
+            app/desktopApp/build/compose/binaries/main/dmg/*.dmg
+            app/desktopApp/build/compose/binaries/main/deb/*.deb
+            app/desktopApp/build/compose/binaries/main/rpm/*.rpm
+          if-no-files-found: error
+          retention-days: 30

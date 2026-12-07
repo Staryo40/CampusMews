@@ -51,6 +51,10 @@ compose.desktop {
                 iconFile.set(project.file("src/main/resources/icon.png"))
                 shortcut = true
             }
+            macOS {
+                iconFile.set(project.file("icons/icon.icns"))
+                bundleID = "com.staryo.campusmews"
+            }
             windows {
                 iconFile.set(project.file("icons/icon.ico"))
                 menu = true
